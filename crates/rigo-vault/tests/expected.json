@@ -1,0 +1,3558 @@
+{
+ "wraps": [
+  {
+   "backend": "systemd",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "systemd-run",
+   "args": [
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryMax=200M",
+    "-p",
+    "CPUQuota=50%",
+    "-p",
+    "TasksMax=64",
+    "-p",
+    "IPAddressDeny=any",
+    "-p",
+    "IPAddressAllow=localhost",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {
+    "HTTP_PROXY": "http://0.0.0.0:1",
+    "HTTPS_PROXY": "http://0.0.0.0:1",
+    "http_proxy": "http://0.0.0.0:1",
+    "https_proxy": "http://0.0.0.0:1",
+    "NO_PROXY": "localhost,127.0.0.1,::1",
+    "no_proxy": "localhost,127.0.0.1,::1"
+   }
+  },
+  {
+   "backend": "systemd",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": true,
+   "jail": "/projects/p 1",
+   "command": "systemd-run",
+   "args": [
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryMax=200M",
+    "-p",
+    "CPUQuota=50%",
+    "-p",
+    "TasksMax=64",
+    "-p",
+    "ProtectSystem=strict",
+    "-p",
+    "ProtectHome=true",
+    "-p",
+    "ReadWritePaths=/projects/p 1",
+    "-p",
+    "PrivateTmp=true",
+    "-p",
+    "NoNewPrivileges=true",
+    "-p",
+    "IPAddressDeny=any",
+    "-p",
+    "IPAddressAllow=localhost",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {
+    "HTTP_PROXY": "http://0.0.0.0:1",
+    "HTTPS_PROXY": "http://0.0.0.0:1",
+    "http_proxy": "http://0.0.0.0:1",
+    "https_proxy": "http://0.0.0.0:1",
+    "NO_PROXY": "localhost,127.0.0.1,::1",
+    "no_proxy": "localhost,127.0.0.1,::1"
+   }
+  },
+  {
+   "backend": "systemd",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "systemd-run",
+   "args": [
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryMax=200M",
+    "-p",
+    "CPUQuota=50%",
+    "-p",
+    "TasksMax=64",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "systemd",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": false,
+   "jail": "/projects/p 1",
+   "command": "systemd-run",
+   "args": [
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryMax=200M",
+    "-p",
+    "CPUQuota=50%",
+    "-p",
+    "TasksMax=64",
+    "-p",
+    "ProtectSystem=strict",
+    "-p",
+    "ProtectHome=true",
+    "-p",
+    "ReadWritePaths=/projects/p 1",
+    "-p",
+    "PrivateTmp=true",
+    "-p",
+    "NoNewPrivileges=true",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "systemd",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "systemd-run",
+   "args": [
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryMax=1G",
+    "-p",
+    "CPUQuota=100%",
+    "-p",
+    "TasksMax=512",
+    "-p",
+    "IPAddressDeny=any",
+    "-p",
+    "IPAddressAllow=localhost",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {
+    "HTTP_PROXY": "http://0.0.0.0:1",
+    "HTTPS_PROXY": "http://0.0.0.0:1",
+    "http_proxy": "http://0.0.0.0:1",
+    "https_proxy": "http://0.0.0.0:1",
+    "NO_PROXY": "localhost,127.0.0.1,::1",
+    "no_proxy": "localhost,127.0.0.1,::1"
+   }
+  },
+  {
+   "backend": "systemd",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": true,
+   "jail": "/projects/p 1",
+   "command": "systemd-run",
+   "args": [
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryMax=1G",
+    "-p",
+    "CPUQuota=100%",
+    "-p",
+    "TasksMax=512",
+    "-p",
+    "ProtectSystem=strict",
+    "-p",
+    "ProtectHome=true",
+    "-p",
+    "ReadWritePaths=/projects/p 1",
+    "-p",
+    "PrivateTmp=true",
+    "-p",
+    "NoNewPrivileges=true",
+    "-p",
+    "IPAddressDeny=any",
+    "-p",
+    "IPAddressAllow=localhost",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {
+    "HTTP_PROXY": "http://0.0.0.0:1",
+    "HTTPS_PROXY": "http://0.0.0.0:1",
+    "http_proxy": "http://0.0.0.0:1",
+    "https_proxy": "http://0.0.0.0:1",
+    "NO_PROXY": "localhost,127.0.0.1,::1",
+    "no_proxy": "localhost,127.0.0.1,::1"
+   }
+  },
+  {
+   "backend": "systemd",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "systemd-run",
+   "args": [
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryMax=1G",
+    "-p",
+    "CPUQuota=100%",
+    "-p",
+    "TasksMax=512",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "systemd",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": false,
+   "jail": "/projects/p 1",
+   "command": "systemd-run",
+   "args": [
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryMax=1G",
+    "-p",
+    "CPUQuota=100%",
+    "-p",
+    "TasksMax=512",
+    "-p",
+    "ProtectSystem=strict",
+    "-p",
+    "ProtectHome=true",
+    "-p",
+    "ReadWritePaths=/projects/p 1",
+    "-p",
+    "PrivateTmp=true",
+    "-p",
+    "NoNewPrivileges=true",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "systemd",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "systemd-run",
+   "args": [
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryMax=300000K",
+    "-p",
+    "CPUQuota=7%",
+    "-p",
+    "TasksMax=1",
+    "-p",
+    "IPAddressDeny=any",
+    "-p",
+    "IPAddressAllow=localhost",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {
+    "HTTP_PROXY": "http://0.0.0.0:1",
+    "HTTPS_PROXY": "http://0.0.0.0:1",
+    "http_proxy": "http://0.0.0.0:1",
+    "https_proxy": "http://0.0.0.0:1",
+    "NO_PROXY": "localhost,127.0.0.1,::1",
+    "no_proxy": "localhost,127.0.0.1,::1"
+   }
+  },
+  {
+   "backend": "systemd",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": true,
+   "jail": "/projects/p 1",
+   "command": "systemd-run",
+   "args": [
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryMax=300000K",
+    "-p",
+    "CPUQuota=7%",
+    "-p",
+    "TasksMax=1",
+    "-p",
+    "ProtectSystem=strict",
+    "-p",
+    "ProtectHome=true",
+    "-p",
+    "ReadWritePaths=/projects/p 1",
+    "-p",
+    "PrivateTmp=true",
+    "-p",
+    "NoNewPrivileges=true",
+    "-p",
+    "IPAddressDeny=any",
+    "-p",
+    "IPAddressAllow=localhost",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {
+    "HTTP_PROXY": "http://0.0.0.0:1",
+    "HTTPS_PROXY": "http://0.0.0.0:1",
+    "http_proxy": "http://0.0.0.0:1",
+    "https_proxy": "http://0.0.0.0:1",
+    "NO_PROXY": "localhost,127.0.0.1,::1",
+    "no_proxy": "localhost,127.0.0.1,::1"
+   }
+  },
+  {
+   "backend": "systemd",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "systemd-run",
+   "args": [
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryMax=300000K",
+    "-p",
+    "CPUQuota=7%",
+    "-p",
+    "TasksMax=1",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "systemd",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": false,
+   "jail": "/projects/p 1",
+   "command": "systemd-run",
+   "args": [
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryMax=300000K",
+    "-p",
+    "CPUQuota=7%",
+    "-p",
+    "TasksMax=1",
+    "-p",
+    "ProtectSystem=strict",
+    "-p",
+    "ProtectHome=true",
+    "-p",
+    "ReadWritePaths=/projects/p 1",
+    "-p",
+    "PrivateTmp=true",
+    "-p",
+    "NoNewPrivileges=true",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "bubblewrap",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "prlimit",
+   "args": [
+    "--nproc=64",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {
+    "HTTP_PROXY": "http://0.0.0.0:1",
+    "HTTPS_PROXY": "http://0.0.0.0:1",
+    "http_proxy": "http://0.0.0.0:1",
+    "https_proxy": "http://0.0.0.0:1",
+    "NO_PROXY": "localhost,127.0.0.1,::1",
+    "no_proxy": "localhost,127.0.0.1,::1"
+   }
+  },
+  {
+   "backend": "bubblewrap",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "prlimit",
+   "args": [
+    "--nproc=64",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "bubblewrap",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "prlimit",
+   "args": [
+    "--nproc=512",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {
+    "HTTP_PROXY": "http://0.0.0.0:1",
+    "HTTPS_PROXY": "http://0.0.0.0:1",
+    "http_proxy": "http://0.0.0.0:1",
+    "https_proxy": "http://0.0.0.0:1",
+    "NO_PROXY": "localhost,127.0.0.1,::1",
+    "no_proxy": "localhost,127.0.0.1,::1"
+   }
+  },
+  {
+   "backend": "bubblewrap",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "prlimit",
+   "args": [
+    "--nproc=512",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "bubblewrap",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "prlimit",
+   "args": [
+    "--nproc=1",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {
+    "HTTP_PROXY": "http://0.0.0.0:1",
+    "HTTPS_PROXY": "http://0.0.0.0:1",
+    "http_proxy": "http://0.0.0.0:1",
+    "https_proxy": "http://0.0.0.0:1",
+    "NO_PROXY": "localhost,127.0.0.1,::1",
+    "no_proxy": "localhost,127.0.0.1,::1"
+   }
+  },
+  {
+   "backend": "bubblewrap",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "prlimit",
+   "args": [
+    "--nproc=1",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "apple-container",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "container",
+   "args": [
+    "run",
+    "--rm",
+    "--memory",
+    "200M",
+    "--cpu",
+    "0.5",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "apple-container",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": true,
+   "jail": "/projects/p 1",
+   "command": "container",
+   "args": [
+    "run",
+    "--rm",
+    "-v",
+    "/projects/p 1:/work",
+    "--workdir",
+    "/work",
+    "--memory",
+    "200M",
+    "--cpu",
+    "0.5",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "apple-container",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "container",
+   "args": [
+    "run",
+    "--rm",
+    "--memory",
+    "200M",
+    "--cpu",
+    "0.5",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "apple-container",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": false,
+   "jail": "/projects/p 1",
+   "command": "container",
+   "args": [
+    "run",
+    "--rm",
+    "-v",
+    "/projects/p 1:/work",
+    "--workdir",
+    "/work",
+    "--memory",
+    "200M",
+    "--cpu",
+    "0.5",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "apple-container",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "container",
+   "args": [
+    "run",
+    "--rm",
+    "--memory",
+    "1G",
+    "--cpu",
+    "1",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "apple-container",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": true,
+   "jail": "/projects/p 1",
+   "command": "container",
+   "args": [
+    "run",
+    "--rm",
+    "-v",
+    "/projects/p 1:/work",
+    "--workdir",
+    "/work",
+    "--memory",
+    "1G",
+    "--cpu",
+    "1",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "apple-container",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "container",
+   "args": [
+    "run",
+    "--rm",
+    "--memory",
+    "1G",
+    "--cpu",
+    "1",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "apple-container",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": false,
+   "jail": "/projects/p 1",
+   "command": "container",
+   "args": [
+    "run",
+    "--rm",
+    "-v",
+    "/projects/p 1:/work",
+    "--workdir",
+    "/work",
+    "--memory",
+    "1G",
+    "--cpu",
+    "1",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "apple-container",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "container",
+   "args": [
+    "run",
+    "--rm",
+    "--memory",
+    "300000K",
+    "--cpu",
+    "0.07",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "apple-container",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": true,
+   "jail": "/projects/p 1",
+   "command": "container",
+   "args": [
+    "run",
+    "--rm",
+    "-v",
+    "/projects/p 1:/work",
+    "--workdir",
+    "/work",
+    "--memory",
+    "300000K",
+    "--cpu",
+    "0.07",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "apple-container",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "container",
+   "args": [
+    "run",
+    "--rm",
+    "--memory",
+    "300000K",
+    "--cpu",
+    "0.07",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "apple-container",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": false,
+   "jail": "/projects/p 1",
+   "command": "container",
+   "args": [
+    "run",
+    "--rm",
+    "-v",
+    "/projects/p 1:/work",
+    "--workdir",
+    "/work",
+    "--memory",
+    "300000K",
+    "--cpu",
+    "0.07",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "gvisor",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "runsc",
+   "args": [
+    "do",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "gvisor",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": true,
+   "jail": "/projects/p 1",
+   "command": "runsc",
+   "args": [
+    "do",
+    "--rootfs",
+    "/projects/p 1",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "gvisor",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "runsc",
+   "args": [
+    "do",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "gvisor",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": false,
+   "jail": "/projects/p 1",
+   "command": "runsc",
+   "args": [
+    "do",
+    "--rootfs",
+    "/projects/p 1",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "gvisor",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "runsc",
+   "args": [
+    "do",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "gvisor",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": true,
+   "jail": "/projects/p 1",
+   "command": "runsc",
+   "args": [
+    "do",
+    "--rootfs",
+    "/projects/p 1",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "gvisor",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "runsc",
+   "args": [
+    "do",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "gvisor",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": false,
+   "jail": "/projects/p 1",
+   "command": "runsc",
+   "args": [
+    "do",
+    "--rootfs",
+    "/projects/p 1",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "gvisor",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "runsc",
+   "args": [
+    "do",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "gvisor",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": true,
+   "jail": "/projects/p 1",
+   "command": "runsc",
+   "args": [
+    "do",
+    "--rootfs",
+    "/projects/p 1",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "gvisor",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "runsc",
+   "args": [
+    "do",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "gvisor",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": false,
+   "jail": "/projects/p 1",
+   "command": "runsc",
+   "args": [
+    "do",
+    "--rootfs",
+    "/projects/p 1",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "psroot",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "psroot.exe",
+   "args": [
+    "spawn",
+    "--memory",
+    "200M",
+    "--cpu-rate",
+    "50",
+    "--max-procs",
+    "64",
+    "--network",
+    "none",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "psroot",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": true,
+   "jail": "/projects/p 1",
+   "command": "psroot.exe",
+   "args": [
+    "spawn",
+    "--memory",
+    "200M",
+    "--cpu-rate",
+    "50",
+    "--max-procs",
+    "64",
+    "--network",
+    "none",
+    "--rw",
+    "/projects/p 1",
+    "--workdir",
+    "/projects/p 1",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "psroot",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "psroot.exe",
+   "args": [
+    "spawn",
+    "--memory",
+    "200M",
+    "--cpu-rate",
+    "50",
+    "--max-procs",
+    "64",
+    "--network",
+    "outbound",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "psroot",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": false,
+   "jail": "/projects/p 1",
+   "command": "psroot.exe",
+   "args": [
+    "spawn",
+    "--memory",
+    "200M",
+    "--cpu-rate",
+    "50",
+    "--max-procs",
+    "64",
+    "--network",
+    "outbound",
+    "--rw",
+    "/projects/p 1",
+    "--workdir",
+    "/projects/p 1",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "psroot",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "psroot.exe",
+   "args": [
+    "spawn",
+    "--memory",
+    "1G",
+    "--cpu-rate",
+    "100",
+    "--max-procs",
+    "512",
+    "--network",
+    "none",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "psroot",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": true,
+   "jail": "/projects/p 1",
+   "command": "psroot.exe",
+   "args": [
+    "spawn",
+    "--memory",
+    "1G",
+    "--cpu-rate",
+    "100",
+    "--max-procs",
+    "512",
+    "--network",
+    "none",
+    "--rw",
+    "/projects/p 1",
+    "--workdir",
+    "/projects/p 1",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "psroot",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "psroot.exe",
+   "args": [
+    "spawn",
+    "--memory",
+    "1G",
+    "--cpu-rate",
+    "100",
+    "--max-procs",
+    "512",
+    "--network",
+    "outbound",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "psroot",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": false,
+   "jail": "/projects/p 1",
+   "command": "psroot.exe",
+   "args": [
+    "spawn",
+    "--memory",
+    "1G",
+    "--cpu-rate",
+    "100",
+    "--max-procs",
+    "512",
+    "--network",
+    "outbound",
+    "--rw",
+    "/projects/p 1",
+    "--workdir",
+    "/projects/p 1",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "psroot",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "psroot.exe",
+   "args": [
+    "spawn",
+    "--memory",
+    "300000K",
+    "--cpu-rate",
+    "7",
+    "--max-procs",
+    "1",
+    "--network",
+    "none",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "psroot",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": true,
+   "jail": "/projects/p 1",
+   "command": "psroot.exe",
+   "args": [
+    "spawn",
+    "--memory",
+    "300000K",
+    "--cpu-rate",
+    "7",
+    "--max-procs",
+    "1",
+    "--network",
+    "none",
+    "--rw",
+    "/projects/p 1",
+    "--workdir",
+    "/projects/p 1",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "psroot",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "psroot.exe",
+   "args": [
+    "spawn",
+    "--memory",
+    "300000K",
+    "--cpu-rate",
+    "7",
+    "--max-procs",
+    "1",
+    "--network",
+    "outbound",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "psroot",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": false,
+   "jail": "/projects/p 1",
+   "command": "psroot.exe",
+   "args": [
+    "spawn",
+    "--memory",
+    "300000K",
+    "--cpu-rate",
+    "7",
+    "--max-procs",
+    "1",
+    "--network",
+    "outbound",
+    "--rw",
+    "/projects/p 1",
+    "--workdir",
+    "/projects/p 1",
+    "--",
+    "vite",
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "win-heap",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "vite",
+   "args": [
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {
+    "NODE_OPTIONS": "--trace-warnings --max-old-space-size=200"
+   }
+  },
+  {
+   "backend": "win-heap",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "vite",
+   "args": [
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {
+    "NODE_OPTIONS": "--trace-warnings --max-old-space-size=200"
+   }
+  },
+  {
+   "backend": "win-heap",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "vite",
+   "args": [
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {
+    "NODE_OPTIONS": "--trace-warnings --max-old-space-size=1024"
+   }
+  },
+  {
+   "backend": "win-heap",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "vite",
+   "args": [
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {
+    "NODE_OPTIONS": "--trace-warnings --max-old-space-size=1024"
+   }
+  },
+  {
+   "backend": "win-heap",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "vite",
+   "args": [
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {
+    "NODE_OPTIONS": "--trace-warnings --max-old-space-size=293"
+   }
+  },
+  {
+   "backend": "win-heap",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "vite",
+   "args": [
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {
+    "NODE_OPTIONS": "--trace-warnings --max-old-space-size=293"
+   }
+  },
+  {
+   "backend": "windows",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "powershell.exe",
+   "args": [
+    "-NoProfile",
+    "-NoLogo",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    "job-wrapper.ps1"
+   ],
+   "env": {
+    "HTTP_PROXY": "http://0.0.0.0:1",
+    "HTTPS_PROXY": "http://0.0.0.0:1",
+    "http_proxy": "http://0.0.0.0:1",
+    "https_proxy": "http://0.0.0.0:1",
+    "NO_PROXY": "localhost,127.0.0.1,::1",
+    "no_proxy": "localhost,127.0.0.1,::1",
+    "NODE_OPTIONS": "--trace-warnings --max-old-space-size=200",
+    "__DOVAULT_EXE": "vite",
+    "__DOVAULT_ARGS": "[\"--port\",\"3100\",\"a b\",\"it's\",\"\"]",
+    "__DOVAULT_MEM": "209715200",
+    "__DOVAULT_CPU": "5000",
+    "__DOVAULT_TASKS": "64"
+   }
+  },
+  {
+   "backend": "windows",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": true,
+   "jail": "/projects/p 1",
+   "command": "powershell.exe",
+   "args": [
+    "-NoProfile",
+    "-NoLogo",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    "job-wrapper.ps1"
+   ],
+   "env": {
+    "HTTP_PROXY": "http://0.0.0.0:1",
+    "HTTPS_PROXY": "http://0.0.0.0:1",
+    "http_proxy": "http://0.0.0.0:1",
+    "https_proxy": "http://0.0.0.0:1",
+    "NO_PROXY": "localhost,127.0.0.1,::1",
+    "no_proxy": "localhost,127.0.0.1,::1",
+    "NODE_OPTIONS": "--trace-warnings --max-old-space-size=200",
+    "__DOVAULT_EXE": "vite",
+    "__DOVAULT_ARGS": "[\"--port\",\"3100\",\"a b\",\"it's\",\"\"]",
+    "__DOVAULT_MEM": "209715200",
+    "__DOVAULT_CPU": "5000",
+    "__DOVAULT_TASKS": "64"
+   }
+  },
+  {
+   "backend": "windows",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "powershell.exe",
+   "args": [
+    "-NoProfile",
+    "-NoLogo",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    "job-wrapper.ps1"
+   ],
+   "env": {
+    "NODE_OPTIONS": "--trace-warnings --max-old-space-size=200",
+    "__DOVAULT_EXE": "vite",
+    "__DOVAULT_ARGS": "[\"--port\",\"3100\",\"a b\",\"it's\",\"\"]",
+    "__DOVAULT_MEM": "209715200",
+    "__DOVAULT_CPU": "5000",
+    "__DOVAULT_TASKS": "64"
+   }
+  },
+  {
+   "backend": "windows",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": false,
+   "jail": "/projects/p 1",
+   "command": "powershell.exe",
+   "args": [
+    "-NoProfile",
+    "-NoLogo",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    "job-wrapper.ps1"
+   ],
+   "env": {
+    "NODE_OPTIONS": "--trace-warnings --max-old-space-size=200",
+    "__DOVAULT_EXE": "vite",
+    "__DOVAULT_ARGS": "[\"--port\",\"3100\",\"a b\",\"it's\",\"\"]",
+    "__DOVAULT_MEM": "209715200",
+    "__DOVAULT_CPU": "5000",
+    "__DOVAULT_TASKS": "64"
+   }
+  },
+  {
+   "backend": "windows",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "powershell.exe",
+   "args": [
+    "-NoProfile",
+    "-NoLogo",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    "job-wrapper.ps1"
+   ],
+   "env": {
+    "HTTP_PROXY": "http://0.0.0.0:1",
+    "HTTPS_PROXY": "http://0.0.0.0:1",
+    "http_proxy": "http://0.0.0.0:1",
+    "https_proxy": "http://0.0.0.0:1",
+    "NO_PROXY": "localhost,127.0.0.1,::1",
+    "no_proxy": "localhost,127.0.0.1,::1",
+    "NODE_OPTIONS": "--trace-warnings --max-old-space-size=1024",
+    "__DOVAULT_EXE": "vite",
+    "__DOVAULT_ARGS": "[\"--port\",\"3100\",\"a b\",\"it's\",\"\"]",
+    "__DOVAULT_MEM": "1073741824",
+    "__DOVAULT_CPU": "10000",
+    "__DOVAULT_TASKS": "512"
+   }
+  },
+  {
+   "backend": "windows",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": true,
+   "jail": "/projects/p 1",
+   "command": "powershell.exe",
+   "args": [
+    "-NoProfile",
+    "-NoLogo",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    "job-wrapper.ps1"
+   ],
+   "env": {
+    "HTTP_PROXY": "http://0.0.0.0:1",
+    "HTTPS_PROXY": "http://0.0.0.0:1",
+    "http_proxy": "http://0.0.0.0:1",
+    "https_proxy": "http://0.0.0.0:1",
+    "NO_PROXY": "localhost,127.0.0.1,::1",
+    "no_proxy": "localhost,127.0.0.1,::1",
+    "NODE_OPTIONS": "--trace-warnings --max-old-space-size=1024",
+    "__DOVAULT_EXE": "vite",
+    "__DOVAULT_ARGS": "[\"--port\",\"3100\",\"a b\",\"it's\",\"\"]",
+    "__DOVAULT_MEM": "1073741824",
+    "__DOVAULT_CPU": "10000",
+    "__DOVAULT_TASKS": "512"
+   }
+  },
+  {
+   "backend": "windows",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "powershell.exe",
+   "args": [
+    "-NoProfile",
+    "-NoLogo",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    "job-wrapper.ps1"
+   ],
+   "env": {
+    "NODE_OPTIONS": "--trace-warnings --max-old-space-size=1024",
+    "__DOVAULT_EXE": "vite",
+    "__DOVAULT_ARGS": "[\"--port\",\"3100\",\"a b\",\"it's\",\"\"]",
+    "__DOVAULT_MEM": "1073741824",
+    "__DOVAULT_CPU": "10000",
+    "__DOVAULT_TASKS": "512"
+   }
+  },
+  {
+   "backend": "windows",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": false,
+   "jail": "/projects/p 1",
+   "command": "powershell.exe",
+   "args": [
+    "-NoProfile",
+    "-NoLogo",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    "job-wrapper.ps1"
+   ],
+   "env": {
+    "NODE_OPTIONS": "--trace-warnings --max-old-space-size=1024",
+    "__DOVAULT_EXE": "vite",
+    "__DOVAULT_ARGS": "[\"--port\",\"3100\",\"a b\",\"it's\",\"\"]",
+    "__DOVAULT_MEM": "1073741824",
+    "__DOVAULT_CPU": "10000",
+    "__DOVAULT_TASKS": "512"
+   }
+  },
+  {
+   "backend": "windows",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "powershell.exe",
+   "args": [
+    "-NoProfile",
+    "-NoLogo",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    "job-wrapper.ps1"
+   ],
+   "env": {
+    "HTTP_PROXY": "http://0.0.0.0:1",
+    "HTTPS_PROXY": "http://0.0.0.0:1",
+    "http_proxy": "http://0.0.0.0:1",
+    "https_proxy": "http://0.0.0.0:1",
+    "NO_PROXY": "localhost,127.0.0.1,::1",
+    "no_proxy": "localhost,127.0.0.1,::1",
+    "NODE_OPTIONS": "--trace-warnings --max-old-space-size=293",
+    "__DOVAULT_EXE": "vite",
+    "__DOVAULT_ARGS": "[\"--port\",\"3100\",\"a b\",\"it's\",\"\"]",
+    "__DOVAULT_MEM": "307232768",
+    "__DOVAULT_CPU": "700",
+    "__DOVAULT_TASKS": "1"
+   }
+  },
+  {
+   "backend": "windows",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": true,
+   "jail": "/projects/p 1",
+   "command": "powershell.exe",
+   "args": [
+    "-NoProfile",
+    "-NoLogo",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    "job-wrapper.ps1"
+   ],
+   "env": {
+    "HTTP_PROXY": "http://0.0.0.0:1",
+    "HTTPS_PROXY": "http://0.0.0.0:1",
+    "http_proxy": "http://0.0.0.0:1",
+    "https_proxy": "http://0.0.0.0:1",
+    "NO_PROXY": "localhost,127.0.0.1,::1",
+    "no_proxy": "localhost,127.0.0.1,::1",
+    "NODE_OPTIONS": "--trace-warnings --max-old-space-size=293",
+    "__DOVAULT_EXE": "vite",
+    "__DOVAULT_ARGS": "[\"--port\",\"3100\",\"a b\",\"it's\",\"\"]",
+    "__DOVAULT_MEM": "307232768",
+    "__DOVAULT_CPU": "700",
+    "__DOVAULT_TASKS": "1"
+   }
+  },
+  {
+   "backend": "windows",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "powershell.exe",
+   "args": [
+    "-NoProfile",
+    "-NoLogo",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    "job-wrapper.ps1"
+   ],
+   "env": {
+    "NODE_OPTIONS": "--trace-warnings --max-old-space-size=293",
+    "__DOVAULT_EXE": "vite",
+    "__DOVAULT_ARGS": "[\"--port\",\"3100\",\"a b\",\"it's\",\"\"]",
+    "__DOVAULT_MEM": "307232768",
+    "__DOVAULT_CPU": "700",
+    "__DOVAULT_TASKS": "1"
+   }
+  },
+  {
+   "backend": "windows",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": false,
+   "jail": "/projects/p 1",
+   "command": "powershell.exe",
+   "args": [
+    "-NoProfile",
+    "-NoLogo",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    "job-wrapper.ps1"
+   ],
+   "env": {
+    "NODE_OPTIONS": "--trace-warnings --max-old-space-size=293",
+    "__DOVAULT_EXE": "vite",
+    "__DOVAULT_ARGS": "[\"--port\",\"3100\",\"a b\",\"it's\",\"\"]",
+    "__DOVAULT_MEM": "307232768",
+    "__DOVAULT_CPU": "700",
+    "__DOVAULT_TASKS": "1"
+   }
+  },
+  {
+   "backend": "direct",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "vite",
+   "args": [
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "direct",
+   "limits": {
+    "memoryMax": "200M",
+    "cpuQuota": "50%",
+    "tasksMax": 64
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "vite",
+   "args": [
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "direct",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "vite",
+   "args": [
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "direct",
+   "limits": {
+    "memoryMax": "1G",
+    "cpuQuota": "100%",
+    "tasksMax": 512
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "vite",
+   "args": [
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "direct",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": true,
+   "jail": null,
+   "command": "vite",
+   "args": [
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  },
+  {
+   "backend": "direct",
+   "limits": {
+    "memoryMax": "300000K",
+    "cpuQuota": "7%",
+    "tasksMax": 1
+   },
+   "blockNetwork": false,
+   "jail": null,
+   "command": "vite",
+   "args": [
+    "--port",
+    "3100",
+    "a b",
+    "it's",
+    ""
+   ],
+   "env": {}
+  }
+ ],
+ "base": {
+  "id": "ai-bash",
+  "fs": {
+   "rootDir": "/projects/0b1c",
+   "readOnlyBinds": [],
+   "tmpfs": [],
+   "procOverlay": {
+    "cpuinfo": {
+     "cores": 1,
+     "modelName": "synthetic",
+     "mhz": 1000
+    },
+    "meminfo": {
+     "totalKb": 262144,
+     "availableKb": 262144
+    },
+    "uptimeSec": 0,
+    "loadavg": [
+     0,
+     0,
+     0
+    ],
+    "mask": [
+     "/proc/cpuinfo"
+    ]
+   },
+   "etcSynth": {
+    "/etc/passwd": "nobody:x:65534:65534:nobody:/work:/usr/sbin/nologin\n"
+   },
+   "masks": [
+    "/proc/cpuinfo",
+    "/etc/passwd",
+    "/etc/shadow",
+    "/opt"
+   ]
+  },
+  "ns": {
+   "pid": true,
+   "net": "none",
+   "uts": true,
+   "ipc": true,
+   "user": true
+  },
+  "user": {
+   "uid": 65534,
+   "gid": 65534,
+   "passwd": {
+    "65534": "nobody:x:65534:65534:nobody:/work:/usr/sbin/nologin"
+   }
+  },
+  "syscalls": {
+   "capsKeep": [],
+   "seccompDefault": "errno",
+   "seccompDeny": [],
+   "seccompAllow": []
+  },
+  "limits": {
+   "memBytes": 268435456,
+   "cpuQuotaPercent": 25,
+   "nproc": 32,
+   "nofile": 1024,
+   "cpuTimeSeconds": 60
+  },
+  "network": {
+   "defaultAction": "deny",
+   "allow": [],
+   "deny": []
+  },
+  "env": {
+   "allowlist": [],
+   "inject": {}
+  },
+  "timeoutMs": 60000
+ },
+ "profiles": [
+  {
+   "override": {},
+   "result": {
+    "id": "ai-bash",
+    "fs": {
+     "rootDir": "/projects/0b1c",
+     "readOnlyBinds": [],
+     "tmpfs": [],
+     "procOverlay": {
+      "cpuinfo": {
+       "cores": 1,
+       "modelName": "synthetic",
+       "mhz": 1000
+      },
+      "meminfo": {
+       "totalKb": 262144,
+       "availableKb": 262144
+      },
+      "uptimeSec": 0,
+      "loadavg": [
+       0,
+       0,
+       0
+      ],
+      "mask": [
+       "/proc/cpuinfo"
+      ]
+     },
+     "etcSynth": {
+      "/etc/passwd": "nobody:x:65534:65534:nobody:/work:/usr/sbin/nologin\n"
+     },
+     "masks": [
+      "/proc/cpuinfo",
+      "/etc/passwd",
+      "/etc/shadow",
+      "/opt"
+     ]
+    },
+    "ns": {
+     "pid": true,
+     "net": "none",
+     "uts": true,
+     "ipc": true,
+     "user": true
+    },
+    "user": {
+     "uid": 65534,
+     "gid": 65534,
+     "passwd": {
+      "65534": "nobody:x:65534:65534:nobody:/work:/usr/sbin/nologin"
+     }
+    },
+    "syscalls": {
+     "capsKeep": [],
+     "seccompDefault": "errno",
+     "seccompDeny": [],
+     "seccompAllow": []
+    },
+    "limits": {
+     "memBytes": 268435456,
+     "cpuQuotaPercent": 25,
+     "nproc": 32,
+     "nofile": 1024,
+     "cpuTimeSeconds": 60
+    },
+    "network": {
+     "defaultAction": "deny",
+     "allow": [],
+     "deny": []
+    },
+    "env": {
+     "allowlist": [],
+     "inject": {}
+    },
+    "timeoutMs": 60000
+   }
+  },
+  {
+   "override": {
+    "limits": {
+     "memBytes": 1
+    },
+    "ns": {
+     "net": "host"
+    },
+    "timeoutMs": 0
+   },
+   "result": {
+    "id": "ai-bash",
+    "fs": {
+     "rootDir": "/projects/0b1c",
+     "readOnlyBinds": [],
+     "tmpfs": [],
+     "procOverlay": {
+      "cpuinfo": {
+       "cores": 1,
+       "modelName": "synthetic",
+       "mhz": 1000
+      },
+      "meminfo": {
+       "totalKb": 262144,
+       "availableKb": 262144
+      },
+      "uptimeSec": 0,
+      "loadavg": [
+       0,
+       0,
+       0
+      ],
+      "mask": [
+       "/proc/cpuinfo"
+      ]
+     },
+     "etcSynth": {
+      "/etc/passwd": "nobody:x:65534:65534:nobody:/work:/usr/sbin/nologin\n"
+     },
+     "masks": [
+      "/proc/cpuinfo",
+      "/etc/passwd",
+      "/etc/shadow",
+      "/opt"
+     ]
+    },
+    "ns": {
+     "pid": true,
+     "net": "host",
+     "uts": true,
+     "ipc": true,
+     "user": true
+    },
+    "user": {
+     "uid": 65534,
+     "gid": 65534,
+     "passwd": {
+      "65534": "nobody:x:65534:65534:nobody:/work:/usr/sbin/nologin"
+     }
+    },
+    "syscalls": {
+     "capsKeep": [],
+     "seccompDefault": "errno",
+     "seccompDeny": [],
+     "seccompAllow": []
+    },
+    "limits": {
+     "memBytes": 1,
+     "cpuQuotaPercent": 25,
+     "nproc": 32,
+     "nofile": 1024,
+     "cpuTimeSeconds": 60
+    },
+    "network": {
+     "defaultAction": "deny",
+     "allow": [],
+     "deny": []
+    },
+    "env": {
+     "allowlist": [],
+     "inject": {}
+    },
+    "timeoutMs": 0
+   }
+  },
+  {
+   "override": {
+    "network": {
+     "allow": [
+      "a.example"
+     ],
+     "deny": []
+    },
+    "env": {
+     "inject": {
+      "A": "1"
+     }
+    }
+   },
+   "result": {
+    "id": "ai-bash",
+    "fs": {
+     "rootDir": "/projects/0b1c",
+     "readOnlyBinds": [],
+     "tmpfs": [],
+     "procOverlay": {
+      "cpuinfo": {
+       "cores": 1,
+       "modelName": "synthetic",
+       "mhz": 1000
+      },
+      "meminfo": {
+       "totalKb": 262144,
+       "availableKb": 262144
+      },
+      "uptimeSec": 0,
+      "loadavg": [
+       0,
+       0,
+       0
+      ],
+      "mask": [
+       "/proc/cpuinfo"
+      ]
+     },
+     "etcSynth": {
+      "/etc/passwd": "nobody:x:65534:65534:nobody:/work:/usr/sbin/nologin\n"
+     },
+     "masks": [
+      "/proc/cpuinfo",
+      "/etc/passwd",
+      "/etc/shadow",
+      "/opt"
+     ]
+    },
+    "ns": {
+     "pid": true,
+     "net": "none",
+     "uts": true,
+     "ipc": true,
+     "user": true
+    },
+    "user": {
+     "uid": 65534,
+     "gid": 65534,
+     "passwd": {
+      "65534": "nobody:x:65534:65534:nobody:/work:/usr/sbin/nologin"
+     }
+    },
+    "syscalls": {
+     "capsKeep": [],
+     "seccompDefault": "errno",
+     "seccompDeny": [],
+     "seccompAllow": []
+    },
+    "limits": {
+     "memBytes": 268435456,
+     "cpuQuotaPercent": 25,
+     "nproc": 32,
+     "nofile": 1024,
+     "cpuTimeSeconds": 60
+    },
+    "network": {
+     "defaultAction": "deny",
+     "allow": [
+      "a.example"
+     ],
+     "deny": []
+    },
+    "env": {
+     "allowlist": [],
+     "inject": {
+      "A": "1"
+     }
+    },
+    "timeoutMs": 60000
+   }
+  },
+  {
+   "override": {
+    "user": {
+     "uid": 10007,
+     "gid": 10007,
+     "passwd": {
+      "10007": "project:x:10007:10007:project:/work:/bin/sh"
+     }
+    },
+    "ns": {
+     "net": "egress-allowlist"
+    },
+    "syscalls": {
+     "capsKeep": [
+      "CAP_NET_BIND_SERVICE"
+     ],
+     "seccompDeny": [
+      "ptrace"
+     ]
+    },
+    "env": {
+     "allowlist": [
+      "PATH",
+      "LANG",
+      "MISSING"
+     ],
+     "inject": {
+      "HOME": "/work",
+      "PATH": "/usr/local/bin"
+     }
+    },
+    "fs": {
+     "readOnlyBinds": [
+      {
+       "host": "/usr",
+       "jail": "/usr"
+      },
+      {
+       "host": "/lib64",
+       "jail": "/lib64"
+      }
+     ],
+     "tmpfs": [
+      {
+       "jail": "/tmp",
+       "sizeBytes": 104857600
+      },
+      {
+       "jail": "/run",
+       "sizeBytes": 0
+      }
+     ],
+     "procOverlay": {
+      "cpuinfo": {
+       "cores": 2,
+       "modelName": "Synthetic CPU",
+       "mhz": 1000
+      },
+      "loadavg": [
+       0,
+       0.5,
+       1
+      ],
+      "uptimeSec": 1.5,
+      "mask": []
+     },
+     "etcSynth": {
+      "/etc/passwd": "project:x:10007\n",
+      "/etc/hostname": "project\n"
+     },
+     "masks": [
+      "/opt/doable",
+      "/home"
+     ]
+    }
+   },
+   "result": {
+    "id": "ai-bash",
+    "fs": {
+     "rootDir": "/projects/0b1c",
+     "readOnlyBinds": [
+      {
+       "host": "/usr",
+       "jail": "/usr"
+      },
+      {
+       "host": "/lib64",
+       "jail": "/lib64"
+      }
+     ],
+     "tmpfs": [
+      {
+       "jail": "/tmp",
+       "sizeBytes": 104857600
+      },
+      {
+       "jail": "/run",
+       "sizeBytes": 0
+      }
+     ],
+     "procOverlay": {
+      "cpuinfo": {
+       "cores": 2,
+       "modelName": "Synthetic CPU",
+       "mhz": 1000
+      },
+      "meminfo": {
+       "totalKb": 262144,
+       "availableKb": 262144
+      },
+      "uptimeSec": 1.5,
+      "loadavg": [
+       0,
+       0.5,
+       1
+      ],
+      "mask": []
+     },
+     "etcSynth": {
+      "/etc/passwd": "project:x:10007\n",
+      "/etc/hostname": "project\n"
+     },
+     "masks": [
+      "/opt/doable",
+      "/home"
+     ]
+    },
+    "ns": {
+     "pid": true,
+     "net": "egress-allowlist",
+     "uts": true,
+     "ipc": true,
+     "user": true
+    },
+    "user": {
+     "uid": 10007,
+     "gid": 10007,
+     "passwd": {
+      "10007": "project:x:10007:10007:project:/work:/bin/sh",
+      "65534": "nobody:x:65534:65534:nobody:/work:/usr/sbin/nologin"
+     }
+    },
+    "syscalls": {
+     "capsKeep": [
+      "CAP_NET_BIND_SERVICE"
+     ],
+     "seccompDefault": "errno",
+     "seccompDeny": [
+      "ptrace"
+     ],
+     "seccompAllow": []
+    },
+    "limits": {
+     "memBytes": 268435456,
+     "cpuQuotaPercent": 25,
+     "nproc": 32,
+     "nofile": 1024,
+     "cpuTimeSeconds": 60
+    },
+    "network": {
+     "defaultAction": "deny",
+     "allow": [],
+     "deny": []
+    },
+    "env": {
+     "allowlist": [
+      "PATH",
+      "LANG",
+      "MISSING"
+     ],
+     "inject": {
+      "HOME": "/work",
+      "PATH": "/usr/local/bin"
+     }
+    },
+    "timeoutMs": 60000
+   }
+  }
+ ],
+ "plans": [
+  {
+   "backend": "bubblewrap",
+   "profile": 0,
+   "argv": [
+    "bwrap",
+    "--die-with-parent",
+    "--unshare-all",
+    "--new-session",
+    "--clearenv",
+    "--bind",
+    "/projects/0b1c",
+    "/work",
+    "--proc",
+    "/proc",
+    "--dev",
+    "/dev",
+    "--ro-bind",
+    "SYNTH/cpuinfo",
+    "/proc/cpuinfo",
+    "--ro-bind",
+    "SYNTH/meminfo",
+    "/proc/meminfo",
+    "--ro-bind",
+    "SYNTH/uptime",
+    "/proc/uptime",
+    "--ro-bind",
+    "SYNTH/loadavg",
+    "/proc/loadavg",
+    "--ro-bind",
+    "SYNTH/__etc__passwd",
+    "/etc/passwd",
+    "--tmpfs",
+    "/proc/cpuinfo",
+    "--tmpfs",
+    "/etc/passwd",
+    "--tmpfs",
+    "/etc/shadow",
+    "--tmpfs",
+    "/opt",
+    "--chdir",
+    "/work",
+    "--uid",
+    "65534",
+    "--gid",
+    "65534",
+    "--hostname",
+    "doable-jail",
+    "--",
+    "sh",
+    "-c",
+    "echo hi"
+   ],
+   "env": {
+    "PATH": "/usr/bin:/bin"
+   },
+   "files": {
+    "__etc__passwd": "nobody:x:65534:65534:nobody:/work:/usr/sbin/nologin\n",
+    "cpuinfo": "processor\t: 0\nvendor_id\t: GenuineSynthetic\nmodel name\t: synthetic\ncpu MHz\t\t: 1000\ncache size\t: 256 KB\ncores\t\t: 1\n",
+    "loadavg": "0 0 0 0/1 1\n",
+    "meminfo": "MemTotal: 262144 kB\nMemAvailable: 262144 kB\nSwapTotal: 0 kB\n",
+    "uptime": "0 0\n"
+   }
+  },
+  {
+   "backend": "systemd",
+   "profile": 0,
+   "argv": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-p",
+    "MemoryMax=268435456",
+    "-p",
+    "CPUQuota=25%",
+    "-p",
+    "TasksMax=32",
+    "-p",
+    "IPAddressDeny=any",
+    "--",
+    "sh",
+    "-c",
+    "echo hi"
+   ],
+   "env": {},
+   "files": null
+  },
+  {
+   "backend": "psroot",
+   "profile": 0,
+   "argv": [
+    "psroot.exe",
+    "--profile-json",
+    "{\"rootDir\":\"/projects/0b1c\",\"masks\":[\"/proc/cpuinfo\",\"/etc/passwd\",\"/etc/shadow\",\"/opt\"],\"memBytes\":268435456,\"cpuQuotaPercent\":25,\"netPolicy\":\"none\"}",
+    "--",
+    "sh",
+    "-c",
+    "echo hi"
+   ],
+   "env": {},
+   "files": null
+  },
+  {
+   "backend": "bubblewrap",
+   "profile": 1,
+   "argv": [
+    "bwrap",
+    "--die-with-parent",
+    "--unshare-all",
+    "--share-net",
+    "--new-session",
+    "--clearenv",
+    "--bind",
+    "/projects/0b1c",
+    "/work",
+    "--proc",
+    "/proc",
+    "--dev",
+    "/dev",
+    "--ro-bind",
+    "SYNTH/cpuinfo",
+    "/proc/cpuinfo",
+    "--ro-bind",
+    "SYNTH/meminfo",
+    "/proc/meminfo",
+    "--ro-bind",
+    "SYNTH/uptime",
+    "/proc/uptime",
+    "--ro-bind",
+    "SYNTH/loadavg",
+    "/proc/loadavg",
+    "--ro-bind",
+    "SYNTH/__etc__passwd",
+    "/etc/passwd",
+    "--tmpfs",
+    "/proc/cpuinfo",
+    "--tmpfs",
+    "/etc/passwd",
+    "--tmpfs",
+    "/etc/shadow",
+    "--tmpfs",
+    "/opt",
+    "--chdir",
+    "/work",
+    "--uid",
+    "65534",
+    "--gid",
+    "65534",
+    "--hostname",
+    "doable-jail",
+    "--",
+    "sh",
+    "-c",
+    "echo hi"
+   ],
+   "env": {
+    "PATH": "/usr/bin:/bin"
+   },
+   "files": {
+    "__etc__passwd": "nobody:x:65534:65534:nobody:/work:/usr/sbin/nologin\n",
+    "cpuinfo": "processor\t: 0\nvendor_id\t: GenuineSynthetic\nmodel name\t: synthetic\ncpu MHz\t\t: 1000\ncache size\t: 256 KB\ncores\t\t: 1\n",
+    "loadavg": "0 0 0 0/1 1\n",
+    "meminfo": "MemTotal: 262144 kB\nMemAvailable: 262144 kB\nSwapTotal: 0 kB\n",
+    "uptime": "0 0\n"
+   }
+  },
+  {
+   "backend": "systemd",
+   "profile": 1,
+   "argv": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-p",
+    "MemoryMax=1",
+    "-p",
+    "CPUQuota=25%",
+    "-p",
+    "TasksMax=32",
+    "--",
+    "sh",
+    "-c",
+    "echo hi"
+   ],
+   "env": {},
+   "files": null
+  },
+  {
+   "backend": "psroot",
+   "profile": 1,
+   "argv": [
+    "psroot.exe",
+    "--profile-json",
+    "{\"rootDir\":\"/projects/0b1c\",\"masks\":[\"/proc/cpuinfo\",\"/etc/passwd\",\"/etc/shadow\",\"/opt\"],\"memBytes\":1,\"cpuQuotaPercent\":25,\"netPolicy\":\"host\"}",
+    "--",
+    "sh",
+    "-c",
+    "echo hi"
+   ],
+   "env": {},
+   "files": null
+  },
+  {
+   "backend": "bubblewrap",
+   "profile": 2,
+   "argv": [
+    "bwrap",
+    "--die-with-parent",
+    "--unshare-all",
+    "--new-session",
+    "--clearenv",
+    "--setenv",
+    "A",
+    "1",
+    "--bind",
+    "/projects/0b1c",
+    "/work",
+    "--proc",
+    "/proc",
+    "--dev",
+    "/dev",
+    "--ro-bind",
+    "SYNTH/cpuinfo",
+    "/proc/cpuinfo",
+    "--ro-bind",
+    "SYNTH/meminfo",
+    "/proc/meminfo",
+    "--ro-bind",
+    "SYNTH/uptime",
+    "/proc/uptime",
+    "--ro-bind",
+    "SYNTH/loadavg",
+    "/proc/loadavg",
+    "--ro-bind",
+    "SYNTH/__etc__passwd",
+    "/etc/passwd",
+    "--tmpfs",
+    "/proc/cpuinfo",
+    "--tmpfs",
+    "/etc/passwd",
+    "--tmpfs",
+    "/etc/shadow",
+    "--tmpfs",
+    "/opt",
+    "--chdir",
+    "/work",
+    "--uid",
+    "65534",
+    "--gid",
+    "65534",
+    "--hostname",
+    "doable-jail",
+    "--",
+    "sh",
+    "-c",
+    "echo hi"
+   ],
+   "env": {
+    "PATH": "/usr/bin:/bin"
+   },
+   "files": {
+    "__etc__passwd": "nobody:x:65534:65534:nobody:/work:/usr/sbin/nologin\n",
+    "cpuinfo": "processor\t: 0\nvendor_id\t: GenuineSynthetic\nmodel name\t: synthetic\ncpu MHz\t\t: 1000\ncache size\t: 256 KB\ncores\t\t: 1\n",
+    "loadavg": "0 0 0 0/1 1\n",
+    "meminfo": "MemTotal: 262144 kB\nMemAvailable: 262144 kB\nSwapTotal: 0 kB\n",
+    "uptime": "0 0\n"
+   }
+  },
+  {
+   "backend": "systemd",
+   "profile": 2,
+   "argv": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-p",
+    "MemoryMax=268435456",
+    "-p",
+    "CPUQuota=25%",
+    "-p",
+    "TasksMax=32",
+    "-p",
+    "IPAddressDeny=any",
+    "--",
+    "sh",
+    "-c",
+    "echo hi"
+   ],
+   "env": {
+    "A": "1"
+   },
+   "files": null
+  },
+  {
+   "backend": "psroot",
+   "profile": 2,
+   "argv": [
+    "psroot.exe",
+    "--profile-json",
+    "{\"rootDir\":\"/projects/0b1c\",\"masks\":[\"/proc/cpuinfo\",\"/etc/passwd\",\"/etc/shadow\",\"/opt\"],\"memBytes\":268435456,\"cpuQuotaPercent\":25,\"netPolicy\":\"none\"}",
+    "--",
+    "sh",
+    "-c",
+    "echo hi"
+   ],
+   "env": {
+    "A": "1"
+   },
+   "files": null
+  },
+  {
+   "backend": "bubblewrap",
+   "profile": 3,
+   "argv": [
+    "bwrap",
+    "--die-with-parent",
+    "--unshare-all",
+    "--share-net",
+    "--new-session",
+    "--clearenv",
+    "--setenv",
+    "PATH",
+    "/usr/local/bin",
+    "--setenv",
+    "LANG",
+    "C.UTF-8",
+    "--setenv",
+    "HOME",
+    "/work",
+    "--bind",
+    "/projects/0b1c",
+    "/work",
+    "--ro-bind",
+    "/usr",
+    "/usr",
+    "--ro-bind",
+    "/lib64",
+    "/lib64",
+    "--tmpfs",
+    "/tmp",
+    "--tmpfs",
+    "/run",
+    "--proc",
+    "/proc",
+    "--dev",
+    "/dev",
+    "--ro-bind",
+    "SYNTH/cpuinfo",
+    "/proc/cpuinfo",
+    "--ro-bind",
+    "SYNTH/meminfo",
+    "/proc/meminfo",
+    "--ro-bind",
+    "SYNTH/uptime",
+    "/proc/uptime",
+    "--ro-bind",
+    "SYNTH/loadavg",
+    "/proc/loadavg",
+    "--ro-bind",
+    "SYNTH/__etc__passwd",
+    "/etc/passwd",
+    "--ro-bind",
+    "SYNTH/__etc__hostname",
+    "/etc/hostname",
+    "--tmpfs",
+    "/opt/doable",
+    "--tmpfs",
+    "/home",
+    "--chdir",
+    "/work",
+    "--uid",
+    "10007",
+    "--gid",
+    "10007",
+    "--hostname",
+    "doable-jail",
+    "--cap-add",
+    "CAP_NET_BIND_SERVICE",
+    "--",
+    "sh",
+    "-c",
+    "echo hi"
+   ],
+   "env": {
+    "PATH": "/usr/bin:/bin"
+   },
+   "files": {
+    "__etc__hostname": "project\n",
+    "__etc__passwd": "project:x:10007\n",
+    "cpuinfo": "processor\t: 0\nvendor_id\t: GenuineSynthetic\nmodel name\t: Synthetic CPU\ncpu MHz\t\t: 1000\ncache size\t: 256 KB\ncores\t\t: 2\n\nprocessor\t: 1\nvendor_id\t: GenuineSynthetic\nmodel name\t: Synthetic CPU\ncpu MHz\t\t: 1000\ncache size\t: 256 KB\ncores\t\t: 2\n",
+    "loadavg": "0 0.5 1 0/1 1\n",
+    "meminfo": "MemTotal: 262144 kB\nMemAvailable: 262144 kB\nSwapTotal: 0 kB\n",
+    "uptime": "1.5 1.5\n"
+   }
+  },
+  {
+   "backend": "systemd",
+   "profile": 3,
+   "argv": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-p",
+    "MemoryMax=268435456",
+    "-p",
+    "CPUQuota=25%",
+    "-p",
+    "TasksMax=32",
+    "-p",
+    "IPAddressDeny=any",
+    "--",
+    "sh",
+    "-c",
+    "echo hi"
+   ],
+   "env": {
+    "PATH": "/usr/local/bin",
+    "LANG": "C.UTF-8",
+    "HOME": "/work"
+   },
+   "files": null
+  },
+  {
+   "backend": "psroot",
+   "profile": 3,
+   "argv": [
+    "psroot.exe",
+    "--profile-json",
+    "{\"rootDir\":\"/projects/0b1c\",\"masks\":[\"/opt/doable\",\"/home\"],\"memBytes\":268435456,\"cpuQuotaPercent\":25,\"netPolicy\":\"egress-allowlist\"}",
+    "--",
+    "sh",
+    "-c",
+    "echo hi"
+   ],
+   "env": {
+    "PATH": "/usr/local/bin",
+    "LANG": "C.UTF-8",
+    "HOME": "/work"
+   },
+   "files": null
+  }
+ ],
+ "locks": [
+  {
+   "framework": null,
+   "before": [
+    "vite.config.js",
+    ".postcssrc",
+    "next.config.mjs",
+    "svelte.config.ts",
+    "astro.config.js",
+    "nuxt.config.js",
+    "tailwind.config.cjs",
+    "app.ts"
+   ],
+   "modified": [
+    "vite.config.js",
+    "vite.config.ts",
+    ".postcssrc",
+    "postcss.config.js",
+    "tailwind.config.cjs",
+    "tailwind.config.ts",
+    "custom.config.js"
+   ],
+   "after": {
+    "app.ts": "x",
+    "astro.config.js": "x",
+    "custom.config.js": "safe",
+    "next.config.mjs": "x",
+    "nuxt.config.js": "x",
+    "postcss.config.js": "export default {\n  plugins: {\n    tailwindcss: {},\n    autoprefixer: {},\n  },\n};\n",
+    "svelte.config.ts": "x",
+    "tailwind.config.ts": "/** @type {import('tailwindcss').Config} */\nexport default {\n  content: [\"./index.html\", \"./src/**/*.{js,ts,jsx,tsx}\"],\n  theme: { extend: {} },\n  plugins: [],\n};\n",
+    "vite.config.ts": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\nexport default defineConfig({\n  plugins: [react()],\n});\n"
+   },
+   "lockedFileNames": [
+    "vite.config.ts",
+    "vite.config.js",
+    "vite.config.mjs",
+    "vite.config.cjs",
+    "postcss.config.js",
+    "postcss.config.mjs",
+    "postcss.config.cjs",
+    "postcss.config.ts",
+    ".postcssrc.js",
+    ".postcssrc.cjs",
+    ".postcssrc.mjs",
+    ".postcssrc",
+    "tailwind.config.ts",
+    "tailwind.config.js",
+    "tailwind.config.cjs",
+    "tailwind.config.mjs",
+    "custom.config.js",
+    "extra.lock"
+   ]
+  },
+  {
+   "framework": "vite-react",
+   "before": [
+    "vite.config.js",
+    ".postcssrc",
+    "next.config.mjs",
+    "svelte.config.ts",
+    "astro.config.js",
+    "nuxt.config.js",
+    "tailwind.config.cjs",
+    "app.ts"
+   ],
+   "modified": [
+    "vite.config.js",
+    ".postcssrc",
+    "tailwind.config.cjs",
+    "vite.config.ts",
+    "postcss.config.js",
+    "tailwind.config.ts"
+   ],
+   "after": {
+    "app.ts": "x",
+    "astro.config.js": "x",
+    "next.config.mjs": "x",
+    "nuxt.config.js": "x",
+    "postcss.config.js": "export default {\n  plugins: {\n    tailwindcss: {},\n    autoprefixer: {},\n  },\n};\n",
+    "svelte.config.ts": "x",
+    "tailwind.config.ts": "/** @type {import('tailwindcss').Config} */\nexport default {\n  content: [\"./index.html\", \"./src/**/*.{js,ts,jsx,tsx}\"],\n  theme: { extend: {} },\n  plugins: [],\n};\n",
+    "vite.config.ts": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\nexport default defineConfig({\n  plugins: [react()],\n});\n"
+   },
+   "lockedFileNames": [
+    "vite.config.ts",
+    "vite.config.js",
+    "vite.config.mjs",
+    "vite.config.cjs",
+    "postcss.config.js",
+    "postcss.config.mjs",
+    "postcss.config.cjs",
+    "postcss.config.ts",
+    ".postcssrc.js",
+    ".postcssrc.cjs",
+    ".postcssrc.mjs",
+    ".postcssrc",
+    "tailwind.config.ts",
+    "tailwind.config.js",
+    "tailwind.config.cjs",
+    "tailwind.config.mjs",
+    "custom.config.js",
+    "extra.lock"
+   ]
+  },
+  {
+   "framework": "nextjs-app",
+   "before": [
+    "vite.config.js",
+    ".postcssrc",
+    "next.config.mjs",
+    "svelte.config.ts",
+    "astro.config.js",
+    "nuxt.config.js",
+    "tailwind.config.cjs",
+    "app.ts"
+   ],
+   "modified": [
+    "next.config.mjs",
+    ".postcssrc",
+    "next.config.ts",
+    "postcss.config.js"
+   ],
+   "after": {
+    "app.ts": "x",
+    "astro.config.js": "x",
+    "next.config.ts": "import type { NextConfig } from \"next\";\n\nconst nextConfig: NextConfig = {\n  output: \"standalone\",\n};\n\nexport default nextConfig;\n",
+    "nuxt.config.js": "x",
+    "postcss.config.js": "export default {\n  plugins: {\n    \"@tailwindcss/postcss\": {},\n  },\n};\n",
+    "svelte.config.ts": "x",
+    "tailwind.config.cjs": "x",
+    "vite.config.js": "x"
+   },
+   "lockedFileNames": [
+    "vite.config.ts",
+    "vite.config.js",
+    "vite.config.mjs",
+    "vite.config.cjs",
+    "postcss.config.js",
+    "postcss.config.mjs",
+    "postcss.config.cjs",
+    "postcss.config.ts",
+    ".postcssrc.js",
+    ".postcssrc.cjs",
+    ".postcssrc.mjs",
+    ".postcssrc",
+    "tailwind.config.ts",
+    "tailwind.config.js",
+    "tailwind.config.cjs",
+    "tailwind.config.mjs",
+    "custom.config.js",
+    "extra.lock"
+   ]
+  },
+  {
+   "framework": "nuxt",
+   "before": [
+    "vite.config.js",
+    ".postcssrc",
+    "next.config.mjs",
+    "svelte.config.ts",
+    "astro.config.js",
+    "nuxt.config.js",
+    "tailwind.config.cjs",
+    "app.ts"
+   ],
+   "modified": [
+    "nuxt.config.js",
+    "nuxt.config.ts"
+   ],
+   "after": {
+    ".postcssrc": "x",
+    "app.ts": "x",
+    "astro.config.js": "x",
+    "next.config.mjs": "x",
+    "nuxt.config.ts": "export default defineNuxtConfig({});\n",
+    "svelte.config.ts": "x",
+    "tailwind.config.cjs": "x",
+    "vite.config.js": "x"
+   },
+   "lockedFileNames": [
+    "vite.config.ts",
+    "vite.config.js",
+    "vite.config.mjs",
+    "vite.config.cjs",
+    "postcss.config.js",
+    "postcss.config.mjs",
+    "postcss.config.cjs",
+    "postcss.config.ts",
+    ".postcssrc.js",
+    ".postcssrc.cjs",
+    ".postcssrc.mjs",
+    ".postcssrc",
+    "tailwind.config.ts",
+    "tailwind.config.js",
+    "tailwind.config.cjs",
+    "tailwind.config.mjs",
+    "custom.config.js",
+    "extra.lock"
+   ]
+  },
+  {
+   "framework": "sveltekit",
+   "before": [
+    "vite.config.js",
+    ".postcssrc",
+    "next.config.mjs",
+    "svelte.config.ts",
+    "astro.config.js",
+    "nuxt.config.js",
+    "tailwind.config.cjs",
+    "app.ts"
+   ],
+   "modified": [
+    "svelte.config.ts",
+    "vite.config.js",
+    "svelte.config.js",
+    "vite.config.ts"
+   ],
+   "after": {
+    ".postcssrc": "x",
+    "app.ts": "x",
+    "astro.config.js": "x",
+    "next.config.mjs": "x",
+    "nuxt.config.js": "x",
+    "svelte.config.js": "import adapter from \"@sveltejs/adapter-node\";\nimport { vitePreprocess } from \"@sveltejs/vite-plugin-svelte\";\n\nexport default {\n  preprocess: vitePreprocess(),\n  kit: {\n    adapter: adapter(),\n  },\n};\n",
+    "tailwind.config.cjs": "x",
+    "vite.config.ts": "import { defineConfig } from \"vite\";\nimport { sveltekit } from \"@sveltejs/kit/vite\";\n\nexport default defineConfig({\n  plugins: [sveltekit()],\n});\n"
+   },
+   "lockedFileNames": [
+    "vite.config.ts",
+    "vite.config.js",
+    "vite.config.mjs",
+    "vite.config.cjs",
+    "postcss.config.js",
+    "postcss.config.mjs",
+    "postcss.config.cjs",
+    "postcss.config.ts",
+    ".postcssrc.js",
+    ".postcssrc.cjs",
+    ".postcssrc.mjs",
+    ".postcssrc",
+    "tailwind.config.ts",
+    "tailwind.config.js",
+    "tailwind.config.cjs",
+    "tailwind.config.mjs",
+    "custom.config.js",
+    "extra.lock"
+   ]
+  },
+  {
+   "framework": "astro",
+   "before": [
+    "vite.config.js",
+    ".postcssrc",
+    "next.config.mjs",
+    "svelte.config.ts",
+    "astro.config.js",
+    "nuxt.config.js",
+    "tailwind.config.cjs",
+    "app.ts"
+   ],
+   "modified": [
+    "astro.config.js",
+    "astro.config.mjs"
+   ],
+   "after": {
+    ".postcssrc": "x",
+    "app.ts": "x",
+    "astro.config.mjs": "import { defineConfig } from \"astro/config\";\n\nexport default defineConfig({});\n",
+    "next.config.mjs": "x",
+    "nuxt.config.js": "x",
+    "svelte.config.ts": "x",
+    "tailwind.config.cjs": "x",
+    "vite.config.js": "x"
+   },
+   "lockedFileNames": [
+    "vite.config.ts",
+    "vite.config.js",
+    "vite.config.mjs",
+    "vite.config.cjs",
+    "postcss.config.js",
+    "postcss.config.mjs",
+    "postcss.config.cjs",
+    "postcss.config.ts",
+    ".postcssrc.js",
+    ".postcssrc.cjs",
+    ".postcssrc.mjs",
+    ".postcssrc",
+    "tailwind.config.ts",
+    "tailwind.config.js",
+    "tailwind.config.cjs",
+    "tailwind.config.mjs",
+    "custom.config.js",
+    "extra.lock"
+   ]
+  }
+ ],
+ "jailFlags": [
+  {
+   "readOnlyPaths": [],
+   "allowChildProcess": true,
+   "flags": [
+    "--experimental-permission",
+    "--allow-fs-read=/projects/p",
+    "--allow-fs-read=TMP",
+    "--allow-fs-read=NODE",
+    "--allow-fs-write=/projects/p",
+    "--allow-fs-write=TMP",
+    "--allow-addons",
+    "--allow-worker",
+    "--allow-child-process"
+   ]
+  },
+  {
+   "readOnlyPaths": [],
+   "allowChildProcess": false,
+   "flags": [
+    "--experimental-permission",
+    "--allow-fs-read=/projects/p",
+    "--allow-fs-read=TMP",
+    "--allow-fs-read=NODE",
+    "--allow-fs-write=/projects/p",
+    "--allow-fs-write=TMP",
+    "--allow-addons",
+    "--allow-worker"
+   ]
+  },
+  {
+   "readOnlyPaths": [
+    "/shared/a",
+    "/shared/../b"
+   ],
+   "allowChildProcess": true,
+   "flags": [
+    "--experimental-permission",
+    "--allow-fs-read=/projects/p",
+    "--allow-fs-read=TMP",
+    "--allow-fs-read=NODE",
+    "--allow-fs-read=/shared/a",
+    "--allow-fs-read=/b",
+    "--allow-fs-write=/projects/p",
+    "--allow-fs-write=TMP",
+    "--allow-addons",
+    "--allow-worker",
+    "--allow-child-process"
+   ]
+  },
+  {
+   "readOnlyPaths": [
+    "/shared/a",
+    "/shared/../b"
+   ],
+   "allowChildProcess": false,
+   "flags": [
+    "--experimental-permission",
+    "--allow-fs-read=/projects/p",
+    "--allow-fs-read=TMP",
+    "--allow-fs-read=NODE",
+    "--allow-fs-read=/shared/a",
+    "--allow-fs-read=/b",
+    "--allow-fs-write=/projects/p",
+    "--allow-fs-write=TMP",
+    "--allow-addons",
+    "--allow-worker"
+   ]
+  }
+ ]
+}

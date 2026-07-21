@@ -1,0 +1,91 @@
+# Rust migration
+
+RigoCode is a port of [Doable](https://github.com/doable-me/Doable) (MIT, © 2026 Doable Works LLC;
+see `LICENSE` and `NOTICE.md`) from TypeScript to Rust. It moves one service at a time. A ported
+service speaks the same protocol as the one it replaces, so the app keeps working at every step.
+
+## Status
+
+| Part | Lines of TypeScript | State |
+|---|---:|---|
+| `services/ws`, real-time collaboration | 2,100 | **Ported**: `crates/rigo-ws`. Not yet in the Docker images. |
+| `doable-cli` | – | Was already Rust |
+| `packages/dovault`, `packages/docore`, sandboxing | 11,600 | Next |
+| `packages/shared`, `packages/db` | 12,400 | With the first API module that needs them |
+| `services/api` | 107,200 | Module by module, behind the same routes |
+| `mcp-servers/*` | 9,600 | Independent of the rest; any time |
+| `apps/web` | 97,200 | Open decision, see below |
+
+### Parts with no Rust equivalent
+
+- **Integrations.** The API loads 529 `@activepieces/*` npm packages. They are JavaScript, so they
+  need a small Node process beside the Rust API, or each one rewritten.
+- **Generated apps.** Previews run Vite, npm and Node, because the apps users build are JavaScript.
+  Rust can supervise those processes but not replace them.
+- **Copilot SDK, PGlite, Puppeteer.** The first needs its protocol ported or a sidecar. PGlite is
+  WebAssembly and can run under a Wasm runtime. Chromium can be driven from Rust.
+- **Web UI.** React 19, Next.js and Monaco. A Rust UI (Leptos, Dioxus) would be a rewrite, and
+  Monaco stays JavaScript either way.
+
+## Memory rules
+
+Every crate follows these. `clippy.toml` rejects unbounded channels and `Box::leak`.
+
+1. **Anything that can grow has a limit** in the crate's `limits.rs`, and code that enforces it.
+2. **Queues are bounded.** When one is full, slow the sender, drop the item, or disconnect the
+   reader. Never let it grow.
+3. **Cleanup happens in `Drop`,** so errors, panics and cancelled tasks release what they held.
+4. **Everything that waits has a timeout.**
+5. **Each service has a leak test** that runs repeated rounds of real traffic and requires memory to
+   return to where it was.
+
+One thing still grows by design: while people stay in a room, its Yjs document keeps a small record
+for each editing session, which every Yjs implementation needs. It is freed when the room has been
+empty for 30 seconds, and capped at 16 MB.
+
+## `rigo-ws`
+
+```bash
+cargo run --release -p rigo-ws
+```
+
+It reads the same variables as the original (`DATABASE_URL`, `JWT_SECRET`, `INTERNAL_SECRET`,
+`WS_PORT`, `API_URL`, …), from the environment or the repository's `.env`. Set
+`DOABLE_PROJECTS_DIR` to the directory the API uses; the default is `projects` under the current
+directory. New, optional: `WS_MAX_CONNECTIONS` (10000), `WS_ROOM_GRACE_SECS` (30), `PGSSLROOTCERT`.
+
+`GET /internal/stats` (with `X-Internal-Secret`) reports connections, rooms, files and queued bytes.
+
+### Deliberate differences from the original
+
+- A client that cannot keep up is disconnected and resyncs. The original buffered without limit.
+- Connections that stop answering pings are closed after 90 seconds.
+- Tokens issued before the MFA step no longer open a connection.
+- Viewers, of the workspace or the project, can follow, chat and comment, but not edit. The original
+  let them change files.
+- `.git`, `.env`, `node_modules` and `dist` are closed to the shared editor, as they are in the API.
+- Only files whose text changed are written. The original rewrote every open file on any edit, which
+  could undo changes made on disk. Binary files are refused rather than corrupted.
+- Paths that leave the project through a symlink are refused.
+- AI edits broadcast the change, not the whole document.
+- `replaceAll` no longer replaces inside its own replacement (`\n` to `\r\n` gave `\r\r\n`).
+- Unsaved edits are written on shutdown.
+- A database certificate is verified whenever TLS is used. The original accepted any with
+  `sslmode=require`.
+- Limits are new: 8 MB per message, 4 MB per file, 512 files per room, 64 KB per chat message.
+
+### Tests
+
+```bash
+cargo test
+```
+
+The live tests need a Postgres with `crates/rigo-ws/tests/live/schema.sql` loaded, and
+`DATABASE_URL` pointing at it:
+
+- `node crates/rigo-ws/tests/live/parity.mjs` runs one scenario against both servers and compares
+  every message.
+- `node crates/rigo-ws/tests/live/access.mjs` checks what viewers and members can do. With
+  `--original` it shows the gaps in the original.
+- `node crates/rigo-ws/tests/live/leak.mjs` checks memory over 3,200 sessions, a stalled client, a
+  vanished one, and shutdown.

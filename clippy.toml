@@ -1,0 +1,5 @@
+disallowed-methods = [
+  { path = "tokio::sync::mpsc::unbounded_channel", reason = "unbounded queues grow without limit; use mpsc::channel(cap)" },
+  { path = "std::sync::mpsc::channel", reason = "unbounded queue; use sync_channel(cap)" },
+  { path = "std::boxed::Box::leak", reason = "leaks memory for the life of the process" },
+]
