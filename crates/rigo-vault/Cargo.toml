@@ -1,0 +1,27 @@
+[package]
+name = "rigo-vault"
+description = "Runtime jail for untrusted project processes (port of packages/dovault)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "std"] }
+getrandom = "0.4.4"
+hex = "0.4.3"
+indexmap = { version = "2", features = ["serde"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+thiserror = "2"
+tokio = { version = "1.55.0", features = ["rt", "macros", "time", "sync", "process", "io-util", "fs"] }
+tracing = "0.1.45"
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", features = ["process"] }
+
+[dev-dependencies]
+tokio = { version = "1.55.0", features = ["rt-multi-thread"] }
