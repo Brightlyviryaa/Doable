@@ -6,7 +6,6 @@ export * from "./queries/stars.js";
 export * from "./queries/auth.js";
 export * from "./queries/github.js";
 export * from "./queries/deployments.js";
-export * from "./queries/templates.js";
 export * from "./queries/chat.js";
 export * from "./queries/ai-messages-encryption.js";
 export * from "./queries/ai-settings.js";

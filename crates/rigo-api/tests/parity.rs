@@ -10,8 +10,8 @@
 //! To record the answers of a running API instead, which sends its messages to
 //! port 4998, set `RECORD_URL` to its address and `TEST_DATABASE_URL` to its
 //! database, whose contents are deleted, and `DOABLE_PROJECTS_DIR` to its folder
-//! with projects. `RECORD_ONLY=skills,rules` leaves the answers of other groups,
-//! whose routes the original may not have any more.
+//! with projects. `ONLY=skills,rules` leaves the answers of other groups, whose
+//! routes the original may not have any more. It also compares only those.
 
 mod common;
 
@@ -125,7 +125,7 @@ fn write_shop(service: &Service) {
 async fn answers_like_the_original() {
     let Some(mut service) = Service::start().await else { return };
     let cases: Value = serde_json::from_str(include_str!("cases.json")).unwrap();
-    let only = std::env::var("RECORD_ONLY").ok().filter(|_| service.recording());
+    let only = std::env::var("ONLY").ok();
     let mut found = Map::new();
     for (group, cases) in cases.as_object().unwrap() {
         if only.as_ref().is_some_and(|only| !only.split(',').any(|name| name == group)) {

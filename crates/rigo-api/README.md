@@ -25,7 +25,7 @@ If either of the two stops, so does the other. `run-service.sh`, Docker or syste
      cargo test -p rigo-api --test parity
    ```
 
-   `RECORD_ONLY=skills,rules` records only these groups. The others keep their answers, since their
+   `ONLY=skills,rules` records only these groups. The others keep their answers, since their
    routes are not in Node any more. To reach Node without this program, start it in `services/api`
    with `API_NODE_PORT=4000 npx tsx src/index.ts`.
 

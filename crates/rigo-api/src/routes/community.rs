@@ -13,7 +13,7 @@ use tokio::{fs, time::timeout};
 use tokio_postgres::types::ToSql;
 use uuid::Uuid;
 
-use super::whole_number;
+use super::{slug, whole_number};
 use crate::{
     Shared,
     db::Param,
@@ -141,13 +141,6 @@ pub async fn feature(
     }
 }
 
-fn slug(name: &str) -> String {
-    let name = name.to_lowercase().replace(|c: char| !matches!(c, 'a'..='z' | '0'..='9'), "-");
-    let mut name = name.split('-').filter(|part| !part.is_empty()).collect::<Vec<_>>().join("-");
-    name.truncate(50);
-    if name.is_empty() { "project".into() } else { name }
-}
-
 /// Copies a project that is shown to everybody into the user's first workspace
 /// where they can edit.
 pub async fn remix(State(app): State<Shared>, User(user): User, Path(source): One, body: Json) -> Answer {
@@ -261,16 +254,4 @@ async fn copy_files(work: &Transaction<'_>, root: &Folder, source: Uuid, copy: U
         }
     }
     Ok(files as u64)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::slug;
-
-    #[test]
-    fn slugs() {
-        assert_eq!(slug("Remix of  Toko Ani!"), "remix-of-toko-ani");
-        assert_eq!(slug("日本"), "project");
-        assert_eq!(slug(&"a".repeat(60)).len(), 50);
-    }
 }

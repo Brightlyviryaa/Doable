@@ -220,35 +220,6 @@ export function buildContextPrompt(
   return sections.join("\n\n");
 }
 
-/**
- * Estimate the token count for a string.
- */
-export function estimateTokens(text: string): number {
-  return Math.ceil(text.length / CHARS_PER_TOKEN);
-}
-
-/**
- * Get the context stats for a project's files.
- */
-export function getContextStats(files: ContextFile[]): {
-  totalFiles: number;
-  totalChars: number;
-  estimatedTokens: number;
-  budgetUsedPercent: number;
-} {
-  const totalChars = files.reduce((sum, f) => sum + f.content.length, 0);
-  const tokens = estimateTokens(
-    files.map((f) => f.content).join("")
-  );
-
-  return {
-    totalFiles: files.length,
-    totalChars,
-    estimatedTokens: tokens,
-    budgetUsedPercent: Math.round((tokens / MAX_CONTEXT_TOKENS) * 100),
-  };
-}
-
 // ─── Helpers ────────────────────────────────────────────────
 
 function truncateToFit(content: string, maxChars: number): string | null {

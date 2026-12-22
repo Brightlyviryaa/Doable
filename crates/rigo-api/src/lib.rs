@@ -7,6 +7,7 @@
 pub mod activity;
 pub mod audit;
 pub mod bundle;
+pub mod context;
 pub mod credits;
 pub mod db;
 pub mod files;
@@ -25,6 +26,7 @@ pub mod run;
 pub mod scan;
 pub mod sites;
 pub mod stripe;
+pub mod templates;
 pub mod vault;
 pub mod zod;
 

@@ -191,6 +191,8 @@ COPY Cargo.toml Cargo.lock clippy.toml ./
 COPY crates crates
 # Included in rigo-api.
 COPY packages/shared/src/ai/providers.json packages/shared/src/ai/
+COPY services/api/templates services/api/templates
+COPY services/api/src/context/defaults.json services/api/src/context/
 RUN --mount=type=cache,id=cargo,target=/usr/local/cargo/registry \
     --mount=type=cache,id=cargo-target,target=/src/target \
   cargo build --release --locked -p rigo-ws -p rigo-mcp -p rigo-api \

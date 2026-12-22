@@ -1,0 +1,162 @@
+[
+  {
+    "filename": "identity.md",
+    "displayName": "Identity",
+    "description": "Defines who this project is: its name, purpose, and personality.",
+    "priority": 1,
+    "alwaysInclude": true,
+    "mergeStrategy": "replace",
+    "category": "core",
+    "defaultContent": "# Project Identity\n\n## Name\n<!-- Your project's name -->\n\n## Purpose\n<!-- One sentence: what does this project do and who is it for? -->\n\n## Personality & Tone\n<!-- How should the AI communicate when working on this project? -->\n- Professional but approachable\n- Concise explanations, no filler\n- Show, don't tell — prefer code examples over descriptions\n"
+  },
+  {
+    "filename": "soul.md",
+    "displayName": "Soul",
+    "description": "The creative vision and design philosophy behind the project.",
+    "priority": 2,
+    "alwaysInclude": true,
+    "mergeStrategy": "replace",
+    "category": "core",
+    "defaultContent": "# Soul\n\n## Design Philosophy\n<!-- What feeling should the UI evoke? What's the visual identity? -->\n- Clean and minimal — every element earns its place\n- Consistent spacing using an 8px grid\n- Subtle animations that feel responsive, never distracting\n\n## Color Strategy\n<!-- Your palette and when to use each color -->\n- Neutral backgrounds, bold accents for actions\n- Use semantic colors: success (green), warning (amber), error (red)\n\n## Typography\n- Inter for UI text, monospace for code\n- Clear hierarchy: headings, body, captions\n\n## Inspiration\n<!-- Reference apps, sites, or design systems you admire -->\n"
+  },
+  {
+    "filename": "user.md",
+    "displayName": "User Preferences",
+    "description": "Personal preferences and working style for the project owner.",
+    "priority": 3,
+    "alwaysInclude": true,
+    "mergeStrategy": "replace",
+    "category": "core",
+    "defaultContent": "# User Preferences\n\n## Skill Level\n<!-- Helps the AI calibrate explanation depth -->\n- Comfortable with: TypeScript, React, CSS\n- Learning: (technologies you're exploring)\n- Avoid deep explanations of: (things you already know well)\n\n## Working Style\n- Prefer small, incremental changes over large rewrites\n- Show diffs when modifying existing code\n- Ask before making architectural changes\n\n## Communication\n- Be direct — skip pleasantries in code discussions\n- Explain trade-offs when there are multiple approaches\n- Flag potential performance issues proactively\n"
+  },
+  {
+    "filename": "instructions.md",
+    "displayName": "Instructions",
+    "description": "Rules and constraints the AI must follow when generating code.",
+    "priority": 4,
+    "alwaysInclude": true,
+    "mergeStrategy": "append",
+    "category": "core",
+    "defaultContent": "# Instructions\n\n## Code Style\n- Use TypeScript strict mode — no `any` unless absolutely necessary\n- Prefer named exports over default exports\n- Use `const` arrow functions for React components\n- Destructure props in function parameters\n\n## Component Patterns\n- Use shadcn/ui components when available\n- Keep components under 150 lines — extract sub-components\n- Co-locate styles with components using Tailwind classes\n- Use `cn()` utility for conditional class merging\n\n## State Management\n- Local state with `useState` for UI-only state\n- React Context for shared component state\n- Server state patterns for API data\n\n## Error Handling\n- Always handle loading and error states in UI\n- Use try/catch with meaningful error messages\n- Never swallow errors silently\n\n## Do NOT\n- Add comments explaining obvious code\n- Use CSS modules or styled-components\n- Create barrel files (index.ts re-exports) unless requested\n- Import from node_modules directly when a wrapper exists\n"
+  },
+  {
+    "filename": "knowledge.md",
+    "displayName": "Knowledge Base",
+    "description": "Technical decisions, architecture, and domain knowledge the AI needs.",
+    "priority": 5,
+    "alwaysInclude": true,
+    "mergeStrategy": "append",
+    "category": "core",
+    "defaultContent": "# Knowledge Base\n\n## Tech Stack\n<!-- List your frameworks, libraries, and tools -->\n- Frontend: React + Vite + Tailwind CSS\n- UI Components: shadcn/ui\n- Language: TypeScript (strict mode)\n\n## Architecture Decisions\n<!-- Key decisions and why they were made -->\n\n## Domain Glossary\n<!-- Define project-specific terms so the AI uses them correctly -->\n\n## File Structure Conventions\n<!-- Where things live and why -->\n- `src/components/` — Reusable UI components\n- `src/pages/` — Route-level page components\n- `src/lib/` — Utilities and helpers\n- `src/hooks/` — Custom React hooks\n"
+  },
+  {
+    "filename": "plan.md",
+    "displayName": "Plan",
+    "description": "Current roadmap, milestones, and the next steps for the project.",
+    "priority": 6,
+    "alwaysInclude": true,
+    "mergeStrategy": "replace",
+    "category": "core",
+    "defaultContent": "# Plan\n\n## Current Milestone\n<!-- What's the immediate goal? -->\n\n## Next Steps\n<!-- Ordered list of what to build next -->\n1.\n2.\n3.\n\n## Backlog\n<!-- Ideas and features for later -->\n\n## Non-Goals\n<!-- Things explicitly NOT being built (prevents scope creep) -->\n"
+  },
+  {
+    "filename": "memory.md",
+    "displayName": "Memory",
+    "description": "Running log of what's been built, what's in progress, and what failed.",
+    "priority": 7,
+    "alwaysInclude": true,
+    "mergeStrategy": "append",
+    "category": "core",
+    "defaultContent": "# Memory\n\n## Completed\n<!-- Features and changes that are done -->\n\n## In Progress\n<!-- What's currently being worked on -->\n\n## Known Issues\n<!-- Bugs or problems that need fixing -->\n\n## Attempted & Reverted\n<!-- Things that were tried but didn't work, and why -->\n\n## Session Notes\n<!-- The AI appends observations here during sessions -->\n"
+  },
+  {
+    "filename": "boot.md",
+    "displayName": "Boot",
+    "description": "Session startup checklist — runs at the beginning of every AI session.",
+    "priority": 10,
+    "alwaysInclude": false,
+    "mergeStrategy": "append",
+    "category": "session",
+    "defaultContent": "# Boot — Session Startup\n\n<!-- This runs at the start of every AI session. Use it for reminders, setup checks, or context loading. -->\n\n## Checklist\n- [ ] Read the current plan and memory\n- [ ] Check for any known issues before starting\n- [ ] Confirm the user's current goal\n"
+  },
+  {
+    "filename": "tools.md",
+    "displayName": "Tools",
+    "description": "Tool usage notes, custom tool configs, and conventions.",
+    "priority": 11,
+    "alwaysInclude": false,
+    "mergeStrategy": "append",
+    "category": "session",
+    "defaultContent": "# Tools\n\n## Tool Notes\n<!-- Notes about how tools should be used in this project -->\n\n## Custom Conventions\n<!-- Any project-specific tool usage patterns -->\n"
+  },
+  {
+    "filename": "heartbeat.md",
+    "displayName": "Heartbeat",
+    "description": "Periodic health checks — reviewed every N interactions.",
+    "priority": 12,
+    "alwaysInclude": false,
+    "mergeStrategy": "replace",
+    "category": "session",
+    "defaultContent": "# Heartbeat — Periodic Checks\n\n<!-- Reviewed periodically during long sessions. Use for quality gates and sanity checks. -->\n\n## Health Checks\n- [ ] Are all files syntactically valid?\n- [ ] Is the preview still loading correctly?\n- [ ] Have any new errors appeared in the console?\n"
+  },
+  {
+    "filename": "bootstrap.md",
+    "displayName": "Bootstrap",
+    "description": "One-time workspace setup — self-deletes after completion.",
+    "priority": 13,
+    "alwaysInclude": false,
+    "mergeStrategy": "replace",
+    "category": "session",
+    "defaultContent": "# Bootstrap — First-Time Setup\n\n<!-- This runs once when the workspace is first created. Delete this file when setup is complete. -->\n\n## Setup Steps\n1. Configure the project identity\n2. Set up the knowledge base with your tech stack\n3. Define coding instructions and conventions\n4. Customize the soul with your design vision\n"
+  },
+  {
+    "filename": "design-system.md",
+    "displayName": "Design System",
+    "description": "Visual design constraints — colors, fonts, spacing, component patterns.",
+    "priority": 20,
+    "alwaysInclude": false,
+    "mergeStrategy": "replace",
+    "category": "architecture",
+    "defaultContent": "# Design System\n\n## Colors\n<!-- Define your color palette -->\n\n## Typography\n<!-- Font families, sizes, weights -->\n\n## Spacing\n<!-- Grid system, margins, padding conventions -->\n\n## Component Patterns\n<!-- Reusable UI patterns specific to this project -->\n"
+  },
+  {
+    "filename": "schema.md",
+    "displayName": "Schema",
+    "description": "Database schema documentation — tables, relationships, constraints.",
+    "priority": 21,
+    "alwaysInclude": false,
+    "mergeStrategy": "replace",
+    "category": "architecture",
+    "defaultContent": "# Database Schema\n\n<!-- Document your data model here. Can be auto-generated from your DB. -->\n\n## Tables\n<!-- List tables with their key columns and relationships -->\n\n## Relationships\n<!-- Describe foreign keys and joins -->\n"
+  },
+  {
+    "filename": "architecture.md",
+    "displayName": "Architecture",
+    "description": "System architecture decisions — service boundaries, data flow, patterns.",
+    "priority": 22,
+    "alwaysInclude": false,
+    "mergeStrategy": "replace",
+    "category": "architecture",
+    "defaultContent": "# Architecture\n\n## Overview\n<!-- High-level system architecture -->\n\n## Key Decisions\n<!-- ADRs (Architecture Decision Records) -->\n\n## Data Flow\n<!-- How data moves through the system -->\n\n## Patterns\n<!-- Design patterns used and why -->\n"
+  },
+  {
+    "filename": "api-reference.md",
+    "displayName": "API Reference",
+    "description": "External API documentation — endpoints, auth, rate limits.",
+    "priority": 23,
+    "alwaysInclude": false,
+    "mergeStrategy": "append",
+    "category": "architecture",
+    "defaultContent": "# API Reference\n\n<!-- Document external APIs your project integrates with -->\n\n## Endpoints\n<!-- List API endpoints with methods and parameters -->\n\n## Authentication\n<!-- How to authenticate with external APIs -->\n\n## Rate Limits\n<!-- Any rate limiting to be aware of -->\n"
+  },
+  {
+    "filename": "agents.md",
+    "displayName": "Agents",
+    "description": "Custom agent definitions for specialized tasks.",
+    "priority": 30,
+    "alwaysInclude": false,
+    "mergeStrategy": "append",
+    "category": "agents",
+    "defaultContent": "# Custom Agents\n\n<!-- Define specialized agents for different tasks -->\n\n## Example Agent\n<!--\nname: reviewer\ndescription: Code review specialist\nprompt: You are a code review agent. Focus on correctness, performance, and maintainability.\n-->\n"
+  }
+]

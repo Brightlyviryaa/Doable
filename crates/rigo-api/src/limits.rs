@@ -69,3 +69,7 @@ pub const MAX_SCANNED_FILES: usize = 500;
 pub const MAX_FINDINGS: usize = 1_000;
 /// For npm to ask about known problems of packages.
 pub const PACKAGES_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// Tokens that the AI is told about a project at most. This only shows how much
+/// of it is used.
+pub const MAX_CONTEXT: usize = 12_000;

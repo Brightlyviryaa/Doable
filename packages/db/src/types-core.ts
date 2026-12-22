@@ -138,20 +138,6 @@ export interface ApiKeyRow {
   created_at: Date;
 }
 
-export interface TemplateRow {
-  id: string;
-  name: string;
-  description: string | null;
-  category: string | null;
-  code_files: Record<string, unknown> | null;
-  doable_context: Record<string, unknown> | null;
-  preview_image_url: string | null;
-  is_official: boolean;
-  usage_count: number;
-  created_by: string | null;
-  created_at: Date;
-}
-
 export interface ConnectorRow {
   id: string;
   workspace_id: string;

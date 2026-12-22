@@ -50,6 +50,11 @@ async fn choice(app: &Shared) -> Result<Choice, Failure> {
     Ok(Choice { enabled, usual: unwrap(&row["usual"]).as_str().unwrap_or(USUAL).to_owned() })
 }
 
+/// Which frameworks new projects can use.
+pub async fn enabled(app: &Shared) -> Result<Vec<String>, Failure> {
+    Ok(choice(app).await?.enabled)
+}
+
 fn describe([id, name, description, category]: [&str; 4], usual: &str) -> Value {
     json!({ "id": id, "name": name, "description": description, "category": category, "isDefault": id == usual })
 }

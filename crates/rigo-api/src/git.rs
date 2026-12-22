@@ -1,6 +1,7 @@
 //! The history of a project, which is a git repository in its folder.
 
 use std::{
+    fs,
     hash::{DefaultHasher, Hash, Hasher},
     path::Path,
     time::Duration,
@@ -81,6 +82,10 @@ pub fn is_sha(text: &str) -> bool {
     (7..=40).contains(&text.len()) && text.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
+/// What is not part of the history, unless the project says otherwise.
+const IGNORED: &str =
+    "node_modules/\ndist/\n.next/\n.turbo/\n.cache/\n__pycache__/\n*.lock\n.env\n.env.*\n.doable/\n";
+
 pub struct Repository<'a> {
     folder: &'a Path,
 }
@@ -88,6 +93,18 @@ pub struct Repository<'a> {
 impl<'a> Repository<'a> {
     pub fn open(folder: &'a Path) -> Option<Self> {
         folder.join(".git").exists().then_some(Self { folder })
+    }
+
+    /// Begins the history of a new project with the files it has.
+    pub async fn create(folder: &'a Path) -> Result<Self> {
+        let git = Self { folder };
+        git.run(&["init", "-b", "main"]).await?;
+        let ignore = folder.join(".gitignore");
+        if !ignore.exists() {
+            fs::write(ignore, IGNORED).map_err(|error| error.to_string())?;
+        }
+        git.commit("Initial commit", "init").await?;
+        Ok(git)
     }
 
     async fn run(&self, args: &[&str]) -> Result<String> {
@@ -235,7 +252,6 @@ pub fn summary(changes: Vec<Value>) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::fs;
 
     #[tokio::test]
     async fn restoring_brings_everything_back_and_loses_nothing() {

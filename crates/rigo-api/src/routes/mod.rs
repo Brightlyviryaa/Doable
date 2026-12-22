@@ -31,6 +31,7 @@ mod analytics;
 mod api_keys;
 mod billing;
 mod community;
+mod context;
 mod design_comments;
 mod env_vars;
 mod domains;
@@ -47,6 +48,7 @@ mod security;
 mod signups;
 mod skills;
 mod team_chat;
+mod templates;
 mod traces;
 mod usage;
 mod versions;
@@ -293,6 +295,23 @@ pub fn router(app: Shared) -> Router {
     route("/billing/grant", post(billing::grant));
     route("/billing/revoke", post(billing::revoke));
 
+    route("/projects/{project}/context", get(context::list));
+    route("/projects/{project}/context/initialize", post(context::initialize));
+    let file = get(context::read).put(context::update).post(context::create).delete(context::remove);
+    route("/projects/{project}/context/{name}", file);
+    route("/workspaces/{workspace}/context", get(context::list_workspace));
+    let file = get(context::read_workspace).put(context::update_workspace).delete(context::remove_workspace);
+    route("/workspaces/{workspace}/context/{name}", file);
+    route("/workspaces/{workspace}/context/user/list", get(context::list_mine));
+    route("/workspaces/{workspace}/context/user/{name}", put(context::update_mine));
+
+    route("/templates", get(templates::list));
+    route("/templates/save-as-template", post(templates::keep));
+    route("/templates/{id}", get(templates::read));
+    route("/templates/{id}/preview", get(templates::preview));
+    route("/templates/{id}/scaffold", post(templates::fill));
+    route("/templates/{id}/use", post(templates::start));
+
     route("/domains/project/{project}", get(domains::list).post(domains::add));
     route("/domains/{id}", delete(domains::remove));
     route("/domains/{id}/verify", post(domains::verify));
@@ -423,9 +442,24 @@ fn clean_name(name: &Value) -> Option<String> {
     name.as_str().map(zod::without_tags).filter(|name| !name.is_empty())
 }
 
+/// A name for addresses.
+fn slug(name: &str) -> String {
+    let name = name.to_lowercase().replace(|c: char| !matches!(c, 'a'..='z' | '0'..='9'), "-");
+    let mut name = name.split('-').filter(|part| !part.is_empty()).collect::<Vec<_>>().join("-");
+    name.truncate(50);
+    if name.is_empty() { "project".into() } else { name }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::whole_number;
+    use super::{slug, whole_number};
+
+    #[test]
+    fn slugs() {
+        assert_eq!(slug("Remix of  Toko Ani!"), "remix-of-toko-ani");
+        assert_eq!(slug("日本"), "project");
+        assert_eq!(slug(&"a".repeat(60)).len(), 50);
+    }
 
     #[test]
     fn numbers_are_read_like_parse_int() {

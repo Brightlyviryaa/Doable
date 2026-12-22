@@ -20,7 +20,6 @@ import {
   FileNotFoundError,
   FileAccessError,
 } from "../ai/project-files.js";
-import { blankTemplate } from "../templates/definitions/blank.js";
 import { getTemplate } from "../templates/registry.js";
 import { initRepo } from "../git/init.js";
 import { defaultRegistry } from "../frameworks/registry.js";
@@ -195,10 +194,8 @@ async function doCreateProject(
     // when available (e.g. nextjs-blank for nextjs-app), falling back to
     // the generic vite-react blank template.
     const fallbackId = adapter.defaults.fallbackTemplateId;
-    const frameworkBlank = fallbackId ? getTemplate(fallbackId) : undefined;
-    files = Object.entries(
-      frameworkBlank ? frameworkBlank.codeFiles : blankTemplate.codeFiles,
-    );
+    const blank = (fallbackId && getTemplate(fallbackId)) || getTemplate("blank");
+    files = Object.entries(blank!.codeFiles);
   }
 
   // Write files directly to disk — NOT through writeProjectFile which goes

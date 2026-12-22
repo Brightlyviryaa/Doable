@@ -902,3 +902,43 @@ async fn versions_and_problems_are_of_one_project() {
     assert_eq!((read(".env"), read("a.txt"), read("b/B.txt")), ("KEY=1".into(), "a".into(), "b".into()));
     service.stop().await;
 }
+
+#[tokio::test]
+async fn projects_start_as_a_template_and_tell_the_ai() {
+    let Some(service) = seeded().await else { return };
+    const SHOP: &str = "20000000-0000-4000-8000-000000000001";
+    let context = |project: &str, name: &str| format!("/projects/{project}/context/{name}");
+
+    // Cici can only look, and Budi is of another workspace.
+    let file = json!({ "content": "mine" });
+    for (user, status) in [("cici", 403), ("budi", 404)] {
+        for method in [Method::PUT, Method::POST, Method::DELETE] {
+            assert_eq!(service.send(method, &context(SHOP, "a.md"), user, file.clone()).await.0, status, "{user}");
+        }
+        let fill = json!({ "projectId": SHOP });
+        assert_eq!(service.send(Method::POST, "/templates/blog/scaffold", user, fill).await.0, status, "{user}");
+    }
+    assert_eq!(service.send(Method::GET, &context(SHOP, ""), "cici", Value::Null).await.0, 200);
+    assert_eq!(service.send(Method::GET, &context(SHOP, ""), "budi", Value::Null).await.0, 404);
+    assert_eq!(service.send(Method::GET, &context(SHOP, "identity.md"), "budi", Value::Null).await.0, 404);
+
+    let start = json!({ "projectName": "My \"Shop\"", "workspaceId": "10000000-0000-4000-8000-000000000001" });
+    let (status, made) = service.send(Method::POST, "/templates/todo-app/use", "ani", start).await;
+    assert_eq!(status, 201, "{made}");
+    let id = made["data"]["projectId"].as_str().unwrap();
+    let folder = service.projects.join(id);
+    assert!(std::fs::read_to_string(folder.join("package.json")).unwrap().contains(r#""name": "my-shop""#));
+    assert!(std::fs::read_to_string(folder.join(".gitignore")).unwrap().contains(".env"));
+    let (_, versions) = service.send(Method::GET, &format!("/projects/{id}/versions"), "ani", Value::Null).await;
+    assert_eq!(versions["data"][0]["description"], "Initial commit", "{versions}");
+    // Everything is there as text, too.
+    let count = "SELECT count(*)::int AS files FROM project_files WHERE project_id = $1 AND file_path NOT LIKE '.doable/%'";
+    assert_eq!(service.db.one(count, params![id]).await.unwrap().unwrap()["files"], 13);
+
+    // Many who look at once make one set of files.
+    let path = context(SHOP, "");
+    let looks = (0..8).map(|_| service.send(Method::GET, &path, "ani", Value::Null));
+    let looks = futures_util::future::join_all(looks).await;
+    assert!(looks.iter().all(|look| look == &looks[0] && look.0 == 200));
+    service.stop().await;
+}

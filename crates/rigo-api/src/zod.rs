@@ -30,7 +30,7 @@ pub enum Schema {
 pub enum Rule {
     Trim,
     Min(usize, Option<&'static str>),
-    Max(usize),
+    Max(usize, Option<&'static str>),
     Uuid,
     Url,
     /// A regular expression, and what to say when it does not match.
@@ -82,7 +82,7 @@ impl Schema {
         if let Self::List(items, least, _) = self {
             return Self::List(items, least, most);
         }
-        self.rule(Rule::Max(most))
+        self.rule(Rule::Max(most, None))
     }
 
     pub fn trim(self) -> Self {
@@ -278,8 +278,9 @@ fn check_text(text: &str, rules: &[Rule], path: &[Value], issues: &mut Vec<Value
                 );
                 issues.push(size("too_small", "minimum", *least, message));
             }
-            Rule::Max(most) if length > *most => {
-                let message = format!("String must contain at most {most} character(s)");
+            Rule::Max(most, message) if length > *most => {
+                let message =
+                    message.map_or_else(|| format!("String must contain at most {most} character(s)"), str::to_owned);
                 issues.push(size("too_big", "maximum", *most, message));
             }
             Rule::Uuid if !is_uuid(&text) => issues.push(json!({

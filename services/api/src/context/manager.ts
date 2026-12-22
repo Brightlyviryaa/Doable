@@ -1,5 +1,5 @@
 import type postgres from "postgres";
-import { DEFAULT_CONTEXT_FILES, VALID_CONTEXT_FILENAMES } from "./defaults.js";
+import { DEFAULT_CONTEXT_FILES } from "./defaults.js";
 import type { AiSessionMode } from "@doable/shared";
 import { environmentQueries } from "@doable/db";
 
@@ -123,47 +123,6 @@ export function contextManager(sql: postgres.Sql) {
     },
 
     /**
-     * Create a new custom context file.
-     */
-    async createContextFile(
-      projectId: string,
-      filename: string,
-      content: string
-    ): Promise<ContextFile> {
-      const envId = await ensureProjectEnv(projectId);
-      const [row] = await sql<ContextFile[]>`
-        INSERT INTO environment_knowledge (environment_id, filename, content)
-        VALUES (${envId}, ${filename}, ${content})
-        RETURNING filename, content, updated_at AS "updatedAt"
-      `;
-      return row!;
-    },
-
-    /**
-     * Delete a context file (only custom files; default ones get reset).
-     */
-    async deleteContextFile(
-      projectId: string,
-      filename: string
-    ): Promise<boolean> {
-      if (VALID_CONTEXT_FILENAMES.includes(filename)) {
-        const def = DEFAULT_CONTEXT_FILES.find((f) => f.filename === filename);
-        if (def) {
-          await this.updateContextFile(projectId, filename, def.defaultContent);
-          return true;
-        }
-      }
-
-      const env = await envDb.getForProject(projectId);
-      if (!env) return false;
-      const result = await sql`
-        DELETE FROM environment_knowledge
-        WHERE environment_id = ${env.id} AND filename = ${filename}
-      `;
-      return result.count > 0;
-    },
-
-    /**
      * Append a note to the memory.md context file.
      */
     async appendToMemory(
@@ -189,18 +148,6 @@ export function contextManager(sql: postgres.Sql) {
       await this.updateContextFile(projectId, "memory.md", updatedContent);
     },
 
-    /**
-     * Build the full context for injection into an AI prompt.
-     */
-    async injectContext(
-      projectId: string,
-      mode: AiSessionMode
-    ): Promise<string> {
-      const { buildContextPrompt } = await import("./injector.js");
-      const files = await this.initializeContext(projectId);
-      return buildContextPrompt(files, mode);
-    },
-
     // ── Workspace context (via workspace environment) ──
     async getWorkspaceContext(workspaceId: string): Promise<ContextFile[]> {
       const env = await envDb.getForWorkspace(workspaceId);
@@ -214,28 +161,6 @@ export function contextManager(sql: postgres.Sql) {
       return rows;
     },
 
-    async setWorkspaceContext(workspaceId: string, filename: string, content: string, createdBy?: string): Promise<ContextFile> {
-      const env = await envDb.getOrCreateForWorkspace(workspaceId, createdBy ?? "system");
-      const [row] = await sql<ContextFile[]>`
-        INSERT INTO environment_knowledge (environment_id, filename, content)
-        VALUES (${env.id}, ${filename}, ${content})
-        ON CONFLICT (environment_id, filename)
-        DO UPDATE SET content = ${content}, updated_at = now()
-        RETURNING filename, content, updated_at AS "updatedAt"
-      `;
-      return row!;
-    },
-
-    async deleteWorkspaceContext(workspaceId: string, filename: string): Promise<boolean> {
-      const env = await envDb.getForWorkspace(workspaceId);
-      if (!env) return false;
-      const result = await sql`
-        DELETE FROM environment_knowledge
-        WHERE environment_id = ${env.id} AND filename = ${filename}
-      `;
-      return result.count > 0;
-    },
-
     // ── User context (via user environment) ──
     async getUserContext(userId: string, workspaceId: string): Promise<ContextFile[]> {
       const env = await envDb.getForUser(userId, workspaceId);
@@ -247,18 +172,6 @@ export function contextManager(sql: postgres.Sql) {
         ORDER BY filename
       `;
       return rows;
-    },
-
-    async setUserContext(userId: string, workspaceId: string, filename: string, content: string): Promise<ContextFile> {
-      const env = await envDb.getOrCreateForUser(userId, workspaceId);
-      const [row] = await sql<ContextFile[]>`
-        INSERT INTO environment_knowledge (environment_id, filename, content)
-        VALUES (${env.id}, ${filename}, ${content})
-        ON CONFLICT (environment_id, filename)
-        DO UPDATE SET content = ${content}, updated_at = now()
-        RETURNING filename, content, updated_at AS "updatedAt"
-      `;
-      return row!;
     },
 
     /**

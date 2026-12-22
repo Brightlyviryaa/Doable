@@ -12,7 +12,7 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `doable-cli` | – | Was already Rust |
 | `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. The originals stay until the API that imports them is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the API routes that use them |
-| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers workspaces and their members, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks and traces (314 of 619 routes), runs migrations, and passes the rest on to Node. |
+| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers workspaces and their members, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks and traces (332 of 619 routes), runs migrations, and passes the rest on to Node. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
 | `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
@@ -126,6 +126,12 @@ Differences from the original:
   Anyone signed in could do both to any project.
 - Restoring a version also removes files that were added later, after committing what was not yet
   committed. Commits are numbered from the first one, and comparing two shows their contents.
+- What the AI is told about a project (its context files) needs access to the project, and changing it
+  the right to edit. Anyone signed in could do both. After a change the AI begins a new session; it
+  went on with the old text before.
+- A project made from a template is there at once. What it needs is installed when it is opened.
+- Saving a project as a template leaves out `.env` files.
+- Templates are files in `services/api/templates`, not strings in TypeScript.
 - Snapshots leave out `.env` files and what is not text, which came back damaged.
 - A scan reports what `npm audit` finds; it was thrown away whenever there was something. Secrets
   are shortened in its results. Programs that run in a project do not get the secrets of the API.

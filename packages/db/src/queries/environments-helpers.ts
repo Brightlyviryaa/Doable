@@ -8,7 +8,7 @@ export function environmentHelperQueries(sql: postgres.Sql, core: ReturnType<typ
     const [env] = await sql<EnvironmentRow[]>`
       SELECT * FROM environments
       WHERE project_id = ${projectId} AND scope = 'project'
-      LIMIT 1
+      ORDER BY created_at, id LIMIT 1
     `;
     return env ?? null;
   }
@@ -17,7 +17,7 @@ export function environmentHelperQueries(sql: postgres.Sql, core: ReturnType<typ
     const [env] = await sql<EnvironmentRow[]>`
       SELECT * FROM environments
       WHERE workspace_id = ${workspaceId} AND scope = 'workspace' AND project_id IS NULL AND user_id IS NULL
-      LIMIT 1
+      ORDER BY created_at, id LIMIT 1
     `;
     return env ?? null;
   }
@@ -26,7 +26,7 @@ export function environmentHelperQueries(sql: postgres.Sql, core: ReturnType<typ
     const [env] = await sql<EnvironmentRow[]>`
       SELECT * FROM environments
       WHERE user_id = ${userId} AND workspace_id = ${workspaceId} AND scope = 'user'
-      LIMIT 1
+      ORDER BY created_at, id LIMIT 1
     `;
     return env ?? null;
   }
@@ -49,35 +49,6 @@ export function environmentHelperQueries(sql: postgres.Sql, core: ReturnType<typ
         color: "green",
         scope: "project",
         projectId,
-      });
-    },
-
-    async getOrCreateForWorkspace(workspaceId: string, createdBy: string): Promise<EnvironmentRow> {
-      const existing = await getForWorkspace(workspaceId);
-      if (existing) return existing;
-      return core.create({
-        workspaceId,
-        createdBy,
-        name: "Workspace Knowledge",
-        description: "Workspace-level knowledge files",
-        icon: "🌐",
-        color: "blue",
-        scope: "workspace",
-      });
-    },
-
-    async getOrCreateForUser(userId: string, workspaceId: string): Promise<EnvironmentRow> {
-      const existing = await getForUser(userId, workspaceId);
-      if (existing) return existing;
-      return core.create({
-        workspaceId,
-        createdBy: userId,
-        name: "My Knowledge",
-        description: "Personal knowledge files",
-        icon: "👤",
-        color: "purple",
-        scope: "user",
-        userId,
       });
     },
 

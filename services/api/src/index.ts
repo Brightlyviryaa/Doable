@@ -517,6 +517,12 @@ await initDocore().catch((err) => {
 import { watchEnabledFrameworks } from "./frameworks/enabled.js";
 await watchEnabledFrameworks();
 
+// rigo-api says when somebody changed what the AI is told about a project.
+import { evictProjectSessions } from "./routes/chat/session-state.js";
+sql.listen("project_context", (project) => { evictProjectSessions(project); }).catch((err: unknown) => {
+  console.warn("[startup] cannot listen for changes to context:", err);
+});
+
 // Initialize email service (provider + queue worker)
 await initEmailService(sql).catch((err) => {
   console.error("[Email] init failed:", err);

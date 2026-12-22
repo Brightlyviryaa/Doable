@@ -244,6 +244,8 @@ pub async fn shared(State(app): State<Shared>, request: Request, next: Next) -> 
     let admin = path.starts_with("/admin/");
     // Published sites load a script from here, and count their visits.
     let public = path.starts_with("/analytics/");
+    // The website shows it in a frame, from another address.
+    let framed = path.strip_prefix("/templates/").is_some_and(|path| path.trim_end_matches('/').ends_with("/preview"));
     // The pages for admins refresh themselves all the time.
     let budget = app.limiter.as_ref().filter(|_| !admin && !public).map(|limiter| limiter.count(request.headers(), &request, app.production));
     let mut response = match budget {
@@ -260,7 +262,7 @@ pub async fn shared(State(app): State<Shared>, request: Request, next: Next) -> 
         budget.headers(headers);
     }
     finish(&app, headers, origin.as_ref());
-    if public {
+    if public || framed {
         for (name, _) in SECURE {
             headers.remove(name);
         }
