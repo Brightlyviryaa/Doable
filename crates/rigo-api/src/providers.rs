@@ -3,6 +3,7 @@
 
 use std::{
     cmp::Ordering,
+    env::var,
     sync::LazyLock,
     time::{Duration, Instant},
 };
@@ -11,7 +12,7 @@ use reqwest::{Client, RequestBuilder, Response, StatusCode, redirect::Policy};
 use rigo_agent::{Engines, engine::Error as EngineError};
 use serde_json::{Value, json};
 
-use crate::limits::{CHECK_TIMEOUT, MAX_MODELS, MAX_MODELS_BODY};
+use crate::limits::{CHECK_TIMEOUT, EMBEDDING_TIMEOUT, MAX_MODELS, MAX_MODELS_BODY};
 
 /// The services that are known. The website has the same file.
 pub static CATALOG: LazyLock<Vec<Value>> = LazyLock::new(|| {
@@ -161,6 +162,36 @@ impl Ai {
             _ => Vec::new(),
         };
         if models.is_empty() { service.preset.map(preset_models).unwrap_or_default() } else { models }
+    }
+
+    /// How long the vectors of a model for embeddings are, or why it cannot be used.
+    pub async fn embedding_size(&self, url: &str, key: &str, model: &str) -> Result<usize, String> {
+        let url = format!("{}/embeddings", url.trim_end_matches('/'));
+        let ask = |size: Option<usize>| {
+            let mut body = json!({ "model": model, "input": "doable embedding self-test" });
+            if let Some(size) = size {
+                body["dimensions"] = size.into();
+            }
+            self.client.post(&url).bearer_auth(key).timeout(EMBEDDING_TIMEOUT).json(&body).send()
+        };
+        // As long as apps want them. Not every model can shorten its own.
+        let wanted = var("DOABLE_APP_AI_DEFAULT_EMBED_DIMS").ok().and_then(|size| size.parse().ok()).unwrap_or(1536);
+        let mut answer = ask(Some(wanted).filter(|size| *size > 0)).await;
+        if answer.as_ref().is_ok_and(|answer| matches!(answer.status().as_u16(), 400 | 422)) {
+            answer = ask(None).await;
+        }
+        let answer = answer.map_err(|error| {
+            if error.is_timeout() { "Request timed out" } else { "Cannot reach provider: fetch failed" }.to_owned()
+        })?;
+        let status = answer.status();
+        let body = read(answer).await.unwrap_or_default();
+        if !status.is_success() {
+            let text: String = String::from_utf8_lossy(&body).chars().take(200).collect();
+            return Err(format!("HTTP {}: {text}", status.as_u16()));
+        }
+        let body: Value = serde_json::from_slice(&body).unwrap_or_default();
+        let vector = body["data"][0]["embedding"].as_array().map(Vec::len);
+        vector.filter(|size| *size > 0).ok_or_else(|| "Provider returned no embedding vector".into())
     }
 
     fn models_request(&self, service: &Service) -> RequestBuilder {

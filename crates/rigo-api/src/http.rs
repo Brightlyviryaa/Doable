@@ -249,10 +249,12 @@ pub async fn shared(State(app): State<Shared>, request: Request, next: Next) -> 
     let admin = path.starts_with("/admin/");
     // Published sites load a script from here, and count their visits.
     let public = path.starts_with("/analytics/");
+    let picture = path.starts_with("/thumbnails/");
     // The website shows it in a frame, from another address.
     let framed = path.strip_prefix("/templates/").is_some_and(|path| path.trim_end_matches('/').ends_with("/preview"));
-    // The pages for admins refresh themselves all the time.
-    let budget = app.limiter.as_ref().filter(|_| !admin && !public).map(|limiter| limiter.count(request.headers(), &request, app.production));
+    // The pages for admins refresh themselves all the time. Signing in has limits of its own.
+    let limited = !admin && !public && !picture && !path.starts_with("/auth/");
+    let budget = app.limiter.as_ref().filter(|_| limited).map(|limiter| limiter.count(request.headers(), &request, app.production));
     let mut response = match budget {
         Some(rate::Budget::Spent(_)) => {
             let body = json!({ "error": "Too many requests, please try again later." });
@@ -267,7 +269,7 @@ pub async fn shared(State(app): State<Shared>, request: Request, next: Next) -> 
         budget.headers(headers);
     }
     finish(&app, headers, origin.as_ref());
-    if public || framed {
+    if public || framed || picture {
         for (name, _) in SECURE {
             headers.remove(name);
         }

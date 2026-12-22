@@ -7,7 +7,6 @@ import { githubRoutes, githubProjectRoutes } from "./routes/github.js";
 import { projectFileRoutes } from "./routes/project-files.js";
 import { previewRoutes } from "./routes/preview-proxy.js";
 import { connectorProxyRoutes } from "./routes/connector-proxy.js";
-import { runtimeRoutes, workspaceRuntimeRoutes } from "./routes/runtime.js";
 import { buildStreamRoutes } from "./routes/build-stream.js";
 import { thumbnailRoutes } from "./routes/thumbnails.js";
 import { workspaceSandboxRoutes } from "./routes/workspaces/sandbox.js";
@@ -20,7 +19,6 @@ import { supabaseProvisionRoutes } from "./routes/integrations/supabase/provisio
 import { notebooklmRoutes } from "./routes/notebooklm.js";
 import { directSaveRoutes } from "./direct-save/index.js";
 import artifactsRoutes from "./routes/artifacts.js";
-import { setupRoutes } from "./routes/setup.js";
 // Per-app database (PRD per-app-db). Mounted only when the feature flag is on.
 import { appDataRoutes } from "./routes/app-data.js";
 import { appAuthRoutes } from "./routes/app-auth.js";
@@ -78,9 +76,6 @@ if (DOABLE_APP_DB_ENABLED) {
 if (DOABLE_APP_AI_ENABLED) {
   app.route("/", aiProxyRoutes);
 }
-// Per-project runtime status / restart / logs (PRD 06 §4)
-app.route("/", runtimeRoutes);
-app.route("/workspaces", workspaceRuntimeRoutes);
 // Per-project build-event SSE stream (PRD 03 §4.3)
 app.route("/", buildStreamRoutes);
 // Setting up a project and its preview. Checks who may open a project, also for
@@ -119,7 +114,6 @@ app.route("/thumbnails", thumbnailRoutes);
 app.route("/admin", adminRoutes);
 app.route("/admin", adminAuditRoutes);
 app.route("/admin/tracing", tracingControlRouter);
-app.route("/setup", setupRoutes);
 app.route("/workspaces", connectorRoutes);
 app.route("/", mcpOAuthCallbackRoute);
 app.route("/", integrationRoutes);

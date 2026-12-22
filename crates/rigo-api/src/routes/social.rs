@@ -23,7 +23,7 @@ use crate::{
     auth::{challenge, find, issue},
     http::{Answer, Failure, Json, User, data, fail},
     newcomers, params,
-    social::{Person, encode, github_address, github_person},
+    social::{Person, encode, github_address, github_person, google_address, google_person},
     zod::{Schema, object, text, without_tags},
 };
 
@@ -97,9 +97,9 @@ pub async fn github(State(app): State<Shared>, Query(query): Given) -> Answer {
 pub async fn google(State(app): State<Shared>, Query(query): Given) -> Answer {
     let more = json!({ "returnTo": page(query.get("returnTo").map(String::as_str)) });
     let (state, nonce) = state(&app, "google", "-", &more)?;
-    match app.auth.social.google_address(&state) {
-        Some(url) => leave(&app, &url, &nonce),
-        None => go(&format!("{}/login?error=oauth_failed", app.mail.site)),
+    match google_address(&app, &state).await {
+        Ok(url) => leave(&app, &url, &nonce),
+        Err(_) => go(&format!("{}/login?error=oauth_failed", app.mail.site)),
     }
 }
 
@@ -157,7 +157,7 @@ pub async fn from_google(
         return go(&format!("{login}?error=invalid_state"));
     };
     let result = async {
-        let person = app.auth.social.google_person(code).await?;
+        let person = google_person(&app, code).await?;
         enter(&app, "google", &person, page(state["more"]["returnTo"].as_str()), &client).await
     };
     result.await.or_else(|failure| {

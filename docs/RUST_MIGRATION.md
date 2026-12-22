@@ -12,7 +12,7 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `doable-cli` | – | Was already Rust |
 | `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. The originals stay until the API that imports them is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the API routes that use them |
-| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, and email (426 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
+| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, and email (448 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
 | `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
@@ -106,6 +106,7 @@ Differences from the original:
 - Viewers cannot share a project. A remix leaves out `.env` files, which the original gave to anyone,
   and goes into a workspace where the user can edit.
 - `DOABLE_PROJECTS_DIR` is passed on to Node, and is `services/api/projects` when it is not set.
+- `DOABLE_THUMBNAILS_DIR` too, with `services/api/thumbnails`.
 - A purchase of credits counts once, and only when it is paid. The original added the credits again
   each time that Stripe repeated its message, and also before the money arrived. A plan starts when its
   first payment succeeds. When an event cannot be saved, Stripe is told so and sends it again.
@@ -164,6 +165,11 @@ Differences from the original:
   rules for what the AI writes, which still hold for the AI.
 - A download of a project has its pictures and fonts intact. The original broke all that is not text.
 - Changing a plan changes all its steps or none.
+- The setup: the switch for approving signups and the keys for signing in with Google have an effect. The
+  original saved them where nothing looked. That is still so for the keys of Stripe, which must be in the
+  environment. A provider for embeddings does not replace one that also answers chats.
+- Viewers cannot restart the server of a project, or change which hosts it may reach.
+- Without systemd, the list of running projects says what the database knows.
 - A folder cannot be moved into one of its own subfolders.
 - Bodies are limited to 1 MB on ported routes, and to 8 MB for skills and their files. Malformed JSON always gets a JSON answer.
 - With `RATE_LIMIT_MAX` set, ported routes are counted apart from those in Node, in memory, also when

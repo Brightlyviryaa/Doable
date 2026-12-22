@@ -40,7 +40,7 @@ pub struct Social {
     client: Client,
     pub hosts: Hosts,
     pub returns: Returns,
-    /// Id and secret. Those of GitHub may also be in the database, from the setup.
+    /// Id and secret. They may also be in the database, from the setup.
     pub github: Option<(String, String)>,
     pub google: Option<(String, String)>,
 }
@@ -99,46 +99,56 @@ impl Social {
         }
         Ok(serde_json::from_slice(&body)?)
     }
-
-    pub fn google_address(&self, state: &str) -> Option<String> {
-        let (id, _) = self.google.as_ref()?;
-        let query = encode(&[
-            ("client_id", id), ("redirect_uri", &self.returns.google), ("response_type", "code"),
-            ("scope", "openid email profile"), ("prompt", "select_account"), ("state", state),
-        ]);
-        Some(format!("{}?{query}", self.hosts.google))
-    }
-
-    pub async fn google_person(&self, code: &str) -> Result<Person, Failure> {
-        let (id, secret) = self.google.as_ref().ok_or("Google is not set up")?;
-        let form = [
-            ("code", code), ("client_id", id), ("client_secret", secret), ("redirect_uri", &self.returns.google),
-            ("grant_type", "authorization_code"),
-        ];
-        let answer = self.ask(self.client.post(&self.hosts.google_token).form(&form)).await?;
-        let token = answer["access_token"].as_str().ok_or("Google gave no token")?;
-        let person = self.ask(self.client.get(&self.hosts.google_user).bearer_auth(token)).await?;
-        let text = |name: &str| person[name].as_str().map(str::to_owned);
-        Ok(Person {
-            id: text("sub").ok_or("Google did not say who it is")?,
-            login: String::new(),
-            name: text("name").unwrap_or_default(),
-            email: text("email").filter(|_| person["email_verified"] == true),
-            avatar: text("picture"),
-            token: token.to_owned(),
-        })
-    }
 }
 
-/// The id and the secret for GitHub.
-async fn github_keys(app: &App) -> Result<(String, String), Failure> {
-    if let Some(keys) = &app.auth.social.github {
+/// The id and the secret of one, from the environment or from the setup.
+async fn keys(app: &App, given: &Option<(String, String)>, name: &str) -> Result<(String, String), Failure> {
+    if let Some(keys) = given {
         return Ok(keys.clone());
     }
-    let id = setting(app, "setup.github_client_id").await?;
-    let secret = setting(app, "setup.github_client_secret").await?;
-    let (Some(id), Some(secret)) = (id, secret) else { return Err("GitHub is not set up".into()) };
+    let id = setting(app, &format!("setup.{name}_client_id")).await?;
+    let secret = setting(app, &format!("setup.{name}_client_secret")).await?;
+    let (Some(id), Some(secret)) = (id, secret) else { return Err(format!("{name} is not set up").into()) };
     Ok((id, app.vault.unseal(&secret)?))
+}
+
+async fn google_keys(app: &App) -> Result<(String, String), Failure> {
+    keys(app, &app.auth.social.google, "google").await
+}
+
+async fn github_keys(app: &App) -> Result<(String, String), Failure> {
+    keys(app, &app.auth.social.github, "github").await
+}
+
+pub async fn google_address(app: &App, state: &str) -> Result<String, Failure> {
+    let social = &app.auth.social;
+    let (id, _) = google_keys(app).await?;
+    let query = encode(&[
+        ("client_id", &id), ("redirect_uri", &social.returns.google), ("response_type", "code"),
+        ("scope", "openid email profile"), ("prompt", "select_account"), ("state", state),
+    ]);
+    Ok(format!("{}?{query}", social.hosts.google))
+}
+
+pub async fn google_person(app: &App, code: &str) -> Result<Person, Failure> {
+    let (id, secret) = google_keys(app).await?;
+    let social = &app.auth.social;
+    let form = [
+        ("code", code), ("client_id", &id), ("client_secret", &secret), ("redirect_uri", &social.returns.google),
+        ("grant_type", "authorization_code"),
+    ];
+    let answer = social.ask(social.client.post(&social.hosts.google_token).form(&form)).await?;
+    let token = answer["access_token"].as_str().ok_or("Google gave no token")?;
+    let person = social.ask(social.client.get(&social.hosts.google_user).bearer_auth(token)).await?;
+    let text = |name: &str| person[name].as_str().map(str::to_owned);
+    Ok(Person {
+        id: text("sub").ok_or("Google did not say who it is")?,
+        login: String::new(),
+        name: text("name").unwrap_or_default(),
+        email: text("email").filter(|_| person["email_verified"] == true),
+        avatar: text("picture"),
+        token: token.to_owned(),
+    })
 }
 
 /// A text that the setup saved.

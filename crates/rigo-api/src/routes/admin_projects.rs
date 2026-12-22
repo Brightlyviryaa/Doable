@@ -197,11 +197,11 @@ pub async fn thumbnails(State(app): State<Shared>, PlatformAdmin(_): PlatformAdm
 }
 
 /// Runs a program of the system, which belongs to no project.
-async fn system(program: &str, args: &[&str]) -> Result<Output, String> {
+pub(super) async fn system(program: &str, args: &[&str]) -> Result<Output, String> {
     run("/".as_ref(), program, args, SYSTEM_TIMEOUT).await
 }
 
-fn error_of(output: Result<Output, String>) -> Result<String, String> {
+pub(super) fn error_of(output: Result<Output, String>) -> Result<String, String> {
     match output? {
         Output { ok: true, out, .. } => Ok(String::from_utf8_lossy(&out).into_owned()),
         Output { error, .. } => Err(error.chars().take(200).collect()),
@@ -253,6 +253,33 @@ async fn processor_times(units: &[String]) -> Vec<Option<f64>> {
     times
 }
 
+/// How the servers of projects are doing, by the names of the projects.
+pub(super) async fn measure(names: &[String]) -> Vec<Value> {
+    let units: Vec<_> = names.iter().map(|name| format!("doable-app@{}.service", name.replace('/', "-"))).collect();
+    let states = states(&units).await;
+    // One wait for all of them.
+    let before = processor_times(&units).await;
+    if before.iter().any(Option::is_some) {
+        sleep(CPU_SAMPLE).await;
+    }
+    let after = processor_times(&units).await;
+    let now = Utc::now().timestamp_millis();
+    let mut measured = Vec::with_capacity(units.len());
+    for (index, unit) in units.iter().enumerate() {
+        let (state, since) = states.get(unit).copied().unwrap_or(("unknown", None));
+        let memory = fs::read_to_string(format!("/sys/fs/cgroup/system.slice/{unit}/memory.current")).await;
+        let processor = before[index].zip(after[index]).map(|(before, after)| {
+            ((after - before) / CPU_SAMPLE.as_micros() as f64 * 100.0).clamp(0.0, 100.0)
+        });
+        measured.push(json!({
+            "state": state, "uptimeMs": since.map(|since| now - since * 1000),
+            "memoryBytes": memory.ok().and_then(|text| text.trim().parse::<i64>().ok()), "cpuPct": processor,
+            "source": "cgroup",
+        }));
+    }
+    measured
+}
+
 pub async fn instances(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin) -> Answer {
     const QUERY: &str = r#"
         SELECT r.project_id AS "projectId", p.name AS "projectName", p.slug AS "projectSlug",
@@ -267,36 +294,13 @@ pub async fn instances(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmi
           r.last_active_at DESC NULLS LAST, r.project_id
         LIMIT $1"#;
     let mut instances = app.db.all(QUERY, params![MAX_INSTANCES]).await?;
-    let units: Vec<_> = instances
-        .iter()
-        .map(|instance| {
-            let slug = instance["projectSlug"].as_str().unwrap_or_default();
-            format!("doable-app@{}.service", slug.replace('/', "-"))
-        })
-        .collect();
-    let states = states(&units).await;
-    // One wait for all of them.
-    let before = processor_times(&units).await;
-    if before.iter().any(Option::is_some) {
-        sleep(CPU_SAMPLE).await;
-    }
-    let after = processor_times(&units).await;
-    let now = Utc::now().timestamp_millis();
+    let names: Vec<_> = instances.iter().map(|one| one["projectSlug"].as_str().unwrap_or_default().to_owned()).collect();
     let mut memory = 0;
-    for (index, instance) in instances.iter_mut().enumerate() {
-        let unit = &units[index];
-        let (state, since) = states.get(unit).copied().unwrap_or(("unknown", None));
-        let used = fs::read_to_string(format!("/sys/fs/cgroup/system.slice/{unit}/memory.current")).await;
-        let used = used.ok().and_then(|text| text.trim().parse::<i64>().ok());
-        memory += used.unwrap_or(0);
-        let processor = before[index].zip(after[index]).map(|(before, after)| {
-            ((after - before) / CPU_SAMPLE.as_micros() as f64 * 100.0).clamp(0.0, 100.0)
-        });
-        instance["state"] = state.into();
-        instance["uptimeMs"] = since.map(|since| now - since * 1000).into();
-        instance["memoryBytes"] = used.into();
-        instance["cpuPct"] = processor.into();
-        instance["source"] = "cgroup".into();
+    for (instance, measured) in instances.iter_mut().zip(measure(&names).await) {
+        memory += measured["memoryBytes"].as_i64().unwrap_or(0);
+        if let (Some(instance), Value::Object(measured)) = (instance.as_object_mut(), measured) {
+            instance.extend(measured);
+        }
     }
     let count = |state: &str| instances.iter().filter(|instance| instance["state"] == state).count();
     let summary = json!({

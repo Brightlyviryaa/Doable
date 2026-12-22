@@ -25,7 +25,7 @@ declare const document: {
   body?: { innerText: string; children: { length: number } };
 };
 
-const THUMBNAILS_DIR = path.resolve("thumbnails");
+const THUMBNAILS_DIR = path.resolve(process.env.DOABLE_THUMBNAILS_DIR ?? "thumbnails");
 const VIEWPORT = { width: 1280, height: 720 };
 
 // TUNNEL-MODE FALSE POSITIVE: Vite's HMR client logs a websocket-connect failure

@@ -1231,3 +1231,82 @@ async fn files_of_a_project_are_for_those_who_can_change_it() {
     assert_eq!(logo, b"\x89PNG\xff\0");
     service.stop().await;
 }
+
+/// Some of what was set up here had no effect.
+#[tokio::test]
+async fn what_an_admin_sets_up_is_used() {
+    use axum::{Json, Router, http::StatusCode, routing::{get, post}};
+    let embeddings = |Json(body): Json<Value>| async move {
+        // This one cannot shorten its vectors.
+        let status = if body["dimensions"].is_null() { StatusCode::OK } else { StatusCode::BAD_REQUEST };
+        (status, axum::Json(json!({ "data": [{ "embedding": [0.1, 0.2, 0.3] }] })))
+    };
+    let stub = Router::new()
+        .route("/v1/models", get(|| async { r#"{"data":[{"id":"a"}]}"# }))
+        .route("/v1/embeddings", post(embeddings));
+    let stub = format!("http://{}", common::listen("127.0.0.1:0", stub).await);
+    let Some(service) = seeded().await else { return };
+    let post = async |path: &str, body: Value| service.send(Method::POST, path, "dodi", body).await;
+    let one = async |query: &'static str| service.db.one(query, &[]).await.unwrap().unwrap_or_default();
+
+    assert_eq!(post("/setup/signup-policy", json!({ "requireApproval": true })).await.0, 200);
+    let (_, signups) = service.send(Method::GET, "/admin/signups/config", "dodi", Value::Null).await;
+    assert!(signups["enabled"] == true && signups["pending_message"].is_string(), "{signups}");
+
+    let ai = json!({ "provider": "byok", "apiKey": "key-1", "baseUrl": format!("{stub}/v1"), "model": "a" });
+    for _ in 0..2 {
+        assert_eq!(post("/setup/ai-provider", ai.clone()).await, (200, json!({ "ok": true })));
+    }
+    const CHOICE: &str = "
+        SELECT s.default_provider_model, s.suggestion_source, p.label, p.role,
+          pgp_sym_decrypt(p.encrypted_api_key::bytea, 'doable-dev-encryption-key') AS key,
+          (SELECT count(*)::int FROM platform_ai_defaults d WHERE d.provider_id = p.id AND d.source = 'custom') AS plans,
+          (SELECT count(*)::int FROM ai_providers WHERE label = 'custom a') AS kept
+        FROM workspace_ai_settings s JOIN ai_providers p ON p.id = s.default_provider_id WHERE p.label = 'custom a'";
+    let expected = json!({
+        "default_provider_model": "a", "suggestion_source": "custom", "label": "custom a", "role": "chat",
+        "key": "key-1", "plans": 4, "kept": 1,
+    });
+    assert_eq!(one(CHOICE).await, expected);
+    let wrong = json!({ "provider": "byok", "apiKey": "key-1", "baseUrl": format!("{stub}/none") });
+    assert_eq!(post("/setup/ai-provider", wrong).await.0, 422);
+    let account = json!({
+        "provider": "copilot", "copilotModel": "m", "copilotAccountId": "99999999-0000-4000-8000-000000000000",
+    });
+    assert_eq!(post("/setup/ai-provider", account).await.0, 400);
+
+    let embedding = json!({ "provider": "gemini", "apiKey": "key-2", "baseUrl": format!("{stub}/v1/"), "model": "e" });
+    let (status, saved) = post("/setup/ai-embedding-provider", embedding).await;
+    assert_eq!((status, &saved["dimensions"]), (200, &json!(3)), "{saved}");
+    // The one for chats is still there, with its key.
+    assert_eq!(one(CHOICE).await, expected);
+    let (_, status) = service.send(Method::GET, "/setup/status", "dodi", Value::Null).await;
+    assert_eq!((&status["embedding_provider"], &status["embedding_api_key"]), (&json!("openai"), &json!("••••••••")));
+    assert!(!status.to_string().contains("key-"), "{status}");
+    service.stop().await;
+}
+
+#[tokio::test]
+async fn pictures_and_servers_of_projects() {
+    let Some(service) = seeded().await else { return };
+    let path = |rest: &str| format!("/projects/{PROJECT}/runtime{rest}");
+    // Cici can only view the workspace.
+    let hosts = json!({ "hosts": ["evil.example"] });
+    assert_eq!(service.send(Method::POST, &path("/egress"), "cici", hosts).await.0, 403);
+    assert_eq!(service.send(Method::POST, &path("/restart"), "cici", Value::Null).await.0, 403);
+
+    service.write(PROJECT, &[("x", b"")]);
+    std::fs::write(service.projects.join(format!("{PROJECT}.png")), b"\x89PNG").unwrap();
+    let ask = async |known: &str| {
+        let request = service.request(Method::GET, &format!("/thumbnails/{PROJECT}.png"));
+        request.header("if-none-match", known).send().await.unwrap()
+    };
+    let picture = ask("").await;
+    assert_eq!((picture.status().as_u16(), &picture.headers()["content-type"]), (200, &"image/png".parse().unwrap()));
+    // The website is at another address.
+    assert!(picture.headers().get("cross-origin-resource-policy").is_none());
+    let tag = picture.headers()["etag"].to_str().unwrap().to_owned();
+    assert_eq!(picture.bytes().await.unwrap(), &b"\x89PNG"[..]);
+    assert_eq!(ask(&tag).await.status().as_u16(), 304);
+    service.stop().await;
+}

@@ -20,7 +20,7 @@
  * non-root (the drop-in writes under /etc/systemd/system).
  */
 
-import { mkdir, writeFile, rm } from "node:fs/promises";
+import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { connect } from "node:net";
@@ -155,15 +155,9 @@ server.listen(port, hostname, () => {
   );
 
   // Step 5 — cgroup metrics check
-  const { getInstanceMetrics } = await import(
-    path.resolve(HERE, "../src/runtime/metrics.js")
-  );
-  const metrics = await getInstanceMetrics(SLUG);
-  step(
-    "cgroup-metrics",
-    metrics.source === "cgroup" && metrics.state !== "unknown",
-    `state=${metrics.state}, mem=${metrics.memoryBytes}, cpu=${metrics.cpuPct}, source=${metrics.source}`
-  );
+  const memoryFile = `/sys/fs/cgroup/system.slice/doable-app@${SLUG}.service/memory.current`;
+  const memory = await readFile(memoryFile, "utf-8").catch(() => "");
+  step("cgroup-metrics", Number(memory) > 0, `mem=${memory.trim() || "unknown"}`);
 
   // Step 6 — systemd show
   const r = spawnSync("systemctl", ["show", `doable-app@${SLUG}.service`, "--property=ActiveState", "--property=ExecMainStatus", "--no-pager"], { encoding: "utf-8" });

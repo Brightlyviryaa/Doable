@@ -29,6 +29,10 @@ pub const PAYMENT_TIMEOUT: Duration = Duration::from_secs(30);
 pub const CHECK_TIMEOUT: Duration = Duration::from_secs(5);
 pub const MAX_MODELS_BODY: usize = 8 * 1024 * 1024;
 pub const MAX_MODELS: usize = 5_000;
+/// For a service to make an embedding.
+pub const EMBEDDING_TIMEOUT: Duration = Duration::from_secs(10);
+/// That the server of a project may reach.
+pub const MAX_HOSTS: usize = 500;
 /// For finding a domain.
 pub const LOOKUP_TIMEOUT: Duration = Duration::from_secs(10);
 /// For Caddy to read its configuration again.

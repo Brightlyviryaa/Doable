@@ -163,6 +163,7 @@ impl Service {
             vault: Vault::new("doable-dev-encryption-key".into(), Some(KEK), envelope).unwrap(),
             production: false,
             projects: projects.clone(),
+            thumbnails: projects.clone(),
             sites: Sites {
                 target: Some("test.cfargotunnel.com".into()),
                 folder: "/sites".into(),

@@ -54,13 +54,16 @@ mod plans;
 mod project_ai;
 mod project_files;
 mod projects;
+mod runtime;
 mod sandbox;
 mod security;
+mod setup;
 mod signups;
 mod skills;
 mod social;
 mod team_chat;
 mod templates;
+mod thumbnails;
 mod traces;
 mod usage;
 mod versions;
@@ -141,6 +144,27 @@ pub fn router(app: Shared) -> Router {
         "/workspaces/{workspace}/env-vars/{id}",
         put(env_vars::update_workspace).delete(env_vars::remove_workspace),
     );
+    route("/setup/status", get(setup::status));
+    route("/setup/ai-provider", post(setup::ai));
+    route("/setup/ai-embedding-provider", post(setup::embedding));
+    route("/admin/embedding-provider", get(setup::read_embedding).put(setup::set_embedding));
+    route("/setup/oauth/{service}", post(setup::login));
+    route("/setup/supabase", post(setup::supabase));
+    route("/setup/workspace-name", post(setup::name));
+    route("/setup/billing", post(setup::billing));
+    route("/setup/signup-policy", post(setup::policy));
+    route("/setup/cloudflare/status", get(setup::tunnel));
+    route("/setup/cloudflare", post(setup::set_tunnel));
+    route("/setup/complete", post(setup::complete));
+
+    route("/projects/{project}/runtime", get(runtime::read));
+    route("/projects/{project}/runtime/metrics", get(runtime::metrics));
+    route("/projects/{project}/runtime/restart", post(runtime::restart));
+    route("/projects/{project}/runtime/egress", post(runtime::egress));
+    route("/projects/{project}/runtime/logs", get(runtime::logs));
+    route("/workspaces/{workspace}/runtime/instances", get(runtime::instances));
+    route("/thumbnails/{name}", get(thumbnails::read));
+
     route("/projects/{project}/plan", get(plans::read));
     route("/projects/{project}/plan/approve", post(plans::approve));
     route("/projects/{project}/plan/update", post(plans::update));
