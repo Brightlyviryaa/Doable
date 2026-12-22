@@ -38,6 +38,7 @@ pub mod rate;
 pub mod redact;
 pub mod routes;
 pub mod run;
+pub mod sandbox;
 pub mod scan;
 pub mod sites;
 pub mod social;
@@ -67,6 +68,7 @@ pub struct App {
     /// Of what apps call.
     pub calls: rate::Limiter,
     pub vault: vault::Vault,
+    pub sandbox: sandbox::Sandbox,
     pub production: bool,
     /// Where the files of projects are, each in a folder named after its id.
     pub projects: std::path::PathBuf,

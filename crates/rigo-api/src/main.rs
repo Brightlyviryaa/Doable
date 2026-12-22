@@ -30,6 +30,7 @@ use rigo_api::{
     providers::Ai,
     rate::Limiter,
     routes::{self, Notebooks},
+    sandbox::Sandbox,
     sites::{Caddy, Sites},
     stripe::Stripe,
     turn::{self, Turns},
@@ -166,6 +167,7 @@ async fn serve(command: &[OsString]) -> Outcome {
         limiter: Limiter::from_env(),
         calls: apps::limiter(),
         vault: vault(production)?,
+        sandbox: Sandbox::new(rigo_vault::Host::current()),
         production,
         projects: projects.clone(),
         made: data.join("integration-files"),
@@ -216,6 +218,7 @@ async fn serve(command: &[OsString]) -> Outcome {
     tracing::info!("listening on {}, Node on port {node_port}", listener.local_addr()?);
     let mut node = Node::start(command, node_port, [&projects, &thumbnails, &data])?;
 
+    app.sandbox.check(&app).await?;
     if let Err(error) = turn::clean_up(&app).await {
         tracing::warn!("chats of the last time are still marked as running: {error:#}");
     }

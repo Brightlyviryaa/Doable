@@ -22,6 +22,7 @@ deadpool-postgres = "0.15.0"
 dotenvy = "0.15.7"
 getrandom = "0.4.4"
 hex = "0.4.3"
+indexmap = "2"
 hyper = { version = "1.13.1", features = ["client", "http1"] }
 hyper-util = { version = "0.1.22", features = ["client-legacy", "http1", "tokio"] }
 lettre = { version = "0.11.26", default-features = false, features = ["smtp-transport", "builder", "hostname", "tokio1-rustls", "aws-lc-rs", "rustls-platform-verifier"] }
@@ -30,6 +31,7 @@ regex = "1"
 reqwest = { version = "0.13.5", features = ["form", "json", "query"] }
 rigo-agent = { path = "../rigo-agent", features = ["bundled"] }
 rigo-common = { path = "../rigo-common" }
+rigo-vault = { path = "../rigo-vault" }
 rustix = { version = "1", features = ["process"] }
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 tempfile = "3"

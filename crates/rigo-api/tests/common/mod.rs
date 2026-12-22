@@ -174,6 +174,7 @@ impl Service {
             calls: rigo_api::apps::limiter(),
             // As in `seed.sql`.
             vault: Vault::new("doable-dev-encryption-key".into(), Some(KEK), envelope).unwrap(),
+            sandbox: rigo_api::sandbox::Sandbox::new(rigo_vault::Host::current()),
             production: false,
             projects: projects.clone(),
             made: projects.clone(),

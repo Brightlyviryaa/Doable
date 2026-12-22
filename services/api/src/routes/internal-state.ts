@@ -1,15 +1,12 @@
 // What only this program knows, or can find out: how much it writes down about
-// its work, what the services that it calls are doing, and how it keeps
-// programs apart. rigo-api says who may ask.
+// its work, and what the services that it calls are doing. rigo-api says who
+// may ask.
 import { Hono } from "hono";
 import { getIntegration } from "../integrations/registry/index.js";
 import { resolveAuth } from "../integrations/runner-helpers.js";
 import { xray } from "../integrations/xray.js";
-import type { ProfileKey } from "../sandbox/orchestrator.js";
-import { resolveProfile } from "../sandbox/profile-resolver.js";
 import { getGlobalLevel, refreshOverrideCaches, setGlobalLevel } from "../tracing/level-registry.js";
 import type { TracingLevel } from "../tracing/types.js";
-import { getSandboxRegistry } from "../../../../packages/dovault/src/sandbox-registry.js";
 
 export const internalStateRoutes = new Hono({ strict: false });
 
@@ -45,20 +42,6 @@ internalStateRoutes.post("/xray", async (c) => {
     "span-stats": () => xray.getSpanStats(),
   };
   return c.json({ found: answers[asked.what]?.() ?? null });
-});
-
-internalStateRoutes.post("/sandbox", async (c) => {
-  const asked = await c.req.json<{ workspace?: string; user: string; profile: string }>();
-  if (!asked.workspace) return c.json(await getSandboxRegistry().probeAll());
-  const profile = await resolveProfile(asked.profile as ProfileKey, {
-    projectId: "_preview",
-    workspaceId: asked.workspace,
-    userId: asked.user,
-    sessionId: "_preview",
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    hardening: (process.env.DOABLE_HARDENING_LEVEL as any) ?? "dev",
-  });
-  return c.json(profile);
 });
 
 // Whether the code of a service finds that a key works, if it can tell.

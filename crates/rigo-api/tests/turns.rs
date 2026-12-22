@@ -48,10 +48,6 @@ fn node(state: Arc<Node>) -> Router {
             json!({ "success": true, "output": { "answer": 42 } })
         })
     };
-    let bash = async |State(node): State<Arc<Node>>, Json(asked): Json<Value>| {
-        node.called.lock().push(asked);
-        Json(json!({ "success": true, "output": "a file" }))
-    };
     let database = async |State(node): State<Arc<Node>>, Json(asked): Json<Value>| {
         node.called.lock().push(asked);
         Json(json!({ "ok": true, "rows": [{ "one": 1 }], "rowCount": 1, "fields": [], "truncated": false }))
@@ -59,7 +55,6 @@ fn node(state: Arc<Node>) -> Router {
     Router::new()
         .route("/internal/actions", post(actions))
         .route("/internal/action", post(action))
-        .route("/internal/bash", post(bash))
         .route("/internal/database", post(database))
         .route("/internal/preview", post(preview))
         .with_state(state)
@@ -539,9 +534,22 @@ async fn it_uses_what_is_connected() {
     assert!(chat.answered().contains("42"), "{}", chat.answered());
     let shown = chat.say(json!({ "content": "call openai_lost {}" })).await;
     assert_eq!(of(&shown, "integration_required")[0]["integrationId"], "openai");
-    chat.say(json!({ "content": r#"call bash {"command":"ls"}"# })).await;
-    assert_eq!(chat.node.called.lock().last().unwrap()["command"], "ls");
-    assert!(chat.answered().contains("a file"));
+
+    // A command sees the project, and nothing else of the server.
+    let command = "echo made > made.txt; cat /etc/passwd /proc/version; ls /home /root; env; exit 3";
+    chat.say(json!({ "content": format!("call bash {}", json!({ "command": command })) })).await;
+    let told = chat.answered();
+    if told.contains("sandbox spawn failed") {
+        eprintln!("skipped: there is no sandbox here: {told}");
+    } else {
+        assert!(told.contains("project:x:65534") && told.contains("Command exited 3"), "{told}");
+        assert!(!told.contains("Linux version") && !told.contains("CARGO"), "{told}");
+        let folder = chat.service.projects.join(PROJECT);
+        assert_eq!(std::fs::read_to_string(folder.join("made.txt")).unwrap(), "made\n");
+        let ran = "SELECT profile_id, exit_code, args->>1 AS command FROM audit_sandbox_spawn WHERE project_id = $1";
+        let ran = run(db, ran, params![PROJECT]).await;
+        assert_eq!(ran, [json!({ "profile_id": "ai-bash", "exit_code": 3, "command": command })]);
+    }
 
     // An environment names the only servers.
     run(db, "DELETE FROM project_environments", &[]).await;

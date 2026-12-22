@@ -273,10 +273,13 @@ Differences from the original:
   without the secrets in the environment of the server, and at most 30 packages at once.
 - The AI may not write `.npmrc`, and all variants of the settings of Vite, PostCSS, Tailwind and Next.js are locked in
   every project.
-- The AI's tools are in Rust. Only the code of services, commands in the sandbox and the databases of apps still run in
-  Node (`/internal/action`, `/internal/bash`, `/internal/database`). The same rules hold for the MCP servers that it
+- The AI's tools are in Rust. Only the code of services and the databases of apps still run in Node
+  (`/internal/action`, `/internal/database`). The same rules hold for the MCP servers that it
   uses as for trying them out, also about private networks. A server is asked for its tools at most every ten
   minutes, or when it was changed, and only connected to when a tool of it is used; one call to it runs at a time.
+- Commands of the AI run in the sandbox of `rigo-vault`. What such a program starts ends with it. The audit says which
+  layers there were, and no longer names ones that were only planned; what is not enforced here is said at the
+  start. A server with `DOABLE_HARDENING_LEVEL` `staging` or `prod` does not start without a sandbox that hides its files.
 - When a tool needs a service that is not connected, the chat offers to connect it. That never reached the browser.
 - The AI is told the choices of a field also when a service names them itself. It no longer gets a record of the call
   with each answer (`_mcpTrace`). An environment that names MCP servers does not take away the database of the app.

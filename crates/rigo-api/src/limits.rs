@@ -294,3 +294,6 @@ pub const MAX_ASKED_AGAIN: usize = 4;
 /// Of an answer that is a list, the AI reads so many when it is long.
 pub const MAX_READ: usize = 12_000;
 pub const MAX_READ_ITEMS: usize = 25;
+
+/// Bytes kept of each stream of a program that is kept apart.
+pub const MAX_JAILED_OUTPUT: usize = 1 << 20;

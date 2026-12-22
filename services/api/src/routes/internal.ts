@@ -4,7 +4,6 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { Hono } from "hono";
 import { stream } from "hono/streaming";
 import { INTERNAL_SECRET } from "../lib/secrets.js";
-import { runBash } from "../ai/tools/bash.js";
 import { getIntegrationActions, runAction } from "../integrations/runner.js";
 import { runOnProject } from "../data-worker/pool.js";
 import type { WorkerRequest } from "../data-worker/types.js";
@@ -42,11 +41,6 @@ internalRoutes.post("/actions", async (c) => {
 
 internalRoutes.route("/preview", internalPreviewRoutes);
 internalRoutes.route("/", internalStateRoutes);
-
-internalRoutes.post("/bash", async (c) => {
-  const { command, ...about } = await c.req.json<{ project: string; workspace: string; user: string; command: string }>();
-  return c.json(await runBash(about, command));
-});
 
 internalRoutes.post("/database", async (c) => {
   const { project, request } = await c.req.json<{ project: string; request: Omit<WorkerRequest, "id"> }>();
