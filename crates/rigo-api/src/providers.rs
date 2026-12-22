@@ -240,7 +240,7 @@ fn parse_models(body: &Value) -> Vec<Value> {
 }
 
 /// Like `localeCompare`: signs, then digits, then letters of either case.
-fn compare(a: &str, b: &str) -> Ordering {
+pub fn compare(a: &str, b: &str) -> Ordering {
     const SIGNS: &str = " _-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$";
     let key = |c: char| (SIGNS.find(c).unwrap_or(SIGNS.len()), c.to_ascii_lowercase());
     let same = || b.chars().map(|c| c.is_ascii_uppercase()).cmp(a.chars().map(|c| c.is_ascii_uppercase())).reverse();

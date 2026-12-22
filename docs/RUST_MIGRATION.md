@@ -12,7 +12,7 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `doable-cli` | – | Was already Rust |
 | `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. The originals stay until the API that imports them is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the API routes that use them |
-| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers workspaces and their members, the marketplace, shared projects and remixes, billing, custom domains, AI settings, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks and traces (303 of 619 routes), runs migrations, and passes the rest on to Node. |
+| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers workspaces and their members, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks and traces (314 of 619 routes), runs migrations, and passes the rest on to Node. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
 | `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
@@ -122,6 +122,13 @@ Differences from the original:
   checked again. A provider that redirects to another server does not take the key there.
 - Copying a provider to a workspace never overwrites a personal account, and keeps its preset.
 - The Copilot runtime is inside `rigo-api`, which makes the program about 100 MB larger.
+- Versions and security scans need access to the project, and restoring needs the right to edit it.
+  Anyone signed in could do both to any project.
+- Restoring a version also removes files that were added later, after committing what was not yet
+  committed. Commits are numbered from the first one, and comparing two shows their contents.
+- Snapshots leave out `.env` files and what is not text, which came back damaged.
+- A scan reports what `npm audit` finds; it was thrown away whenever there was something. Secrets
+  are shortened in its results. Programs that run in a project do not get the secrets of the API.
 - A folder cannot be moved into one of its own subfolders.
 - Bodies are limited to 1 MB on ported routes, and to 8 MB for skills and their files. Malformed JSON always gets a JSON answer.
 - With `RATE_LIMIT_MAX` set, ported routes are counted apart from those in Node, in memory, also when

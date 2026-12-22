@@ -1,7 +1,6 @@
 import { sql } from "../db/index.js";
 import type { ProjectVersionRow } from "@doable/db";
-import { createSnapshot, snapshotToJson, jsonToSnapshot } from "./snapshot.js";
-import { diffSnapshots, type DiffResult } from "./diff.js";
+import { createSnapshot, snapshotToJson } from "./snapshot.js";
 
 // ─── Types ──────────────────────────────────────────────────
 
@@ -10,19 +9,9 @@ interface CreateVersionOpts {
   createdBy: string;
 }
 
-interface PaginationOpts {
-  page?: number;
-  pageSize?: number;
-}
-
-interface VersionListResult {
-  versions: ProjectVersionRow[];
-  total: number;
-}
-
 // ─── Version Manager ────────────────────────────────────────
 
-export async function createVersion(
+async function createVersion(
   projectId: string,
   projectPath: string,
   opts: CreateVersionOpts
@@ -52,121 +41,6 @@ export async function createVersion(
   `;
 
   return version!;
-}
-
-export async function getVersions(
-  projectId: string,
-  pagination: PaginationOpts = {}
-): Promise<VersionListResult> {
-  const page = pagination.page ?? 1;
-  const pageSize = pagination.pageSize ?? 20;
-  const offset = (page - 1) * pageSize;
-
-  const [countResult] = await sql<[{ count: string }]>`
-    SELECT count(*)::text FROM project_versions
-    WHERE project_id = ${projectId}
-  `;
-
-  const versions = await sql<ProjectVersionRow[]>`
-    SELECT id, project_id, version_number, description, bookmarked, created_by, created_at
-    FROM project_versions
-    WHERE project_id = ${projectId}
-    ORDER BY version_number DESC
-    LIMIT ${pageSize} OFFSET ${offset}
-  `;
-
-  return {
-    versions,
-    total: parseInt(countResult!.count, 10),
-  };
-}
-
-export async function getVersion(
-  versionId: string
-): Promise<ProjectVersionRow | undefined> {
-  const [version] = await sql<ProjectVersionRow[]>`
-    SELECT * FROM project_versions WHERE id = ${versionId}
-  `;
-  return version;
-}
-
-export async function restoreVersion(
-  projectId: string,
-  versionId: string,
-  projectPath: string,
-  restoredBy: string
-): Promise<ProjectVersionRow> {
-  // Get the version to restore
-  const [sourceVersion] = await sql<ProjectVersionRow[]>`
-    SELECT * FROM project_versions
-    WHERE id = ${versionId} AND project_id = ${projectId}
-  `;
-
-  if (!sourceVersion) {
-    throw new Error(`Version ${versionId} not found for project ${projectId}`);
-  }
-
-  if (!sourceVersion.snapshot_data) {
-    throw new Error(`Version ${versionId} has no snapshot data`);
-  }
-
-  // Restore files from snapshot (non-destructive: creates a new version first)
-  const snapshot = jsonToSnapshot(
-    sourceVersion.snapshot_data as Record<string, unknown>
-  );
-
-  const { restoreSnapshot } = await import("./snapshot.js");
-  const { restoredFiles, errors } = await restoreSnapshot(projectPath, snapshot);
-
-  if (errors.length > 0) {
-    console.warn(`Restore had ${errors.length} errors:`, errors);
-  }
-
-  // Create a new version representing the restore
-  const newVersion = await createVersion(projectId, projectPath, {
-    description: `Restored from v${sourceVersion.version_number} (${restoredFiles} files)`,
-    createdBy: restoredBy,
-  });
-
-  return newVersion;
-}
-
-export async function bookmarkVersion(
-  versionId: string,
-  bookmarked: boolean
-): Promise<ProjectVersionRow | undefined> {
-  const [version] = await sql<ProjectVersionRow[]>`
-    UPDATE project_versions
-    SET bookmarked = ${bookmarked}
-    WHERE id = ${versionId}
-    RETURNING *
-  `;
-  return version;
-}
-
-export async function diffVersions(
-  versionId1: string,
-  versionId2: string
-): Promise<DiffResult> {
-  const [v1] = await sql<ProjectVersionRow[]>`
-    SELECT * FROM project_versions WHERE id = ${versionId1}
-  `;
-  const [v2] = await sql<ProjectVersionRow[]>`
-    SELECT * FROM project_versions WHERE id = ${versionId2}
-  `;
-
-  if (!v1 || !v2) {
-    throw new Error("One or both versions not found");
-  }
-
-  if (!v1.snapshot_data || !v2.snapshot_data) {
-    throw new Error("One or both versions have no snapshot data");
-  }
-
-  const snapshot1 = jsonToSnapshot(v1.snapshot_data as Record<string, unknown>);
-  const snapshot2 = jsonToSnapshot(v2.snapshot_data as Record<string, unknown>);
-
-  return diffSnapshots(snapshot1, snapshot2);
 }
 
 export async function autoVersion(

@@ -9,8 +9,9 @@
 //!
 //! To record the answers of a running API instead, which sends its messages to
 //! port 4998, set `RECORD_URL` to its address and `TEST_DATABASE_URL` to its
-//! database, whose contents are deleted. `RECORD_ONLY=skills,rules` leaves the
-//! answers of other groups, whose routes the original may not have any more.
+//! database, whose contents are deleted, and `DOABLE_PROJECTS_DIR` to its folder
+//! with projects. `RECORD_ONLY=skills,rules` leaves the answers of other groups,
+//! whose routes the original may not have any more.
 
 mod common;
 
@@ -22,6 +23,13 @@ use reqwest::Method;
 use serde_json::{Map, Value, json};
 
 const FILE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/expected.json");
+
+/// Of the project that `write_shop` makes.
+const COMMITS: [&str; 3] = [
+    "bd06f7d64ec62811dd5c4f0c3ec1e9fc451870f9",
+    "0d3eae67540f757b89a69b496d8409e8924c8803",
+    "4ef7a5056f3099770695b0cbd98f259a0ad33ca8",
+];
 
 /// Headers that are part of the answer. The others say when, or are of the
 /// connection.
@@ -59,12 +67,58 @@ fn settle(value: &Value, ids: &mut HashMap<String, usize>) -> Value {
     // Of bundles, which say when they were made.
     let hash = Regex::new(r#""[0-9a-f]{64}""#).unwrap();
     let text = hash.replace_all(&text, "\"<hash>\"");
+    // Of new commits. The others are from the first days of a year.
+    let commit = Regex::new("[0-9a-f]{40}").unwrap();
+    let text = commit.replace_all(&text, |found: &Captures| {
+        if COMMITS.contains(&&found[0]) { found[0].to_owned() } else { "<commit>".to_owned() }
+    });
+    let short = Regex::new(r#""shortSha":"([0-9a-f]+)""#).unwrap();
+    let text = short.replace_all(&text, |found: &Captures| {
+        let known = COMMITS.iter().any(|sha| sha.starts_with(&found[1]));
+        if known { found[0].to_owned() } else { "\"shortSha\":\"<short>\"".to_owned() }
+    });
+    let duration = Regex::new(r#""duration":\d+"#).unwrap();
+    let text = duration.replace_all(&text, "\"duration\":0");
     let latency = Regex::new(r#""(latencyMs|health_latency_ms)":\d+"#).unwrap();
     let text = latency.replace_all(&text, "\"$1\":0");
     let today = chrono::Utc::now().format("\"%Y-%m-%d\"").to_string();
     let text = text.replace(&today, "\"<today>\"");
-    let now = Regex::new(&format!(r#""{}-\d\dT\d\d:\d\d:\d\d\.\d{{3}}Z""#, chrono::Utc::now().format("%Y-%m"))).unwrap();
+    let now = Regex::new(&format!(r#""{}-\d\dT\d\d:\d\d:\d\d(\.\d{{3}}Z|\+00:00)""#, chrono::Utc::now().format("%Y-%m"))).unwrap();
     serde_json::from_str(&now.replace_all(&text, "\"<now>\"")).unwrap()
+}
+
+/// The files and the history of a project. The ids of its commits are the same
+/// every time, and are in the cases.
+fn write_shop(service: &Service) {
+    const SHOP: &str = "20000000-0000-4000-8000-000000000001";
+    let root = service.write(
+        SHOP,
+        &[
+            ("package.json", br#"{"dependencies":{"lodash":"^3.1.0","express":"4.1.0","axios":"~0.9.1"}}"#),
+            ("src/a.js", b"let password = 'hunter2hunter2';\neval(x);\n// eval(y)\nfetch('http://localhost/');\n"),
+            ("src/b.ts", b"  el.innerHTML = 'http://a.example/' + x;\nconst key = 'AKIAABCDEFGHIJKLMNOP';\n"),
+            ("node_modules/x.js", b"eval(x)"),
+            ("yarn.lock", b"x"),
+            ("README.md", b"eval(x)"),
+        ],
+    );
+    let git = |day: u32, args: &[&str]| {
+        let mut command = std::process::Command::new("git");
+        command.current_dir(&root).args(["-c", "commit.gpgSign=false", "-c", "user.name=Doable", "-c", "user.email=noreply@doable.me"]).args(args);
+        for name in ["GIT_AUTHOR_DATE", "GIT_COMMITTER_DATE"] {
+            command.env(name, format!("2026-01-0{day}T03:04:05Z"));
+        }
+        assert!(command.output().unwrap().status.success(), "{args:?}");
+    };
+    service.write("20000000-0000-4000-8000-000000000009", &[("package.json", b"{}"), ("new.txt", b"new")]);
+    std::fs::write(root.join(".gitignore"), "node_modules/\n*.lock\n").unwrap();
+    git(1, &["init", "-b", "main"]);
+    git(1, &["add", "-A"]);
+    git(1, &["commit", "-m", "Initial commit\n\nDoable-Type: init"]);
+    std::fs::write(root.join("src/b.ts"), "export {};\n").unwrap();
+    git(2, &["commit", "-am", "Make it simple\n\nDoable-Type: ai\nDoable-Session: message-1"]);
+    std::fs::write(root.join("README.md"), "# Shop\n").unwrap();
+    git(3, &["commit", "-am", "Say what it is"]);
 }
 
 #[tokio::test]
@@ -78,6 +132,9 @@ async fn answers_like_the_original() {
             continue;
         }
         service.seed().await;
+        if ["security", "versions"].contains(&group.as_str()) {
+            write_shop(&service);
+        }
         let mut ids = HashMap::new();
         let mut answers = Vec::new();
         for case in cases.as_array().unwrap() {

@@ -49,3 +49,23 @@ pub const MAX_REMIX_FILE: u64 = 1024 * 1024;
 pub const MAX_REMIX_FILES: usize = 10_000;
 pub const MAX_REMIX: usize = 256 * 1024 * 1024;
 pub const REMIX_TIMEOUT: Duration = Duration::from_secs(120);
+
+/// What another program may say, such as git.
+pub const MAX_OUTPUT: usize = 10 * 1024 * 1024;
+pub const GIT_TIMEOUT: Duration = Duration::from_secs(30);
+/// The contents that are shown with a comparison, and of how many files.
+pub const MAX_COMPARED: usize = 8 * 1024 * 1024;
+pub const MAX_COMPARED_FILES: usize = 200;
+/// A snapshot of a project. Larger files are left out.
+pub const MAX_SNAPSHOT_FILE: u64 = 1024 * 1024;
+pub const MAX_SNAPSHOT_FILES: usize = 10_000;
+pub const MAX_SNAPSHOT: usize = 64 * 1024 * 1024;
+/// Projects that are read or compared as a whole at once. Others wait.
+pub const MAX_READERS: usize = 2;
+
+/// What the search for security problems looks at, and how many it finds.
+pub const MAX_SCANNED_FILE: u64 = 512 * 1024;
+pub const MAX_SCANNED_FILES: usize = 500;
+pub const MAX_FINDINGS: usize = 1_000;
+/// For npm to ask about known problems of packages.
+pub const PACKAGES_TIMEOUT: Duration = Duration::from_secs(30);

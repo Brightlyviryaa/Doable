@@ -67,6 +67,8 @@ async function collectFiles(
     } else if (entry.isFile()) {
       const ext = entry.name.substring(entry.name.lastIndexOf(".")).toLowerCase();
       if (IGNORED_EXTENSIONS.has(ext)) continue;
+      // Secrets: rigo-api leaves them out of snapshots as well.
+      if (entry.name.startsWith(".env") && !entry.name.endsWith(".example")) continue;
 
       const fileStat = await stat(fullPath);
       if (fileStat.size > MAX_FILE_SIZE) continue;
@@ -99,34 +101,6 @@ export async function createSnapshot(projectPath: string): Promise<Snapshot> {
   };
 }
 
-// ─── Snapshot Restoration ───────────────────────────────────
-
-export async function restoreSnapshot(
-  projectPath: string,
-  snapshot: Snapshot
-): Promise<{ restoredFiles: number; errors: string[] }> {
-  const { mkdir, writeFile } = await import("node:fs/promises");
-  const { dirname } = await import("node:path");
-
-  let restoredFiles = 0;
-  const errors: string[] = [];
-
-  for (const file of snapshot.files) {
-    const fullPath = join(projectPath, file.path);
-
-    try {
-      await mkdir(dirname(fullPath), { recursive: true });
-      await writeFile(fullPath, file.content, "utf-8");
-      restoredFiles++;
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      errors.push(`Failed to restore ${file.path}: ${message}`);
-    }
-  }
-
-  return { restoredFiles, errors };
-}
-
 // ─── Snapshot Serialization ─────────────────────────────────
 
 export function snapshotToJson(snapshot: Snapshot): Record<string, unknown> {
@@ -138,23 +112,5 @@ export function snapshotToJson(snapshot: Snapshot): Record<string, unknown> {
     })),
     createdAt: snapshot.createdAt,
     totalSize: snapshot.totalSize,
-  };
-}
-
-export function jsonToSnapshot(data: Record<string, unknown>): Snapshot {
-  const rawFiles = data.files as Array<{
-    path: string;
-    content: string;
-    size: number;
-  }>;
-
-  return {
-    files: rawFiles.map((f) => ({
-      path: f.path,
-      content: f.content,
-      size: f.size,
-    })),
-    createdAt: data.createdAt as string,
-    totalSize: data.totalSize as number,
   };
 }

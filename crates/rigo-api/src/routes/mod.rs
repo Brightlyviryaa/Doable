@@ -43,11 +43,13 @@ mod marketplace;
 mod moderation;
 mod notifications;
 mod sandbox;
+mod security;
 mod signups;
 mod skills;
 mod team_chat;
 mod traces;
 mod usage;
+mod versions;
 mod workspaces;
 
 pub fn router(app: Shared) -> Router {
@@ -259,6 +261,18 @@ pub fn router(app: Shared) -> Router {
     route("/projects/{project}/trace-stats", get(traces::stats));
     route("/admin/traces/search", get(traces::search));
     route("/admin/traces/{trace}", get(traces::bundle));
+
+    let mut version = |path: &str, methods| route(&format!("/projects/{{project}}/versions{path}"), methods);
+    version("", get(versions::list).post(versions::create));
+    version("/auto", post(versions::create_auto));
+    version("/undo", post(versions::undo));
+    version("/{id}", get(versions::read));
+    version("/{id}/restore", post(versions::restore));
+    version("/{id}/bookmark", patch(versions::bookmark));
+    version("/{id}/diff/{other}", get(versions::compare));
+    route("/projects/{project}/security/scan", post(security::start));
+    route("/projects/{project}/security/results", get(security::results));
+    route("/projects/{project}/security/dismiss/{id}", post(security::dismiss));
 
     route("/billing/plans", get(billing::plans));
     route("/billing/webhook", post(billing::webhook).layer(DefaultBodyLimit::max(MAX_BODY)));

@@ -8,7 +8,6 @@ import { chatRoutes } from "./routes/chat/index.js";
 import { deployRoutes } from "./routes/deploy.js";
 import { contextRoutes, workspaceContextRoutes } from "./routes/context.js";
 import { templateRoutes } from "./routes/templates.js";
-import { versionRoutes } from "./routes/versions.js";
 import { githubRoutes, githubProjectRoutes } from "./routes/github.js";
 import { projectFileRoutes } from "./routes/project-files.js";
 import { previewRoutes } from "./routes/preview-proxy.js";
@@ -21,7 +20,6 @@ import { adminRoutes } from "./routes/admin.js";
 import { adminAuditRoutes } from "./admin/audit-routes.js";
 import { tracingControlRouter } from "./admin/tracing-control.js";
 import { adminSignupRoutes } from "./routes/admin-signups.js";
-import { securityRoutes } from "./routes/security.js";
 import { connectorRoutes, mcpOAuthCallbackRoute } from "./routes/connectors.js";
 import { integrationRoutes } from "./routes/integrations.js";
 import { supabaseProvisionRoutes } from "./routes/integrations/supabase/provision.js";
@@ -126,7 +124,6 @@ app.route("/workspaces", workspaceSandboxRoutes);
 app.route("/deploy", deployRoutes);
 app.route("/projects/:id/context", contextRoutes);
 app.route("/templates", templateRoutes);
-app.route("/projects", versionRoutes);
 // BUG-GH-003 / TC-GH-COMMITS-001: clients (and the spec under
 // testcases/15-github) expect project-scoped GitHub routes at
 // `/projects/:id/github/*`, but historically they were mounted at the bare
@@ -162,7 +159,6 @@ app.route("/admin", adminAuditRoutes);
 app.route("/admin/tracing", tracingControlRouter);
 app.route("/admin", adminSignupRoutes);
 app.route("/setup", setupRoutes);
-app.route("/projects", securityRoutes);
 app.route("/workspaces", connectorRoutes);
 app.route("/", mcpOAuthCallbackRoute);
 app.route("/", integrationRoutes);

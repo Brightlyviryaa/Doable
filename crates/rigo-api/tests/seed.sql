@@ -213,3 +213,17 @@ DELETE FROM platform_ai_defaults;
 INSERT INTO platform_ai_defaults (plan, source, provider_id, provider_model, created_at, updated_at) VALUES
   ('pro', 'custom', 'e2000000-0000-4000-8000-000000000003', 'big', '2026-01-02+00', '2026-01-02+00'),
   ('free', 'copilot', NULL, NULL, '2026-01-02+00', '2026-01-02+00');
+INSERT INTO project_versions (id, project_id, version_number, description, snapshot_data, bookmarked, created_by, created_at) VALUES
+  ('f1000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000009', 1, 'One',
+   '{"files":[{"path":"a.txt","content":"a","size":1},{"path":"b/B.txt","content":"b","size":1},{"path":"b/a.txt","content":"x","size":1},{"path":"c.txt","content":"c","size":1}],"createdAt":"2026-01-02T00:00:00.000Z","totalSize":4}',
+   false, '00000000-0000-4000-8000-00000000000b', '2026-01-02+00'),
+  ('f1000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000009', 2, NULL,
+   '{"files":[{"path":"a.txt","content":"a2","size":2},{"path":"c.txt","content":"c","size":1},{"path":"d.txt","content":"d","size":1}],"createdAt":"2026-01-03T00:00:00.000Z","totalSize":4}',
+   true, '00000000-0000-4000-8000-00000000000b', '2026-01-03+00');
+INSERT INTO version_bookmarks (project_id, commit_sha) VALUES ('20000000-0000-4000-8000-000000000001', '0d3eae67540f757b89a69b496d8409e8924c8803');
+INSERT INTO security_scans (id, project_id, scan_type, status, findings_count, started_at, completed_at, created_at) VALUES
+  ('f2000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000009', 'full', 'completed', 3, '2026-01-02+00', '2026-01-02 00:00:01+00', '2026-01-02+00');
+INSERT INTO security_findings (id, scan_id, severity, category, title, file_path, line_number, created_at) VALUES
+  ('f3000000-0000-4000-8000-000000000001', 'f2000000-0000-4000-8000-000000000001', 'low', 'secret', 'Low', 'a', 1, '2026-01-02+00'),
+  ('f3000000-0000-4000-8000-000000000002', 'f2000000-0000-4000-8000-000000000001', 'critical', 'secret', 'Critical', 'a', 2, '2026-01-02+00'),
+  ('f3000000-0000-4000-8000-000000000003', 'f2000000-0000-4000-8000-000000000001', 'high', 'secret', 'High', NULL, NULL, '2026-01-02+00');

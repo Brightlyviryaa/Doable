@@ -590,10 +590,8 @@ async fn environments_of_others_stay_closed() {
 #[tokio::test]
 async fn remixes_copy_the_files_but_not_the_secrets() {
     let Some(service) = seeded().await else { return };
-    // Its own id, since the folder outlives the test's database.
     let id = uuid::Uuid::new_v4();
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/test-projects").join(id.to_string());
-    for (name, content) in [
+    let files = [
         ("index.html", &b"<h1>"[..]),
         ("src/a.ts", b"a"),
         (".env.example", b"KEY="),
@@ -602,11 +600,8 @@ async fn remixes_copy_the_files_but_not_the_secrets() {
         ("node_modules/x/index.js", b"x"),
         ("logo.txt", b"a\0b"),
         ("photo.png", b"\xff\xd8"),
-    ] {
-        let path = root.join(name);
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(path, content).unwrap();
-    }
+    ];
+    let root = service.write(&id.to_string(), &files);
     std::os::unix::fs::symlink("/etc/passwd", root.join("passwd")).unwrap();
     const PROJECT: &str = "
         WITH project AS (
@@ -866,5 +861,44 @@ async fn providers_are_only_chosen_in_their_own_workspace() {
     assert_eq!(put("defaults", "ani", forced).await.0, 200);
     let kept = put("defaults", "ani", json!({ "defaultFrameworkId": "astro" })).await.1;
     assert_eq!((&kept["data"]["enforce_ai"], &kept["data"]["enforced_model"]), (&json!(true), &json!("only")));
+    service.stop().await;
+}
+
+#[tokio::test]
+async fn versions_and_problems_are_of_one_project() {
+    let Some(service) = seeded().await else { return };
+    const VERSION: &str = "f1000000-0000-4000-8000-000000000001";
+    const SHOP: &str = "/projects/20000000-0000-4000-8000-000000000001";
+    const SECRET: &str = "/projects/20000000-0000-4000-8000-000000000009";
+    let files: [(&str, &[u8]); 3] = [("package.json", b"{}"), (".env", b"KEY=1"), ("a.txt", b"now")];
+    for project in [SHOP, SECRET] {
+        service.write(project.rsplit('/').next().unwrap(), &files);
+    }
+    let send = async |method: Method, path: String, user: &str| {
+        service.send(method, &path, user, json!({ "bookmarked": true })).await.0
+    };
+    for path in ["versions".to_owned(), format!("versions/{VERSION}"), "security/results".into()] {
+        assert_eq!(send(Method::GET, format!("{SECRET}/{path}"), "ani").await, 404, "{path}");
+    }
+    assert_eq!(send(Method::GET, format!("{SHOP}/versions/{VERSION}"), "ani").await, 404);
+    assert_eq!(send(Method::PATCH, format!("{SHOP}/versions/{VERSION}/bookmark"), "ani").await, 404);
+    assert_eq!(send(Method::POST, format!("{SHOP}/versions/{VERSION}/restore"), "ani").await, 404);
+    let problem = "security/dismiss/f3000000-0000-4000-8000-000000000001";
+    assert_eq!(send(Method::POST, format!("{SHOP}/{problem}"), "ani").await, 404);
+    // Cici can only look.
+    assert_eq!(send(Method::GET, format!("{SHOP}/versions"), "cici").await, 200);
+    for path in ["versions", "versions/undo", "security/scan"] {
+        assert_eq!(send(Method::POST, format!("{SHOP}/{path}"), "cici").await, 403, "{path}");
+    }
+
+    // Snapshots leave secrets alone.
+    let (_, version) = service.send(Method::POST, &format!("{SECRET}/versions"), "budi", Value::Null).await;
+    let path = format!("{SECRET}/versions/{}", version["data"]["id"].as_str().unwrap());
+    let kept = service.send(Method::GET, &path, "budi", Value::Null).await.1;
+    let names: Vec<_> = kept["data"]["snapshot_data"]["files"].as_array().unwrap().iter().map(|file| &file["path"]).collect();
+    assert_eq!(names, ["a.txt", "package.json"]);
+    assert_eq!(send(Method::POST, format!("{SECRET}/versions/{VERSION}/restore"), "budi").await, 201);
+    let read = |name: &str| std::fs::read_to_string(service.projects.join(&SECRET[10..]).join(name)).unwrap();
+    assert_eq!((read(".env"), read("a.txt"), read("b/B.txt")), ("KEY=1".into(), "a".into(), "b".into()));
     service.stop().await;
 }

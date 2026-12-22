@@ -59,6 +59,8 @@ pub struct Service {
     own: Option<(String, String)>,
     /// What Caddy would read.
     pub caddyfile: PathBuf,
+    /// Where the files of projects are.
+    pub projects: PathBuf,
     /// What the WebSocket server was told.
     pub messages: mpsc::Receiver<Value>,
 }
@@ -114,7 +116,7 @@ impl Service {
         if let Ok(url) = var("RECORD_URL") {
             listen("127.0.0.1:4998", ws).await;
             let db = Db::new(db::pool(&server, 2).unwrap());
-            return Some(Self { client, url, db, own: None, messages, caddyfile: "/dev/null".into() });
+            return Some(Self { client, url, db, own: None, messages, caddyfile: "/dev/null".into(), projects: var("DOABLE_PROJECTS_DIR").unwrap().into() });
         }
 
         let name = format!("rigo_test_{}", uuid::Uuid::new_v4().simple());
@@ -135,6 +137,7 @@ impl Service {
         let node = listen("127.0.0.1:0", node).await;
         let db = Db::new(pool);
         let caddyfile = std::env::temp_dir().join(&name);
+        let projects = std::env::temp_dir().join(format!("{name}_projects"));
         // Nothing to start, so nobody has Copilot.
         let engine = EngineConfig {
             program: Some("/nowhere".into()),
@@ -154,7 +157,7 @@ impl Service {
             // As in `seed.sql`.
             vault: Vault::new("doable-dev-encryption-key".into(), Some(KEK), envelope).unwrap(),
             production: false,
-            projects: root.join("target/test-projects"),
+            projects: projects.clone(),
             sites: Sites {
                 target: Some("test.cfargotunnel.com".into()),
                 folder: "/sites".into(),
@@ -168,7 +171,7 @@ impl Service {
             stripe,
         };
         let api = listen("127.0.0.1:0", routes::router(Arc::new(app))).await;
-        Some(Self { client, url: format!("http://{api}"), db, own: Some((server, name)), messages, caddyfile })
+        Some(Self { client, url: format!("http://{api}"), db, own: Some((server, name)), messages, caddyfile, projects })
     }
 
     pub fn recording(&self) -> bool {
@@ -182,6 +185,18 @@ impl Service {
     /// Puts back the data the tests start with.
     pub async fn seed(&self) {
         self.db.pool().get().await.unwrap().batch_execute(include_str!("../seed.sql")).await.unwrap();
+    }
+
+    /// Starts a project's folder anew.
+    pub fn write(&self, project: &str, files: &[(&str, &[u8])]) -> PathBuf {
+        let root = self.projects.join(project);
+        let _ = std::fs::remove_dir_all(&root);
+        for (name, content) in files {
+            let path = root.join(name);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, content).unwrap();
+        }
+        root
     }
 
     pub fn request(&self, method: Method, path: &str) -> RequestBuilder {
@@ -198,6 +213,7 @@ impl Service {
         self.db.pool().close();
         if self.own.is_some() {
             let _ = std::fs::remove_file(&self.caddyfile);
+            let _ = std::fs::remove_dir_all(&self.projects);
         }
         if let Some((server, name)) = &self.own {
             let admin = db::pool(server, 1).unwrap().get().await.unwrap();

@@ -4,11 +4,14 @@
 //! Ported from `services/api` in Doable (MIT, (c) 2026 Doable Works LLC).
 //! Bounds on memory are listed in [`limits`].
 
+pub mod activity;
 pub mod audit;
 pub mod bundle;
 pub mod credits;
 pub mod db;
+pub mod files;
 pub mod gateway;
+pub mod git;
 pub mod http;
 pub mod limits;
 pub mod live;
@@ -18,6 +21,8 @@ pub mod plans;
 pub mod providers;
 pub mod rate;
 pub mod routes;
+pub mod run;
+pub mod scan;
 pub mod sites;
 pub mod stripe;
 pub mod vault;
