@@ -35,7 +35,6 @@ import { connectorRoutes, mcpOAuthCallbackRoute } from "./routes/connectors.js";
 import { integrationRoutes } from "./routes/integrations.js";
 import { supabaseProvisionRoutes } from "./routes/integrations/supabase/provision.js";
 import { marketplaceRoutes } from "./routes/marketplace.js";
-import { marketplaceModerationRoutes } from "./routes/marketplace-moderation.js";
 import { internalRoutes } from "./routes/internal.js";
 import { notebooklmRoutes } from "./routes/notebooklm.js";
 import { planRoutes } from "./routes/plan.js";
@@ -193,7 +192,6 @@ app.route("/", integrationRoutes);
 app.route("/", supabaseProvisionRoutes);
 app.route("/", marketplaceRoutes);
 app.route("/workspaces", marketplaceRoutes);
-app.route("/", marketplaceModerationRoutes);
 app.route("/workspaces/:wid/context", workspaceContextRoutes);
 app.route("/", publicFrameworkRoutes);
 

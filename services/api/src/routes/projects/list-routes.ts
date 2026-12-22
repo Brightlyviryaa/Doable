@@ -15,7 +15,7 @@ import {
 } from "@doable/shared";
 import { projects, workspacesQ, getUserWorkspaceId, getUserWorkspaceIdWithMinRole, validateUuidQueryParam } from "./helpers.js";
 import { getEnabledFrameworkIds } from "../../frameworks/init.js";
-import { getEffectivePlanLimits } from "../admin-plan-limits.js";
+import { getEffectivePlanLimits } from "../../services/plan-limits.js";
 
 const stars = starQueries(sql);
 const projectViews = projectViewQueries(sql);

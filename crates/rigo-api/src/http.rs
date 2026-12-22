@@ -14,7 +14,7 @@ use rigo_common::auth::{Refused, secret_matches};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use crate::{App, Shared, db::plain, limits::MAX_BODY, rate, zod};
+use crate::{App, Shared, db::plain, limits::MAX_BODY, params, rate, zod};
 
 pub enum Failure {
     Answer(StatusCode, Value),
@@ -92,6 +92,22 @@ impl FromRequestParts<Shared> for User {
     }
 }
 
+/// The signed-in user, who runs the platform.
+pub struct PlatformAdmin(pub Uuid);
+
+impl FromRequestParts<Shared> for PlatformAdmin {
+    type Rejection = Failure;
+
+    async fn from_request_parts(parts: &mut Parts, app: &Shared) -> Result<Self, Failure> {
+        let User(user) = User::from_request_parts(parts, app).await?;
+        const QUERY: &str = "SELECT id FROM users WHERE id = $1 AND is_platform_admin";
+        match app.db.one(QUERY, params![user]).await? {
+            Some(_) => Ok(Self(user)),
+            None => fail(403, "Platform admin access required"),
+        }
+    }
+}
+
 /// Another service of ours, by the secret they share.
 pub struct Internal;
 
@@ -139,15 +155,23 @@ impl<const LIMIT: usize> Json<LIMIT> {
         })
     }
 
+    /// Checked by the routes for admins of the platform.
+    pub fn flat(self, schema: &zod::Schema) -> Result<Value, Failure> {
+        schema.parse(&self.0?).or_else(|issues| refuse(400, json!({ "error": zod::flatten(&issues) })))
+    }
+
     /// Checked by `zValidator`, which has answers of its own.
     pub fn validated(self, schema: &zod::Schema) -> Result<Value, Failure> {
         // It ignores a body that is not said to be JSON.
         let body = if self.1 { self.0 } else { Ok(json!({})) };
         let Ok(body) = body else { return fail(400, "Malformed JSON in request body") };
-        schema.parse(&body).or_else(|issues| {
-            refuse(400, json!({ "success": false, "error": { "issues": issues, "name": "ZodError" } }))
-        })
+        schema.parse(&body).or_else(|issues| wrong(&issues))
     }
+}
+
+/// What `zValidator` answers.
+pub fn wrong<T>(issues: &[Value]) -> Result<T, Failure> {
+    refuse(400, json!({ "success": false, "error": { "issues": issues, "name": "ZodError" } }))
 }
 
 /// Which sites may read answers.
@@ -194,6 +218,14 @@ const SECURE: [(&str, &str); 11] = [
     ("x-xss-protection", "0"),
 ];
 
+/// Instead of those above, for what only admins see.
+const ADMIN: [(&str, &str); 4] = [
+    ("cache-control", "no-store, private"),
+    ("pragma", "no-cache"),
+    ("referrer-policy", "same-origin"),
+    ("x-frame-options", "DENY"),
+];
+
 fn request_id() -> String {
     let mut bytes = [0; 8];
     // Only for finding a request in the log.
@@ -209,7 +241,9 @@ pub async fn shared(State(app): State<Shared>, request: Request, next: Next) -> 
     let given = request.headers().get("x-request-id").cloned();
     let origin = request.headers().get(header::ORIGIN).cloned();
 
-    let budget = app.limiter.as_ref().map(|limiter| limiter.count(request.headers(), &request, app.production));
+    // The pages for admins refresh themselves all the time.
+    let admin = path.starts_with("/admin/");
+    let budget = app.limiter.as_ref().filter(|_| !admin).map(|limiter| limiter.count(request.headers(), &request, app.production));
     let mut response = match budget {
         Some(rate::Budget::Spent(_)) => {
             let body = json!({ "error": "Too many requests, please try again later." });
@@ -224,6 +258,11 @@ pub async fn shared(State(app): State<Shared>, request: Request, next: Next) -> 
         budget.headers(headers);
     }
     finish(&app, headers, origin.as_ref());
+    if admin {
+        for (name, value) in ADMIN {
+            headers.insert(HeaderName::from_static(name), HeaderValue::from_static(value));
+        }
+    }
     let id = given.or_else(|| HeaderValue::from_str(&request_id()).ok());
     let milliseconds = start.elapsed().as_secs_f64() * 1000.0;
     let timing = format!("total;dur={milliseconds:.1};desc=\"Total Response Time\"");

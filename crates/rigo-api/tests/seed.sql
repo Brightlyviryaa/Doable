@@ -102,3 +102,25 @@ INSERT INTO workspace_sandbox_rules (id, workspace_id, rule_type, pattern, actio
 INSERT INTO audit_sandbox_spawn (id, workspace_id, profile_id, backend_id, composers, command, args, started_at) VALUES
   ('e3000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', 'ai-bash', 'bwrap', '{a,b}', 'ls', '["-l"]', '2026-01-02+00'),
   ('e3000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000001', 'install', 'bwrap', '{}', 'npm', '[]', '2026-01-03+00');
+UPDATE users SET created_at = '2026-01-01'::date + strpos('abcd', right(id::text, 1));
+UPDATE workspaces SET created_at = '2026-01-01+00';
+UPDATE credit_balances SET daily_reset_at = '2099-01-01+00', monthly_reset_at = '2099-01-01+00';
+DELETE FROM platform_plan_limits;
+INSERT INTO platform_plan_limits (plan, max_projects, max_file_size, custom_domains, updated_at) VALUES
+  ('free', NULL, NULL, NULL, '2026-01-02+00'), ('pro', 30, 1073741824, false, '2026-01-02+00'), ('enterprise', NULL, NULL, NULL, '2026-01-02+00');
+DELETE FROM mode_tool_config;
+INSERT INTO mode_tool_config (mode, allowed_tools, description, updated_by, updated_at) VALUES
+  ('plan', '{read_file}', NULL, '00000000-0000-4000-8000-00000000000d', '2026-01-02+00');
+INSERT INTO user_feature_overrides (user_id, feature_key, enabled)
+  SELECT '00000000-0000-4000-8000-00000000000a', min(feature_key), false FROM feature_flags;
+INSERT INTO marketplace_listings (id, environment_id, publisher_id, title, slug, status, tags, avg_rating, created_at, updated_at) VALUES
+  ('e4000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000008', '00000000-0000-4000-8000-00000000000b', 'Dijual', 'dijual', 'pending', '{a}', 4.5, '2026-01-02+00', '2026-01-02+00'),
+  ('e4000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000009', '00000000-0000-4000-8000-00000000000b', 'Lain', 'lain', 'draft', '{}', 0, '2026-01-02+00', '2026-01-02+00');
+INSERT INTO marketplace_moderation_queue (id, listing_id, version, reason, manifest_summary, status, submitted_by, submitted_at) VALUES
+  ('e4000000-0000-4000-8000-000000000003', 'e4000000-0000-4000-8000-000000000001', '1.0.0', 'New', '{"n": 1.0}', 'pending', '00000000-0000-4000-8000-00000000000b', '2026-01-02+00'),
+  ('e4000000-0000-4000-8000-000000000004', 'e4000000-0000-4000-8000-000000000002', '1.0.0', 'New', NULL, 'pending', '00000000-0000-4000-8000-00000000000b', '2026-01-03+00'),
+  ('e4000000-0000-4000-8000-000000000005', 'e4000000-0000-4000-8000-000000000002', '0.9.0', 'Old', NULL, 'withdrawn', '00000000-0000-4000-8000-00000000000b', '2026-01-01+00');
+INSERT INTO marketplace_reports (id, listing_id, reporter_id, reason, detail, created_at) VALUES
+  ('e4000000-0000-4000-8000-000000000006', 'e4000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000c', 'spam', 'Iklan', '2026-01-02+00'), ('e4000000-0000-4000-8000-000000000007', 'e4000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-00000000000a', 'broken', NULL, '2026-01-03+00');
+INSERT INTO marketplace_admin_actions (id, listing_id, admin_id, action, created_at) VALUES
+  ('e4000000-0000-4000-8000-000000000008', 'e4000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000d', 'restore', '2026-01-02+00');

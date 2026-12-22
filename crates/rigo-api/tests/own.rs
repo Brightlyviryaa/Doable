@@ -291,3 +291,29 @@ async fn the_sandbox_answers_what_the_original_failed_at() {
     assert_eq!(send(Method::PATCH, &path, json!({ "pattern": "bash" })).await.0, 409);
     service.stop().await;
 }
+
+/// Not compared with the original, because the times change from day to day.
+#[tokio::test]
+async fn credits_start_over_when_it_is_time() {
+    let Some(service) = seeded().await else { return };
+    let path = "/admin/users/00000000-0000-4000-8000-00000000000a/credits";
+    let send = async |method, body| service.send(method, path, "dodi", body).await.1;
+    let used = send(Method::GET, Value::Null).await;
+    assert_eq!((&used["daily_remaining"], &used["monthly_remaining"]), (&json!(47), &json!(460)));
+
+    service.db.all("UPDATE credit_balances SET daily_reset_at = now()", &[]).await.unwrap();
+    let day = send(Method::GET, Value::Null).await;
+    assert_eq!((&day["daily_remaining"], &day["monthly_remaining"]), (&json!(50), &json!(460)));
+    assert_ne!(day["daily_reset_at"], used["daily_reset_at"]);
+    assert_eq!(day["monthly_reset_at"], used["monthly_reset_at"]);
+
+    let reset = send(Method::PATCH, json!({ "resetUsage": true })).await;
+    assert_eq!(reset["balance"]["monthly_remaining"], 500);
+    assert_ne!(reset["balance"]["monthly_reset_at"], used["monthly_reset_at"]);
+
+    // Made anew from the plan when there is none.
+    service.db.all("DELETE FROM credit_balances", &[]).await.unwrap();
+    let made = send(Method::GET, Value::Null).await;
+    assert_eq!((&made["daily_total"], &made["plan_type"]), (&json!(5), &json!("free")));
+    service.stop().await;
+}

@@ -1,7 +1,6 @@
 import type postgres from "postgres";
-import { PLAN_LIMITS, isPlatformAdminRole, WORKSPACE_ROLES, WORKSPACE_PLANS } from "@doable/shared";
-import type { WorkspacePlan } from "@doable/shared";
-import type { FeatureFlagRow, UserFeatureOverrideRow, UserRow } from "../types.js";
+import { WORKSPACE_ROLES, WORKSPACE_PLANS } from "@doable/shared";
+import type { FeatureFlagRow, UserFeatureOverrideRow } from "../types.js";
 
 export function featureFlagQueries(sql: postgres.Sql) {
   return {
@@ -111,12 +110,6 @@ export function featureFlagQueries(sql: postgres.Sql) {
       return result.count > 0;
     },
 
-    async getUserOverrides(userId: string): Promise<UserFeatureOverrideRow[]> {
-      return sql<UserFeatureOverrideRow[]>`
-        SELECT * FROM user_feature_overrides WHERE user_id = ${userId}
-      `;
-    },
-
     // ─── Feature Access Check ───────────────────────────────
     /**
      * Check if a user has access to a feature, considering:
@@ -178,98 +171,6 @@ export function featureFlagQueries(sql: postgres.Sql) {
         SELECT is_platform_admin FROM users WHERE id = ${userId}
       `;
       return user?.is_platform_admin ?? false;
-    },
-
-    async setPlatformAdmin(userId: string, isAdmin: boolean): Promise<void> {
-      await sql`
-        UPDATE users SET
-          is_platform_admin = ${isAdmin},
-          platform_role = CASE WHEN ${isAdmin} THEN 'admin'::workspace_role ELSE 'member'::workspace_role END
-        WHERE id = ${userId}
-      `;
-    },
-
-    async listAllUsers(): Promise<Pick<UserRow, "id" | "email" | "display_name" | "is_platform_admin" | "platform_role" | "created_at">[]> {
-      return sql<Pick<UserRow, "id" | "email" | "display_name" | "is_platform_admin" | "platform_role" | "created_at">[]>`
-        SELECT id, email, display_name, is_platform_admin, platform_role, created_at
-        FROM users
-        ORDER BY created_at DESC
-      `;
-    },
-
-    // ─── Platform Roles ─────────────────────────────────────
-    async setUserPlatformRole(userId: string, role: string): Promise<void> {
-      const isAdmin = isPlatformAdminRole(role);
-      await sql`
-        UPDATE users
-        SET platform_role = ${role}::workspace_role,
-            is_platform_admin = ${isAdmin}
-        WHERE id = ${userId}
-      `;
-    },
-
-    async bulkSetPlatformRole(userIds: string[], role: string): Promise<number> {
-      const isAdmin = isPlatformAdminRole(role);
-      const result = await sql`
-        UPDATE users
-        SET platform_role = ${role}::workspace_role,
-            is_platform_admin = ${isAdmin}
-        WHERE id = ANY(${userIds})
-      `;
-      return result.count;
-    },
-
-    // ─── Admin Plan Management ──────────────────────────────
-    async setUserWorkspacePlan(userId: string, plan: string): Promise<{ workspaceId: string; plan: string } | null> {
-      // Find all workspaces owned by this user
-      const ownedWorkspaces = await sql<{ id: string }[]>`
-        SELECT w.id FROM workspaces w
-        INNER JOIN workspace_members wm ON wm.workspace_id = w.id
-        WHERE wm.user_id = ${userId} AND wm.role = 'owner'
-        ORDER BY w.created_at ASC
-      `;
-      if (ownedWorkspaces.length === 0) return null;
-
-      // Cap Infinity to max int32 since PostgreSQL integer columns can't store Infinity
-      const limits = PLAN_LIMITS[plan as WorkspacePlan];
-      const MAX_INT = 2_147_483_647;
-      const daily = limits && Number.isFinite(limits.dailyCredits) ? limits.dailyCredits : MAX_INT;
-      const monthly = limits && Number.isFinite(limits.monthlyCredits) ? limits.monthlyCredits : MAX_INT;
-
-      let lastResult: { id: string; plan: string } | null = null;
-      for (const workspace of ownedWorkspaces) {
-        const workspaceId = workspace.id;
-
-        // Update the workspace plan
-        const [updated] = await sql<{ id: string; plan: string }[]>`
-          UPDATE workspaces SET plan = ${plan}::workspace_plan WHERE id = ${workspaceId} RETURNING id, plan
-        `;
-        if (!updated) continue;
-        lastResult = updated;
-
-        // Update credit limits for all members of that workspace
-        if (limits) {
-          await sql`
-            UPDATE credit_balances
-            SET daily_credits = ${daily},
-                monthly_credits = ${monthly},
-                plan_type = ${plan}
-            WHERE workspace_id = ${workspaceId}
-          `;
-        }
-      }
-
-      if (!lastResult) return null;
-      return { workspaceId: lastResult.id, plan: lastResult.plan };
-    },
-
-    async bulkSetWorkspacePlan(userIds: string[], plan: string): Promise<number> {
-      let count = 0;
-      for (const userId of userIds) {
-        const result = await this.setUserWorkspacePlan(userId, plan);
-        if (result) count++;
-      }
-      return count;
     },
   };
 }

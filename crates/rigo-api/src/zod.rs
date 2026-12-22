@@ -14,7 +14,8 @@ pub enum Schema {
     Text(Vec<Rule>),
     Number { whole: bool, min: Option<f64>, max: Option<f64> },
     Object(Vec<(&'static str, Schema)>),
-    List(Box<Schema>),
+    /// With the fewest and the most items it may have.
+    List(Box<Schema>, usize, usize),
     OneOf(&'static [&'static str]),
     Optional(Box<Schema>),
     /// What a missing value is.
@@ -54,7 +55,7 @@ pub fn one_of(names: &'static [&'static str]) -> Schema {
 }
 
 pub fn list(items: Schema) -> Schema {
-    Schema::List(items.into())
+    Schema::List(items.into(), 0, usize::MAX)
 }
 
 /// A whole number that is not negative.
@@ -70,10 +71,16 @@ impl Schema {
     }
 
     pub fn min(self, least: usize) -> Self {
+        if let Self::List(items, _, most) = self {
+            return Self::List(items, least, most);
+        }
         self.rule(Rule::Min(least, None))
     }
 
     pub fn max(self, most: usize) -> Self {
+        if let Self::List(items, least, _) = self {
+            return Self::List(items, least, most);
+        }
         self.rule(Rule::Max(most))
     }
 
@@ -160,8 +167,22 @@ impl Schema {
                 }
                 Some(parsed.into())
             }
-            Self::List(schema) => {
+            Self::List(schema, least, most) => {
                 let Some(Value::Array(given)) = value else { return wrong("array") };
+                let mut size = |code: &str, name: &str, limit: usize, words: &str| {
+                    issues.push(json!({
+                        "code": code, name: limit, "type": "array", "inclusive": true, "exact": false,
+                        "message": format!("Array must contain at {words} {limit} element(s)"), "path": path,
+                    }));
+                };
+                if given.len() < *least {
+                    size("too_small", "minimum", *least, "least");
+                }
+                if given.len() > *most {
+                    size("too_big", "maximum", *most, "most");
+                    // Not worth looking at each.
+                    return None;
+                }
                 let mut items = Vec::with_capacity(given.len());
                 for (index, item) in given.iter().enumerate() {
                     path.push(index.into());
@@ -308,6 +329,13 @@ pub fn by_field(issues: &[Value]) -> Value {
         }
     }
     fields.into()
+}
+
+/// `error.flatten()`.
+pub fn flatten(issues: &[Value]) -> Value {
+    let whole = issues.iter().filter(|issue| issue["path"].as_array().is_none_or(Vec::is_empty));
+    let form: Vec<_> = whole.map(|issue| issue["message"].clone()).collect();
+    json!({ "formErrors": form, "fieldErrors": by_field(issues) })
 }
 
 #[cfg(test)]

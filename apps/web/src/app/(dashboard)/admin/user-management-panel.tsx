@@ -14,7 +14,7 @@ import {
 import type { ApiGitHubCopilotAccount, ApiAiProvider } from "@/lib/api";
 import { ApiError } from "@/lib/api";
 
-// Server-side caps (keep in sync with services/api/src/routes/admin-users.ts)
+// Server-side caps (keep in sync with crates/rigo-api/src/routes/admin_users.rs)
 const CREDIT_CAPS = {
   daily: 100_000,
   monthly: 1_000_000,

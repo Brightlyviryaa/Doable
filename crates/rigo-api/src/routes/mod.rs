@@ -17,6 +17,9 @@ use crate::{
     zod,
 };
 
+mod admin_plans;
+mod admin_tools;
+mod admin_users;
 mod ai_extras;
 mod api_keys;
 mod design_comments;
@@ -24,6 +27,7 @@ mod env_vars;
 mod environments;
 mod folders;
 mod log_filters;
+mod moderation;
 mod notifications;
 mod sandbox;
 mod skills;
@@ -136,6 +140,36 @@ pub fn router(app: Shared) -> Router {
     route("/workspaces/platform/usage/models", get(usage::platform_models));
     route("/workspaces/platform/usage/copilot-accounts", get(usage::platform_copilot_accounts));
     route("/workspaces/platform/usage/custom-providers", get(usage::platform_providers));
+
+    route("/admin/status", get(admin_users::status));
+    route("/admin/users", get(admin_users::list_users));
+    route("/admin/users/bulk-update", post(admin_users::bulk_update));
+    let mut user = |path: &str, methods| route(&format!("/admin/users/{{user}}{path}"), methods);
+    user("/admin", patch(admin_users::set_admin));
+    user("/role", patch(admin_users::set_role));
+    user("/plan", patch(admin_users::set_plan));
+    user("/credits", get(admin_users::read_credits).patch(admin_users::set_credits));
+    user("/overrides", get(admin_users::overrides));
+    user("/project-limit", get(admin_users::read_project_limit).patch(admin_users::set_project_limit));
+    route("/admin/plan-limits", get(admin_plans::list));
+    route("/admin/plan-limits/{plan}", put(admin_plans::update));
+    route("/admin/plan-limits/{plan}/reset", put(admin_plans::reset));
+    route("/admin/tools/modes", get(admin_tools::list_modes));
+    route(
+        "/admin/tools/modes/{mode}",
+        get(admin_tools::read_mode).put(admin_tools::set_mode).delete(admin_tools::remove_mode),
+    );
+
+    route("/marketplace/listings/{id}/report", post(moderation::report));
+    let mut market = |path: &str, methods| route(&format!("/admin/marketplace{path}"), methods);
+    market("/moderation/queue", get(moderation::queue));
+    market("/moderation/queue/{id}/decision", post(moderation::decide));
+    market("/reports", get(moderation::reports));
+    market("/reports/{id}/resolve", post(moderation::resolve));
+    market("/listings/{id}/unpublish", post(moderation::unpublish));
+    market("/listings/{id}/restore", post(moderation::restore));
+    market("/listings/{id}/audit", get(moderation::audit));
+    market("/publishers/{user}/verify", post(moderation::verify));
 
     router.fallback(gateway::pass).with_state(app)
 }

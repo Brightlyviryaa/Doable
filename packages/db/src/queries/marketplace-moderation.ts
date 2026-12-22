@@ -104,117 +104,7 @@ export function marketplaceModerationQueries(sql: postgres.Sql) {
       return row!;
     },
 
-    async listQueue(opts?: {
-      status?: ModerationStatus;
-      limit?: number;
-      offset?: number;
-    }): Promise<{ data: ModerationQueueRowEnriched[]; total: number }> {
-      const limit = Math.min(opts?.limit ?? 50, 200);
-      const offset = opts?.offset ?? 0;
-      const status = opts?.status ?? "pending";
-
-      const rows = await sql<ModerationQueueRowEnriched[]>`
-        SELECT q.*,
-               l.title AS listing_title,
-               l.slug AS listing_slug,
-               u.display_name AS publisher_name
-        FROM marketplace_moderation_queue q
-        JOIN marketplace_listings l ON l.id = q.listing_id
-        JOIN users u ON u.id = l.publisher_id
-        WHERE q.status = ${status}
-        ORDER BY q.submitted_at ASC
-        LIMIT ${limit} OFFSET ${offset}
-      `;
-      const [{ count }] = await sql<[{ count: string }]>`
-        SELECT COUNT(*) AS count
-        FROM marketplace_moderation_queue
-        WHERE status = ${status}
-      `;
-      return { data: rows, total: parseInt(count, 10) };
-    },
-
-    async getQueueItem(id: string): Promise<ModerationQueueRow | null> {
-      const [row] = await sql<ModerationQueueRow[]>`
-        SELECT * FROM marketplace_moderation_queue WHERE id = ${id}
-      `;
-      return row ?? null;
-    },
-
-    async resolveQueueItem(
-      id: string,
-      data: { status: "approved" | "rejected" | "withdrawn"; resolvedBy: string; note?: string },
-    ): Promise<ModerationQueueRow | null> {
-      const [row] = await sql<ModerationQueueRow[]>`
-        UPDATE marketplace_moderation_queue
-           SET status = ${data.status},
-               resolved_at = now(),
-               resolved_by = ${data.resolvedBy},
-               resolution_note = ${data.note ?? null}
-         WHERE id = ${id}
-        RETURNING *
-      `;
-      return row ?? null;
-    },
-
     // ── Reports ──
-
-    async fileReport(data: {
-      listingId: string;
-      reporterId: string;
-      reason: ReportReason;
-      detail?: string;
-    }): Promise<MarketplaceReportRow> {
-      const [row] = await sql<MarketplaceReportRow[]>`
-        INSERT INTO marketplace_reports (listing_id, reporter_id, reason, detail)
-        VALUES (${data.listingId}, ${data.reporterId}, ${data.reason}, ${data.detail ?? null})
-        ON CONFLICT (listing_id, reporter_id, reason) DO UPDATE SET
-          detail = excluded.detail,
-          status = 'open',
-          created_at = now()
-        RETURNING *
-      `;
-      return row!;
-    },
-
-    async listReports(opts?: {
-      status?: ReportStatus;
-      limit?: number;
-      offset?: number;
-    }): Promise<{ data: MarketplaceReportRowEnriched[]; total: number }> {
-      const limit = Math.min(opts?.limit ?? 50, 200);
-      const offset = opts?.offset ?? 0;
-      const status = opts?.status ?? "open";
-
-      const rows = await sql<MarketplaceReportRowEnriched[]>`
-        SELECT r.*,
-               l.title AS listing_title,
-               l.slug AS listing_slug,
-               u.display_name AS reporter_name
-        FROM marketplace_reports r
-        JOIN marketplace_listings l ON l.id = r.listing_id
-        JOIN users u ON u.id = r.reporter_id
-        WHERE r.status = ${status}
-        ORDER BY r.created_at DESC
-        LIMIT ${limit} OFFSET ${offset}
-      `;
-      const [{ count }] = await sql<[{ count: string }]>`
-        SELECT COUNT(*) AS count FROM marketplace_reports WHERE status = ${status}
-      `;
-      return { data: rows, total: parseInt(count, 10) };
-    },
-
-    async resolveReport(
-      id: string,
-      data: { status: "actioned" | "dismissed"; resolvedBy: string },
-    ): Promise<MarketplaceReportRow | null> {
-      const [row] = await sql<MarketplaceReportRow[]>`
-        UPDATE marketplace_reports
-           SET status = ${data.status}, resolved_at = now(), resolved_by = ${data.resolvedBy}
-         WHERE id = ${id}
-        RETURNING *
-      `;
-      return row ?? null;
-    },
 
     // ── Admin actions / audit log ──
 
@@ -232,30 +122,6 @@ export function marketplaceModerationQueries(sql: postgres.Sql) {
       return row!;
     },
 
-    async listAdminActions(listingId: string): Promise<AdminActionRow[]> {
-      return sql<AdminActionRow[]>`
-        SELECT * FROM marketplace_admin_actions
-        WHERE listing_id = ${listingId}
-        ORDER BY created_at DESC
-      `;
-    },
-
     // ── Verified publisher ──
-
-    async setPublisherVerified(userId: string, verified: boolean): Promise<void> {
-      await sql`
-        UPDATE users
-           SET is_verified_publisher = ${verified},
-               verified_publisher_at = CASE WHEN ${verified} THEN now() ELSE NULL END
-         WHERE id = ${userId}
-      `;
-    },
-
-    async isPublisherVerified(userId: string): Promise<boolean> {
-      const [row] = await sql<{ is_verified_publisher: boolean }[]>`
-        SELECT is_verified_publisher FROM users WHERE id = ${userId}
-      `;
-      return row?.is_verified_publisher ?? false;
-    },
   };
 }
