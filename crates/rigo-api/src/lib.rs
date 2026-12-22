@@ -8,6 +8,7 @@ pub mod activity;
 pub mod audit;
 pub mod auth;
 pub mod bundle;
+pub mod cloudflare;
 pub mod context;
 pub mod credits;
 pub mod db;
@@ -55,6 +56,7 @@ pub struct App {
     /// Where the pictures of projects are.
     pub thumbnails: std::path::PathBuf,
     pub sites: sites::Sites,
+    pub cloudflare: cloudflare::Cloudflare,
     pub ai: providers::Ai,
     pub mail: mail::Mail,
     pub auth: auth::Auth,

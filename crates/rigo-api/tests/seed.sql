@@ -133,6 +133,7 @@ INSERT INTO feature_flags (feature_key, label, description, enabled, min_plan, m
     enabled = excluded.enabled, min_plan = excluded.min_plan, min_role = excluded.min_role,
     created_at = excluded.created_at, updated_at = excluded.updated_at;
 DELETE FROM platform_settings;
+TRUNCATE admin_audit_log RESTART IDENTITY;
 DELETE FROM platform_config WHERE key IN ('enabled_frameworks', 'default_framework', 'signup_approval');
 DELETE FROM blocked_signup_emails;
 INSERT INTO blocked_signup_emails (email, reason, blocked_at, blocked_by) VALUES

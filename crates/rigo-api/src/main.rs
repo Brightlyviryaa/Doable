@@ -14,6 +14,7 @@ use std::{
 use rigo_api::{
     App,
     auth::Auth,
+    cloudflare::Cloudflare,
     db::Db,
     gateway::Gateway,
     http::Cors,
@@ -162,6 +163,10 @@ async fn serve(command: &[OsString]) -> Outcome {
             reload: ["systemctl", "reload", "caddy"].map(str::to_owned).into(),
             lock: Mutex::default(),
         },
+        cloudflare: Cloudflare::new(
+            "https://api.cloudflare.com/client/v4",
+            ["CF_API_TOKEN", "CF_ZONE_ID", "CLOUDFLARED_TUNNEL_ID", "DOABLE_DOMAIN"].map(|name| or(name, "")),
+        )?,
         ai: Ai::new("https://api.github.com", Engines::new(EngineConfig::from_env()?), secrets::resolve("ENCRYPTION_KEY", production)?)?,
         mail: mail(&internal_secret)?,
         auth: Auth::from_env(production)?,

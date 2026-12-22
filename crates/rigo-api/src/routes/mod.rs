@@ -33,12 +33,14 @@ mod ai_providers;
 mod ai_settings;
 mod analytics;
 mod api_keys;
+mod audit;
 mod auth;
 mod billing;
 mod community;
 mod context;
 mod design_comments;
 mod env_vars;
+mod dns;
 mod domains;
 mod environments;
 mod features;
@@ -144,6 +146,15 @@ pub fn router(app: Shared) -> Router {
         "/workspaces/{workspace}/env-vars/{id}",
         put(env_vars::update_workspace).delete(env_vars::remove_workspace),
     );
+    route("/admin/audit/conversations", get(audit::conversations));
+    route("/admin/audit/conversations/{session}", get(audit::conversation));
+    route("/admin/audit/messages", get(audit::messages));
+    route("/admin/audit/actions", get(audit::actions));
+    route("/admin/audit/stats", get(audit::stats));
+    route("/admin/dns-mode/diagnostics", get(dns::diagnostics));
+    route("/admin/dns-mode/auto-wildcard", post(dns::set));
+    route("/admin/dns-mode/wildcard", delete(dns::remove));
+    route("/admin/dns-mode/cf-token", get(dns::read_token).post(dns::set_token).delete(dns::remove_token));
     route("/setup/status", get(setup::status));
     route("/setup/ai-provider", post(setup::ai));
     route("/setup/ai-embedding-provider", post(setup::embedding));

@@ -1310,3 +1310,107 @@ async fn pictures_and_servers_of_projects() {
     assert_eq!(ask(&tag).await.status().as_u16(), 304);
     service.stop().await;
 }
+
+/// Cloudflare is not asked while the original is recorded, so this is a stand-in.
+#[tokio::test]
+async fn one_record_covers_all_sites() {
+    use axum::{Json, Router, extract::{Path, Query, State}, http::{HeaderMap, StatusCode}, routing::{get, patch}};
+    use std::{collections::{BTreeMap, HashMap}, sync::{Arc, Mutex}};
+    type Records = State<Arc<Mutex<BTreeMap<String, String>>>>;
+    let answer = |result: Value| Json(json!({ "success": true, "result": result }));
+    let one = |name: &str, target: &str| json!({ "id": name[2..], "name": name, "content": target, "proxied": true });
+    let list = move |State(records): Records, Query(asked): Query<HashMap<String, String>>| async move {
+        let records = records.lock().unwrap();
+        let wanted = records.iter().filter(|(name, _)| asked.get("name").is_none_or(|wanted| wanted == *name));
+        answer(wanted.map(|(name, target)| one(name, target)).collect())
+    };
+    let add = move |State(records): Records, Json(body): Json<Value>| async move {
+        let text = |name: &str| body[name].as_str().unwrap().to_owned();
+        records.lock().unwrap().insert(text("name"), text("content"));
+        answer(json!({}))
+    };
+    let change = move |State(records): Records, Path(id): Path<String>, Json(body): Json<Value>| async move {
+        *records.lock().unwrap().get_mut(&format!("*.{id}")).unwrap() = body["content"].as_str().unwrap().to_owned();
+        answer(json!({}))
+    };
+    let remove = move |State(records): Records, Path(id): Path<String>| async move {
+        records.lock().unwrap().remove(&format!("*.{id}")).unwrap();
+        answer(json!({}))
+    };
+    // Only one of the tokens may ask about certificates.
+    let packs = move |headers: HeaderMap| async move {
+        let allowed = headers["authorization"] == "Bearer a-token-that-may-do-more";
+        let status = if allowed { StatusCode::OK } else { StatusCode::FORBIDDEN };
+        (status, Json(json!({ "success": allowed, "result": [{ "type": "advanced" }] })))
+    };
+    let verify = move |headers: HeaderMap| async move {
+        let wrong = headers["authorization"] == "Bearer a-token-that-is-wrong";
+        Json(json!({ "success": !wrong, "errors": [{ "message": "Invalid" }] }))
+    };
+    let records = Arc::new(Mutex::new(BTreeMap::from([("*.old.example".to_owned(), "elsewhere".to_owned())])));
+    let zone = move || async move { answer(json!({ "name": "sites.example", "plan": { "legacy_id": "pro" } })) };
+    let stub = Router::new()
+        .route("/user/tokens/verify", get(verify))
+        .route("/zones/zone-1", get(zone))
+        .route("/zones/zone-1/ssl/certificate_packs", get(packs))
+        .route("/zones/zone-1/dns_records", get(list).post(add))
+        .route("/zones/zone-1/dns_records/{id}", patch(change).delete(remove))
+        .with_state(records.clone());
+    let url = format!("http://{}", common::listen("127.0.0.1:0", stub).await);
+    let Some(service) = Service::with_github(&url).await else { return };
+    service.seed().await;
+    let ask = async |method: Method, path: &str, body: Value| {
+        service.send(method, &format!("/admin/dns-mode/{path}"), "dodi", body).await
+    };
+
+    let (_, look) = ask(Method::GET, "diagnostics", Value::Null).await;
+    assert_eq!((&look["reason"], &look["plan"]), (&json!("free-plan-multilevel"), &json!("pro")), "{look}");
+    assert_eq!(look["allWildcards"][0]["target"], "elsewhere");
+    assert_eq!(ask(Method::POST, "auto-wildcard", json!({})).await.0, 400);
+    let (status, made) = ask(Method::POST, "auto-wildcard", json!({ "acmOverride": true })).await;
+    assert_eq!((status, &made["created"], &made["acmOverrideApplied"]), (200, &json!(true), &json!(true)), "{made}");
+
+    for (token, reason) in [("a-token-that-is-wrong", "token-invalid"), ("a-token-that-may-less", "token-missing-ssl-scope")] {
+        let (status, refused) = ask(Method::POST, "cf-token", json!({ "token": token })).await;
+        assert_eq!((status, &refused["reason"]), (400, &json!(reason)));
+    }
+    let better = json!({ "token": "a-token-that-may-do-more" });
+    let (_, saved) = ask(Method::POST, "cf-token", better).await;
+    assert_eq!(saved, json!({ "persisted": true, "acmStatus": "enabled" }));
+    const SAVED: &str = "SELECT value LIKE 'enc:v1:%' AS sealed FROM platform_settings WHERE key = 'cf_api_token'";
+    assert_eq!(service.db.one(SAVED, &[]).await.unwrap().unwrap()["sealed"], true);
+    let (_, token) = ask(Method::GET, "cf-token", Value::Null).await;
+    let expected =
+        json!({ "source": "platform_settings", "tokenSuffix": "more", "hasSslScope": true, "decryptFailed": false });
+    assert_eq!(token, expected);
+
+    // Now the usual name is allowed, and is already there.
+    records.lock().unwrap().insert("*.b.sites.example".into(), "elsewhere".into());
+    for (name, updated) in [("*.a.sites.example", false), ("*.b.sites.example", true)] {
+        let (status, made) = ask(Method::POST, "auto-wildcard", json!({ "wildcardHostname": name })).await;
+        assert_eq!((status, &made["created"], &made["updated"]), (200, &json!(false), &json!(updated)), "{made}");
+    }
+    assert_eq!(ask(Method::POST, "auto-wildcard", json!({ "wildcardHostname": "*.x.example" })).await.0, 400);
+    assert_eq!(ask(Method::DELETE, "wildcard", json!({ "hostname": "*.old.example" })).await.0, 400);
+    let last = json!({ "hostname": "*.b.sites.example" });
+    assert_eq!(ask(Method::DELETE, "wildcard", last.clone()).await.0, 200);
+    assert_eq!(ask(Method::DELETE, "wildcard", last).await.0, 404);
+    let (_, look) = ask(Method::GET, "diagnostics", Value::Null).await;
+    assert_eq!((&look["reason"], &look["configuredWildcard"]), (&json!("ok"), &Value::Null), "{look}");
+    assert_eq!(look["existingWildcard"]["target"], "tunnel-1.cfargotunnel.com");
+    assert_eq!(service.send(Method::GET, "/admin/dns-mode", "dodi", Value::Null).await.1["mode"], "wildcard");
+    service.stop().await;
+}
+
+#[tokio::test]
+async fn an_audit_shows_what_was_said_last() {
+    let Some(service) = seeded().await else { return };
+    // The original took the text that sorts last.
+    const ADD: &str = "
+        INSERT INTO ai_messages (session_id, role, content, created_at)
+        VALUES ('f4000000-0000-4000-8000-000000000001', 'user', 'A later one', '2026-01-06+00')";
+    service.db.all(ADD, &[]).await.unwrap();
+    let (_, found) = service.send(Method::GET, "/admin/audit/conversations", "dodi", Value::Null).await;
+    assert_eq!(found["conversations"][0]["last_user_excerpt"], "A later one", "{found}");
+    service.stop().await;
+}

@@ -33,6 +33,13 @@ pub const MAX_MODELS: usize = 5_000;
 pub const EMBEDDING_TIMEOUT: Duration = Duration::from_secs(10);
 /// That the server of a project may reach.
 pub const MAX_HOSTS: usize = 500;
+/// For one question to Cloudflare.
+pub const CLOUDFLARE_TIMEOUT: Duration = Duration::from_secs(15);
+pub const MAX_CLOUDFLARE_ANSWER: usize = 2 << 20;
+/// DNS records that are looked through.
+pub const MAX_WILDCARDS: usize = 200;
+/// Messages of a conversation, the last ones, that an admin sees at once.
+pub const MAX_TRANSCRIPT: i64 = 5000;
 /// For finding a domain.
 pub const LOOKUP_TIMEOUT: Duration = Duration::from_secs(10);
 /// For Caddy to read its configuration again.
