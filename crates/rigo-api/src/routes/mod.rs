@@ -50,6 +50,8 @@ mod marketplace;
 mod moderation;
 mod mfa;
 mod notifications;
+mod project_ai;
+mod projects;
 mod sandbox;
 mod security;
 mod signups;
@@ -192,6 +194,29 @@ pub fn router(app: Shared) -> Router {
         "/instructions/{item}",
         put(environments::update_instruction).delete(environments::remove_instruction),
     );
+
+    route("/projects", get(projects::all).post(projects::create));
+    route("/projects/starred", get(projects::starred));
+    route("/projects/shared", get(projects::shared));
+    route("/projects/recently-viewed", get(projects::viewed));
+    let mut project = |path: &str, methods| route(&format!("/projects/{{project}}{path}"), methods);
+    project("", get(projects::read).patch(projects::update).put(projects::update).delete(projects::delete));
+    project("/view", post(projects::view));
+    project("/star", post(projects::star));
+    project("/move", post(projects::move_to));
+    project("/archive", post(projects::archive));
+    project("/unarchive", post(projects::unarchive));
+    project("/duplicate", post(projects::duplicate));
+    project("/share-stats", get(projects::visitors));
+    project("/collaborators", get(projects::collaborators).post(projects::add_collaborator));
+    project("/collaborators/{user}", delete(projects::remove_collaborator));
+    project("/connector-settings", get(projects::connector_settings).put(projects::set_connector_settings));
+    project("/connector-proxy-token", post(projects::connector_token));
+    project("/data-token", post(projects::data_token));
+    project("/ai-settings", get(project_ai::read).put(project_ai::update));
+    project("/ai-settings/usage", get(project_ai::window));
+    project("/ai-usage", get(project_ai::usage));
+    project("/ai-usage.csv", get(project_ai::export));
 
     route("/projects/{project}/api-keys", get(api_keys::list).post(api_keys::create));
     route("/projects/{project}/api-keys/{key}", patch(api_keys::update).delete(api_keys::revoke));

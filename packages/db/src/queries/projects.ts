@@ -28,56 +28,6 @@ export function projectQueries(sql: postgres.Sql) {
       return mapRowOut(project);
     },
 
-    async findByWorkspaceAndSlug(
-      workspaceId: string,
-      slug: string
-    ): Promise<ProjectRow | undefined> {
-      const [project] = await sql<ProjectRow[]>`
-        SELECT * FROM projects
-        WHERE workspace_id = ${workspaceId}
-          AND slug = ${slug}
-          AND deleted_at IS NULL
-      `;
-      return mapRowOut(project);
-    },
-
-    async listByWorkspace(
-      workspaceId: string,
-      opts: { page?: number; pageSize?: number; status?: ProjectStatus; search?: string; folderId?: string } = {}
-    ): Promise<{ rows: ProjectRow[]; total: number }> {
-      const page = opts.page ?? 1;
-      const pageSize = opts.pageSize ?? 20;
-      const offset = (page - 1) * pageSize;
-
-      const statusFilter = opts.status ? sql`AND status = ${opts.status}` : sql``;
-      const folderFilter = opts.folderId ? sql`AND folder_id = ${opts.folderId}` : sql``;
-      const searchFilter = opts.search
-        ? sql`AND (name ILIKE ${"%" + opts.search + "%"} OR description ILIKE ${"%" + opts.search + "%"})`
-        : sql``;
-
-      const [countResult] = await sql<[{ count: string }]>`
-        SELECT count(*)::text FROM projects
-        WHERE workspace_id = ${workspaceId}
-          AND deleted_at IS NULL
-          ${statusFilter}
-          ${folderFilter}
-          ${searchFilter}
-      `;
-
-      const rows = await sql<ProjectRow[]>`
-        SELECT * FROM projects
-        WHERE workspace_id = ${workspaceId}
-          AND deleted_at IS NULL
-          ${statusFilter}
-          ${folderFilter}
-          ${searchFilter}
-        ORDER BY updated_at DESC
-        LIMIT ${pageSize} OFFSET ${offset}
-      `;
-
-      return { rows: mapRowsOut(rows), total: parseInt(countResult!.count, 10) };
-    },
-
     async create(data: {
       workspaceId: string;
       name: string;
@@ -146,49 +96,6 @@ export function projectQueries(sql: postgres.Sql) {
         RETURNING *
       `;
       return mapRowOut(project);
-    },
-
-    async softDelete(id: string): Promise<boolean> {
-      const result = await sql`
-        UPDATE projects SET deleted_at = now() WHERE id = ${id} AND deleted_at IS NULL
-      `;
-      return result.count > 0;
-    },
-
-    async hardDelete(id: string): Promise<boolean> {
-      const result = await sql`
-        DELETE FROM projects WHERE id = ${id}
-      `;
-      return result.count > 0;
-    },
-
-    async createVersion(data: {
-      projectId: string;
-      versionNumber: number;
-      description?: string;
-      snapshotData?: Record<string, unknown>;
-      createdBy: string;
-    }): Promise<ProjectVersionRow> {
-      const [version] = await sql<ProjectVersionRow[]>`
-        INSERT INTO project_versions (project_id, version_number, description, snapshot_data, created_by)
-        VALUES (
-          ${data.projectId},
-          ${data.versionNumber},
-          ${data.description ?? null},
-          ${data.snapshotData ? sql.json(data.snapshotData as postgres.JSONValue) : null},
-          ${data.createdBy}
-        )
-        RETURNING *
-      `;
-      return version!;
-    },
-
-    async listVersions(projectId: string): Promise<ProjectVersionRow[]> {
-      return sql<ProjectVersionRow[]>`
-        SELECT * FROM project_versions
-        WHERE project_id = ${projectId}
-        ORDER BY version_number DESC
-      `;
     },
   };
 }

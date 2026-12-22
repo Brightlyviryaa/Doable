@@ -201,7 +201,7 @@ pub async fn remix(State(app): State<Shared>, User(user): User, Path(source): On
     timeout(REMIX_TIMEOUT, work).await?
 }
 
-async fn execute(work: &Transaction<'_>, query: &str, values: &[Param]) -> Result<u64, tokio_postgres::Error> {
+pub(super) async fn execute(work: &Transaction<'_>, query: &str, values: &[Param]) -> Result<u64, tokio_postgres::Error> {
     let statement = work.prepare_cached(query).await?;
     let values: Vec<_> = values.iter().map(|value| value as &(dyn ToSql + Sync)).collect();
     work.execute(&statement, &values).await
@@ -215,7 +215,7 @@ const IGNORED: [&str; 14] = [
 
 /// What is on disk, or in the database for a project that was never opened.
 /// Without secrets, and what is not text. Only one file is in memory at a time.
-async fn copy_files(work: &Transaction<'_>, root: &Folder, source: Uuid, copy: Uuid) -> Result<u64, Failure> {
+pub(super) async fn copy_files(work: &Transaction<'_>, root: &Folder, source: Uuid, copy: Uuid) -> Result<u64, Failure> {
     if !fs::metadata(root).await.is_ok_and(|root| root.is_dir()) {
         const QUERY: &str = "
             INSERT INTO project_files (project_id, file_path, content)

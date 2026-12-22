@@ -1,6 +1,6 @@
 import type { Hono } from "hono";
 import { healthRoutes } from "./routes/health.js";
-import { projectRoutes } from "./routes/projects.js";
+import { projectRoutes } from "./routes/projects/speed-audit.js";
 import { editorRoutes } from "./routes/editor.js";
 import { chatRoutes } from "./routes/chat/index.js";
 import { deployRoutes } from "./routes/deploy.js";
@@ -30,7 +30,6 @@ import { dataTokenRoutes } from "./routes/projects/data-token.js";
 import { DOABLE_APP_DB_ENABLED } from "./data-worker/config.js";
 // Runtime AI data-plane (PRD ChatBotInfra). Mounted only when the feature flag is on.
 import { aiProxyRoutes } from "./routes/ai-proxy.js";
-import { aiSettingsRoutes as projectAiSettingsRoutes } from "./routes/projects/ai-settings.js";
 import { embeddingsRoutes as projectEmbeddingsRoutes } from "./routes/projects/embeddings.js";
 import { DOABLE_APP_AI_ENABLED } from "./ai/runtime-config.js";
 import { geminiProxyRoutes } from "./routes/gemini-proxy.js";
@@ -102,11 +101,10 @@ app.route("/", editorRoutes);
 if (DOABLE_APP_DB_ENABLED) {
   app.route("/projects", dataTokenRoutes);
 }
-// Per-project Doable AI settings (CRUD + usage readout). Mounted AFTER
+// Erasing the embeddings of a project. Mounted AFTER
 // chatRoutes for the same RLS-deadlock reason documented above for
 // dataTokenRoutes — the router applies authMiddlewareWithRls on "/projects/*".
 if (DOABLE_APP_AI_ENABLED) {
-  app.route("/projects", projectAiSettingsRoutes);
   app.route("/projects", projectEmbeddingsRoutes);
 }
 app.route("/projects", projectRoutes);

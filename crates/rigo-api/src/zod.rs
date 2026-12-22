@@ -13,6 +13,8 @@ pub enum Schema {
     Bool,
     Text(Vec<Rule>),
     Number { whole: bool, min: Option<f64>, max: Option<f64> },
+    /// A whole number from 1.
+    Positive,
     Object(Vec<(&'static str, Schema)>),
     /// With the fewest and the most items it may have.
     List(Box<Schema>, usize, usize),
@@ -37,7 +39,7 @@ pub enum Rule {
     Pattern(fn(&str) -> bool, &'static str),
 }
 
-pub use Schema::{Any, Bool};
+pub use Schema::{Any, Bool, Positive};
 
 pub fn text() -> Schema {
     Schema::Text(Vec::new())
@@ -155,6 +157,17 @@ impl Schema {
                     bound("too_big", "maximum", max, "less");
                 }
                 value.cloned().map(plain)
+            }
+            Self::Positive => {
+                let whole = Self::Number { whole: true, min: None, max: None };
+                let number = whole.check(value, path, issues)?;
+                if number.as_f64().is_some_and(|number| number <= 0.0) {
+                    issues.push(json!({
+                        "code": "too_small", "minimum": 0, "type": "number", "inclusive": false, "exact": false,
+                        "message": "Number must be greater than 0", "path": path,
+                    }));
+                }
+                Some(number)
             }
             Self::Object(fields) => {
                 let Some(Value::Object(given)) = value else { return wrong("object") };

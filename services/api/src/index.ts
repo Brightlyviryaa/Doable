@@ -520,6 +520,17 @@ import { evictProjectSessions } from "./routes/chat/session-state.js";
 sql.listen("project_context", (project) => { evictProjectSessions(project); }).catch((err: unknown) => {
   console.warn("[startup] cannot listen for changes to context:", err);
 });
+// It also removes the files of a deleted project.
+import { rm } from "node:fs/promises";
+import { stopDevServer } from "./projects/dev-server.js";
+import { getThumbnailPath } from "./thumbnails/capture.js";
+sql.listen("project_deleted", async (project) => {
+  evictProjectSessions(project);
+  await stopDevServer(project).catch(() => {});
+  await rm(getThumbnailPath(project), { force: true }).catch(() => {});
+}).catch((err: unknown) => {
+  console.warn("[startup] cannot listen for deleted projects:", err);
+});
 
 // Bootstrap the setup wizard from env vars when the admin exported a key
 // before starting the API (e.g. MINIMAX_API_KEY=... docker compose up). Never

@@ -85,6 +85,9 @@ fn settle(value: &Value, ids: &mut HashMap<String, usize>) -> Value {
     let text = latency.replace_all(&text, "\"$1\":0");
     let today = chrono::Utc::now().format("\"%Y-%m-%d\"").to_string();
     let text = text.replace(&today, "\"<today>\"");
+    // In a CSV file.
+    let line = Regex::new(&format!(r"\\n{}-\d\dT[\d:.]+Z,", chrono::Utc::now().format("%Y-%m"))).unwrap();
+    let text = line.replace_all(&text, "\\n<now>,");
     let now = Regex::new(&format!(r#""{}-\d\dT\d\d:\d\d:\d\d(\.\d{{3}}Z|\+00:00)""#, chrono::Utc::now().format("%Y-%m"))).unwrap();
     serde_json::from_str(&now.replace_all(&text, "\"<now>\"")).unwrap()
 }

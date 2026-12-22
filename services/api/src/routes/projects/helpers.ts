@@ -1,14 +1,11 @@
 import { sql } from "../../db/index.js";
 import { projectQueries } from "@doable/db";
 import { workspaceQueries } from "@doable/db";
-import { WORKSPACE_ROLES, type WorkspaceRole } from "@doable/shared";
 import { createMiddleware } from "hono/factory";
 import type { AuthEnv } from "../../middleware/auth.js";
 
 const projects = projectQueries(sql);
 const workspacesQ = workspaceQueries(sql);
-
-export { projects, workspacesQ };
 
 // ─── Project-id UUID guard ──────────────────────────────────
 // RFC 4122 (any version, any variant). Validates :id at the route boundary
@@ -42,26 +39,9 @@ export function isProjectIdValid(id: string | undefined): boolean {
  *   `"projectId"` for routers that capture the id under a different name
  *   (e.g. versions, env-vars, file-routes).
  */
-// Sibling collection routes mounted next to /:id (in projectListRoutes).
-// When Hono's TrieRouter sees /projects/starred it can route the *handler*
-// to the specific /starred route in projectListRoutes, but the middleware
-// from projectItemRoutes.use("/:id", ...) still fires because :id matches
-// "starred". Without this skip-list, calls to /projects/starred etc. were
-// being rejected with `{error:"Invalid project id"}` 400.
-const RESERVED_LIST_SEGMENTS = new Set([
-  "starred",
-  "shared",
-  "recently-viewed",
-  "trash",
-]);
-
 export function validateProjectIdParam(paramName: string = "id") {
   return createMiddleware<AuthEnv>(async (c, next) => {
     const id = c.req.param(paramName);
-    if (id && RESERVED_LIST_SEGMENTS.has(id.toLowerCase())) {
-      await next();
-      return;
-    }
     if (!id || !UUID_REGEX.test(id)) {
       return c.json({ error: "Invalid project id" }, 400);
     }
@@ -79,69 +59,6 @@ export function validateProjectIdParam(paramName: string = "id") {
     }
     await next();
   });
-}
-
-/**
- * Hono middleware that validates a UUID-shaped *query* parameter (e.g.
- * `GET /projects?workspaceId=…`). Returns 400 if the param is present but
- * not a UUID. Missing params are allowed through — handlers fall back to
- * defaults.
- */
-export function validateUuidQueryParam(queryName: string, label?: string) {
-  return createMiddleware<AuthEnv>(async (c, next) => {
-    const v = c.req.query(queryName);
-    if (v !== undefined && v !== "" && !UUID_REGEX.test(v)) {
-      return c.json({ error: `Invalid ${label ?? queryName}` }, 400);
-    }
-    await next();
-  });
-}
-
-// ─── Role hierarchy helper ──────────────────────────────────
-const ROLES = WORKSPACE_ROLES as readonly string[];
-
-// BUG-FOLDER-006: `project_collaborators` uses its own role vocabulary
-// (`owner | admin | editor | viewer`) — `editor` is NOT in
-// `WORKSPACE_ROLES` (`viewer | member | admin | owner`). Without
-// normalization, `isRoleAtLeast("editor", "member")` returns `-1 >= 1`
-// (false), which mis-routes project-collaborator editors into the
-// "Viewers cannot edit projects" 403 branch on PATCH /projects/:id.
-// Map `editor` to the workspace-role equivalent `member` before the
-// hierarchy comparison.
-function normalizeRole(role: string): string {
-  if (role === "editor") return "member";
-  return role;
-}
-
-export function isRoleAtLeast(role: string, minRole: WorkspaceRole): boolean {
-  return ROLES.indexOf(normalizeRole(role)) >= ROLES.indexOf(minRole);
-}
-
-// ─── Helper: get user's workspace (with membership check) ───
-export async function getUserWorkspaceId(userId: string, explicit?: string): Promise<string | null> {
-  if (explicit) {
-    // Verify the user is actually a member of the requested workspace
-    const role = await workspacesQ.getMemberRole(explicit, userId);
-    if (!role) return null;
-    return explicit;
-  }
-  const userWorkspaces = await workspacesQ.listByUser(userId);
-  return userWorkspaces.length > 0 ? userWorkspaces[0]!.id : null;
-}
-
-// ─── Helper: get workspace ID with minimum role requirement ──
-export async function getUserWorkspaceIdWithMinRole(
-  userId: string,
-  minRole: WorkspaceRole,
-  explicit?: string
-): Promise<string | null> {
-  if (explicit) {
-    const role = await workspacesQ.getMemberRole(explicit, userId);
-    if (!role || !isRoleAtLeast(role, minRole)) return null;
-    return explicit;
-  }
-  const userWorkspaces = await workspacesQ.listByUser(userId);
-  return userWorkspaces.length > 0 ? userWorkspaces[0]!.id : null;
 }
 
 // ─── Helper: verify user can access a project ────────────────
@@ -188,36 +105,4 @@ export async function requireProjectAccess(
   }
 
   return null;
-}
-
-// ─── Helper: READ access to a workspace-scoped resource ──────
-// Grants when the caller is a workspace member (preserves existing behavior
-// exactly) OR — least-privilege fallback for project collaborators — when the
-// caller has project access (requireProjectAccess) to a project that lives in
-// THIS workspace. The latter is intended only for READ endpoints the editor
-// needs to load (effective AI settings, providers list, skills manifest) so a
-// user shared into a private project can run AI chat on that shared project.
-//
-// It must NEVER be used to authorize writes or to expose other projects /
-// workspaces: it confirms project.workspace_id === workspaceId before granting,
-// so a collaborator cannot pivot to an unrelated workspace by passing a
-// projectId from a different one. Fails closed (returns false) on any mismatch
-// or missing access.
-export async function hasWorkspaceReadAccessViaProject(
-  userId: string,
-  workspaceId: string,
-  projectId: string | undefined,
-): Promise<boolean> {
-  // 1. Workspace member — unchanged path.
-  const wsRole = await workspacesQ.getMemberRole(workspaceId, userId);
-  if (wsRole) return true;
-
-  // 2. Project-collaborator fallback. Requires an explicit projectId scoping
-  //    the read to a single shared project.
-  if (!projectId || !isProjectIdValid(projectId)) return false;
-  const access = await requireProjectAccess(userId, projectId);
-  if (!access) return false;
-  // The project the caller can access MUST belong to the workspace in the
-  // path, otherwise this would leak another workspace's settings.
-  return access.project.workspace_id === workspaceId;
 }

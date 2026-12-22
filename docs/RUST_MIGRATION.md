@@ -12,7 +12,7 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `doable-cli` | – | Was already Rust |
 | `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. The originals stay until the API that imports them is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the API routes that use them |
-| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, and email (388 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
+| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, and email (416 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
 | `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
@@ -150,6 +150,14 @@ Differences from the original:
 - `/auth/me` of a deleted account is a 401, not an account made up from the token.
 - A new workspace only copies an environment that its maker can see.
 - `RATE_LIMIT_DISABLED` is refused in production. Limits of signing in are per instance.
+- The limit on calls of a project's connectors, and its list of allowed models, have an effect. The
+  original saved them as text, could not read them back and allowed everything. A migration repairs them.
+- A copy of a project has its files, without `.env`; it was empty. Its usage stays in the statistics when
+  it is deleted, where a part could be lost.
+- A project or a setting can only name a folder or AI provider of its own workspace. Viewers can neither
+  move a project nor remove people from it, and only owners and admins make someone else one.
+- Projects that someone once opened by a link leave their list when the link is closed.
+- The CSV file with the usage of AI writes times as ISO 8601, and no text that a spreadsheet would run.
 - A folder cannot be moved into one of its own subfolders.
 - Bodies are limited to 1 MB on ported routes, and to 8 MB for skills and their files. Malformed JSON always gets a JSON answer.
 - With `RATE_LIMIT_MAX` set, ported routes are counted apart from those in Node, in memory, also when

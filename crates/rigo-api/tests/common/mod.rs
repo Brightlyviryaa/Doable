@@ -153,6 +153,7 @@ impl Service {
         let app = App {
             db: db.clone(),
             tokens: Tokens::new(JWT_SECRET, "doable").unwrap(),
+            project_tokens: Tokens::new(JWT_SECRET, "doable").unwrap(),
             internal_secret: INTERNAL_SECRET.into(),
             live: Live::new(&format!("http://{ws}"), INTERNAL_SECRET).unwrap(),
             gateway: Gateway::new(node.to_string()),

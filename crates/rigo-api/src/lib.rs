@@ -41,6 +41,8 @@ use std::sync::Arc;
 pub struct App {
     pub db: db::Db,
     pub tokens: rigo_common::auth::Tokens,
+    /// Of what runs in a preview, for the connectors and database of its project.
+    pub project_tokens: rigo_common::auth::Tokens,
     pub internal_secret: String,
     pub live: live::Live,
     pub gateway: gateway::Gateway,

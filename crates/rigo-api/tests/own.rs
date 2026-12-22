@@ -1073,3 +1073,109 @@ async fn letters_are_sent_and_tried_again() {
     work.abort();
     service.stop().await;
 }
+
+#[tokio::test]
+async fn projects_stay_in_their_workspace() {
+    let Some(service) = seeded().await else { return };
+    let budi = ANI.replace("0a", "0b");
+    let run = async |query: &'static str| service.db.all(query, &[]).await.unwrap();
+    let path = |rest: &str| format!("/projects/{PROJECT}{rest}");
+    let send = async |method: Method, path: String, user: &str, body: Value| service.send(method, &path, user, body).await;
+
+    // A folder or a provider of another workspace.
+    let folder = json!({ "folderId": "30000000-0000-4000-8000-000000000009" });
+    assert_eq!(send(Method::PATCH, path(""), "ani", folder.clone()).await.0, 400);
+    assert_eq!(send(Method::POST, path("/move"), "ani", folder).await.0, 400);
+    let provider = json!({ "embeddingProviderId": "e2000000-0000-4000-8000-000000000002" });
+    assert_eq!(send(Method::PUT, path("/ai-settings"), "ani", provider).await.0, 400);
+    // Cici can only view the workspace.
+    assert_eq!(send(Method::POST, path("/move"), "cici", json!({ "folderId": null })).await.0, 403);
+
+    // A member gives no more than they have.
+    run("UPDATE workspace_members SET role = 'member' WHERE user_id::text LIKE '%c'").await;
+    let add = |role: &str| json!({ "email": "BUDI@example.com", "role": role });
+    assert_eq!(send(Method::POST, path("/collaborators"), "cici", add("owner")).await.0, 403);
+    assert_eq!(send(Method::POST, path("/collaborators"), "cici", add("viewer")).await.0, 201);
+    assert_eq!(send(Method::GET, path(""), "budi", Value::Null).await.0, 200);
+    assert_eq!(send(Method::PATCH, path(""), "budi", json!({ "name": "x" })).await.0, 403);
+    let (_, shared) = send(Method::GET, "/projects/shared".into(), "budi", Value::Null).await;
+    assert_eq!(shared["pagination"]["total"], 1);
+    run("UPDATE workspace_members SET role = 'viewer' WHERE user_id::text LIKE '%c'").await;
+    assert_eq!(send(Method::DELETE, path(&format!("/collaborators/{budi}")), "cici", Value::Null).await.0, 403);
+    assert_eq!(send(Method::DELETE, path(&format!("/collaborators/{budi}")), "ani", Value::Null).await.0, 200);
+
+    // A link that was opened, and is closed again.
+    assert_eq!(send(Method::PATCH, path(""), "ani", json!({ "visibility": "public" })).await.0, 200);
+    assert_eq!(send(Method::POST, path("/view"), "budi", Value::Null).await.0, 200);
+    assert_eq!(send(Method::PATCH, path(""), "ani", json!({ "visibility": "private" })).await.0, 200);
+    assert_eq!(send(Method::DELETE, path(&format!("/collaborators/{budi}")), "ani", Value::Null).await.0, 200);
+    let (_, shared) = send(Method::GET, "/projects/shared".into(), "budi", Value::Null).await;
+    assert_eq!(shared["pagination"]["total"], 0, "{shared}");
+
+    // The same name twice, by two people at once.
+    let body = json!({ "name": "Kue", "workspaceId": "10000000-0000-4000-8000-000000000001" });
+    let make = || send(Method::POST, "/projects".into(), "ani", body.clone());
+    let (one, two) = tokio::join!(make(), make());
+    assert_eq!([one.0, two.0], [201; 2]);
+    assert_ne!(one.1["data"]["slug"], two.1["data"]["slug"]);
+
+    // A copy has the files.
+    let root = service.write(PROJECT, &[("src/a.ts", b"a"), (".env", b"KEY=1")]);
+    let (status, copy) = send(Method::POST, path("/duplicate"), "ani", Value::Null).await;
+    assert_eq!((status, &copy["data"]["name"]), (201, &json!("Shop (Copy)")), "{copy}");
+    const FILES: &str = "SELECT file_path FROM project_files WHERE project_id = $1";
+    let files = service.db.all(FILES, params![copy["data"]["id"].as_str()]).await.unwrap();
+    assert_eq!(files, [json!({ "file_path": "src/a.ts" })]);
+
+    // What was used stays when the project goes.
+    run("
+        INSERT INTO ai_usage_daily (date, user_id, workspace_id, project_id, provider, model, request_count)
+        SELECT '2026-01-01', '00000000-0000-4000-8000-00000000000a', '10000000-0000-4000-8000-000000000001', project::uuid,
+          'copilot', model, count
+        FROM (VALUES (NULL, 'x', 1), ('20000000-0000-4000-8000-000000000001', 'x', 2),
+          ('20000000-0000-4000-8000-000000000001', 'y', 4)) AS given (project, model, count)").await;
+    assert_eq!(send(Method::DELETE, path(""), "dodi", Value::Null).await.0, 200);
+    let used = run("SELECT model, request_count, project_id FROM ai_usage_daily ORDER BY model").await;
+    let row = |model: &str, count: i32| json!({ "model": model, "request_count": count, "project_id": null });
+    assert_eq!(used, [row("x", 3), row("y", 4)]);
+    for _ in 0..50 {
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        if !root.exists() {
+            break;
+        }
+    }
+    assert!(!root.exists());
+    service.stop().await;
+}
+
+/// They were saved as text, which the original could not read back.
+#[tokio::test]
+async fn limits_of_a_project_are_kept_as_numbers() {
+    let Some(service) = seeded().await else { return };
+    let path = |rest: &str| format!("/projects/{PROJECT}{rest}");
+    let body = json!({ "rateLimitPerMinute": 7 });
+    assert_eq!(service.send(Method::PUT, &path("/connector-settings"), "ani", body).await.0, 200);
+    let body = json!({ "modelAllowlist": ["a"], "budgetTokens": 5 });
+    assert_eq!(service.send(Method::PUT, &path("/ai-settings"), "ani", body).await.0, 200);
+    let kept = service.db.one("
+        SELECT connector_settings -> 'rateLimitPerMinute' AS most, model_allowlist AS models
+        FROM projects p JOIN project_ai_settings s ON s.project_id = p.id", &[]).await.unwrap();
+    assert_eq!(kept.unwrap(), json!({ "most": 7, "models": ["a"] }));
+
+    // An app says who its users are, and a spreadsheet would run this.
+    const USE: &str = "
+        INSERT INTO ai_usage_log (user_id, workspace_id, project_id, provider, model, app_user_id, is_runtime, total_tokens)
+        VALUES ($1, '10000000-0000-4000-8000-000000000001', $2, 'x', 'a,\"b\"', '=1+1', true, 9)";
+    service.db.all(USE, params![ANI, PROJECT]).await.unwrap();
+    let request = service.request(Method::GET, &path("/ai-usage.csv?period=today")).bearer_auth(token("ani"));
+    let text = request.send().await.unwrap().text().await.unwrap();
+    assert!(text.contains(r#",,"a,""b""",x,,,9,,,,"'=1+1""#), "{text}");
+    let (_, used) = service.send(Method::GET, &path("/ai-settings/usage"), "ani", Value::Null).await;
+    assert_eq!(used["data"]["tokensUsed"], 9);
+
+    // The token opens the connectors, and nothing here.
+    let (_, given) = service.send(Method::POST, &path("/connector-proxy-token"), "ani", Value::Null).await;
+    let request = service.request(Method::GET, "/projects").bearer_auth(given["token"].as_str().unwrap());
+    assert_eq!(request.send().await.unwrap().status(), 401);
+    service.stop().await;
+}

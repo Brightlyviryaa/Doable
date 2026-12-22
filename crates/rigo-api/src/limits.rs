@@ -49,6 +49,8 @@ pub const MAX_REMIX_FILE: u64 = 1024 * 1024;
 pub const MAX_REMIX_FILES: usize = 10_000;
 pub const MAX_REMIX: usize = 256 * 1024 * 1024;
 pub const REMIX_TIMEOUT: Duration = Duration::from_secs(120);
+/// For taking a project out of the database.
+pub const DELETE_TIMEOUT: Duration = Duration::from_secs(60);
 
 /// What another program may say, such as git.
 pub const MAX_OUTPUT: usize = 10 * 1024 * 1024;

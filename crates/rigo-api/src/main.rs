@@ -136,9 +136,11 @@ async fn serve(command: &[OsString]) -> Outcome {
         path => std::path::absolute(path)?,
     };
     let internal_secret = secrets::resolve("INTERNAL_SECRET", production)?;
+    let (jwt_secret, issuer) = (secrets::resolve("JWT_SECRET", production)?, or("JWT_ISSUER", "doable"));
     let app = Arc::new(App {
         db: Db::new(db::pool(&url, connections.into()).map_err(|error| format!("DATABASE_URL: {error}"))?),
-        tokens: Tokens::new(&secrets::resolve("JWT_SECRET", production)?, &or("JWT_ISSUER", "doable"))?,
+        tokens: Tokens::new(&jwt_secret, &issuer)?,
+        project_tokens: Tokens::new(&or("PROJECT_JWT_SECRET", &jwt_secret), &issuer)?,
         live: Live::new(&or("WS_INTERNAL_URL", "http://localhost:4001"), &internal_secret)?,
         gateway: Gateway::new(format!("127.0.0.1:{node_port}")),
         cors: Cors::from_env(production),

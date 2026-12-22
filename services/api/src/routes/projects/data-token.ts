@@ -1,24 +1,13 @@
 /**
- * POST /projects/:id/data-token
+ * What the Database tab of a project's settings does to its database.
  *
- * Mints a short-lived (15 min) project JWT for the settings-UI Database tab.
- * The JWT carries kind="connector-proxy" so it is accepted by the existing
- * /__doable/data/* auth path without any changes to the verifier.
- *
- * Auth: this router is mounted standalone at `/projects` (gated behind
- * DOABLE_APP_DB_ENABLED in routes.ts), separate from the main projectRoutes
- * router, so it must apply the session/RLS auth middleware itself —
- * otherwise c.get("userId") is undefined and requireProjectAccess() blows up
- * with a postgres UNDEFINED_VALUE error.
- *
- * Export: dataTokenRoutes — mounted at app.route("/projects", ...) in routes.ts.
+ * Mounted at /projects, gated behind DOABLE_APP_DB_ENABLED in routes.ts. The
+ * token that the tab reads the database with comes from crates/rigo-api.
  */
 
 import { Hono } from "hono";
 import type { AuthEnv } from "../../middleware/auth.js";
 import { authMiddlewareWithRls } from "../../middleware/rls.js";
-import { signProjectJwt } from "../../auth/project-jwt.js";
-import { PROJECT_JWT_SECRET } from "../../lib/secrets.js";
 import { requireProjectAccess, validateProjectIdParam } from "./helpers.js";
 import { runOnProject } from "../../data-worker/pool.js";
 import type { WorkerResponse } from "../../data-worker/types.js";
@@ -50,42 +39,6 @@ export const dataTokenRoutes = new Hono<AuthEnv>({ strict: false });
 dataTokenRoutes.use("*", authMiddlewareWithRls);
 dataTokenRoutes.use("/:id", validateProjectIdParam());
 dataTokenRoutes.use("/:id/*", validateProjectIdParam());
-
-// ─── Exported mint helper (testable without Hono) ───────────
-
-export async function mintDataToken(
-  projectId: string,
-  workspaceId: string,
-  userId: string,
-): Promise<{ token: string; expiresIn: number }> {
-  const LIFETIME_SEC = 15 * 60;
-  const token = await signProjectJwt(
-    {
-      projectId,
-      workspaceId,
-      userId,
-      kind: "connector-proxy",
-    },
-    PROJECT_JWT_SECRET,
-    LIFETIME_SEC,
-  );
-  return { token, expiresIn: LIFETIME_SEC };
-}
-
-// ─── Route ──────────────────────────────────────────────────
-
-dataTokenRoutes.post("/:id/data-token", async (c) => {
-  const id = c.req.param("id");
-  const userId = c.get("userId");
-
-  const access = await requireProjectAccess(userId, id);
-  if (!access) {
-    return c.json({ error: "Project not found" }, 404);
-  }
-
-  const result = await mintDataToken(id, access.project.workspace_id, userId);
-  return c.json(result);
-});
 
 // ─── Management plane: migrations + danger ops ──────────────
 // These run privileged exec server-side (the data-plane JWT can't, by design —
