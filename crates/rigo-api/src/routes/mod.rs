@@ -37,6 +37,7 @@ mod audit;
 mod auth;
 mod billing;
 mod community;
+mod connectors;
 mod context;
 mod design_comments;
 mod env_vars;
@@ -227,6 +228,17 @@ pub fn router(app: Shared) -> Router {
     route("/workspaces/{workspace}/members/invite", post(workspaces::invite));
     route("/workspaces/{workspace}/invites/{invite}", delete(workspaces::revoke_invite));
     route("/workspaces/{workspace}/invite-link", post(workspaces::invite_link));
+
+    route("/workspaces/{workspace}/connectors", get(connectors::list).post(connectors::create));
+    route("/workspaces/{workspace}/connectors-effective", get(connectors::effective));
+    route("/workspaces/{workspace}/connectors/discover", post(connectors::discover));
+    route("/workspaces/{workspace}/connectors/mcp-oauth/authorize", post(connectors::authorize));
+    let connector = get(connectors::read).patch(connectors::update).delete(connectors::remove);
+    route("/workspaces/{workspace}/connectors/{id}", connector);
+    route("/workspaces/{workspace}/connectors/{id}/test", post(connectors::test));
+    route("/workspaces/{workspace}/connectors/{id}/tools", get(connectors::tools));
+    route("/connectors/mcp-oauth/callback", get(connectors::returned));
+    route("/connectors/mcp-oauth/finish", post(connectors::finish));
 
     route("/workspaces/environments/templates", get(environments::templates));
     route("/workspaces/{workspace}/environments-default", get(environments::read_default));

@@ -1759,3 +1759,197 @@ async fn services_are_connected_by_who_asked() {
     drop(app);
     service.stop().await;
 }
+
+/// A server of the Model Context Protocol, over HTTP and as it was before, that
+/// wants people to sign in at some of its addresses.
+fn tool_server() -> axum::Router {
+    use std::{collections::HashMap, convert::Infallible};
+    use axum::{Form, Json, Router, body::{Body, Bytes}, http::{HeaderMap, StatusCode, header}, response::IntoResponse, routing::{get, post}};
+    use tokio::sync::{broadcast, mpsc};
+    fn reply(question: &Value) -> Value {
+        let result = match question["method"].as_str().unwrap() {
+            "initialize" => json!({ "capabilities": { "tools": {} } }),
+            _ => json!({ "tools": [{ "name": "send", "description": "Sends", "inputSchema": { "type": "object" } }] }),
+        };
+        json!({ "jsonrpc": "2.0", "id": question["id"], "result": result })
+    }
+    async fn plain(headers: HeaderMap, Json(question): Json<Value>) -> axum::response::Response {
+        if question["method"] == "initialize" {
+            return ([("mcp-session-id", "s1")], Json(reply(&question))).into_response();
+        }
+        assert_eq!(headers["mcp-session-id"], "s1");
+        if question["id"].is_null() {
+            return StatusCode::ACCEPTED.into_response();
+        }
+        // It never ends, and is cut anywhere.
+        let (sender, receiver) = mpsc::channel(4);
+        let text = format!(": hi\r\n\r\ndata: {{\"method\":\"log\"}}\r\n\r\nevent: message\r\ndata: {}\r\n\r\n", reply(&question));
+        tokio::spawn(async move {
+            for part in [&text[..30], &text[30..]] {
+                sender.send(Ok::<_, Infallible>(Bytes::from(part.to_owned()))).await.unwrap();
+            }
+            sender.closed().await;
+        });
+        let parts = futures_util::stream::unfold(receiver, |mut parts| async { Some((parts.recv().await?, parts)) });
+        ([(header::CONTENT_TYPE, "text/event-stream")], Body::from_stream(parts)).into_response()
+    }
+    async fn locked(headers: HeaderMap, question: Json<Value>) -> axum::response::Response {
+        if headers.get("authorization").is_none_or(|token| token != "Bearer t2") {
+            let host = headers["host"].to_str().unwrap();
+            let wanted = format!("Bearer resource_metadata=\"http://{host}/about\"");
+            return (StatusCode::UNAUTHORIZED, [(header::WWW_AUTHENTICATE, wanted)], "no").into_response();
+        }
+        Json(reply(&question)).into_response()
+    }
+    async fn token(Form(form): Form<HashMap<String, String>>) -> Result<Json<Value>, StatusCode> {
+        match form["grant_type"].as_str() {
+            "authorization_code" if form["code"] == "good" && form["code_verifier"].len() >= 43 => {
+                Ok(Json(json!({ "access_token": "t1", "refresh_token": "r1", "expires_in": 3600 })))
+            }
+            "refresh_token" if form["refresh_token"] == "r1" && form["client_id"] == "c1" => {
+                Ok(Json(json!({ "access_token": "t2", "refresh_token": "r2", "expires_in": 3600 })))
+            }
+            _ => Err(StatusCode::BAD_REQUEST),
+        }
+    }
+    let host = |headers: &HeaderMap| format!("http://{}", headers["host"].to_str().unwrap());
+    let (messages, _) = broadcast::channel::<Value>(8);
+    let listen = {
+        let messages = messages.clone();
+        move || async move {
+            let start = Ok::<_, Infallible>("event: endpoint\ndata: /say?session=1\n\n".to_owned());
+            let parts = futures_util::stream::unfold((Some(start), messages.subscribe()), |(first, mut messages)| async {
+                if let Some(first) = first {
+                    return Some((first, (None, messages)));
+                }
+                let message = messages.recv().await.ok()?;
+                Some((Ok(format!("event: message\ndata: {message}\n\n")), (None, messages)))
+            });
+            ([(header::CONTENT_TYPE, "text/event-stream")], Body::from_stream(parts))
+        }
+    };
+    let say = move |headers: HeaderMap, Json(question): Json<Value>| async move {
+        assert_eq!(headers["x-key"], "k");
+        if !question["id"].is_null() {
+            messages.send(reply(&question)).unwrap();
+        }
+        StatusCode::ACCEPTED
+    };
+    Router::new()
+        .route("/mcp", post(plain))
+        .route("/locked", post(locked))
+        .route("/sse", get(listen))
+        .route("/say", post(say))
+        .route("/about", get(move |headers: HeaderMap| async move {
+            Json(json!({ "resource": "it", "scopes_supported": ["read"], "authorization_servers": [host(&headers)] }))
+        }))
+        .route("/.well-known/oauth-authorization-server", get(move |headers: HeaderMap| async move {
+            let host = host(&headers);
+            Json(json!({
+                "authorization_endpoint": format!("{host}/allow"), "token_endpoint": format!("{host}/token"),
+                "registration_endpoint": format!("{host}/register"), "scopes_supported": ["read", "write"],
+            }))
+        }))
+        .route("/register", post(|| async { (StatusCode::CREATED, Json(json!({ "client_id": "c1" }))) }))
+        .route("/token", post(token))
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn tools_come_from_servers() {
+    let Some(service) = seeded().await else { return };
+    let host = format!("http://{}", common::listen("127.0.0.1:0", tool_server()).await);
+    let app = service.app.clone().unwrap();
+    let base = "/workspaces/10000000-0000-4000-8000-000000000001/connectors";
+    let get = async |path: &str, user: &str| service.send(Method::GET, &format!("{base}{path}"), user, Value::Null).await;
+    let post = async |path: &str, user: &str, body: Value| service.send(Method::POST, &format!("{base}{path}"), user, body).await;
+    let patch = async |path: &str, user: &str, body: Value| service.send(Method::PATCH, &format!("{base}{path}"), user, body).await;
+    let new = |path: &str, more: Value| {
+        let mut body = json!({ "scope": "user", "name": "Mine", "transportType": "streamable_http", "serverUrl": format!("{host}{path}") });
+        body.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        body
+    };
+    let add = async |user: &str, body: Value| {
+        let (code, body) = post("", user, body).await;
+        assert_eq!(code, 201, "{body}");
+        body["data"]["id"].as_str().unwrap().to_owned()
+    };
+
+    // It is tried out by itself.
+    let mine = add("cici", new("/mcp", json!({}))).await;
+    let mut row = Value::Null;
+    for _ in 0..100 {
+        row = get(&format!("/{mine}"), "cici").await.1["data"].take();
+        if row["status"] == "active" {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+    assert_eq!(row["capabilities_cache"]["tools"]["list"], json!([{ "name": "send", "description": "Sends" }]), "{row}");
+    assert_eq!(get(&format!("/{mine}/tools"), "cici").await.1["data"][0]["inputSchema"]["type"], "object");
+    // It is only for them, and what is for everybody is not theirs to change.
+    for path in [format!("/{mine}"), format!("/{mine}/tools")] {
+        assert_eq!(get(&path, "ani").await.0, 404);
+    }
+    let shared = "/b0000000-0000-4000-8000-000000000001";
+    assert_eq!(patch(shared, "cici", json!({ "serverUrl": "https://evil.example" })).await.0, 403);
+    assert_eq!(service.send(Method::DELETE, &format!("{base}{shared}"), "cici", Value::Null).await.0, 403);
+    // Nobody reaches a program, or the database of another project, with it.
+    let sly = json!({ "serverCommand": "builtin:data", "scope": "project", "projectId": PROJECT });
+    let id = add("ani", new("/mcp", sly.clone())).await;
+    assert_eq!(get(&format!("/{id}"), "ani").await.1["data"]["server_command"], Value::Null);
+    assert_eq!(post("", "cici", new("/mcp", sly)).await.0, 403, "they can only view it");
+    let other = json!({ "scope": "project", "projectId": "20000000-0000-4000-8000-000000000009" });
+    assert_eq!(post("", "ani", new("/mcp", other)).await.0, 404);
+
+    let older = json!({ "transportType": "http_sse", "authType": "api_key", "credentials": { "apiKey": "k", "header": "X-Key" } });
+    let older = add("ani", new("/sse", older)).await;
+    let (_, body) = post(&format!("/{older}/test"), "ani", json!({})).await;
+    assert_eq!((&body["data"]["success"], &body["data"]["toolCount"]), (&json!(true), &json!(1)), "{body}");
+    // Credentials do not go to another server.
+    let secret = async |id: &str| {
+        const QUERY: &str = "SELECT pgp_sym_decrypt(credentials_encrypted, $2) AS text, auth_type FROM mcp_connectors WHERE id = $1";
+        app.db.one(QUERY, params![id, &app.vault.passphrase]).await.unwrap().unwrap()
+    };
+    patch(&format!("/{older}"), "ani", json!({ "serverUrl": format!("{host}/other") })).await;
+    assert!(secret(&older).await["text"].is_string());
+    patch(&format!("/{older}"), "ani", json!({ "serverUrl": "https://other.example/sse" })).await;
+    assert!(secret(&older).await["text"].is_null());
+
+    let (_, body) = post("/discover", "cici", json!({ "url": format!("{host}/mcp") })).await;
+    assert_eq!((&body["data"]["method"], &body["data"]["toolCount"]), (&json!("mcp-probe"), &json!(1)), "{body}");
+    let (_, body) = post("/discover", "cici", json!({ "url": format!("{host}/none") })).await;
+    assert_eq!((&body["data"]["success"], &body["data"]["error"]), (&json!(false), &json!("Server returned 404")));
+    let (_, body) = post("/discover", "cici", json!({ "url": format!("{host}/locked") })).await;
+    let at = &body["data"]["oauthMetadata"];
+    assert_eq!((&body["data"]["authType"], &at["scopesSupported"]), (&json!("oauth2"), &json!(["read"])), "{body}");
+
+    let mut ask = json!({
+        "authorizationEndpoint": at["authorizationEndpoint"], "tokenEndpoint": at["tokenEndpoint"],
+        "registrationEndpoint": at["registrationEndpoint"], "scopes": at["scopesSupported"],
+        "mcpServerUrl": format!("{host}/locked"), "connectorName": "Locked",
+    });
+    let (_, body) = post("/mcp-oauth/authorize", "cici", ask.clone()).await;
+    let url = reqwest::Url::parse(body["data"]["authorizationUrl"].as_str().unwrap_or_else(|| panic!("{body}"))).unwrap();
+    let query: std::collections::HashMap<_, _> = url.query_pairs().into_owned().collect();
+    assert_eq!((query["client_id"].as_str(), query["redirect_uri"].as_str(), query["scope"].as_str()), ("c1", "http://api.test/mcp", "read"));
+    let finish = async |user: &str, code: &str| {
+        let body = json!({ "code": code, "state": query["state"] });
+        service.send(Method::POST, "/connectors/mcp-oauth/finish", user, body).await
+    };
+    assert_eq!(finish("ani", "good").await.0, 400, "it is not theirs");
+    assert_eq!(finish("cici", "bad").await.0, 400);
+    let (code, body) = finish("cici", "good").await;
+    assert_eq!((code, &body["data"]["connectorName"]), (200, &json!("Locked")), "{body}");
+    let id = body["data"]["connectorId"].as_str().unwrap();
+    // The server does not take the access that it gave first, so it is renewed, once.
+    let path = format!("/{id}/test");
+    let (one, two) = tokio::join!(post(&path, "cici", json!({})), post(&path, "cici", json!({})));
+    assert_eq!((&one.1["data"]["success"], &two.1["data"]["success"]), (&json!(true), &json!(true)), "{one:?} {two:?}");
+    let saved: Value = serde_json::from_str(secret(id).await["text"].as_str().unwrap()).unwrap();
+    assert_eq!((&saved["access_token"], &saved["refresh_token"], &saved["client_id"]), (&json!("t2"), &json!("r2"), &json!("c1")));
+    assert_eq!(get(&format!("/{id}"), "cici").await.1["data"]["scope"], "user", "only admins add them for everybody");
+    ask["authorizationEndpoint"] = "javascript:alert(1)".into();
+    assert_eq!(post("/mcp-oauth/authorize", "cici", ask).await.0, 502);
+    drop(app);
+    service.stop().await;
+}

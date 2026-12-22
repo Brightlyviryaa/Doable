@@ -13,6 +13,7 @@
  * connector row (scope=project). Without it the transport cannot route and
  * tools/call fails fast.
  */
+import tools from "./tools.json" with { type: "json" };
 import type { McpTransport } from "../../transport-http.js";
 import type { JsonRpcRequest, JsonRpcResponse, JsonRpcNotification } from "../../types.js";
 import { sql } from "../../../db/index.js";
@@ -23,63 +24,7 @@ import { DOABLE_APP_DB_ROW_CAP, DOABLE_APP_DB_QUERY_TIMEOUT_MS, DOABLE_APP_DB_EX
 import type { WorkerRequest, WorkerResponse } from "../../../data-worker/types.js";
 
 /** The five tool descriptions the AI sees (matches 06 §"Tool definitions"). */
-export const DATA_TOOL_DEFS = [
-  {
-    name: "data.query",
-    description:
-      "Execute a single SELECT/INSERT/UPDATE/DELETE against this project's PGlite database. RLS-wrapped: app.user_id is set per call.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        sql: { type: "string", maxLength: 16384 },
-        params: { type: "array", items: {}, maxItems: 32 },
-        app_user_id: { type: "string", description: "Optional: simulate an end-user identity for RLS." },
-        row_cap: { type: "integer", minimum: 1, maximum: 10000, default: 1000 },
-      },
-      required: ["sql"],
-    },
-  },
-  {
-    name: "data.exec",
-    description: "Execute DDL or a multi-statement script. Prefer data.migrate for tracked schema changes.",
-    inputSchema: {
-      type: "object",
-      properties: { sql: { type: "string", maxLength: 65536 }, params: { type: "array", items: {}, maxItems: 32 } },
-      required: ["sql"],
-    },
-  },
-  {
-    name: "data.migrate",
-    description: "Apply a named migration. Idempotent: replaying the same migration_id is a no-op. Recorded in _doable_migrations.",
-    inputSchema: {
-      type: "object",
-      properties: { migration_id: { type: "string", pattern: "^[a-z0-9_-]{1,80}$" }, sql: { type: "string", maxLength: 65536 } },
-      required: ["migration_id", "sql"],
-    },
-  },
-  {
-    name: "data.schema",
-    description: "List tables, columns, indexes, and RLS policies. Read-only; safe anytime. Use it to self-verify migrations.",
-    inputSchema: { type: "object", properties: {} },
-    _meta: { ui: { resourceUri: "ui://doable.data/schema-inspector", permissions: ["read"], csp: ["default-src 'self'", "script-src 'self'"] } },
-  },
-  {
-    name: "data.inspect",
-    description: "Browse rows in one table with optional filter, limit, offset. Backs the table-inspector UI.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        table: { type: "string", pattern: "^[a-z_][a-z0-9_]{0,62}$" },
-        where: { type: "string", maxLength: 1024 },
-        limit: { type: "integer", minimum: 1, maximum: 500, default: 50 },
-        offset: { type: "integer", minimum: 0, default: 0 },
-        app_user_id: { type: "string" },
-      },
-      required: ["table"],
-    },
-    _meta: { ui: { resourceUri: "ui://doable.data/table-inspector?table={table}", permissions: ["read"], csp: ["default-src 'self'", "script-src 'self'"] } },
-  },
-] as const;
+export const DATA_TOOL_DEFS = tools;
 
 type Args = Record<string, unknown>;
 

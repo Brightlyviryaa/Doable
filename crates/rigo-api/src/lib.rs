@@ -22,6 +22,7 @@ pub mod integrations;
 pub mod limits;
 pub mod live;
 pub mod mail;
+pub mod mcp;
 pub mod migrate;
 pub mod newcomers;
 pub mod node;
@@ -62,6 +63,7 @@ pub struct App {
     pub sites: sites::Sites,
     pub cloudflare: cloudflare::Cloudflare,
     pub integrations: integrations::Integrations,
+    pub mcp: mcp::Mcp,
     pub ai: providers::Ai,
     pub mail: mail::Mail,
     pub auth: auth::Auth,

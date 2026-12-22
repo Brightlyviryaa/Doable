@@ -206,6 +206,7 @@ export function AddServerForm({
 
       // Listen for completion via postMessage
       const messageHandler = (ev: MessageEvent) => {
+        if (ev.origin !== window.location.origin) return;
         const data = ev.data;
         if (!data || typeof data !== "object") return;
         if (data.type !== "doable:mcp-oauth-complete") return;

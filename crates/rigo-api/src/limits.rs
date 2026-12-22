@@ -145,3 +145,14 @@ pub const MAX_HASHES: usize = 4;
 /// For GitHub or Google to say who someone is, and how much they may say.
 pub const SOCIAL_TIMEOUT: Duration = Duration::from_secs(15);
 pub const MAX_SOCIAL_ANSWER: usize = 1024 * 1024;
+
+/// For a server of the Model Context Protocol to answer, a program among them,
+/// and to be reached at all.
+pub const MCP_TIMEOUT: Duration = Duration::from_secs(60);
+pub const MCP_PROGRAM_TIMEOUT: Duration = Duration::from_secs(120);
+pub const MCP_CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
+/// For finding out what is at an address.
+pub const DISCOVERY_TIMEOUT: Duration = Duration::from_secs(15);
+pub const MAX_MCP_ANSWER: usize = 8 * 1024 * 1024;
+/// New servers that are tried out at once.
+pub const MAX_MCP_CHECKS: usize = 8;

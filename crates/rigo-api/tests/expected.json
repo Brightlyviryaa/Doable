@@ -90911,5 +90911,2627 @@
         "error": "Not a member of this workspace"
       }
     }
+  ],
+  "connectors": [
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "project_id": null,
+            "created_by": "00000000-0000-4000-8000-00000000000a",
+            "scope": "workspace",
+            "name": "Mail",
+            "description": null,
+            "transport_type": "streamable_http",
+            "server_url": "https://mail.example",
+            "server_command": null,
+            "server_args": [
+              "-y",
+              1.5
+            ],
+            "auth_type": "none",
+            "status": "inactive",
+            "capabilities_cache": null,
+            "last_connected_at": null,
+            "error_message": null,
+            "created_at": "2026-01-02T00:00:00.000Z",
+            "updated_at": "2026-01-02T00:00:00.000Z"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "created_by": "00000000-0000-4000-8000-00000000000a",
+            "scope": "project",
+            "name": "Doable Per-App Database",
+            "description": null,
+            "transport_type": "stdio",
+            "server_url": null,
+            "server_command": "builtin:data",
+            "server_args": [],
+            "auth_type": "none",
+            "status": "active",
+            "capabilities_cache": {
+              "tools": {
+                "listChanged": false
+              }
+            },
+            "last_connected_at": null,
+            "error_message": null,
+            "created_at": "2026-01-02T00:00:00.000Z",
+            "updated_at": "2026-01-02T00:00:00.000Z"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "project_id": null,
+            "created_by": "00000000-0000-4000-8000-00000000000a",
+            "scope": "user",
+            "name": "Broken",
+            "description": null,
+            "transport_type": "streamable_http",
+            "server_url": "https://broken.example/mcp",
+            "server_command": null,
+            "server_args": [],
+            "auth_type": "none",
+            "status": "error",
+            "capabilities_cache": null,
+            "last_connected_at": null,
+            "error_message": "It broke",
+            "created_at": "2026-01-02T00:00:00.000Z",
+            "updated_at": "2026-01-02T00:00:00.000Z"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "project_id": null,
+            "created_by": "00000000-0000-4000-8000-00000000000a",
+            "scope": "user",
+            "name": "Of Ani",
+            "description": null,
+            "transport_type": "streamable_http",
+            "server_url": "http://127.0.0.1:1/mcp",
+            "server_command": null,
+            "server_args": [],
+            "auth_type": "none",
+            "status": "active",
+            "capabilities_cache": {
+              "tools": {
+                "list": [
+                  {
+                    "name": "send",
+                    "description": "Sends"
+                  }
+                ],
+                "count": 1
+              }
+            },
+            "last_connected_at": null,
+            "error_message": null,
+            "created_at": "2026-01-02T00:00:00.000Z",
+            "updated_at": "2026-01-02T00:00:00.000Z"
+          }
+        ],
+        "role": "owner"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "project_id": null,
+            "created_by": "00000000-0000-4000-8000-00000000000a",
+            "scope": "workspace",
+            "name": "Mail",
+            "description": null,
+            "transport_type": "streamable_http",
+            "server_url": "https://mail.example",
+            "server_command": null,
+            "server_args": [
+              "-y",
+              1.5
+            ],
+            "auth_type": "none",
+            "status": "inactive",
+            "capabilities_cache": null,
+            "last_connected_at": null,
+            "error_message": null,
+            "created_at": "2026-01-02T00:00:00.000Z",
+            "updated_at": "2026-01-02T00:00:00.000Z"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "created_by": "00000000-0000-4000-8000-00000000000a",
+            "scope": "project",
+            "name": "Doable Per-App Database",
+            "description": null,
+            "transport_type": "stdio",
+            "server_url": null,
+            "server_command": "builtin:data",
+            "server_args": [],
+            "auth_type": "none",
+            "status": "active",
+            "capabilities_cache": {
+              "tools": {
+                "listChanged": false
+              }
+            },
+            "last_connected_at": null,
+            "error_message": null,
+            "created_at": "2026-01-02T00:00:00.000Z",
+            "updated_at": "2026-01-02T00:00:00.000Z"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "project_id": null,
+            "created_by": "00000000-0000-4000-8000-00000000000c",
+            "scope": "user",
+            "name": "Of Cici",
+            "description": null,
+            "transport_type": "http_sse",
+            "server_url": "https://sse.example/sse",
+            "server_command": null,
+            "server_args": [],
+            "auth_type": "none",
+            "status": "inactive",
+            "capabilities_cache": {
+              "tools": {
+                "list": [
+                  {
+                    "name": "read"
+                  }
+                ],
+                "count": 1
+              }
+            },
+            "last_connected_at": null,
+            "error_message": null,
+            "created_at": "2026-01-02T00:00:00.000Z",
+            "updated_at": "2026-01-02T00:00:00.000Z"
+          }
+        ],
+        "role": "viewer"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "project_id": null,
+            "created_by": "00000000-0000-4000-8000-00000000000a",
+            "scope": "workspace",
+            "name": "Mail",
+            "description": null,
+            "transport_type": "streamable_http",
+            "server_url": "https://mail.example",
+            "server_command": null,
+            "server_args": [
+              "-y",
+              1.5
+            ],
+            "auth_type": "none",
+            "status": "inactive",
+            "capabilities_cache": null,
+            "last_connected_at": null,
+            "error_message": null,
+            "created_at": "2026-01-02T00:00:00.000Z",
+            "updated_at": "2026-01-02T00:00:00.000Z"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "created_by": "00000000-0000-4000-8000-00000000000a",
+            "scope": "project",
+            "name": "Doable Per-App Database",
+            "description": null,
+            "transport_type": "stdio",
+            "server_url": null,
+            "server_command": "builtin:data",
+            "server_args": [],
+            "auth_type": "none",
+            "status": "active",
+            "capabilities_cache": {
+              "tools": {
+                "listChanged": false
+              }
+            },
+            "last_connected_at": null,
+            "error_message": null,
+            "created_at": "2026-01-02T00:00:00.000Z",
+            "updated_at": "2026-01-02T00:00:00.000Z"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "project_id": null,
+            "created_by": "00000000-0000-4000-8000-00000000000a",
+            "scope": "user",
+            "name": "Broken",
+            "description": null,
+            "transport_type": "streamable_http",
+            "server_url": "https://broken.example/mcp",
+            "server_command": null,
+            "server_args": [],
+            "auth_type": "none",
+            "status": "error",
+            "capabilities_cache": null,
+            "last_connected_at": null,
+            "error_message": "It broke",
+            "created_at": "2026-01-02T00:00:00.000Z",
+            "updated_at": "2026-01-02T00:00:00.000Z"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "project_id": null,
+            "created_by": "00000000-0000-4000-8000-00000000000a",
+            "scope": "user",
+            "name": "Of Ani",
+            "description": null,
+            "transport_type": "streamable_http",
+            "server_url": "http://127.0.0.1:1/mcp",
+            "server_command": null,
+            "server_args": [],
+            "auth_type": "none",
+            "status": "active",
+            "capabilities_cache": {
+              "tools": {
+                "list": [
+                  {
+                    "name": "send",
+                    "description": "Sends"
+                  }
+                ],
+                "count": 1
+              }
+            },
+            "last_connected_at": null,
+            "error_message": null,
+            "created_at": "2026-01-02T00:00:00.000Z",
+            "updated_at": "2026-01-02T00:00:00.000Z"
+          }
+        ],
+        "role": "owner"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid workspaceId: must be a UUID"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "project_id": null,
+            "created_by": "00000000-0000-4000-8000-00000000000a",
+            "scope": "user",
+            "name": "Of Ani",
+            "description": null,
+            "transport_type": "streamable_http",
+            "server_url": "http://127.0.0.1:1/mcp",
+            "server_command": null,
+            "server_args": [],
+            "auth_type": "none",
+            "status": "active",
+            "capabilities_cache": {
+              "tools": {
+                "list": [
+                  {
+                    "name": "send",
+                    "description": "Sends"
+                  }
+                ],
+                "count": 1
+              }
+            },
+            "last_connected_at": null,
+            "error_message": null,
+            "created_at": "2026-01-02T00:00:00.000Z",
+            "updated_at": "2026-01-02T00:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "created_by": "00000000-0000-4000-8000-00000000000a",
+            "scope": "project",
+            "name": "Doable Per-App Database",
+            "description": null,
+            "transport_type": "stdio",
+            "server_url": null,
+            "server_command": "builtin:data",
+            "server_args": [],
+            "auth_type": "none",
+            "status": "active",
+            "capabilities_cache": {
+              "tools": {
+                "listChanged": false
+              }
+            },
+            "last_connected_at": null,
+            "error_message": null,
+            "created_at": "2026-01-02T00:00:00.000Z",
+            "updated_at": "2026-01-02T00:00:00.000Z"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "project_id": null,
+            "created_by": "00000000-0000-4000-8000-00000000000a",
+            "scope": "user",
+            "name": "Of Ani",
+            "description": null,
+            "transport_type": "streamable_http",
+            "server_url": "http://127.0.0.1:1/mcp",
+            "server_command": null,
+            "server_args": [],
+            "auth_type": "none",
+            "status": "active",
+            "capabilities_cache": {
+              "tools": {
+                "list": [
+                  {
+                    "name": "send",
+                    "description": "Sends"
+                  }
+                ],
+                "count": 1
+              }
+            },
+            "last_connected_at": null,
+            "error_message": null,
+            "created_at": "2026-01-02T00:00:00.000Z",
+            "updated_at": "2026-01-02T00:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": []
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "b0000000-0000-4000-8000-000000000001",
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "project_id": null,
+          "created_by": "00000000-0000-4000-8000-00000000000a",
+          "scope": "workspace",
+          "name": "Mail",
+          "description": null,
+          "transport_type": "streamable_http",
+          "server_url": "https://mail.example",
+          "server_command": null,
+          "server_args": [
+            "-y",
+            1.5
+          ],
+          "auth_type": "none",
+          "status": "inactive",
+          "capabilities_cache": null,
+          "last_connected_at": null,
+          "error_message": null,
+          "created_at": "2026-01-02T00:00:00.000Z",
+          "updated_at": "2026-01-02T00:00:00.000Z"
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "b0000000-0000-4000-8000-000000000001",
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "project_id": null,
+          "created_by": "00000000-0000-4000-8000-00000000000a",
+          "scope": "workspace",
+          "name": "Mail",
+          "description": null,
+          "transport_type": "streamable_http",
+          "server_url": "https://mail.example",
+          "server_command": null,
+          "server_args": [
+            "-y",
+            1.5
+          ],
+          "auth_type": "none",
+          "status": "inactive",
+          "capabilities_cache": null,
+          "last_connected_at": null,
+          "error_message": null,
+          "created_at": "2026-01-02T00:00:00.000Z",
+          "updated_at": "2026-01-02T00:00:00.000Z"
+        }
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Connector not found"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Connector not found"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid id: must be a UUID"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid workspaceId: must be a UUID"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "expected": "'workspace' | 'project' | 'user'",
+              "received": "undefined",
+              "code": "invalid_type",
+              "path": [
+                "scope"
+              ],
+              "message": "Required"
+            },
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "undefined",
+              "path": [
+                "name"
+              ],
+              "message": "Required"
+            },
+            {
+              "expected": "'streamable_http' | 'http_sse' | 'stdio'",
+              "received": "undefined",
+              "code": "invalid_type",
+              "path": [
+                "transportType"
+              ],
+              "message": "Required"
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "code": "too_small",
+              "minimum": 1,
+              "type": "string",
+              "inclusive": true,
+              "exact": false,
+              "message": "String must contain at least 1 character(s)",
+              "path": [
+                "name"
+              ]
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "code": "too_big",
+              "maximum": 200,
+              "type": "string",
+              "inclusive": true,
+              "exact": false,
+              "message": "String must contain at most 200 character(s)",
+              "path": [
+                "name"
+              ]
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "received": "x",
+              "code": "invalid_enum_value",
+              "options": [
+                "workspace",
+                "project",
+                "user"
+              ],
+              "path": [
+                "scope"
+              ],
+              "message": "Invalid enum value. Expected 'workspace' | 'project' | 'user', received 'x'"
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "validation": "url",
+              "code": "invalid_string",
+              "message": "Invalid url",
+              "path": [
+                "serverUrl"
+              ]
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "validation": "uuid",
+              "code": "invalid_string",
+              "message": "Invalid uuid",
+              "path": [
+                "projectId"
+              ]
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "array",
+              "received": "string",
+              "path": [
+                "serverArgs"
+              ],
+              "message": "Expected array, received string"
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "number",
+              "path": [
+                "serverEnv",
+                "a"
+              ],
+              "message": "Expected string, received number"
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "MCP server URL must use HTTPS"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "MCP server URL must use HTTPS"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "stdio transport is not available for user-created connectors. Use an HTTP-based transport instead."
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Admin or owner role required"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "serverUrl is required for HTTP transports"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "stdio transport is not available for user-created connectors. Use an HTTP-based transport instead."
+      }
+    },
+    {
+      "status": 201,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "<id 1>",
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "project_id": null,
+          "created_by": "00000000-0000-4000-8000-00000000000a",
+          "scope": "user",
+          "name": "Tools",
+          "description": "d",
+          "transport_type": "streamable_http",
+          "server_url": "http://127.0.0.1:1/x",
+          "server_command": null,
+          "server_args": [],
+          "auth_type": "api_key",
+          "status": "inactive",
+          "capabilities_cache": null,
+          "last_connected_at": null,
+          "error_message": null,
+          "created_at": "<now>",
+          "updated_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 201,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "<id 2>",
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "project_id": null,
+          "created_by": "00000000-0000-4000-8000-00000000000c",
+          "scope": "user",
+          "name": "Tools",
+          "description": null,
+          "transport_type": "http_sse",
+          "server_url": "https://localhost:1/a",
+          "server_command": null,
+          "server_args": [],
+          "auth_type": "none",
+          "status": "inactive",
+          "capabilities_cache": null,
+          "last_connected_at": null,
+          "error_message": null,
+          "created_at": "<now>",
+          "updated_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 201,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "<id 3>",
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "project_id": null,
+          "created_by": "00000000-0000-4000-8000-00000000000a",
+          "scope": "workspace",
+          "name": "Shared",
+          "description": null,
+          "transport_type": "streamable_http",
+          "server_url": "http://127.0.0.1:1/x",
+          "server_command": null,
+          "server_args": [],
+          "auth_type": "none",
+          "status": "inactive",
+          "capabilities_cache": null,
+          "last_connected_at": null,
+          "error_message": null,
+          "created_at": "<now>",
+          "updated_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 503,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [],
+        "status": "inactive",
+        "message": "Connector is inactive; returning 0 cached tool(s)."
+      }
+    },
+    {
+      "status": 503,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [],
+        "error": "Connector unreachable",
+        "message": "the server cannot be reached"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "name": "read"
+          }
+        ],
+        "status": "inactive",
+        "message": "Connector is inactive; returning 1 cached tool(s)."
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "name": "data.query",
+            "description": "Execute a single SELECT/INSERT/UPDATE/DELETE against this project's PGlite database. RLS-wrapped: app.user_id is set per call.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "sql": {
+                  "type": "string",
+                  "maxLength": 16384
+                },
+                "params": {
+                  "type": "array",
+                  "items": {},
+                  "maxItems": 32
+                },
+                "app_user_id": {
+                  "type": "string",
+                  "description": "Optional: simulate an end-user identity for RLS."
+                },
+                "row_cap": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000,
+                  "default": 1000
+                }
+              },
+              "required": [
+                "sql"
+              ]
+            }
+          },
+          {
+            "name": "data.exec",
+            "description": "Execute DDL or a multi-statement script. Prefer data.migrate for tracked schema changes.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "sql": {
+                  "type": "string",
+                  "maxLength": 65536
+                },
+                "params": {
+                  "type": "array",
+                  "items": {},
+                  "maxItems": 32
+                }
+              },
+              "required": [
+                "sql"
+              ]
+            }
+          },
+          {
+            "name": "data.migrate",
+            "description": "Apply a named migration. Idempotent: replaying the same migration_id is a no-op. Recorded in _doable_migrations.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "migration_id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_-]{1,80}$"
+                },
+                "sql": {
+                  "type": "string",
+                  "maxLength": 65536
+                }
+              },
+              "required": [
+                "migration_id",
+                "sql"
+              ]
+            }
+          },
+          {
+            "name": "data.schema",
+            "description": "List tables, columns, indexes, and RLS policies. Read-only; safe anytime. Use it to self-verify migrations.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {}
+            },
+            "_meta": {
+              "ui": {
+                "resourceUri": "ui://doable.data/schema-inspector",
+                "permissions": [
+                  "read"
+                ],
+                "csp": [
+                  "default-src 'self'",
+                  "script-src 'self'"
+                ]
+              }
+            }
+          },
+          {
+            "name": "data.inspect",
+            "description": "Browse rows in one table with optional filter, limit, offset. Backs the table-inspector UI.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "table": {
+                  "type": "string",
+                  "pattern": "^[a-z_][a-z0-9_]{0,62}$"
+                },
+                "where": {
+                  "type": "string",
+                  "maxLength": 1024
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500,
+                  "default": 50
+                },
+                "offset": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "default": 0
+                },
+                "app_user_id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "table"
+              ]
+            },
+            "_meta": {
+              "ui": {
+                "resourceUri": "ui://doable.data/table-inspector?table={table}",
+                "permissions": [
+                  "read"
+                ],
+                "csp": [
+                  "default-src 'self'",
+                  "script-src 'self'"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 503,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [],
+        "status": "error",
+        "message": "Connector is error; returning 0 cached tool(s).",
+        "error": "It broke"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Connector not found"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid id: must be a UUID"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "success": true,
+          "toolCount": 5,
+          "tools": [
+            {
+              "name": "data.query",
+              "description": "Execute a single SELECT/INSERT/UPDATE/DELETE against this project's PGlite database. RLS-wrapped: app.user_id is set per call."
+            },
+            {
+              "name": "data.exec",
+              "description": "Execute DDL or a multi-statement script. Prefer data.migrate for tracked schema changes."
+            },
+            {
+              "name": "data.migrate",
+              "description": "Apply a named migration. Idempotent: replaying the same migration_id is a no-op. Recorded in _doable_migrations."
+            },
+            {
+              "name": "data.schema",
+              "description": "List tables, columns, indexes, and RLS policies. Read-only; safe anytime. Use it to self-verify migrations."
+            },
+            {
+              "name": "data.inspect",
+              "description": "Browse rows in one table with optional filter, limit, offset. Backs the table-inspector UI."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "b0000000-0000-4000-8000-000000000004",
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "project_id": "20000000-0000-4000-8000-000000000001",
+          "created_by": "00000000-0000-4000-8000-00000000000a",
+          "scope": "project",
+          "name": "Doable Per-App Database",
+          "description": null,
+          "transport_type": "stdio",
+          "server_url": null,
+          "server_command": "builtin:data",
+          "server_args": [],
+          "auth_type": "none",
+          "status": "active",
+          "capabilities_cache": {
+            "tools": {
+              "list": [
+                {
+                  "name": "data.query",
+                  "description": "Execute a single SELECT/INSERT/UPDATE/DELETE against this project's PGlite database. RLS-wrapped: app.user_id is set per call."
+                },
+                {
+                  "name": "data.exec",
+                  "description": "Execute DDL or a multi-statement script. Prefer data.migrate for tracked schema changes."
+                },
+                {
+                  "name": "data.migrate",
+                  "description": "Apply a named migration. Idempotent: replaying the same migration_id is a no-op. Recorded in _doable_migrations."
+                },
+                {
+                  "name": "data.schema",
+                  "description": "List tables, columns, indexes, and RLS policies. Read-only; safe anytime. Use it to self-verify migrations."
+                },
+                {
+                  "name": "data.inspect",
+                  "description": "Browse rows in one table with optional filter, limit, offset. Backs the table-inspector UI."
+                }
+              ],
+              "count": 5
+            }
+          },
+          "last_connected_at": "<now>",
+          "error_message": null,
+          "created_at": "2026-01-02T00:00:00.000Z",
+          "updated_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "success": false,
+          "toolCount": 0,
+          "error": "the server cannot be reached"
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "b0000000-0000-4000-8000-000000000002",
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "project_id": null,
+          "created_by": "00000000-0000-4000-8000-00000000000a",
+          "scope": "user",
+          "name": "Of Ani",
+          "description": null,
+          "transport_type": "streamable_http",
+          "server_url": "http://127.0.0.1:1/mcp",
+          "server_command": null,
+          "server_args": [],
+          "auth_type": "none",
+          "status": "error",
+          "capabilities_cache": null,
+          "last_connected_at": null,
+          "error_message": "the server cannot be reached",
+          "created_at": "2026-01-02T00:00:00.000Z",
+          "updated_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 503,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [],
+        "status": "error",
+        "message": "Connector is error; returning 0 cached tool(s).",
+        "error": "the server cannot be reached"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Connector not found"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid id: must be a UUID"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "code": "too_small",
+              "minimum": 1,
+              "type": "string",
+              "inclusive": true,
+              "exact": false,
+              "message": "String must contain at least 1 character(s)",
+              "path": [
+                "name"
+              ]
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "received": "error",
+              "code": "invalid_enum_value",
+              "options": [
+                "active",
+                "inactive"
+              ],
+              "path": [
+                "status"
+              ],
+              "message": "Invalid enum value. Expected 'active' | 'inactive', received 'error'"
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "b0000000-0000-4000-8000-000000000001",
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "project_id": null,
+          "created_by": "00000000-0000-4000-8000-00000000000a",
+          "scope": "workspace",
+          "name": "Mail",
+          "description": null,
+          "transport_type": "streamable_http",
+          "server_url": "https://mail.example",
+          "server_command": null,
+          "server_args": [
+            "-y",
+            1.5
+          ],
+          "auth_type": "none",
+          "status": "inactive",
+          "capabilities_cache": null,
+          "last_connected_at": null,
+          "error_message": null,
+          "created_at": "2026-01-02T00:00:00.000Z",
+          "updated_at": "2026-01-02T00:00:00.000Z"
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "b0000000-0000-4000-8000-000000000001",
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "project_id": null,
+          "created_by": "00000000-0000-4000-8000-00000000000a",
+          "scope": "workspace",
+          "name": "Post",
+          "description": "About",
+          "transport_type": "streamable_http",
+          "server_url": "https://mail.example",
+          "server_command": null,
+          "server_args": [
+            "-y",
+            1.5
+          ],
+          "auth_type": "none",
+          "status": "inactive",
+          "capabilities_cache": null,
+          "last_connected_at": null,
+          "error_message": null,
+          "created_at": "2026-01-02T00:00:00.000Z",
+          "updated_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "b0000000-0000-4000-8000-000000000007",
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "project_id": null,
+          "created_by": "00000000-0000-4000-8000-00000000000a",
+          "scope": "user",
+          "name": "Broken",
+          "description": null,
+          "transport_type": "streamable_http",
+          "server_url": "https://fixed.example/mcp",
+          "server_command": null,
+          "server_args": [],
+          "auth_type": "none",
+          "status": "error",
+          "capabilities_cache": null,
+          "last_connected_at": null,
+          "error_message": null,
+          "created_at": "2026-01-02T00:00:00.000Z",
+          "updated_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Connector not found"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid id: must be a UUID"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Connector not found"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid id: must be a UUID"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "b0000000-0000-4000-8000-000000000007",
+          "deleted": true
+        }
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Connector not found"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "b0000000-0000-4000-8000-000000000001",
+          "deleted": true
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "undefined",
+              "path": [
+                "url"
+              ],
+              "message": "Required"
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "validation": "url",
+              "code": "invalid_string",
+              "message": "Invalid url",
+              "path": [
+                "url"
+              ]
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "undefined",
+              "path": [
+                "authorizationEndpoint"
+              ],
+              "message": "Required"
+            },
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "undefined",
+              "path": [
+                "tokenEndpoint"
+              ],
+              "message": "Required"
+            },
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "undefined",
+              "path": [
+                "mcpServerUrl"
+              ],
+              "message": "Required"
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    }
   ]
 }

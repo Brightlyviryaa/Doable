@@ -551,6 +551,13 @@ sql.listen("project_environment", async (change) => {
   console.warn("[startup] cannot listen for connected services:", err);
 });
 
+// It changed or removed an MCP server, with other credentials perhaps.
+sql.listen("connector_changed", (id) => {
+  void getConnectorManager().disconnect(id).catch(() => {});
+}).catch((err: unknown) => {
+  console.warn("[startup] cannot listen for changed MCP servers:", err);
+});
+
 // Bootstrap the setup wizard from env vars when the admin exported a key
 // before starting the API (e.g. MINIMAX_API_KEY=... docker compose up). Never
 // overwrites an existing platform_config.setup.ai_provider_key.

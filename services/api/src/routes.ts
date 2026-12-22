@@ -11,7 +11,6 @@ import { thumbnailRoutes } from "./routes/thumbnails.js";
 import { workspaceSandboxRoutes } from "./routes/workspaces/sandbox.js";
 import { adminRoutes } from "./routes/admin.js";
 import { tracingControlRouter } from "./admin/tracing-control.js";
-import { connectorRoutes, mcpOAuthCallbackRoute } from "./routes/connectors.js";
 import { integrationRoutes } from "./routes/integrations.js";
 import { notebooklmRoutes } from "./routes/notebooklm.js";
 import { directSaveRoutes } from "./direct-save/index.js";
@@ -102,8 +101,6 @@ app.route("/deploy", deployRoutes);
 app.route("/thumbnails", thumbnailRoutes);
 app.route("/admin", adminRoutes);
 app.route("/admin/tracing", tracingControlRouter);
-app.route("/workspaces", connectorRoutes);
-app.route("/", mcpOAuthCallbackRoute);
 app.route("/", integrationRoutes);
 
 }

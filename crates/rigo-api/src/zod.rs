@@ -17,6 +17,8 @@ pub enum Schema {
     Positive,
     /// An object with any fields.
     Record,
+    /// An object with any fields, all of them text.
+    Texts,
     Object(Vec<(&'static str, Schema)>),
     /// With the fewest and the most items it may have.
     List(Box<Schema>, usize, usize),
@@ -173,6 +175,17 @@ impl Schema {
             }
             Self::Record => match value {
                 Some(Value::Object(_)) => value.cloned().map(plain),
+                _ => wrong("object"),
+            },
+            Self::Texts => match value {
+                Some(Value::Object(fields)) => {
+                    for (name, value) in fields.iter().filter(|(_, value)| !value.is_string()) {
+                        path.push(name.as_str().into());
+                        issues.push(invalid_type("string", Some(value), path));
+                        path.pop();
+                    }
+                    value.cloned()
+                }
                 _ => wrong("object"),
             },
             Self::Object(fields) => {

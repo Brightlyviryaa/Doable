@@ -110,6 +110,7 @@ export function McpPanel({ workspaceId }: McpPanelProps) {
       }
       let pollTimer: ReturnType<typeof setInterval> | undefined;
       const messageHandler = (ev: MessageEvent) => {
+        if (ev.origin !== window.location.origin) return;
         const data = ev.data;
         if (!data || typeof data !== "object" || data.type !== "doable:mcp-oauth-complete") return;
         window.removeEventListener("message", messageHandler);

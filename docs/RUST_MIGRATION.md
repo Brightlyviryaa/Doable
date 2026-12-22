@@ -12,7 +12,7 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `doable-cli` | – | Was already Rust |
 | `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. The originals stay until the API that imports them is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the API routes that use them |
-| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, and connects services such as Slack and Supabase (515 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
+| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, connects services such as Slack and Supabase, and finds, tests and signs in to MCP servers (526 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
 | `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
@@ -194,6 +194,19 @@ Differences from the original:
   `services/api/src/integrations/registry.json`, that both servers read.
 - As in the original, the keys that admins of the platform save for services with a secret are not used
   by anything yet.
+- Only admins change the MCP servers of a workspace, only those who can edit a project its servers, and only
+  the user their own, which nobody else sees any more. In the original every member could send the
+  credentials of a server elsewhere by changing its address, and set the environment of the programs that
+  come with the platform; answers had the encrypted credentials in them. A user could name the database of
+  another project as a server.
+- In production, MCP servers in the same network cannot be tried or signed in to, also if a public name
+  leads there, unless `DOABLE_MCP_ALLOW_PRIVATE=true`. The original looked only at the address, and only
+  when searching. Keys are not sent on to another host. (The AI still connects through Node, which does not
+  check.)
+- Servers with server-sent events (`http_sse`) work; the original waited for the end of a stream that has
+  none. A changed `authType` is saved. Access is renewed by one request at a time.
+- Signing in to an MCP server ends on the website, `/connect/server`, for the user who asked. Someone who is
+  not an admin gets the server for themselves, not for the workspace.
 - Without systemd, the list of running projects says what the database knows.
 - A folder cannot be moved into one of its own subfolders.
 - Bodies are limited to 1 MB on ported routes, and to 8 MB for skills and their files. Malformed JSON always gets a JSON answer.

@@ -242,7 +242,7 @@ impl Request {
 
 /// A secret that only this server can make of the number of a request, so that it
 /// need not be remembered.
-fn verifier(app: &App, nonce: &str) -> String {
+pub fn verifier(app: &App, nonce: &str) -> String {
     let key = Key::new(HMAC_SHA256, app.vault.passphrase.as_bytes());
     URL_SAFE_NO_PAD.encode(sign(&key, format!("pkce:{nonce}").as_bytes()))
 }
