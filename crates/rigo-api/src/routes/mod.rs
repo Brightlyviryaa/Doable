@@ -45,6 +45,7 @@ mod connectors;
 mod context;
 mod design_comments;
 mod env_vars;
+mod deploy;
 mod dns;
 mod domains;
 mod environments;
@@ -597,6 +598,16 @@ pub fn router(app: Shared) -> Router {
     market("/listings/{id}/restore", post(moderation::restore));
     market("/listings/{id}/audit", get(moderation::audit));
     market("/publishers/{user}/verify", post(moderation::verify));
+
+    route("/deploy/{project}", post(deploy::deploy));
+    route("/deploy/{project}/stream", post(deploy::stream));
+    route("/deploy/{project}/publish", post(deploy::publish).delete(deploy::unpublish));
+    route("/deploy/{project}/publish/preview", post(deploy::publish_preview));
+    route("/deploy/{project}/status", get(deploy::status));
+    route("/deploy/{project}/history", get(deploy::history));
+    route("/deploy/{project}/deployments", get(deploy::history));
+    route("/deploy/{project}/deployments/{id}", get(deploy::one));
+    route("/deploy/{project}/rollback/{id}", post(deploy::roll_back));
 
     router.fallback(gateway::pass).with_state(app)
 }

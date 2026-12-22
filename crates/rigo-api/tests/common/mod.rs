@@ -175,7 +175,9 @@ impl Service {
             thumbnails: projects.clone(),
             sites: Sites {
                 target: Some("test.cfargotunnel.com".into()),
-                folder: "/sites".into(),
+                folder: projects.join("sites").to_str().unwrap().into(),
+                prefix: "t-".into(),
+                caddy: None,
                 domain: "sites.example".into(),
                 api_port: 4000,
                 caddyfile: caddyfile.clone(),

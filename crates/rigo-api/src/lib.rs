@@ -31,6 +31,7 @@ pub mod newcomers;
 pub mod node;
 pub mod plans;
 pub mod providers;
+pub mod published;
 pub mod rate;
 pub mod redact;
 pub mod routes;

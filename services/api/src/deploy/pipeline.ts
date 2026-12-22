@@ -66,14 +66,12 @@ export function getAdapter(name: string): DeployAdapter {
   return adapter;
 }
 
-export function registerAdapter(adapter: DeployAdapter): void {
-  adapters[adapter.name] = adapter;
-}
-
 // ─── Deploy Pipeline ───────────────────────────────────────
 export interface PipelineInput {
   projectId: string;
   userId: string;
+  /** The row in `deployments`, which rigo-api made. */
+  deploymentId: string;
   environment: "preview" | "production";
   adapterName?: string;
   /** Optional callback for streaming build logs to the client */
@@ -106,7 +104,7 @@ export interface PipelineResult {
 /**
  * Orchestrates the full deploy pipeline:
  * 1. Validate project exists and has a subdomain (generate if first publish)
- * 2. Create deployment record (queued)
+ * 2. Note the adapter in the deployment record
  * 3. Run Vite build
  * 4. Copy to serving directory via adapter
  * 5. Track deployed artifacts
@@ -199,13 +197,9 @@ export async function runPipeline(
     await projects.update(projectId, { subdomain });
   }
 
-  // ── 2. Create deployment record ────────────────────────
-  const deployment = await deployments.create({
-    projectId,
-    environment,
-    adapter: adapterName,
-    deployedBy: userId,
-  });
+  // ── 2. Note which adapter it is ────────────────────────
+  const deployment = { id: input.deploymentId };
+  await sql`UPDATE deployments SET adapter = ${adapterName} WHERE id = ${deployment.id}`;
 
   try {
     // ── 2b. Ensure publish key + capture data token BEFORE build ─────

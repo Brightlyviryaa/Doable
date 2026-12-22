@@ -8,6 +8,11 @@ use tokio::{fs, process::Command, sync::Mutex, time::timeout};
 
 use crate::limits::RELOAD_TIMEOUT;
 
+pub struct Caddy {
+    pub client: reqwest::Client,
+    pub url: String,
+}
+
 pub struct Sites {
     /// Where domains must point, if this server can have any.
     pub target: Option<String>,
@@ -18,6 +23,10 @@ pub struct Sites {
     pub caddyfile: PathBuf,
     /// Makes Caddy read its file again.
     pub reload: Vec<String>,
+    /// What the addresses of all sites here begin with.
+    pub prefix: String,
+    /// Where Caddy takes changes, which apps with a server of their own need.
+    pub caddy: Option<Caddy>,
     /// Held while the file is changed.
     pub lock: Mutex<()>,
 }
@@ -78,7 +87,8 @@ impl Sites {
                 "
     @cd_{name} host {domain}
     handle @cd_{name} {{
-        root * {folder}/{subdomain}/live{HEADERS}"
+        root * {folder}/{}/live{HEADERS}",
+                self.label(subdomain, false)
             );
         }
         config + "

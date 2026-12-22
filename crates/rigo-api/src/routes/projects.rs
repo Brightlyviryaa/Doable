@@ -15,6 +15,7 @@ use crate::{
     http::{Answer, Failure, Json, User, answer, data, fail, refuse},
     limits::{DELETE_TIMEOUT, REMIX_TIMEOUT},
     params,
+    published::Site,
     plans::limits,
     zod::{self, Rule, Schema, object, one_of, text, uuid},
 };
@@ -427,6 +428,7 @@ pub async fn delete(State(app): State<Shared>, User(user): User, Path(id): One) 
             )
         };
     }
+    let site = Site::find(&app, project).await?;
     let work = async {
         let mut client = app.db.pool().get().await?;
         let work = client.transaction().await?;
@@ -443,6 +445,10 @@ pub async fn delete(State(app): State<Shared>, User(user): User, Path(id): One) 
 
     let folder = app.projects.join(project.to_string());
     tokio::spawn(async move {
+        // Its server says in its folder which process it is.
+        if let Some(site) = site {
+            site.take_down(&app).await;
+        }
         // The second time for what its server still wrote.
         for wait in [0, 10] {
             sleep(Duration::from_secs(wait)).await;

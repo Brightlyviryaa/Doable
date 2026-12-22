@@ -16,6 +16,7 @@ use uuid::Uuid;
 
 use crate::{App, Shared, db::plain, limits::MAX_BODY, params, rate, zod};
 
+#[derive(Debug)]
 pub enum Failure {
     Answer(StatusCode, Value),
     /// For the log; the client only learns that something went wrong.

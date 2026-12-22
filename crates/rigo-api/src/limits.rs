@@ -175,3 +175,11 @@ pub const MAX_ACTION_ANSWER: usize = 32 * 1024 * 1024;
 pub const MAX_PICTURE: usize = 16 * 1024 * 1024;
 /// Browsers that wait to hear from NotebookLM.
 pub const MAX_LISTENERS: usize = 512;
+
+/// To build a project and copy it to where visitors reach it.
+pub const DEPLOY_TIMEOUT: Duration = Duration::from_secs(30 * 60);
+/// For who follows that and reads slowly.
+pub const LISTENER_TIMEOUT: Duration = Duration::from_secs(20);
+pub const CADDY_TIMEOUT: Duration = Duration::from_secs(10);
+/// The file in which a server says how it runs.
+pub const MAX_STATE: u64 = 4096;

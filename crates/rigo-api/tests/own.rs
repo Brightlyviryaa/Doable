@@ -757,7 +757,7 @@ async fn domains_are_served_once_they_are_found() {
     let (_, answer) = service.send(Method::POST, &format!("/domains/{id}/verify"), "budi", Value::Null).await;
     assert_eq!(answer["data"]["status"], "active");
     assert!(config().contains("@cd_localhost host localhost\n") && config().contains("host toko.example.com\n"));
-    assert!(config().contains("root * /sites/toko-dua/live"));
+    assert!(config().contains("/sites/t-toko-dua/live"));
     assert!(config().contains(r"^([a-z0-9][-a-z0-9]*)\.sites\.example$"));
     assert_eq!(service.send(Method::DELETE, &format!("/domains/{id}"), "budi", Value::Null).await.0, 200);
     assert!(!config().contains("host localhost") && config().contains("host toko.example.com"));
@@ -2342,5 +2342,95 @@ async fn apps_reach_their_database_through_node() {
     let path = format!("/projects/{PROJECT}/data");
     assert_eq!(service.send(Method::GET, &format!("{path}/migrations"), "ani", json!({})).await.1, json!({ "migrations": [] }));
     assert_eq!(service.send(Method::POST, &format!("{path}/reset"), "ani", json!({})).await.1["dropped"], 1);
+    service.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn projects_are_published_one_at_a_time() {
+    use axum::{Json, Router, body::Body, extract::State, routing::post};
+    use rigo_api::{db::Db, params};
+    use std::sync::OnceLock;
+    // Builds what is asked: well in production, badly for the preview, and it stops in the middle for `doable-path`.
+    static NODE_DB: OnceLock<Db> = OnceLock::new();
+    async fn build(State(()): State<()>, Json(asked): Json<Value>) -> Body {
+        let id = asked["deploymentId"].as_str().unwrap().to_owned();
+        let db = NODE_DB.get().unwrap();
+        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+        let result = match (asked["environment"].as_str(), asked["adapterName"].as_str()) {
+            (_, Some("doable-path")) => return "{\"log\":\"a\"}\n{\"lo".into(),
+            (Some("preview"), _) => json!({ "status": "failed", "error": "bad", "errorCode": "build_failed_compile" }),
+            _ => {
+                const LIVE: &str = "
+                    WITH shown AS (UPDATE projects SET subdomain = 'shop', published_url = 'https://t-shop' WHERE id = $2)
+                    UPDATE deployments SET status = 'live', url = 'https://t-shop', build_log = 'ok', build_time_ms = 5
+                    WHERE id = $1";
+                db.all(LIVE, params![&id, PROJECT]).await.unwrap();
+                json!({ "status": "live" })
+            }
+        };
+        let said = [json!({ "log": "one\n" }), json!({ "log": "Deploying...\n" }), json!({ "result": result })];
+        said.map(|line| format!("{line}\n")).concat().into()
+    }
+    let node = Router::new().route("/internal/deploy", post(build)).with_state(());
+    let Some(service) = Service::with(None, node).await else { return };
+    service.seed().await;
+    NODE_DB.set(service.db.clone()).ok().unwrap();
+    let path = |end: &str| format!("/deploy/{PROJECT}{end}");
+    let send = async |method: Method, end: &str, user: &str, body: Value| service.send(method, &path(end), user, body).await;
+
+    // Only those who can change a project, and only one at a time.
+    assert_eq!(send(Method::POST, "", "budi", json!({})).await.0, 404);
+    assert_eq!(send(Method::POST, "", "cici", json!({})).await.0, 403);
+    assert_eq!(send(Method::DELETE, "/publish", "ani", json!({})).await.0, 409);
+    assert_eq!(send(Method::POST, "", "ani", json!({ "environment": "x" })).await.0, 400);
+    let (a, b) = tokio::join!(send(Method::POST, "", "ani", json!({})), send(Method::POST, "/publish", "ani", json!({})));
+    let (done, busy) = if a.0 == 200 { (a, b) } else { (b, a) };
+    assert_eq!((done.0, busy.0), (200, 409));
+    let first = done.1["data"]["deploymentId"].clone();
+    assert_eq!(busy.1["deploymentId"], first);
+    assert_eq!((&done.1["data"]["url"], &done.1["data"]["buildTimeMs"]), (&json!("https://t-shop"), &json!(5)));
+
+    // The stream says the same.
+    let request = service.request(Method::POST, &path("/stream")).bearer_auth(common::token("ani"));
+    let text = request.json(&json!({ "environment": "preview" })).send().await.unwrap().text().await.unwrap();
+    let kinds: Vec<_> = text.lines().filter_map(|line| line.strip_prefix("event: ")).collect();
+    assert_eq!(kinds, ["status", "log", "status", "log", "error", "done"], "{text}");
+    let failed = send(Method::POST, "/publish/preview", "ani", json!({})).await;
+    assert_eq!((failed.0, &failed.1["errorCode"]), (422, &json!("build_failed_compile")));
+    // One that nobody ends is not in the way of the next.
+    let ended = send(Method::POST, "", "ani", json!({ "adapter": "doable-path" })).await;
+    assert_eq!(ended.0, 500);
+    assert!(ended.1["data"]["errorMessage"].as_str().unwrap().contains("Try again"), "{ended:?}");
+
+    let (_, history) = send(Method::GET, "/history", "cici", Value::Null).await;
+    let states: Vec<_> = history["data"].as_array().unwrap().iter().map(|one| one["status"].as_str().unwrap()).collect();
+    assert_eq!(states, ["failed", "failed", "failed", "live"]);
+    let back = format!("/rollback/{}", first.as_str().unwrap());
+    let (status, again) = send(Method::POST, &back, "ani", json!({})).await;
+    assert_eq!((status, &again["data"]["rolledBackTo"]), (200, &first));
+
+    // Only its own folders go.
+    let sites = service.app.as_ref().unwrap().sites.folder.clone();
+    for name in ["t-shop/live", "t-p-shop/live", "shop", "p-shop", "t-other/live"] {
+        std::fs::create_dir_all(format!("{sites}/{name}")).unwrap();
+    }
+    let (status, gone) = send(Method::DELETE, "/publish", "ani", json!({})).await;
+    assert_eq!((status, &gone["data"]["filesError"], &gone["data"]["dnsError"]), (200, &Value::Null, &Value::Null));
+    assert_eq!(gone["data"]["removedHostnames"], json!(["t-shop.sites.example", "t-p-shop.sites.example"]));
+    let left: Vec<_> = std::fs::read_dir(&sites).unwrap().map(|one| one.unwrap().file_name()).collect();
+    assert_eq!(left, ["t-other"]);
+    let (_, shown) = send(Method::GET, "/status", "ani", Value::Null).await;
+    assert_eq!((&shown["publishedUrl"], &shown["subdomain"]), (&Value::Null, &json!("shop")));
+
+    // A site goes with its project.
+    std::fs::create_dir_all(format!("{sites}/t-shop/live")).unwrap();
+    assert_eq!(service.send(Method::DELETE, &format!("/projects/{PROJECT}"), "ani", json!({})).await.0, 200);
+    for _ in 0..50 {
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        if !std::path::Path::new(&format!("{sites}/t-shop")).exists() {
+            break;
+        }
+    }
+    assert!(!std::path::Path::new(&format!("{sites}/t-shop")).exists());
     service.stop().await;
 }
