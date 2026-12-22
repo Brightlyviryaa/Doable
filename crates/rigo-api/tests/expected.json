@@ -99159,5 +99159,1137 @@
         "error": "Platform admin access required"
       }
     }
+  ],
+  "node_state": [
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Platform admin access required"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Platform admin access required"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Platform admin access required"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Platform admin access required"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Platform admin access required"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Platform admin access required"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Platform admin access required"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Platform admin access required"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Platform admin access required"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Platform admin access required"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "overrides": []
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": {
+          "formErrors": [],
+          "fieldErrors": {
+            "level": [
+              "Required"
+            ],
+            "reason": [
+              "Required"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": {
+          "formErrors": [],
+          "fieldErrors": {
+            "level": [
+              "Invalid enum value. Expected 'off' | 'errors-only' | 'sampled' | 'full' | 'debug', received 'x'"
+            ],
+            "reason": [
+              "String must contain at least 1 character(s)"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": {
+          "formErrors": [],
+          "fieldErrors": {
+            "scope": [
+              "Required"
+            ],
+            "scope_value": [
+              "Required"
+            ],
+            "level": [
+              "Required"
+            ],
+            "reason": [
+              "Required"
+            ],
+            "ttl_min": [
+              "Required"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": {
+          "formErrors": [],
+          "fieldErrors": {
+            "scope": [
+              "Invalid enum value. Expected 'user' | 'workspace' | 'route', received 'x'"
+            ],
+            "scope_value": [
+              "String must contain at least 1 character(s)"
+            ],
+            "level": [
+              "Expected 'off' | 'errors-only' | 'sampled' | 'full' | 'debug', received number"
+            ],
+            "reason": [
+              "String must contain at most 500 character(s)"
+            ],
+            "ttl_min": [
+              "Number must be greater than or equal to 1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": {
+          "formErrors": [],
+          "fieldErrors": {
+            "ttl_min": [
+              "Expected integer, received float"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Platform admin access required"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid JSON in request body"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid JSON in request body"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid override id"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Override not found"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Platform admin access required"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Requires admin or owner role"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Integration not found"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Connection not found"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Integration definition not found"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Connection not found"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Connection not found"
+      }
+    }
   ]
 }

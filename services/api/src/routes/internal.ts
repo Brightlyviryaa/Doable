@@ -13,6 +13,7 @@ import { runPipeline, type PipelineInput } from "../deploy/pipeline.js";
 import { getConnectorManager } from "../mcp/connector-manager.js";
 import type { RunActionParams } from "../integrations/types.js";
 import { internalPreviewRoutes } from "./internal-preview.js";
+import { internalStateRoutes } from "./internal-state.js";
 
 export const internalRoutes = new Hono({ strict: false });
 
@@ -29,8 +30,9 @@ internalRoutes.onError((error, c) => c.json({ error: error.message }, 500));
 internalRoutes.post("/action", async (c) => c.json(await runAction(await c.req.json<RunActionParams>())));
 
 internalRoutes.post("/actions", async (c) => {
-  const { integration } = await c.req.json<{ integration: string }>();
+  const { integration, full } = await c.req.json<{ integration: string; full?: boolean }>();
   const actions = await getIntegrationActions(integration);
+  if (full) return c.json(actions);
   return c.json(
     actions.map(({ name, displayName, description }) => ({
       name,
@@ -41,6 +43,7 @@ internalRoutes.post("/actions", async (c) => {
 });
 
 internalRoutes.route("/preview", internalPreviewRoutes);
+internalRoutes.route("/", internalStateRoutes);
 
 internalRoutes.post("/database", async (c) => {
   const { project, request } = await c.req.json<{ project: string; request: Omit<WorkerRequest, "id"> }>();

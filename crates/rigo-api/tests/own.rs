@@ -2495,3 +2495,49 @@ async fn previews_are_started_and_measured() {
     assert_eq!((&engines[1]["projectName"], &engines[1]["chatSessions"]), (&Value::Null, &json!([])));
     service.stop().await;
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn connections_are_tried_at_their_service() {
+    use axum::{Router, http::{HeaderMap, StatusCode}, routing::get};
+    let key = |headers: &HeaderMap, name: &str| headers.get(name).is_some_and(|value| value.to_str().unwrap().ends_with("good"));
+    let mail = async move |headers: HeaderMap| match key(&headers, "authorization") {
+        true => (StatusCode::OK, r#"{"emailAddress":"a@b.example"}"#),
+        false => (StatusCode::UNAUTHORIZED, "{}"),
+    };
+    let gemini = async move |headers: HeaderMap| match key(&headers, "x-goog-api-key") {
+        true => (StatusCode::OK, "{}"),
+        false => (StatusCode::BAD_REQUEST, r#"{"error":{"message":"API key not valid"}}"#),
+    };
+    let services = Router::new()
+        .route("/www.googleapis.com/gmail/v1/users/me/profile", get(mail))
+        .route("/generativelanguage.googleapis.com/v1beta/models", get(gemini))
+        .route("/abc.supabase.co/rest/v1/", get(async || (StatusCode::UNAUTHORIZED, "{}")));
+    let address = common::listen("127.0.0.1:0", services).await;
+    let Some(service) = Service::with_github(&format!("http://{address}")).await else { return };
+    service.seed().await;
+    // Each as the seed has them: kept for one user, or for all of the workspace.
+    const ID: &str = "f9000000-0000-4000-8000-000000000011";
+    let path = format!("/integrations/connections/{ID}/test");
+    for (integration, access, valid, message) in [
+        ("gmail", json!({ "access_token": "good" }), true, "Connected as a@b.example"),
+        ("gmail", json!({ "access_token": "bad" }), false, "Access token expired. Try reconnecting."),
+        ("gmail", json!({}), false, "No access token found. Try reconnecting."),
+        ("google_gemini", json!({ "auth": "good" }), true, "Gemini API key is valid"),
+        ("google_gemini", json!({ "apiKey": "bad" }), false, "Invalid or unauthorized Gemini API key (HTTP 400): API key not valid"),
+        ("supabase", json!({ "url": "https://abc.supabase.co", "apiKey": "k" }), false, "Supabase API returned 401: Unauthorized"),
+        ("supabase", json!({ "url": "https://abc.supabase.co" }), false, "Missing project URL or API key."),
+    ] {
+        const SET: &str = "
+            UPDATE integration_connections SET integration_id = $2, credentials_encrypted = pgp_sym_encrypt($3, $4)
+            WHERE id = $1";
+        let values = rigo_api::params![ID, integration, access.to_string(), "doable-dev-encryption-key"];
+        service.db.all(SET, values).await.unwrap();
+        let (status, body) = service.send(Method::POST, &path, "cici", json!({})).await;
+        assert_eq!((status, &body["data"]["success"], &body["data"]["message"]), (200, &json!(valid), &json!(message)));
+        const READ: &str = "SELECT status, error_message FROM integration_connections WHERE id = $1";
+        let row = service.db.one(READ, rigo_api::params![ID]).await.unwrap().unwrap();
+        assert_eq!(row["error_message"], if valid { Value::Null } else { json!(message) });
+        assert_eq!(row["status"], if valid { "active" } else { "error" });
+    }
+    service.stop().await;
+}

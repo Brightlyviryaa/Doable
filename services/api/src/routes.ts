@@ -5,9 +5,6 @@ import { projectFileRoutes } from "./routes/project-files.js";
 import { previewRoutes } from "./routes/preview-proxy.js";
 import { internalRoutes } from "./routes/internal.js";
 import { buildStreamRoutes } from "./routes/build-stream.js";
-import { workspaceSandboxRoutes } from "./routes/workspaces/sandbox.js";
-import { tracingControlRouter } from "./admin/tracing-control.js";
-import { integrationRoutes } from "./routes/integrations.js";
 import { directSaveRoutes } from "./direct-save/index.js";
 import artifactsRoutes from "./routes/artifacts.js";
 import { geminiProxyRoutes } from "./routes/gemini-proxy.js";
@@ -33,8 +30,4 @@ app.route("/", projectFileRoutes);
 app.route("/", directSaveRoutes);
 // Chat routes BEFORE project routes (projectRoutes has wildcard auth middleware)
 app.route("/", chatRoutes);
-app.route("/workspaces", workspaceSandboxRoutes);
-app.route("/admin/tracing", tracingControlRouter);
-app.route("/", integrationRoutes);
-
 }

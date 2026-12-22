@@ -201,7 +201,7 @@ impl Mcp {
         if inside && !self.private { Err(PRIVATE.into()) } else { Ok(url) }
     }
 
-    fn request(&self, method: Method, url: &str) -> Result<RequestBuilder, Error> {
+    pub fn request(&self, method: Method, url: &str) -> Result<RequestBuilder, Error> {
         Ok(self.client.request(method, self.check(url)?).timeout(MCP_TIMEOUT))
     }
 }

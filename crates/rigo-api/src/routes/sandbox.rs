@@ -177,3 +177,18 @@ pub async fn audit(
         ORDER BY started_at DESC LIMIT $3";
     answer(200, json!({ "audit": app.db.all(QUERY, params![&workspace, since, limit]).await? }))
 }
+
+/// What a program of a kind may do in projects of a workspace. Node runs them.
+pub async fn profile(State(app): State<Shared>, User(user): User, Path((workspace, key)): Two) -> Answer {
+    check_member(&app, &workspace, user).await?;
+    let body = json!({ "workspace": workspace, "user": user.to_string(), "profile": key });
+    let profile = app.gateway.ask("/internal/sandbox", &app.internal_secret, &body).await;
+    answer(200, json!({ "profile": profile.unwrap_or_else(|why| json!({ "error": why })) }))
+}
+
+/// Which ways there are on this server to keep programs apart.
+pub async fn backends(State(app): State<Shared>, User(user): User, Path(workspace): One) -> Answer {
+    check_admin(&app, &workspace, user).await?;
+    let found = app.gateway.ask("/internal/sandbox", &app.internal_secret, &json!({})).await?;
+    answer(200, json!({ "backends": found }))
+}

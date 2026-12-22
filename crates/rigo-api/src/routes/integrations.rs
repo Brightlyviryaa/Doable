@@ -1028,3 +1028,121 @@ pub async fn test(State(app): State<Shared>, _: PlatformAdmin, body: Json) -> An
     };
     answer(200, result)
 }
+
+/// What a service can do. Its own code says so, which Node runs.
+pub async fn actions(State(app): State<Shared>, Path(id): One) -> Answer {
+    if find(&id).is_none() {
+        return fail(404, "Integration not found");
+    }
+    let asked = json!({ "integration": id, "full": true });
+    match app.gateway.ask("/internal/actions", &app.internal_secret, &asked).await {
+        Ok(actions) => data(actions),
+        Err(why) => fail(500, &format!("Failed to load actions: {why}")),
+    }
+}
+
+/// Whether what someone connected works, and what to say about it. An error is
+/// why it could not be tried.
+async fn attempt(app: &Shared, id: &str, kind: &str, access: &Value) -> Result<(bool, String), String> {
+    let text = |name: &str| access[name].as_str().filter(|text| !text.is_empty());
+    let get = |url: &str| app.integrations.client.get(app.integrations.address(url));
+    let bad = |why: &str| Ok((false, why.to_owned()));
+    let mut result = (true, "Connection is active".to_owned());
+    match (kind, id) {
+        ("oauth2", _) => {
+            let Some(token) = text("access_token") else { return bad("No access token found. Try reconnecting.") };
+            if id == "gmail" {
+                let request = get("https://www.googleapis.com/gmail/v1/users/me/profile").bearer_auth(token);
+                let (status, profile) = services::ask(request).await?;
+                result = match status.as_u16() {
+                    200..=299 => (true, format!("Connected as {}", profile["emailAddress"].as_str().unwrap_or("unknown"))),
+                    401 => (false, "Access token expired. Try reconnecting.".into()),
+                    status => (false, format!("Gmail API returned {status}")),
+                };
+            }
+        }
+        ("custom_auth", "supabase") => {
+            let (Some(url), Some(key)) = (text("url"), text("apiKey")) else {
+                return bad("Missing project URL or API key.");
+            };
+            // Its address is what someone wrote: it must not lead into this network.
+            let request = app.mcp.request(reqwest::Method::GET, &app.integrations.address(&format!("{url}/rest/v1/")));
+            let request = request.map_err(|error| error.reason).map(|request| request.header("apikey", key).bearer_auth(key));
+            let answer = match request {
+                Ok(request) => services::ask(request).await,
+                Err(why) => Err(why),
+            };
+            result = match answer {
+                Err(why) => (false, format!("Cannot reach Supabase: {why}")),
+                Ok((status, _)) if status.is_success() => {
+                    (true, format!("Connected to {}", url.replacen("https://", "", 1).replacen(".supabase.co", "", 1)))
+                }
+                Ok((status, _)) => {
+                    let reason = status.canonical_reason().unwrap_or_default();
+                    (false, format!("Supabase API returned {}: {reason}", status.as_u16()))
+                }
+            };
+        }
+        ("secret_text", "google_gemini") => {
+            let Some(key) = ["apiKey", "auth", "token"].into_iter().find_map(text) else { return bad("Missing API key.") };
+            let request = get("https://generativelanguage.googleapis.com/v1beta/models").header("x-goog-api-key", key);
+            result = match services::ask(request).await {
+                Err(why) => (false, format!("Cannot reach Gemini API: {why}")),
+                Ok((status, _)) if status.is_success() => (true, "Gemini API key is valid".into()),
+                Ok((status, body)) if [400, 401, 403].contains(&status.as_u16()) => {
+                    let why = body["error"]["message"].as_str().unwrap_or_default();
+                    let why: String = why.chars().take(200).collect();
+                    let start = format!("Invalid or unauthorized Gemini API key (HTTP {})", status.as_u16());
+                    (false, if why.is_empty() { start } else { format!("{start}: {why}") })
+                }
+                Ok((status, _)) => (false, format!("Gemini API returned HTTP {}", status.as_u16())),
+            };
+        }
+        _ => {}
+    }
+    // The code of the service may know a way to try it, but it does not have to.
+    let asked = json!({ "integration": id, "credentials": access });
+    if let Ok(checked) = app.gateway.ask("/internal/validate", &app.internal_secret, &asked).await
+        && checked["valid"] == false
+    {
+        result = (false, checked["error"].as_str().unwrap_or("Validation failed").to_owned());
+    }
+    Ok(result)
+}
+
+pub async fn test_connection(State(app): State<Shared>, User(user): User, Path(id): One) -> Answer {
+    const QUERY: &str = "
+        SELECT user_id, workspace_id, integration_id, scope::text AS scope FROM integration_connections WHERE id = $1";
+    const ACCESS: &str = "
+        SELECT CASE WHEN credentials_format = 'envelope_v1' THEN encode(credentials_encrypted, 'base64') END AS envelope,
+          CASE WHEN credentials_format <> 'envelope_v1' THEN pgp_sym_decrypt(credentials_encrypted, $2) END AS plain
+        FROM integration_connections WHERE id = $1";
+    const STATUS: &str = "
+        UPDATE integration_connections SET status = $2, error_message = $3, updated_at = now() WHERE id = $1";
+    let found = if is_uuid(&id) { app.db.one(QUERY, params![&id]).await? } else { None };
+    let Some(found) = found else { return fail(404, "Connection not found") };
+    let workspace = found["workspace_id"].as_str().unwrap_or_default();
+    role(&app, workspace, user).await?;
+    // What it says may name the account of who connected it.
+    if found["scope"] == "user" && found["user_id"] != user.to_string() {
+        return fail(404, "Connection not found");
+    }
+    let integration = found["integration_id"].as_str().unwrap_or_default();
+    let Some(one) = find(integration) else { return fail(404, "Integration definition not found") };
+
+    let access = async {
+        let row = app.db.one(ACCESS, params![&id, &app.vault.passphrase]).await?.unwrap_or_default();
+        let text = app.vault.read(&app.db, workspace, &row).await?.unwrap_or_default();
+        Ok::<Value, Failure>(serde_json::from_str(&text)?)
+    };
+    let (valid, message) = match access.await {
+        Ok(access) if !access.is_null() => {
+            let kind = one["authType"].as_str().unwrap_or_default();
+            attempt(&app, integration, kind, &access).await.unwrap_or_else(|why| (false, why))
+        }
+        _ => (false, "Credentials not found or corrupted".into()),
+    };
+    let status = if valid { "active" } else { "error" };
+    app.db.all(STATUS, params![&id, status, (!valid).then_some(&*message)]).await?;
+    data(json!({ "success": valid, "message": message, "integrationId": integration }))
+}

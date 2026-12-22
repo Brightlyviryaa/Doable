@@ -16,9 +16,6 @@ const userOverrides = new Map<string, CachedOverride>();
 const workspaceOverrides = new Map<string, CachedOverride>();
 const routeOverrides: Array<{ pattern: RegExp; level: TracingLevel }> = [];
 
-let cacheLoadedAt = 0;
-const CACHE_TTL_MS = 30_000;
-
 export function getGlobalLevel(): TracingLevel {
   return globalLevel;
 }
@@ -60,11 +57,8 @@ export function resolveLevel(input: LevelResolutionInput): TracingLevel {
   return globalLevel;
 }
 
-/** Refresh override caches from Postgres. Cheap when nothing changes. */
+/** Reads the overrides again, when this program starts and when rigo-api changed them. */
 export async function refreshOverrideCaches(): Promise<void> {
-  const now = Date.now();
-  if (now - cacheLoadedAt < CACHE_TTL_MS) return;
-  cacheLoadedAt = now;
   try {
     const rows = (await sql`
       SELECT scope, scope_value, level, expires_at
@@ -89,40 +83,4 @@ export async function refreshOverrideCaches(): Promise<void> {
     // Override table may not exist yet (migration not run) or DB unreachable.
     // Fall through to global level — never block app on tracing infra.
   }
-}
-
-export interface OverrideInput {
-  scope: "user" | "workspace" | "route";
-  scopeValue: string;
-  level: TracingLevel;
-  reason: string;
-  grantedBy: string | null;
-  ttlMinutes: number;
-}
-
-export async function addOverride(input: OverrideInput): Promise<string> {
-  const ttlMin = Math.min(Math.max(input.ttlMinutes, 1), 240); // cap at 4h
-  const [r] = (await sql`
-    INSERT INTO tracing_overrides (scope, scope_value, level, reason, granted_by, expires_at)
-    VALUES (${input.scope}, ${input.scopeValue}, ${input.level}, ${input.reason},
-            ${input.grantedBy}, now() + ${`${ttlMin} minutes`}::interval)
-    RETURNING id
-  `) as Array<{ id: string }>;
-  cacheLoadedAt = 0; // invalidate
-  if (!r) throw new Error("addOverride: INSERT returned no row");
-  return r.id;
-}
-
-export async function listActiveOverrides() {
-  return await sql`
-    SELECT id, scope, scope_value, level, reason, granted_by, granted_at, expires_at
-    FROM tracing_overrides
-    WHERE revoked_at IS NULL AND expires_at > now()
-    ORDER BY granted_at DESC
-  `;
-}
-
-export async function revokeOverride(id: string): Promise<void> {
-  await sql`UPDATE tracing_overrides SET revoked_at = now() WHERE id = ${id}::uuid`;
-  cacheLoadedAt = 0;
 }

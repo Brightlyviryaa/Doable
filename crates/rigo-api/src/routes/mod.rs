@@ -77,10 +77,12 @@ mod speed;
 mod team_chat;
 mod templates;
 mod thumbnails;
+mod trace_levels;
 mod traces;
 mod usage;
 mod versions;
 mod workspaces;
+mod xray;
 
 pub(crate) use admin_ai::copy_ai;
 pub use notebooks::Notebooks;
@@ -364,6 +366,8 @@ pub fn router(app: Shared) -> Router {
     workspace("/sandbox/rules", get(sandbox::rules).post(sandbox::add_rule));
     workspace("/sandbox/rules/{rule}", patch(sandbox::update_rule).delete(sandbox::remove_rule));
     workspace("/sandbox/audit", get(sandbox::audit));
+    workspace("/sandbox/profiles/{key}", get(sandbox::profile));
+    workspace("/sandbox/backends", get(sandbox::backends));
     workspace("/usage", get(usage::workspace));
     workspace("/usage/me", get(usage::mine));
     workspace("/usage/me/history", get(usage::history));
@@ -451,6 +455,8 @@ pub fn router(app: Shared) -> Router {
     route("/integrations/catalog", get(integrations::catalog));
     route("/integrations/catalog/{id}", get(integrations::read));
     route("/integrations/connections", get(integrations::connections));
+    route("/integrations/catalog/{id}/actions", get(integrations::actions));
+    route("/integrations/connections/{id}/test", post(integrations::test_connection));
     route("/integrations/connections/{id}", delete(integrations::disconnect));
     route("/integrations/connect", post(integrations::connect));
     route("/integrations/oauth/{id}/authorize", get(integrations::authorize));
@@ -621,6 +627,19 @@ pub fn router(app: Shared) -> Router {
     route("/admin/dev-servers/{id}", delete(previews::kill));
     route("/admin/copilot-sessions", get(previews::engines).delete(previews::stop_engines));
     route("/admin/copilot-sessions/{id}", delete(previews::stop_engine));
+
+    route("/admin/tracing/level", get(trace_levels::level_now).post(trace_levels::set_level));
+    route("/admin/tracing/overrides", get(trace_levels::overrides).post(trace_levels::add));
+    route("/admin/tracing/overrides/{id}", delete(trace_levels::revoke));
+
+    route("/xray/active", get(xray::active));
+    route("/xray/stuck", get(xray::stuck));
+    route("/xray/stats", get(xray::all_stats));
+    route("/xray/stats/{id}", get(xray::stats));
+    route("/xray/history/{id}", get(xray::history));
+    route("/xray/call/{id}", get(xray::call));
+    route("/xray/spans", get(xray::spans));
+    route("/xray/spans/stats", get(xray::span_stats));
 
     router.fallback(gateway::pass).with_state(app)
 }

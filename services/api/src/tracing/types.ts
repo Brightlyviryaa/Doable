@@ -2,7 +2,6 @@
 
 export type TracingLevel = "off" | "errors-only" | "sampled" | "full" | "debug";
 
-export const TRACING_LEVELS: TracingLevel[] = ["off", "errors-only", "sampled", "full", "debug"];
 
 export interface RequestContext {
   requestId: string;
