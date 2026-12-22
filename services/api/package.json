@@ -569,7 +569,6 @@
     "hono": "^4.6.14",
     "jose": "^5.9.6",
     "mammoth": "^1.12.0",
-    "nodemailer": "^8.0.3",
     "pdf-parse": "^2.4.5",
     "pino": "^9.5.0",
     "postgres": "^3.4.5",
@@ -579,7 +578,6 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
-    "@types/nodemailer": "^7.0.11",
     "tsc-alias": "^1.8.10",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3"

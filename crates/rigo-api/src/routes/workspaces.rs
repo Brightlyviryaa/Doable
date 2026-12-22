@@ -1,5 +1,5 @@
-//! Workspaces and who is in them. Making one and inviting by email are still in
-//! Node, which also sets up AI and sends the mail.
+//! Workspaces and who is in them. Making one is still in Node, which also sets
+//! up AI.
 
 use std::sync::LazyLock;
 
@@ -12,7 +12,8 @@ use super::admin_users::ROLES;
 use crate::{
     Shared,
     http::{Answer, Failure, Json, User, answer, data, fail},
-    params,
+    mail, params,
+    plans::limits,
     zod::{self, Rule, Schema, object, one_of, text, uuid},
 };
 
@@ -29,6 +30,12 @@ static UPDATE: LazyLock<Schema> = LazyLock::new(|| {
     ])
 });
 static ROLE: LazyLock<Schema> = LazyLock::new(|| object([("role", one_of(&["admin", "member", "viewer"]))]));
+static INVITE: LazyLock<Schema> = LazyLock::new(|| {
+    object([
+        ("email", text().rule(Rule::Pattern(zod::is_email, "Invalid email"))),
+        ("role", one_of(&["admin", "member", "viewer"])),
+    ])
+});
 static OWNER: LazyLock<Schema> = LazyLock::new(|| object([("newOwnerId", uuid())]));
 static TOKEN: LazyLock<Schema> = LazyLock::new(|| object([("token", text().min(1))]));
 
@@ -214,16 +221,52 @@ pub async fn revoke_invite(State(app): State<Shared>, User(user): User, Path((wo
     }
 }
 
-pub async fn invite_link(State(app): State<Shared>, User(user): User, Path(workspace): One, body: Json) -> Answer {
-    need(&app, &workspace, user, "admin").await?;
-    let body = body.fields(&ROLE)?;
+/// An invite for a week, with a token that nobody can guess.
+async fn new_invite(app: &Shared, workspace: &str, email: &str, role: &Value, by: Uuid) -> Result<Value, Failure> {
     let mut token = [0; 32];
     getrandom::fill(&mut token).map_err(|error| error.to_string())?;
     const QUERY: &str = "
         INSERT INTO workspace_invites (workspace_id, email, role, token, invited_by, expires_at)
         VALUES ($1, $2, $3, $4, $5, now() + interval '7 days') RETURNING *";
-    let values = params![&workspace, LINK, body["role"].as_str(), hex::encode(token), user];
-    answer(201, json!({ "data": app.db.one(QUERY, values).await? }))
+    let values = params![workspace, email, role.as_str(), hex::encode(token), by];
+    Ok(app.db.one(QUERY, values).await?.unwrap_or_default())
+}
+
+/// Sends an email with the invite.
+pub async fn invite(State(app): State<Shared>, User(user): User, Path(workspace): One, body: Json) -> Answer {
+    need(&app, &workspace, user, "admin").await?;
+    let body = body.fields(&INVITE)?;
+    let given = body["email"].as_str().unwrap_or_default();
+    let email = given.to_lowercase();
+    const FIND: &str = "
+        SELECT w.name, w.plan::text AS plan, l.max_members, coalesce(me.display_name, me.email) AS inviter,
+          (SELECT count(*) FROM workspace_members WHERE workspace_id = w.id)::int AS members,
+          EXISTS (SELECT 1 FROM workspace_members m JOIN users u ON u.id = m.user_id
+            WHERE m.workspace_id = w.id AND lower(u.email) = $3) AS joined
+        FROM workspaces w JOIN users me ON me.id = $2
+        LEFT JOIN platform_plan_limits l ON l.plan = w.plan::text WHERE w.id = $1";
+    let Some(found) = app.db.one(FIND, params![&workspace, user, &email]).await? else { return fail(404, MISSING) };
+    if found["joined"] == true {
+        return fail(409, "User is already a member of this workspace");
+    }
+    let plan = found["plan"].as_str().unwrap_or_default();
+    let most = found["max_members"].as_i64().or(limits(plan).members);
+    if let Some(most) = most.filter(|most| found["members"].as_i64().unwrap_or(0) >= *most) {
+        return fail(403, &format!("Member limit reached ({most} for {plan} plan). Upgrade to invite more."));
+    }
+    let invite = new_invite(&app, &workspace, &email, &body["role"], user).await?;
+    let text = |value: &'_ Value| value.as_str().unwrap_or_default().to_owned();
+    let (name, inviter, token) = (text(&found["name"]), text(&found["inviter"]), text(&invite["token"]));
+    if let Err(Failure::Internal(error)) = mail::invite(&app, given, &name, &inviter, &token).await {
+        tracing::error!("an invite was made but not sent: {error}");
+    }
+    answer(201, json!({ "data": invite }))
+}
+
+pub async fn invite_link(State(app): State<Shared>, User(user): User, Path(workspace): One, body: Json) -> Answer {
+    need(&app, &workspace, user, "admin").await?;
+    let body = body.fields(&ROLE)?;
+    answer(201, json!({ "data": new_invite(&app, &workspace, LINK, &body["role"], user).await? }))
 }
 
 pub async fn accept_invite(State(app): State<Shared>, User(user): User, body: Json) -> Answer {

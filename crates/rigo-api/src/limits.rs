@@ -82,3 +82,10 @@ pub const SYSTEM_TIMEOUT: Duration = Duration::from_secs(8);
 
 /// How long their use of the processor is measured.
 pub const CPU_SAMPLE: Duration = Duration::from_millis(200);
+
+/// Letters that are sent at once.
+pub const MAIL_BATCH: i32 = 10;
+/// For one of them, with everything that is asked for it.
+pub const MAIL_TIMEOUT: Duration = Duration::from_secs(60);
+/// What a mail service may answer.
+pub const MAX_MAIL_ANSWER: usize = 64 * 1024;

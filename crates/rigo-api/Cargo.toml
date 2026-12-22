@@ -21,6 +21,7 @@ getrandom = "0.4.4"
 hex = "0.4.3"
 hyper = { version = "1.13.1", features = ["client", "http1"] }
 hyper-util = { version = "0.1.22", features = ["client-legacy", "http1", "tokio"] }
+lettre = { version = "0.11.26", default-features = false, features = ["smtp-transport", "builder", "hostname", "tokio1-rustls", "aws-lc-rs", "rustls-platform-verifier"] }
 parking_lot = "0.12"
 regex = "1"
 reqwest = { version = "0.13.5", features = ["form", "json", "query"] }

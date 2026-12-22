@@ -1,7 +1,7 @@
 //! Checks input the way zod 3 does, with the same messages, which clients
 //! show. Only what the routes use.
 
-use std::{borrow::Cow, sync::OnceLock};
+use std::{borrow::Cow, sync::{LazyLock, OnceLock}};
 
 use regex::Regex;
 use serde_json::{Map, Value, json};
@@ -312,6 +312,13 @@ pub fn is_uuid(text: &str) -> bool {
 }
 
 /// `#` and six hexadecimal digits.
+pub fn is_email(text: &str) -> bool {
+    static EMAIL: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"^(?i)[a-z0-9_'+\-.]*[a-z0-9_+-]@([a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$").expect("a constant")
+    });
+    !text.starts_with('.') && !text.contains("..") && EMAIL.is_match(text)
+}
+
 pub fn is_color(text: &str) -> bool {
     text.len() == 7 && text.starts_with('#') && text[1..].bytes().all(|byte| byte.is_ascii_hexdigit())
 }

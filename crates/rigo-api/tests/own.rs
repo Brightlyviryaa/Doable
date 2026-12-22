@@ -5,7 +5,7 @@ mod common;
 
 use common::{Service, token};
 use reqwest::Method;
-use rigo_api::params;
+use rigo_api::{mail, params};
 use serde_json::{Value, json};
 
 const PROJECT: &str = "20000000-0000-4000-8000-000000000001";
@@ -940,5 +940,136 @@ async fn projects_start_as_a_template_and_tell_the_ai() {
     let looks = (0..8).map(|_| service.send(Method::GET, &path, "ani", Value::Null));
     let looks = futures_util::future::join_all(looks).await;
     assert!(looks.iter().all(|look| look == &looks[0] && look.0 == 200));
+    service.stop().await;
+}
+
+/// Takes one letter, like a server of one's own without TLS.
+async fn take_letter(listener: tokio::net::TcpListener) -> String {
+    use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+    let (stream, _) = listener.accept().await.unwrap();
+    let mut stream = BufReader::new(stream);
+    stream.write_all(b"220 hello\r\n").await.unwrap();
+    let (mut all, mut line, mut letter) = (String::new(), String::new(), false);
+    while stream.read_line(&mut line).await.unwrap() > 0 {
+        let answer = match line.split_whitespace().next().unwrap_or_default() {
+            "." => "250 taken\r\n",
+            _ if letter => "",
+            "EHLO" => "250-hello\r\n250 AUTH PLAIN\r\n",
+            "AUTH" => "235 fine\r\n",
+            "DATA" => "354 go on\r\n",
+            "QUIT" => "221 bye\r\n",
+            _ => "250 fine\r\n",
+        };
+        letter = line != ".\r\n" && (letter || line.starts_with("DATA"));
+        all.push_str(&line);
+        line.clear();
+        stream.write_all(answer.as_bytes()).await.unwrap();
+    }
+    all
+}
+
+#[tokio::test]
+async fn letters_are_sent_and_tried_again() {
+    use axum::{Json, Router, body::Bytes, http::HeaderMap, routing::{get, post}};
+    use base64::Engine;
+    let (sender, mut sent) = tokio::sync::mpsc::channel::<Value>(8);
+    let (first, second) = (sender.clone(), sender);
+    let service = Router::new()
+        .route("/domains", get(|| async { "{}" }))
+        .route("/emails", post(move |headers: HeaderMap, Json(letter): Json<Value>| async move {
+            assert_eq!(headers["authorization"], "Bearer re_key");
+            let status = if letter["to"][0] == "bad@example.com" { 422 } else { 200 };
+            first.send(letter).await.unwrap();
+            (axum::http::StatusCode::from_u16(status).unwrap(), "{}")
+        }))
+        .route("/token", post(|form: Bytes| async move {
+            let form = String::from_utf8(form.to_vec()).unwrap();
+            assert!(form.contains("client_secret=google-secret"), "{form}");
+            Json(json!({ "access_token": "access", "refresh_token": "refresh" }))
+        }))
+        .route("/gmail/v1/users/me/profile", get(|| async { Json(json!({ "emailAddress": "dodi@gmail.example" })) }))
+        .route("/gmail/v1/users/me/messages/send", post(move |headers: HeaderMap, Json(letter): Json<Value>| async move {
+            assert_eq!(headers["authorization"], "Bearer access");
+            second.send(letter).await.unwrap();
+            "{}"
+        }));
+    let url = format!("http://{}", common::listen("127.0.0.1:0", service).await);
+    let Some(service) = Service::with_github(&url).await else { return };
+    service.seed().await;
+    service.db.all("UPDATE workspaces SET plan = 'pro'", &[]).await.unwrap();
+    service.db.all("TRUNCATE email_queue", &[]).await.unwrap();
+    let work = tokio::spawn(mail::work(service.app.clone().unwrap()));
+    let state = async |to: &str| {
+        for _ in 0..100 {
+            const QUERY: &str = "SELECT status, attempts, last_error FROM email_queue WHERE to_address = $1";
+            let row = service.db.one(QUERY, params![to]).await.unwrap().unwrap();
+            if !["pending", "processing"].contains(&row["status"].as_str().unwrap()) {
+                return row;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
+        panic!("nothing became of the letter to {to}")
+    };
+    let configure = async |provider: &str, credentials: Value| {
+        let body = json!({ "provider": provider, "label": "x", "fromAddress": "Doable <d@example.com>", "credentials": credentials });
+        assert_eq!(service.send(Method::POST, "/admin/email/config", "dodi", body).await.0, 201);
+    };
+    let invites = "/workspaces/10000000-0000-4000-8000-000000000001/invites";
+    let invite = async |to: &str| {
+        let (status, body) = service.send(Method::POST, invites, "ani", json!({ "email": to, "role": "member" })).await;
+        assert_eq!(status, 201, "{body}");
+        body["data"]["token"].as_str().unwrap().to_owned()
+    };
+
+    configure("resend", json!({ "apiKey": "re_key" })).await;
+    assert_eq!(service.send(Method::POST, "/admin/email/verify", "dodi", Value::Null).await.1["verified"], true);
+    let token = invite("New@example.com").await;
+    let letter = sent.recv().await.unwrap();
+    assert_eq!((&letter["from"], &letter["to"][0]), (&json!("Doable <d@example.com>"), &json!("New@example.com")));
+    assert_eq!(letter["subject"], "You're invited to join One on Doable");
+    assert!(letter["html"].as_str().unwrap().contains(&format!("http://localhost:3000/invite/{token}")));
+    assert_eq!(state("New@example.com").await["status"], "sent");
+    invite("bad@example.com").await;
+    let failed = state("bad@example.com").await;
+    assert_eq!((&failed["status"], &failed["attempts"]), (&json!("failed"), &json!(1)));
+    assert!(failed["last_error"].as_str().unwrap().contains("422"));
+
+    // Google sends the admin back, without a token of ours.
+    let (_, answer) = service.send(Method::GET, "/admin/email/google/auth-url", "dodi", Value::Null).await;
+    let consent = reqwest::Url::parse(answer["url"].as_str().unwrap()).unwrap();
+    let state_of = |url: &reqwest::Url| url.query_pairs().find(|(name, _)| name == "state").unwrap().1.into_owned();
+    let given = state_of(&consent);
+    let client = reqwest::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::none()).build().unwrap();
+    let back = async |state: &str| {
+        let url = format!("http://{}/admin/email/google/callback?code=x&state={state}", service.address());
+        client.get(url).send().await.unwrap()
+    };
+    assert_eq!(back("00000000-0000-4000-8000-00000000000d").await.status(), 400);
+    assert_eq!(back(&given.replace("000d.", "000a.")).await.status(), 400);
+    let answer = back(&given).await;
+    assert_eq!(answer.status(), 303);
+    assert_eq!(answer.headers()["location"], "http://localhost:3000/admin?tab=email&gmail=connected");
+    assert_eq!(service.send(Method::POST, "/admin/email/test", "dodi", Value::Null).await.0, 200);
+    let raw = loop {
+        // The one that failed was seen as well.
+        if let Some(raw) = sent.recv().await.unwrap()["raw"].as_str() {
+            break base64::engine::general_purpose::URL_SAFE_NO_PAD.decode(raw).unwrap();
+        }
+    };
+    let raw = String::from_utf8(raw).unwrap();
+    assert!(raw.contains("From: Doable <dodi@gmail.example>") && raw.contains("To: dodi@example.com"), "{raw}");
+    assert_eq!(state("dodi@example.com").await["status"], "sent");
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let letter = tokio::spawn(take_letter(listener));
+    configure("smtp", json!({ "host": "127.0.0.1", "port": port, "user": "me", "pass": "secret" })).await;
+    invite("smtp@example.com").await;
+    assert_eq!(state("smtp@example.com").await["status"], "sent");
+    let letter = letter.await.unwrap();
+    let login = base64::engine::general_purpose::STANDARD.encode("\0me\0secret");
+    assert!(letter.contains(&format!("AUTH PLAIN {login}")) && letter.contains("RCPT TO:<smtp@example.com>"), "{letter}");
+    assert!(letter.contains("Subject: You're invited to join One on Doable"), "{letter}");
+    work.abort();
     service.stop().await;
 }

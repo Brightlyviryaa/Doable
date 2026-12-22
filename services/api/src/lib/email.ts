@@ -1,23 +1,37 @@
 /**
- * Email Service — Backward Compatibility Re-export
- *
- * All email functionality has moved to ./email/ directory.
- * This file re-exports everything so existing imports continue to work.
- *
- * Provider: SMTP, Resend, or Google Mail API (configured via EMAIL_PROVIDER env var)
- * Queue: PostgreSQL-backed with retry and dead-letter support
- *
- * @see ./email/index.ts for the main implementation
+ * Puts mail in the queue in the database, from which crates/rigo-api sends it.
  */
 
-export {
-  sendEmail,
-  sendTemplatedEmail,
-  initEmailService,
-  stopEmailService,
-  getEmailQueueStats,
-  reloadEmailProvider,
-  getActiveProvider,
-} from "./email/index.js";
+import { sql } from "../db/index.js";
+import { passwordResetEmail, welcomeEmail } from "./email-templates.js";
 
-export type { SendEmailOptions } from "./email/index.js";
+type Templates = {
+  "password-reset": { resetUrl: string; userName: string };
+  welcome: { userName: string };
+};
+
+const LETTERS: { [T in keyof Templates]: (data: Templates[T]) => { subject: string; html: string } } = {
+  "password-reset": (data) => ({
+    subject: "Reset your Doable password",
+    html: passwordResetEmail(data.resetUrl, data.userName),
+  }),
+  welcome: (data) => ({ subject: "Welcome to Doable!", html: welcomeEmail(data.userName) }),
+};
+
+export async function sendTemplatedEmail<T extends keyof Templates>(
+  to: string,
+  template: T,
+  data: Templates[T],
+): Promise<boolean> {
+  const { subject, html } = LETTERS[template](data);
+  try {
+    await sql`
+      INSERT INTO email_queue (to_address, subject, html, template, template_data)
+      VALUES (${to}, ${subject}, ${html}, ${template}, ${sql.json(data as never)})
+    `;
+    return true;
+  } catch (err) {
+    console.error("[Email] Failed to enqueue templated email:", err);
+    return false;
+  }
+}

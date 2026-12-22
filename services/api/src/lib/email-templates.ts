@@ -126,37 +126,6 @@ export function welcomeEmail(userName: string): string {
   `);
 }
 
-/**
- * Workspace invite email template.
- */
-export function inviteEmail(
-  workspaceName: string,
-  inviterName: string,
-  acceptUrl: string,
-): string {
-  return baseLayout(`
-    <h1 style="margin:0 0 16px;font-size:22px;font-weight:700;color:${TEXT_COLOR};line-height:1.3;">
-      You're invited!
-    </h1>
-    <p style="margin:0 0 12px;font-size:15px;color:${TEXT_COLOR};line-height:1.6;">
-      <strong>${escapeHtml(inviterName)}</strong> has invited you to join the
-      <strong>${escapeHtml(workspaceName)}</strong> workspace on Doable.
-    </p>
-    <p style="margin:0 0 4px;font-size:15px;color:${TEXT_COLOR};line-height:1.6;">
-      Click the button below to accept the invitation and start collaborating.
-    </p>
-    ${button("Accept Invitation", acceptUrl)}
-    <p style="margin:0;font-size:13px;color:${TEXT_MUTED};line-height:1.5;">
-      If you don't have a Doable account yet, you'll be able to create one when you accept.
-    </p>
-    <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0 16px;" />
-    <p style="margin:0;font-size:12px;color:${TEXT_MUTED};line-height:1.5;">
-      If the button doesn't work, copy and paste this URL into your browser:<br />
-      <a href="${escapeHtml(acceptUrl)}" style="color:${BRAND_COLOR};word-break:break-all;">${escapeHtml(acceptUrl)}</a>
-    </p>
-  `);
-}
-
 // ─── Helpers ────────────────────────────────────────────────
 
 function escapeHtml(str: string): string {

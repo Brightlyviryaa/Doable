@@ -1,5 +1,5 @@
 SET client_min_messages = warning;
-TRUNCATE users, ai_sessions CASCADE;
+TRUNCATE users, ai_sessions, email_queue, email_config CASCADE;
 ALTER SEQUENCE workspace_log_filters_id_seq RESTART;
 -- ani owns the first workspace, cici is a member of it, budi owns another.
 INSERT INTO users (id, email, display_name) VALUES
@@ -238,3 +238,12 @@ INSERT INTO project_runtime (project_id, framework_id, runtime_kind, listen_kind
   ('20000000-0000-4000-8000-000000000009', 'vite-react', 'static', NULL, NULL, NULL, 'stopped', NULL, '{}');
 INSERT INTO thumbnail_logs (id, project_id, project_name, status, duration_ms, created_at) VALUES
   ('f6000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 'Old name', 'success', 12, '2026-01-02+00');
+INSERT INTO email_queue (id, to_address, subject, html, status, attempts, last_error, template, next_retry_at, created_at, updated_at) VALUES
+  ('f7000000-0000-4000-8000-000000000001', 'a@example.com', 'One', '<p>1</p>', 'sent', 1, NULL, 'welcome', '2999-01-01+00', '2026-01-02+00', '2026-01-02+00'),
+  ('f7000000-0000-4000-8000-000000000002', 'b@example.com', 'Two', '<p>2</p>', 'failed', 2, 'No', NULL, '2999-01-01+00', '2026-01-03+00', '2026-01-03+00'),
+  ('f7000000-0000-4000-8000-000000000003', 'c@example.com', 'Three', '<p>3</p>', 'dead', 5, 'No', NULL, '2999-01-01+00', '2026-01-04+00', '2026-01-04+00'),
+  ('f7000000-0000-4000-8000-000000000004', 'd@example.com', 'Four', '<p>4</p>', 'pending', 0, NULL, NULL, '2999-01-01+00', '2026-01-05+00', '2026-01-05+00');
+INSERT INTO email_config (id, provider, label, from_address, credentials_encrypted, configured_by, created_at, updated_at) VALUES
+  ('f8000000-0000-4000-8000-000000000001', 'smtp', 'Mail', 'Doable <a@example.com>',
+   pgp_sym_encrypt('{"host":"127.0.0.1","port":1,"user":"someone@example.com","pass":"short"}', 'doable-dev-encryption-key'),
+   '00000000-0000-4000-8000-00000000000d', '2026-01-02+00', '2026-01-02+00');

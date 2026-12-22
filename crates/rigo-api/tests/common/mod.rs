@@ -13,7 +13,7 @@ use std::{
 use axum::{Json, Router, extract::State, http::HeaderMap, routing::post};
 use jsonwebtoken::{EncodingKey, Header, encode};
 use reqwest::{Client, Method, RequestBuilder};
-use rigo_api::{App, db::Db, gateway::Gateway, http::Cors, live::Live, migrate, providers::Ai, rate::Limiter, routes, sites::Sites, stripe::Stripe, vault::Vault};
+use rigo_api::{App, Shared, db::Db, gateway::Gateway, http::Cors, live::Live, mail::{Hosts, Mail}, migrate, providers::Ai, rate::Limiter, routes, sites::Sites, stripe::Stripe, vault::Vault};
 use rigo_agent::{Engines, engine::EngineConfig};
 use rigo_common::{auth::Tokens, db};
 use serde_json::{Value, json};
@@ -55,6 +55,8 @@ pub struct Service {
     client: Client,
     url: String,
     pub db: Db,
+    /// Not while recording.
+    pub app: Option<Shared>,
     /// The server's address and the database to remove, unless it was given.
     own: Option<(String, String)>,
     /// What Caddy would read.
@@ -116,7 +118,7 @@ impl Service {
         if let Ok(url) = var("RECORD_URL") {
             listen("127.0.0.1:4998", ws).await;
             let db = Db::new(db::pool(&server, 2).unwrap());
-            return Some(Self { client, url, db, own: None, messages, caddyfile: "/dev/null".into(), projects: var("DOABLE_PROJECTS_DIR").unwrap().into() });
+            return Some(Self { client, url, db, app: None, own: None, messages, caddyfile: "/dev/null".into(), projects: var("DOABLE_PROJECTS_DIR").unwrap().into() });
         }
 
         let name = format!("rigo_test_{}", uuid::Uuid::new_v4().simple());
@@ -146,6 +148,8 @@ impl Service {
             github_token: None,
             state_dir: std::env::temp_dir(),
         };
+        let hosts = Hosts { resend: github.into(), token: format!("{github}/token"), gmail: github.into() };
+        let texts = ["Doable <noreply@example.com>", "http://api.example", "http://localhost:3000"].map(str::to_owned);
         let app = App {
             db: db.clone(),
             tokens: Tokens::new(JWT_SECRET, "doable").unwrap(),
@@ -168,10 +172,12 @@ impl Service {
                 lock: Mutex::default(),
             },
             ai: Ai::new(github, Engines::new(engine), "doable-dev-encryption-key".into()).unwrap(),
+            mail: Mail::new(hosts, None, Some(("google-id".into(), "google-secret".into())), texts, INTERNAL_SECRET).unwrap(),
             stripe,
         };
-        let api = listen("127.0.0.1:0", routes::router(Arc::new(app))).await;
-        Some(Self { client, url: format!("http://{api}"), db, own: Some((server, name)), messages, caddyfile, projects })
+        let app = Arc::new(app);
+        let api = listen("127.0.0.1:0", routes::router(app.clone())).await;
+        Some(Self { client, url: format!("http://{api}"), db, app: Some(app), own: Some((server, name)), messages, caddyfile, projects })
     }
 
     pub fn recording(&self) -> bool {

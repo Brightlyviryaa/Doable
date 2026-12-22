@@ -18,6 +18,7 @@ use rigo_api::{
     http::Cors,
     limits::STOP_TIMEOUT,
     live::Live,
+    mail::{self, Hosts, Mail, Service},
     migrate,
     node::Node,
     providers::Ai,
@@ -106,6 +107,18 @@ fn stripe() -> Result<Option<Stripe>, reqwest::Error> {
     Stripe::new("https://api.stripe.com", key, secret, prices.map(price).into()).map(Some)
 }
 
+fn mail(secret: &str) -> Result<Mail, reqwest::Error> {
+    let first = |names: [&str; 2], default: &str| or(names[0], &or(names[1], default));
+    let google = (or("GOOGLE_CLIENT_ID", ""), or("GOOGLE_CLIENT_SECRET", ""));
+    let texts = [
+        or("EMAIL_FROM", "Doable <noreply@doable.me>"),
+        first(["API_URL", "NEXT_PUBLIC_API_URL"], "http://localhost:4000"),
+        or("NEXT_PUBLIC_APP_URL", "http://localhost:3000"),
+    ];
+    let google = Some(google).filter(|(id, secret)| !id.is_empty() && !secret.is_empty());
+    Mail::new(Hosts::default(), Service::from_env(), google, texts, secret)
+}
+
 async fn serve(command: &[OsString]) -> Outcome {
     let production = var("NODE_ENV").is_ok_and(|value| value == "production");
     let number = |name: &str, default: &str| {
@@ -125,7 +138,6 @@ async fn serve(command: &[OsString]) -> Outcome {
         db: Db::new(db::pool(&url, connections.into()).map_err(|error| format!("DATABASE_URL: {error}"))?),
         tokens: Tokens::new(&secrets::resolve("JWT_SECRET", production)?, &or("JWT_ISSUER", "doable"))?,
         live: Live::new(&or("WS_INTERNAL_URL", "http://localhost:4001"), &internal_secret)?,
-        internal_secret,
         gateway: Gateway::new(format!("127.0.0.1:{node_port}")),
         cors: Cors::from_env(production),
         limiter: Limiter::from_env(),
@@ -142,12 +154,16 @@ async fn serve(command: &[OsString]) -> Outcome {
             lock: Mutex::default(),
         },
         ai: Ai::new("https://api.github.com", Engines::new(EngineConfig::from_env()?), secrets::resolve("ENCRYPTION_KEY", production)?)?,
+        mail: mail(&internal_secret)?,
+        internal_secret,
         stripe: stripe()?,
     });
 
     let listener = TcpListener::bind((or("API_HOST", "127.0.0.1"), port)).await?;
     tracing::info!("listening on {}, Node on port {node_port}", listener.local_addr()?);
     let mut node = Node::start(command, node_port, &projects)?;
+
+    let letters = tokio::spawn(mail::work(app.clone()));
 
     let (stop, mut stopping) = watch::channel(false);
     let router = routes::router(app.clone()).into_make_service_with_connect_info::<SocketAddr>();
@@ -178,6 +194,8 @@ async fn serve(command: &[OsString]) -> Outcome {
     if !server.is_finished() {
         let _ = timeout(STOP_TIMEOUT, server).await;
     }
+    // What is being sent is tried again later.
+    letters.abort();
     app.ai.engines.shut_down().await;
     tracing::info!("stopped");
     Ok(code)

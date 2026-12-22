@@ -2,7 +2,6 @@ import type postgres from "postgres";
 import type {
   WorkspaceRow,
   WorkspaceMemberRow,
-  WorkspaceInviteRow,
 } from "../types.js";
 import type { WorkspacePlan, WorkspaceRole } from "@doable/shared";
 import { PLAN_LIMITS, WORKSPACE_PLANS } from "@doable/shared";
@@ -119,15 +118,6 @@ export function workspaceQueries(sql: postgres.Sql) {
       return sql.begin((newTx) => run(newTx as unknown as postgres.Sql)) as Promise<WorkspaceRow>;
     },
 
-    // ─── Members ──────────────────────────────────────────────
-    async listMembers(workspaceId: string): Promise<WorkspaceMemberRow[]> {
-      return sql<WorkspaceMemberRow[]>`
-        SELECT * FROM workspace_members
-        WHERE workspace_id = ${workspaceId}
-        ORDER BY joined_at ASC
-      `;
-    },
-
     async getMemberRole(
       workspaceId: string,
       userId: string
@@ -149,26 +139,6 @@ export function workspaceQueries(sql: postgres.Sql) {
         WHERE wm.user_id = ${userId}
         ORDER BY w.updated_at DESC
       `;
-    },
-
-    // ─── Invites ──────────────────────────────────────────────
-    async createInvite(
-      workspaceId: string,
-      email: string,
-      role: string,
-      invitedBy: string,
-      expiresInDays: number = 7
-    ): Promise<WorkspaceInviteRow> {
-      const token = crypto.randomBytes(32).toString("hex");
-      const expiresAt = new Date();
-      expiresAt.setDate(expiresAt.getDate() + expiresInDays);
-
-      const [invite] = await sql<WorkspaceInviteRow[]>`
-        INSERT INTO workspace_invites (workspace_id, email, role, token, invited_by, expires_at)
-        VALUES (${workspaceId}, ${email.toLowerCase()}, ${role}, ${token}, ${invitedBy}, ${expiresAt})
-        RETURNING *
-      `;
-      return invite!;
     },
   };
 }

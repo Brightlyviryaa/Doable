@@ -20,6 +20,7 @@ use crate::{
 };
 
 mod admin_ai;
+mod admin_email;
 mod admin_mfa;
 mod admin_plans;
 mod admin_projects;
@@ -40,6 +41,7 @@ mod environments;
 mod features;
 mod folders;
 mod frameworks;
+mod inspectors;
 mod log_filters;
 mod marketplace;
 mod moderation;
@@ -65,6 +67,8 @@ pub fn router(app: Shared) -> Router {
             router = std::mem::take(&mut router).route(&format!("{path}/"), methods);
         }
     };
+
+    route("/__doable/mcp-apps/data/{*name}", get(inspectors::read));
 
     route("/folders", get(folders::list).post(folders::create));
     route("/folders/{id}", get(folders::read).patch(folders::update).delete(folders::remove));
@@ -116,7 +120,8 @@ pub fn router(app: Shared) -> Router {
         "/workspaces/{workspace}/members/{member}",
         patch(workspaces::set_role).delete(workspaces::remove_member),
     );
-    route("/workspaces/{workspace}/invites", get(workspaces::invites));
+    route("/workspaces/{workspace}/invites", get(workspaces::invites).post(workspaces::invite));
+    route("/workspaces/{workspace}/members/invite", post(workspaces::invite));
     route("/workspaces/{workspace}/invites/{invite}", delete(workspaces::revoke_invite));
     route("/workspaces/{workspace}/invite-link", post(workspaces::invite_link));
 
@@ -201,6 +206,16 @@ pub fn router(app: Shared) -> Router {
 
     route("/admin/status", get(admin_users::status));
     route("/admin/projects", get(admin_projects::list));
+    route("/admin/email/config", get(admin_email::read).post(admin_email::write).delete(admin_email::remove));
+    route("/admin/email/test", post(admin_email::test));
+    route("/admin/email/verify", post(admin_email::verify));
+    route("/admin/email/queue-stats", get(admin_email::stats));
+    route("/admin/email/queue", get(admin_email::queue).delete(admin_email::purge));
+    route("/admin/email/queue/retry-all", post(admin_email::retry_all));
+    route("/admin/email/queue/{id}", get(admin_email::letter).delete(admin_email::delete));
+    route("/admin/email/queue/{id}/retry", post(admin_email::retry));
+    route("/admin/email/google/auth-url", get(admin_email::ask_google));
+    route("/admin/email/google/callback", get(admin_email::from_google));
     route("/admin/projects/{id}", get(admin_projects::read));
     route("/admin/chat-sessions", get(admin_projects::chats));
     route("/admin/chat-sessions/{id}/messages", get(admin_projects::messages));

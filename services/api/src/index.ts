@@ -53,7 +53,6 @@ const _idleDetector = startIdleDetection();
 
 import { serve } from "@hono/node-server";
 import { initDocore, shutdownDocore } from "./ai/docore-bridge.js";
-import { initEmailService, stopEmailService } from "./lib/email/index.js";
 import { backfillBuiltinConnectors } from "./mcp/builtin-connectors.js";
 import { seedAiProviderFromEnv } from "./lib/seedAiProviderFromEnv.js";
 import { Hono } from "hono";
@@ -523,11 +522,6 @@ sql.listen("project_context", (project) => { evictProjectSessions(project); }).c
   console.warn("[startup] cannot listen for changes to context:", err);
 });
 
-// Initialize email service (provider + queue worker)
-await initEmailService(sql).catch((err) => {
-  console.error("[Email] init failed:", err);
-});
-
 // Provision built-in MCP Apps for any workspace that doesn't have them yet.
 // Runs once per startup; per-workspace state is tracked in
 // workspace_builtin_provisioned so user deletions are respected.
@@ -614,7 +608,6 @@ async function gracefulShutdown(signal: string): Promise<void> {
       getConnectorManager().shutdown(),
       getCopilotManager().stopAll(),
       shutdownDocore(),
-      stopEmailService(),
       shutdownDataPool(),
     ]);
   } catch (err) {

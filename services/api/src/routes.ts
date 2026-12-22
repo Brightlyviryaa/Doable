@@ -30,7 +30,6 @@ import { setupRoutes } from "./routes/setup.js";
 import { appDataRoutes } from "./routes/app-data.js";
 import { appAuthRoutes } from "./routes/app-auth.js";
 import { dataTokenRoutes } from "./routes/projects/data-token.js";
-import { mcpAppsDataRoutes } from "./routes/mcp-apps-data.js";
 import { DOABLE_APP_DB_ENABLED } from "./data-worker/config.js";
 // Runtime AI data-plane (PRD ChatBotInfra). Mounted only when the feature flag is on.
 import { aiProxyRoutes } from "./routes/ai-proxy.js";
@@ -70,10 +69,8 @@ if (DOABLE_APP_DB_ENABLED) {
   // session token drives app.user_id so per-user RLS works for the app's own
   // end-users without exposing any password hash. See routes/app-auth.ts.
   app.route("/", appAuthRoutes);
-  // mcpAppsDataRoutes defines GET /:resource{.+} — it MUST be mounted under its
   // own prefix, NOT at "/", or the {.+} wildcard swallows every GET request
   // (/workspaces, /projects, …) and 404s the whole app.
-  app.route("/__doable/mcp-apps/data", mcpAppsDataRoutes);
   // NOTE: dataTokenRoutes is mounted further down — AFTER chatRoutes — because
   // it applies authMiddlewareWithRls on "/projects/*". Mounting it here (before
   // chat) wrapped the streaming /projects/:id/chat route in the RLS

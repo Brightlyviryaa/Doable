@@ -1972,9 +1972,6 @@ importers:
       mammoth:
         specifier: ^1.12.0
         version: 1.12.0
-      nodemailer:
-        specifier: ^8.0.3
-        version: 8.0.3
       pdf-parse:
         specifier: ^2.4.5
         version: 2.4.5
@@ -1997,9 +1994,6 @@ importers:
       '@types/node':
         specifier: ^22.10.0
         version: 22.19.15
-      '@types/nodemailer':
-        specifier: ^7.0.11
-        version: 7.0.11
       tsc-alias:
         specifier: ^1.8.10
         version: 1.8.16
@@ -7539,9 +7533,6 @@ packages:
   '@types/node@24.11.0':
     resolution: {integrity: sha512-fPxQqz4VTgPI/IQ+lj9r0h+fDR66bzoeMGHp8ASee+32OSGIkeASsoZuJixsQoVef1QJbeubcPBxKk22QVoWdw==}
 
-  '@types/nodemailer@7.0.11':
-    resolution: {integrity: sha512-E+U4RzR2dKrx+u3N4DlsmLaDC6mMZOM/TPROxA0UAPiTgI0y4CEFBmZE+coGWTjakDriRsXG368lNk1u9Q0a2g==}
-
   '@types/pako@1.0.7':
     resolution: {integrity: sha512-YBtzT2ztNF6R/9+UXj2wTGFnC9NklAnASt3sC0h2m1bbH7G6FyBIkt4AN8ThZpNfxUo1b2iMVO0UawiJymEt8A==}
 
@@ -10282,10 +10273,6 @@ packages:
 
   nodemailer@7.0.9:
     resolution: {integrity: sha512-9/Qm0qXIByEP8lEV2qOqcAW7bRpL8CR9jcTwk3NBnHJNmP9fIJ86g2fgmIXqHY+nj55ZEMwWqYAT2QTDpRUYiQ==}
-    engines: {node: '>=6.0.0'}
-
-  nodemailer@8.0.3:
-    resolution: {integrity: sha512-JQNBqvK+bj3NMhUFR3wmCl3SYcOeMotDiwDBvIoCuQdF0PvlIY0BH+FJ2CG7u4cXKPChplE78oowlH/Otsc4ZQ==}
     engines: {node: '>=6.0.0'}
 
   normalize-path@3.0.0:
@@ -29830,10 +29817,6 @@ snapshots:
     dependencies:
       undici-types: 7.16.0
 
-  '@types/nodemailer@7.0.11':
-    dependencies:
-      '@types/node': 22.19.15
-
   '@types/pako@1.0.7': {}
 
   '@types/pg-format@1.0.5': {}
@@ -32948,8 +32931,6 @@ snapshots:
   nodemailer@7.0.11: {}
 
   nodemailer@7.0.9: {}
-
-  nodemailer@8.0.3: {}
 
   normalize-path@3.0.0: {}
 

@@ -56,18 +56,6 @@ export interface WorkspaceMemberWithUserRow extends WorkspaceMemberRow {
   avatar_url: string | null;
 }
 
-export interface WorkspaceInviteRow {
-  id: string;
-  workspace_id: string;
-  email: string;
-  role: string;
-  token: string;
-  invited_by: string;
-  expires_at: Date;
-  accepted_at: Date | null;
-  created_at: Date;
-}
-
 export interface ProjectCollaboratorRow {
   id: string;
   project_id: string;

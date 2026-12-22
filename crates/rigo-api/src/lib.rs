@@ -16,6 +16,7 @@ pub mod git;
 pub mod http;
 pub mod limits;
 pub mod live;
+pub mod mail;
 pub mod migrate;
 pub mod node;
 pub mod plans;
@@ -47,6 +48,7 @@ pub struct App {
     pub projects: std::path::PathBuf,
     pub sites: sites::Sites,
     pub ai: providers::Ai,
+    pub mail: mail::Mail,
     /// Without it, plans and credits are free.
     pub stripe: Option<stripe::Stripe>,
 }
