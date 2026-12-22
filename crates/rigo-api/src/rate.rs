@@ -69,7 +69,7 @@ impl Limiter {
         self.take(key, Instant::now())
     }
 
-    fn take(&self, key: String, now: Instant) -> Budget {
+    pub fn take(&self, key: String, now: Instant) -> Budget {
         let mut seen = self.seen.lock();
         if seen.len() >= MAX_RATE_KEYS && !seen.contains_key(&key) {
             seen.retain(|_, (_, end)| *end > now);

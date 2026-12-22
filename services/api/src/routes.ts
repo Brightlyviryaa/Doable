@@ -18,7 +18,6 @@ import { connectorProxyRoutes } from "./routes/connector-proxy.js";
 import { runtimeRoutes, workspaceRuntimeRoutes } from "./routes/runtime.js";
 import { buildStreamRoutes } from "./routes/build-stream.js";
 import { thumbnailRoutes } from "./routes/thumbnails.js";
-import { analyticsRoutes } from "./routes/analytics.js";
 import { aiSettingsRoutes } from "./routes/ai-settings.js";
 import { workspaceSandboxRoutes } from "./routes/workspaces/sandbox.js";
 import { providerCatalogRoutes } from "./routes/provider-catalog.js";
@@ -170,7 +169,6 @@ app.get("/oauth/github/repo/callback", (c) => {
 app.route("/", githubRoutes);
 app.route("/projects", githubProjectRoutes);
 app.route("/thumbnails", thumbnailRoutes);
-app.route("/analytics", analyticsRoutes);
 app.route("/admin", adminRoutes);
 app.route("/admin", adminAuditRoutes);
 app.route("/admin/tracing", tracingControlRouter);

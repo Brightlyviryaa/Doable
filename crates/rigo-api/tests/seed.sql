@@ -157,3 +157,24 @@ INSERT INTO spans (span_id, trace_id, parent_span_id, name, service, kind, start
   ('s1', '0123456789abcdef0123', NULL, 'POST /chat', 'api', 'server', '2026-01-02+00', 60000, 'OK', NULL, NULL);
 INSERT INTO trace_logs (id, ts, trace_id, service, level, message, attributes) VALUES
   (7, '2026-01-02+00', '0123456789abcdef0123', 'api', 'info', 'halo', '{"a": 1}');
+INSERT INTO workspace_invites (id, workspace_id, email, role, token, invited_by, expires_at, accepted_at, created_at) VALUES
+  ('e6000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'budi@example.com', 'member', 'budi', '00000000-0000-4000-8000-00000000000a', '2099-01-01+00', NULL, '2026-01-02+00'),
+  ('e6000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', '__invite_link__', 'viewer', 'link', '00000000-0000-4000-8000-00000000000a', '2099-01-01+00', NULL, '2026-01-03+00'),
+  ('e6000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', 'budi@example.com', 'admin', 'old', '00000000-0000-4000-8000-00000000000a', '2020-01-01+00', NULL, '2026-01-04+00'),
+  ('e6000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000001', 'budi@example.com', 'admin', 'used', '00000000-0000-4000-8000-00000000000a', '2099-01-01+00', '2026-01-04+00', '2026-01-04+00'),
+  ('e6000000-0000-4000-8000-000000000009', '10000000-0000-4000-8000-000000000002', 'ani@example.com', 'member', 'two', '00000000-0000-4000-8000-00000000000b', '2099-01-01+00', NULL, '2026-01-02+00');
+UPDATE workspace_members m SET joined_at = '2026-01-01+00'::timestamptz + (SELECT count(*) FROM users u WHERE u.id <= m.user_id) * interval '1 day';
+DELETE FROM page_views; DELETE FROM analytics_events; DELETE FROM analytics_settings;
+INSERT INTO page_views (project_id, visitor_id, session_id, path, referrer, device_type, duration_ms, created_at)
+  SELECT '20000000-0000-4000-8000-000000000001', 'v' || n % 7, 's' || n % 11, CASE WHEN n % 5 = 0 THEN '/shop' ELSE '/' END,
+    (ARRAY[NULL, 'https://www.google.com/', 'https://x.com/a', 'https://www.toko.example.com/b', 'https://github.com/c'])[CASE WHEN n < 12 THEN 1 WHEN n < 17 THEN 2 WHEN n < 20 THEN 3 WHEN n < 22 THEN 4 ELSE 5 END],
+    CASE WHEN n % 7 < 4 THEN 'desktop' WHEN n % 7 < 6 THEN 'mobile' END, n * 100, now() - n * interval '30 hours'
+  FROM generate_series(0, 22) n;
+INSERT INTO page_views (project_id, visitor_id, session_id, path, duration_ms, created_at)
+  SELECT '20000000-0000-4000-8000-000000000001', 'w' || n, 'w' || n, '/', 700, now() - interval '40 days' FROM generate_series(1, 3) n;
+INSERT INTO analytics_events (project_id, session_id, event_type, path, device_type, browser, os, duration, event_data, timestamp)
+  SELECT p.id, 's' || n % 6, CASE WHEN n % 3 = 2 THEN 'custom' ELSE 'page_view' END, CASE WHEN n % 4 = 0 THEN '/a' ELSE '/b' END,
+    CASE WHEN n % 6 < 4 THEN 'desktop' ELSE 'mobile' END, CASE WHEN n % 6 < 5 THEN 'Chrome' ELSE NULL END,
+    CASE WHEN n % 6 < 4 THEN 'Linux' ELSE 'iOS' END, n * 10,
+    CASE WHEN n = 2 THEN '{"name": "beli"}'::jsonb WHEN n % 3 = 2 THEN '{"name": "lihat"}' END, now() - n * interval '20 hours'
+  FROM generate_series(0, 9) n, projects p WHERE p.id IN ('20000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000009');

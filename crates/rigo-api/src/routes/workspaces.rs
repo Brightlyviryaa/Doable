@@ -1,0 +1,256 @@
+//! Workspaces and who is in them. Making one and inviting by email are still in
+//! Node, which also sets up AI and sends the mail.
+
+use std::sync::LazyLock;
+
+use axum::extract::{Path, State};
+use reqwest::Url;
+use serde_json::{Value, json};
+use uuid::Uuid;
+
+use super::admin_users::ROLES;
+use crate::{
+    Shared,
+    http::{Answer, Failure, Json, User, answer, data, fail},
+    params,
+    zod::{self, Rule, Schema, object, one_of, text, uuid},
+};
+
+type One = Path<String>;
+type Two = Path<(String, String)>;
+
+static UPDATE: LazyLock<Schema> = LazyLock::new(|| {
+    let name = Schema::Then(text().min(1).max(100).into(), zod::without_tags, text().min(1).into());
+    let url = Rule::Pattern(|text| Url::parse(text).is_ok(), "Invalid url");
+    object([
+        ("name", name.optional()),
+        ("description", text().max(500).optional()),
+        ("avatarUrl", text().rule(url).optional()),
+    ])
+});
+static ROLE: LazyLock<Schema> = LazyLock::new(|| object([("role", one_of(&["admin", "member", "viewer"]))]));
+static OWNER: LazyLock<Schema> = LazyLock::new(|| object([("newOwnerId", uuid())]));
+static TOKEN: LazyLock<Schema> = LazyLock::new(|| object([("token", text().min(1))]));
+
+const MISSING: &str = "Workspace not found";
+const NO_MEMBER: &str = "Member not found";
+const NO_INVITE: &str = "Invalid, expired, or already accepted invite";
+/// Instead of an address, for an invite that anyone with the link can use.
+const LINK: &str = "__invite_link__";
+
+async fn role(app: &Shared, workspace: &str, user: Uuid) -> Result<Option<String>, Failure> {
+    const QUERY: &str = "SELECT role FROM workspace_members WHERE workspace_id = $1 AND user_id = $2";
+    let row = app.db.one(QUERY, params![workspace, user]).await?;
+    Ok(row.and_then(|row| row["role"].as_str().map(str::to_owned)))
+}
+
+/// The role of the user, who needs at least this one.
+async fn need(app: &Shared, workspace: &str, user: Uuid, least: &str) -> Result<String, Failure> {
+    if !zod::is_uuid(workspace) {
+        return fail(400, "Invalid workspace id");
+    }
+    let Some(role) = role(app, workspace, user).await? else {
+        return fail(403, "Not a member of this workspace");
+    };
+    let level = |name: &str| ROLES.iter().position(|role| *role == name);
+    if level(&role) < level(least) {
+        return fail(403, &format!("Requires {least} role or higher"));
+    }
+    Ok(role)
+}
+
+async fn find(app: &Shared, workspace: &str) -> Answer {
+    match app.db.one("SELECT * FROM workspaces WHERE id = $1", params![workspace]).await? {
+        Some(workspace) => data(workspace),
+        None => fail(404, MISSING),
+    }
+}
+
+/// The user's own, with the credits all members have together.
+pub async fn list(State(app): State<Shared>, User(user): User) -> Answer {
+    const QUERY: &str = "
+        SELECT w.*, me.role AS \"userRole\",
+          (SELECT count(*)::int FROM workspace_members m WHERE m.workspace_id = w.id) AS \"memberCount\",
+          credit.members, credit.day, credit.day_total, credit.month, credit.rollover
+        FROM workspace_members me JOIN workspaces w ON w.id = me.workspace_id
+        CROSS JOIN LATERAL (
+          SELECT count(*)::int AS members,
+            sum(daily_credits::int8 - CASE WHEN daily_reset_at <= now() THEN 0 ELSE daily_credits_used END)::float8
+              AS day,
+            sum(daily_credits::int8)::float8 AS day_total,
+            sum(monthly_credits::int8 - CASE WHEN monthly_reset_at <= now() THEN 0 ELSE monthly_credits_used END)::float8
+              AS month,
+            sum(rollover_credits::int8)::float8 AS rollover
+          FROM credit_balances WHERE workspace_id = w.id
+        ) credit
+        WHERE me.user_id = $1 ORDER BY w.updated_at DESC";
+    let mut rows = app.db.all(QUERY, params![user]).await?;
+    for row in rows.iter_mut().filter_map(Value::as_object_mut) {
+        let [members, day, day_total, month, rollover] = ["members", "day", "day_total", "month", "rollover"]
+            // "Unlimited" is the most an int4 holds, also for several members.
+            .map(|name| row.shift_remove(name).and_then(|sum| sum.as_i64()).map_or(0, |sum| sum.min(i32::MAX.into())));
+        let credits = json!({
+            "dailyRemaining": day, "dailyTotal": day_total, "monthlyRemaining": month, "rolloverCredits": rollover,
+        });
+        row.insert("credits".into(), if members == 0 { Value::Null } else { credits });
+    }
+    data(rows)
+}
+
+pub async fn read(State(app): State<Shared>, User(user): User, Path(workspace): One) -> Answer {
+    need(&app, &workspace, user, "viewer").await?;
+    find(&app, &workspace).await
+}
+
+pub async fn update(State(app): State<Shared>, User(user): User, Path(workspace): One, body: Json) -> Answer {
+    need(&app, &workspace, user, "admin").await?;
+    let body = body.fields(&UPDATE)?;
+    if body.as_object().is_none_or(|fields| fields.is_empty()) {
+        return find(&app, &workspace).await;
+    }
+    const QUERY: &str = "
+        UPDATE workspaces SET name = coalesce($2, name), description = coalesce($3, description),
+          avatar_url = coalesce($4, avatar_url)
+        WHERE id = $1 RETURNING *";
+    let [name, description, avatar] = ["name", "description", "avatarUrl"].map(|field| body[field].as_str());
+    match app.db.one(QUERY, params![&workspace, name, description, avatar]).await? {
+        Some(workspace) => data(workspace),
+        None => fail(404, MISSING),
+    }
+}
+
+pub async fn remove(State(app): State<Shared>, User(user): User, Path(workspace): One) -> Answer {
+    need(&app, &workspace, user, "owner").await?;
+    match app.db.one("DELETE FROM workspaces WHERE id = $1 RETURNING id", params![&workspace]).await? {
+        Some(_) => data(json!({ "id": workspace, "deleted": true })),
+        None => fail(404, MISSING),
+    }
+}
+
+/// Gives the workspace to another member. The old owner becomes an admin.
+pub async fn transfer(State(app): State<Shared>, User(user): User, Path(workspace): One, body: Json) -> Answer {
+    need(&app, &workspace, user, "owner").await?;
+    let body = body.fields(&OWNER)?;
+    // All at once, so that there is always exactly one owner.
+    const QUERY: &str = "
+        WITH chosen AS (SELECT user_id FROM workspace_members WHERE workspace_id = $1 AND user_id = $3),
+        roles AS (
+          UPDATE workspace_members m
+          SET role = (CASE WHEN m.user_id = $3 THEN 'owner' ELSE 'admin' END)::workspace_role
+          FROM chosen WHERE m.workspace_id = $1 AND m.user_id IN ($2, $3)
+        )
+        UPDATE workspaces SET owner_id = user_id FROM chosen WHERE id = $1 RETURNING id";
+    if app.db.one(QUERY, params![&workspace, user, body["newOwnerId"].as_str()]).await?.is_none() {
+        return fail(400, "User is not a member of this workspace");
+    }
+    find(&app, &workspace).await
+}
+
+pub async fn members(State(app): State<Shared>, User(user): User, Path(workspace): One) -> Answer {
+    need(&app, &workspace, user, "viewer").await?;
+    const QUERY: &str = "
+        SELECT m.*, u.email, u.display_name, u.avatar_url
+        FROM workspace_members m JOIN users u ON u.id = m.user_id
+        WHERE m.workspace_id = $1 ORDER BY m.role, m.joined_at";
+    data(app.db.all(QUERY, params![&workspace]).await?)
+}
+
+pub async fn set_role(
+    State(app): State<Shared>,
+    User(user): User,
+    Path((workspace, member)): Two,
+    body: Json,
+) -> Answer {
+    need(&app, &workspace, user, "owner").await?;
+    let body = body.fields(&ROLE)?;
+    let member = member.parse::<Uuid>().ok();
+    if member == Some(user) {
+        return fail(400, "Cannot change your own role");
+    }
+    const QUERY: &str = "
+        UPDATE workspace_members SET role = $3 WHERE workspace_id = $1 AND user_id = $2 RETURNING *";
+    match app.db.one(QUERY, params![&workspace, member, body["role"].as_str()]).await? {
+        Some(member) => data(member),
+        None => fail(404, NO_MEMBER),
+    }
+}
+
+pub async fn remove_member(State(app): State<Shared>, User(user): User, Path((workspace, member)): Two) -> Answer {
+    let mine = need(&app, &workspace, user, "admin").await?;
+    let Ok(target) = member.parse::<Uuid>() else { return fail(404, NO_MEMBER) };
+    if target == user {
+        return fail(400, "Cannot remove yourself. Use leave workspace instead.");
+    }
+    const OWNED: &str = "SELECT id FROM workspaces WHERE id = $1 AND owner_id = $2";
+    if app.db.one(OWNED, params![&workspace, target]).await?.is_some() {
+        return fail(400, "Cannot remove the workspace owner");
+    }
+    let theirs = role(&app, &workspace, target).await?;
+    if mine != "owner" && matches!(theirs.as_deref(), Some("admin" | "owner")) {
+        return fail(403, "Only workspace owners can remove admins");
+    }
+    const QUERY: &str = "
+        DELETE FROM workspace_members WHERE workspace_id = $1 AND user_id = $2 RETURNING user_id";
+    match app.db.one(QUERY, params![&workspace, target]).await? {
+        Some(_) => data(json!({ "workspaceId": workspace, "userId": member, "removed": true })),
+        None => fail(404, NO_MEMBER),
+    }
+}
+
+pub async fn invites(State(app): State<Shared>, User(user): User, Path(workspace): One) -> Answer {
+    need(&app, &workspace, user, "admin").await?;
+    const QUERY: &str = "
+        SELECT * FROM workspace_invites
+        WHERE workspace_id = $1 AND accepted_at IS NULL AND expires_at > now() ORDER BY created_at DESC";
+    data(app.db.all(QUERY, params![&workspace]).await?)
+}
+
+pub async fn revoke_invite(State(app): State<Shared>, User(user): User, Path((workspace, invite)): Two) -> Answer {
+    need(&app, &workspace, user, "admin").await?;
+    const QUERY: &str = "DELETE FROM workspace_invites WHERE id = $1 AND workspace_id = $2 RETURNING id";
+    match app.db.one(QUERY, params![invite.parse::<Uuid>().ok(), &workspace]).await? {
+        Some(_) => data(json!({ "inviteId": invite, "revoked": true })),
+        None => fail(404, "Invite not found"),
+    }
+}
+
+pub async fn invite_link(State(app): State<Shared>, User(user): User, Path(workspace): One, body: Json) -> Answer {
+    need(&app, &workspace, user, "admin").await?;
+    let body = body.fields(&ROLE)?;
+    let mut token = [0; 32];
+    getrandom::fill(&mut token).map_err(|error| error.to_string())?;
+    const QUERY: &str = "
+        INSERT INTO workspace_invites (workspace_id, email, role, token, invited_by, expires_at)
+        VALUES ($1, $2, $3, $4, $5, now() + interval '7 days') RETURNING *";
+    let values = params![&workspace, LINK, body["role"].as_str(), hex::encode(token), user];
+    answer(201, json!({ "data": app.db.one(QUERY, values).await? }))
+}
+
+pub async fn accept_invite(State(app): State<Shared>, User(user): User, body: Json) -> Answer {
+    let body = body.fields(&TOKEN)?;
+    const FIND: &str = "
+        SELECT i.id, i.email = '__invite_link__' AS link, lower(i.email) = lower(u.email) AS mine
+        FROM workspace_invites i LEFT JOIN users u ON u.id = $2 WHERE i.token = $1";
+    let Some(invite) = app.db.one(FIND, params![body["token"].as_str(), user]).await? else {
+        return fail(400, NO_INVITE);
+    };
+    if invite["link"] != true && invite["mine"] != true {
+        return fail(403, "This invite was not sent to your email address");
+    }
+    // Links stay open for others. Someone who is a member already keeps their
+    // role if it is the higher one, which comes first.
+    const JOIN: &str = "
+        WITH invite AS (
+          UPDATE workspace_invites SET accepted_at = CASE WHEN email <> '__invite_link__' THEN now() END
+          WHERE id = $1 AND expires_at >= now() AND (accepted_at IS NULL OR email = '__invite_link__')
+          RETURNING *
+        )
+        INSERT INTO workspace_members AS m (workspace_id, user_id, role, invited_by)
+        SELECT workspace_id, $2, role::workspace_role, invited_by FROM invite
+        ON CONFLICT (workspace_id, user_id) DO UPDATE SET role = least(m.role, excluded.role)
+        RETURNING *";
+    let id = invite["id"].as_str();
+    let Some(member) = app.db.one(JOIN, params![id, user]).await? else { return fail(400, NO_INVITE) };
+    let invite = app.db.one("SELECT * FROM workspace_invites WHERE id = $1", params![id]).await?;
+    data(json!({ "invite": invite, "member": member }))
+}

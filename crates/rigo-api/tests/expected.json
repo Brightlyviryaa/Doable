@@ -17331,7 +17331,7 @@
             "promptTokens": 1,
             "completionTokens": 1,
             "thinkingTokens": 1,
-            "totalCostUsd": 1e-6,
+            "totalCostUsd": 1e-06,
             "totalCredits": 1,
             "avgDurationMs": 10,
             "toolCallCount": 1
@@ -17811,7 +17811,7 @@
               "label": "Shop",
               "requestCount": 1,
               "totalTokens": 77,
-              "totalCostUsd": 1e-6
+              "totalCostUsd": 1e-06
             }
           ],
           "byModel": [
@@ -17819,7 +17819,7 @@
               "key": "gpt-z",
               "requestCount": 1,
               "totalTokens": 77,
-              "totalCostUsd": 1e-6
+              "totalCostUsd": 1e-06
             }
           ],
           "byMode": [
@@ -17827,7 +17827,7 @@
               "key": "agent",
               "requestCount": 1,
               "totalTokens": 77,
-              "totalCostUsd": 1e-6
+              "totalCostUsd": 1e-06
             }
           ]
         }
@@ -18009,7 +18009,7 @@
               "period": "Thu Mar 05 2026 00:00:00 GMT+0000 (Coordinated Universal Time)",
               "requestCount": 1,
               "totalTokens": 77,
-              "totalCostUsd": 1e-6
+              "totalCostUsd": 1e-06
             }
           ]
         }
@@ -18364,7 +18364,7 @@
             "hour": 12,
             "requestCount": 1,
             "totalTokens": 77,
-            "totalCostUsd": 1e-6
+            "totalCostUsd": 1e-06
           },
           {
             "hour": 13,
@@ -19310,7 +19310,7 @@
             "displayName": "Cici",
             "requestCount": 1,
             "totalTokens": 77,
-            "totalCostUsd": 1e-6
+            "totalCostUsd": 1e-06
           }
         ]
       }
@@ -19350,7 +19350,7 @@
             "displayName": "Cici",
             "requestCount": 1,
             "totalTokens": 77,
-            "totalCostUsd": 1e-6
+            "totalCostUsd": 1e-06
           }
         ]
       }
@@ -19535,7 +19535,7 @@
             "model": "gpt-z",
             "requestCount": 1,
             "totalTokens": 77,
-            "totalCostUsd": 1e-6
+            "totalCostUsd": 1e-06
           },
           {
             "userId": "00000000-0000-4000-8000-00000000000a",
@@ -19586,7 +19586,7 @@
             "model": "gpt-z",
             "requestCount": 1,
             "totalTokens": 77,
-            "totalCostUsd": 1e-6
+            "totalCostUsd": 1e-06
           },
           {
             "userId": "00000000-0000-4000-8000-00000000000a",
@@ -20248,7 +20248,7 @@
             "promptTokens": 1,
             "completionTokens": 1,
             "thinkingTokens": 1,
-            "totalCostUsd": 1e-6,
+            "totalCostUsd": 1e-06,
             "requestCount": 1
           }
         ]
@@ -20294,7 +20294,7 @@
             "promptTokens": 1,
             "completionTokens": 1,
             "thinkingTokens": 1,
-            "totalCostUsd": 1e-6,
+            "totalCostUsd": 1e-06,
             "requestCount": 1
           }
         ]
@@ -20456,7 +20456,7 @@
             "promptTokens": 1,
             "completionTokens": 1,
             "thinkingTokens": 1,
-            "totalCostUsd": 1e-6,
+            "totalCostUsd": 1e-06,
             "requestCount": 1
           }
         ]
@@ -20537,7 +20537,7 @@
             "promptTokens": 1,
             "completionTokens": 1,
             "thinkingTokens": 1,
-            "totalCostUsd": 1e-6,
+            "totalCostUsd": 1e-06,
             "requestCount": 1
           }
         ]
@@ -20583,7 +20583,7 @@
             "promptTokens": 1,
             "completionTokens": 1,
             "thinkingTokens": 1,
-            "totalCostUsd": 1e-6,
+            "totalCostUsd": 1e-06,
             "requestCount": 1
           }
         ]
@@ -20936,7 +20936,7 @@
             "totalTokens": 77,
             "promptTokens": 1,
             "completionTokens": 1,
-            "totalCostUsd": 1e-6,
+            "totalCostUsd": 1e-06,
             "requestCount": 1,
             "lastUsedAt": "2026-03-05T12:00:00.000Z",
             "sources": [
@@ -21024,7 +21024,7 @@
             "totalTokens": 77,
             "promptTokens": 1,
             "completionTokens": 1,
-            "totalCostUsd": 1e-6,
+            "totalCostUsd": 1e-06,
             "requestCount": 1,
             "lastUsedAt": "2026-03-05T12:00:00.000Z",
             "sources": [
@@ -21246,7 +21246,7 @@
             "model": "gpt-z",
             "provider": "openai",
             "totalTokens": 77,
-            "totalCostUsd": 1e-6,
+            "totalCostUsd": 1e-06,
             "requestCount": 1,
             "userCount": 1,
             "users": [
@@ -21324,7 +21324,7 @@
             "model": "gpt-z",
             "provider": "openai",
             "totalTokens": 77,
-            "totalCostUsd": 1e-6,
+            "totalCostUsd": 1e-06,
             "requestCount": 1,
             "userCount": 1,
             "users": [
@@ -21928,7 +21928,7 @@
               }
             ],
             "totalTokens": 77,
-            "totalCostUsd": 1e-6,
+            "totalCostUsd": 1e-06,
             "requestCount": 1
           }
         ]
@@ -42532,6 +42532,4864 @@
       },
       "body": {
         "error": "Invalid trace_id"
+      }
+    }
+  ],
+  "workspaces": [
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "10000000-0000-4000-8000-000000000002",
+            "name": "Two",
+            "slug": "two",
+            "description": null,
+            "avatar_url": null,
+            "owner_id": "00000000-0000-4000-8000-00000000000b",
+            "plan": "free",
+            "created_at": "2026-01-01T00:00:00.000Z",
+            "updated_at": "<now>",
+            "max_projects_override": null,
+            "userRole": "owner",
+            "memberCount": 1,
+            "credits": null
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "10000000-0000-4000-8000-000000000001",
+            "name": "One",
+            "slug": "one",
+            "description": null,
+            "avatar_url": null,
+            "owner_id": "00000000-0000-4000-8000-00000000000a",
+            "plan": "free",
+            "created_at": "2026-01-01T00:00:00.000Z",
+            "updated_at": "<now>",
+            "max_projects_override": null,
+            "userRole": "viewer",
+            "memberCount": 3,
+            "credits": {
+              "dailyRemaining": 47,
+              "dailyTotal": 50,
+              "monthlyRemaining": 460,
+              "rolloverCredits": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "10000000-0000-4000-8000-000000000001",
+            "name": "One",
+            "slug": "one",
+            "description": null,
+            "avatar_url": null,
+            "owner_id": "00000000-0000-4000-8000-00000000000a",
+            "plan": "free",
+            "created_at": "2026-01-01T00:00:00.000Z",
+            "updated_at": "<now>",
+            "max_projects_override": null,
+            "userRole": "admin",
+            "memberCount": 3,
+            "credits": {
+              "dailyRemaining": 47,
+              "dailyTotal": 50,
+              "monthlyRemaining": 460,
+              "rolloverCredits": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "10000000-0000-4000-8000-000000000001",
+            "name": "One",
+            "slug": "one",
+            "description": null,
+            "avatar_url": null,
+            "owner_id": "00000000-0000-4000-8000-00000000000a",
+            "plan": "free",
+            "created_at": "2026-01-01T00:00:00.000Z",
+            "updated_at": "<now>",
+            "max_projects_override": null,
+            "userRole": "owner",
+            "memberCount": 3,
+            "credits": {
+              "dailyRemaining": 47,
+              "dailyTotal": 50,
+              "monthlyRemaining": 460,
+              "rolloverCredits": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "10000000-0000-4000-8000-000000000001",
+            "name": "One",
+            "slug": "one",
+            "description": null,
+            "avatar_url": null,
+            "owner_id": "00000000-0000-4000-8000-00000000000a",
+            "plan": "free",
+            "created_at": "2026-01-01T00:00:00.000Z",
+            "updated_at": "<now>",
+            "max_projects_override": null,
+            "userRole": "owner",
+            "memberCount": 3,
+            "credits": {
+              "dailyRemaining": 47,
+              "dailyTotal": 50,
+              "monthlyRemaining": 460,
+              "rolloverCredits": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "name": "One",
+          "slug": "one",
+          "description": null,
+          "avatar_url": null,
+          "owner_id": "00000000-0000-4000-8000-00000000000a",
+          "plan": "free",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "<now>",
+          "max_projects_override": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "name": "One",
+          "slug": "one",
+          "description": null,
+          "avatar_url": null,
+          "owner_id": "00000000-0000-4000-8000-00000000000a",
+          "plan": "free",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "<now>",
+          "max_projects_override": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "name": "One",
+          "slug": "one",
+          "description": null,
+          "avatar_url": null,
+          "owner_id": "00000000-0000-4000-8000-00000000000a",
+          "plan": "free",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "<now>",
+          "max_projects_override": null
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid workspace id"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "name": "One",
+          "slug": "one",
+          "description": null,
+          "avatar_url": null,
+          "owner_id": "00000000-0000-4000-8000-00000000000a",
+          "plan": "free",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "<now>",
+          "max_projects_override": null
+        }
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Requires admin role or higher"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "name": "Satu",
+          "slug": "one",
+          "description": null,
+          "avatar_url": null,
+          "owner_id": "00000000-0000-4000-8000-00000000000a",
+          "plan": "free",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "<now>",
+          "max_projects_override": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "name": "Satu",
+          "slug": "one",
+          "description": null,
+          "avatar_url": null,
+          "owner_id": "00000000-0000-4000-8000-00000000000a",
+          "plan": "free",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "<now>",
+          "max_projects_override": null
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "name": [
+            "String must contain at least 1 character(s)"
+          ],
+          "description": [
+            "String must contain at most 500 character(s)"
+          ],
+          "avatarUrl": [
+            "Invalid url"
+          ]
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "name": [
+            "String must contain at least 1 character(s)"
+          ]
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "name": "Toko",
+          "slug": "one",
+          "description": "",
+          "avatar_url": "https://example.com/a.png",
+          "owner_id": "00000000-0000-4000-8000-00000000000a",
+          "plan": "free",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "<now>",
+          "max_projects_override": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "name": "Toko",
+          "slug": "one",
+          "description": "D",
+          "avatar_url": "https://example.com/a.png",
+          "owner_id": "00000000-0000-4000-8000-00000000000a",
+          "plan": "free",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "<now>",
+          "max_projects_override": null
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "description": [
+            "Expected string, received null"
+          ]
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {}
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid JSON in request body"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "name": "Toko",
+          "slug": "one",
+          "description": "D",
+          "avatar_url": "https://example.com/a.png",
+          "owner_id": "00000000-0000-4000-8000-00000000000a",
+          "plan": "free",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "<now>",
+          "max_projects_override": null
+        }
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "role": "owner",
+            "joined_at": "2026-01-02T00:00:00.000Z",
+            "id": "<id 1>",
+            "invited_by": null,
+            "email": "ani@example.com",
+            "display_name": "Ani",
+            "avatar_url": null
+          },
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000d",
+            "role": "admin",
+            "joined_at": "2026-01-05T00:00:00.000Z",
+            "id": "<id 2>",
+            "invited_by": null,
+            "email": "dodi@example.com",
+            "display_name": "",
+            "avatar_url": null
+          },
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000c",
+            "role": "viewer",
+            "joined_at": "2026-01-04T00:00:00.000Z",
+            "id": "<id 3>",
+            "invited_by": null,
+            "email": "cici@example.com",
+            "display_name": "Cici",
+            "avatar_url": null
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "role": "owner",
+            "joined_at": "2026-01-02T00:00:00.000Z",
+            "id": "<id 1>",
+            "invited_by": null,
+            "email": "ani@example.com",
+            "display_name": "Ani",
+            "avatar_url": null
+          },
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000d",
+            "role": "admin",
+            "joined_at": "2026-01-05T00:00:00.000Z",
+            "id": "<id 2>",
+            "invited_by": null,
+            "email": "dodi@example.com",
+            "display_name": "",
+            "avatar_url": null
+          },
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000c",
+            "role": "viewer",
+            "joined_at": "2026-01-04T00:00:00.000Z",
+            "id": "<id 3>",
+            "invited_by": null,
+            "email": "cici@example.com",
+            "display_name": "Cici",
+            "avatar_url": null
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "role": "owner",
+            "joined_at": "2026-01-02T00:00:00.000Z",
+            "id": "<id 1>",
+            "invited_by": null,
+            "email": "ani@example.com",
+            "display_name": "Ani",
+            "avatar_url": null
+          },
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000d",
+            "role": "admin",
+            "joined_at": "2026-01-05T00:00:00.000Z",
+            "id": "<id 2>",
+            "invited_by": null,
+            "email": "dodi@example.com",
+            "display_name": "",
+            "avatar_url": null
+          },
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000c",
+            "role": "viewer",
+            "joined_at": "2026-01-04T00:00:00.000Z",
+            "id": "<id 3>",
+            "invited_by": null,
+            "email": "cici@example.com",
+            "display_name": "Cici",
+            "avatar_url": null
+          }
+        ]
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Requires owner role or higher"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Requires owner role or higher"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "role": [
+            "Required"
+          ]
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "role": [
+            "Invalid enum value. Expected 'admin' | 'member' | 'viewer', received 'owner'"
+          ]
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Cannot change your own role"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Member not found"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "user_id": "00000000-0000-4000-8000-00000000000c",
+          "role": "member",
+          "joined_at": "2026-01-04T00:00:00.000Z",
+          "id": "<id 3>",
+          "invited_by": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "user_id": "00000000-0000-4000-8000-00000000000c",
+          "role": "admin",
+          "joined_at": "2026-01-04T00:00:00.000Z",
+          "id": "<id 3>",
+          "invited_by": null
+        }
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Cannot remove the workspace owner"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Only workspace owners can remove admins"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Cannot remove yourself. Use leave workspace instead."
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Member not found"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "workspaceId": "10000000-0000-4000-8000-000000000001",
+          "userId": "00000000-0000-4000-8000-00000000000c",
+          "removed": true
+        }
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Member not found"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "role": "owner",
+            "joined_at": "2026-01-02T00:00:00.000Z",
+            "id": "<id 1>",
+            "invited_by": null,
+            "email": "ani@example.com",
+            "display_name": "Ani",
+            "avatar_url": null
+          },
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000d",
+            "role": "admin",
+            "joined_at": "2026-01-05T00:00:00.000Z",
+            "id": "<id 2>",
+            "invited_by": null,
+            "email": "dodi@example.com",
+            "display_name": "",
+            "avatar_url": null
+          }
+        ]
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "e6000000-0000-4000-8000-000000000002",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "email": "__invite_link__",
+            "role": "viewer",
+            "token": "link",
+            "invited_by": "00000000-0000-4000-8000-00000000000a",
+            "expires_at": "2099-01-01T00:00:00.000Z",
+            "accepted_at": null,
+            "created_at": "2026-01-03T00:00:00.000Z"
+          },
+          {
+            "id": "e6000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "email": "budi@example.com",
+            "role": "member",
+            "token": "budi",
+            "invited_by": "00000000-0000-4000-8000-00000000000a",
+            "expires_at": "2099-01-01T00:00:00.000Z",
+            "accepted_at": null,
+            "created_at": "2026-01-02T00:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "e6000000-0000-4000-8000-000000000002",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "email": "__invite_link__",
+            "role": "viewer",
+            "token": "link",
+            "invited_by": "00000000-0000-4000-8000-00000000000a",
+            "expires_at": "2099-01-01T00:00:00.000Z",
+            "accepted_at": null,
+            "created_at": "2026-01-03T00:00:00.000Z"
+          },
+          {
+            "id": "e6000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "email": "budi@example.com",
+            "role": "member",
+            "token": "budi",
+            "invited_by": "00000000-0000-4000-8000-00000000000a",
+            "expires_at": "2099-01-01T00:00:00.000Z",
+            "accepted_at": null,
+            "created_at": "2026-01-02T00:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "e6000000-0000-4000-8000-000000000009",
+            "workspace_id": "10000000-0000-4000-8000-000000000002",
+            "email": "ani@example.com",
+            "role": "member",
+            "token": "two",
+            "invited_by": "00000000-0000-4000-8000-00000000000b",
+            "expires_at": "2099-01-01T00:00:00.000Z",
+            "accepted_at": null,
+            "created_at": "2026-01-02T00:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "role": [
+            "Invalid enum value. Expected 'admin' | 'member' | 'viewer', received 'x'"
+          ]
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "role": [
+            "Invalid enum value. Expected 'admin' | 'member' | 'viewer', received 'x'"
+          ]
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "role": [
+            "Invalid enum value. Expected 'admin' | 'member' | 'viewer', received 'owner'"
+          ]
+        }
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "token": [
+            "Required"
+          ]
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "token": [
+            "String must contain at least 1 character(s)"
+          ]
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid, expired, or already accepted invite"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid, expired, or already accepted invite"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid, expired, or already accepted invite"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "This invite was not sent to your email address"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "invite": {
+            "id": "e6000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "email": "budi@example.com",
+            "role": "member",
+            "token": "budi",
+            "invited_by": "00000000-0000-4000-8000-00000000000a",
+            "expires_at": "2099-01-01T00:00:00.000Z",
+            "accepted_at": "<now>",
+            "created_at": "2026-01-02T00:00:00.000Z"
+          },
+          "member": {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000b",
+            "role": "member",
+            "joined_at": "<now>",
+            "id": "<id 4>",
+            "invited_by": "00000000-0000-4000-8000-00000000000a"
+          }
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid, expired, or already accepted invite"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "This invite was not sent to your email address"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "invite": {
+            "id": "e6000000-0000-4000-8000-000000000002",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "email": "__invite_link__",
+            "role": "viewer",
+            "token": "link",
+            "invited_by": "00000000-0000-4000-8000-00000000000a",
+            "expires_at": "2099-01-01T00:00:00.000Z",
+            "accepted_at": null,
+            "created_at": "2026-01-03T00:00:00.000Z"
+          },
+          "member": {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000c",
+            "role": "viewer",
+            "joined_at": "<now>",
+            "id": "<id 5>",
+            "invited_by": "00000000-0000-4000-8000-00000000000a"
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "invite": {
+            "id": "e6000000-0000-4000-8000-000000000002",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "email": "__invite_link__",
+            "role": "viewer",
+            "token": "link",
+            "invited_by": "00000000-0000-4000-8000-00000000000a",
+            "expires_at": "2099-01-01T00:00:00.000Z",
+            "accepted_at": null,
+            "created_at": "2026-01-03T00:00:00.000Z"
+          },
+          "member": {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000c",
+            "role": "viewer",
+            "joined_at": "<now>",
+            "id": "<id 5>",
+            "invited_by": "00000000-0000-4000-8000-00000000000a"
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "role": "owner",
+            "joined_at": "2026-01-02T00:00:00.000Z",
+            "id": "<id 1>",
+            "invited_by": null,
+            "email": "ani@example.com",
+            "display_name": "Ani",
+            "avatar_url": null
+          },
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000d",
+            "role": "admin",
+            "joined_at": "2026-01-05T00:00:00.000Z",
+            "id": "<id 2>",
+            "invited_by": null,
+            "email": "dodi@example.com",
+            "display_name": "",
+            "avatar_url": null
+          },
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000b",
+            "role": "member",
+            "joined_at": "<now>",
+            "id": "<id 4>",
+            "invited_by": "00000000-0000-4000-8000-00000000000a",
+            "email": "budi@example.com",
+            "display_name": "Budi",
+            "avatar_url": null
+          },
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000c",
+            "role": "viewer",
+            "joined_at": "<now>",
+            "id": "<id 5>",
+            "invited_by": "00000000-0000-4000-8000-00000000000a",
+            "email": "cici@example.com",
+            "display_name": "Cici",
+            "avatar_url": null
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "e6000000-0000-4000-8000-000000000002",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "email": "__invite_link__",
+            "role": "viewer",
+            "token": "link",
+            "invited_by": "00000000-0000-4000-8000-00000000000a",
+            "expires_at": "2099-01-01T00:00:00.000Z",
+            "accepted_at": null,
+            "created_at": "2026-01-03T00:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Requires admin role or higher"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "inviteId": "e6000000-0000-4000-8000-000000000002",
+          "revoked": true
+        }
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invite not found"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invite not found"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Requires owner role or higher"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Requires owner role or higher"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Requires owner role or higher"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "newOwnerId": [
+            "Required"
+          ]
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "newOwnerId": [
+            "Invalid uuid"
+          ]
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "User is not a member of this workspace"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "name": "Toko",
+          "slug": "one",
+          "description": "D",
+          "avatar_url": "https://example.com/a.png",
+          "owner_id": "00000000-0000-4000-8000-00000000000c",
+          "plan": "free",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "<now>",
+          "max_projects_override": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000c",
+            "role": "owner",
+            "joined_at": "<now>",
+            "id": "<id 5>",
+            "invited_by": "00000000-0000-4000-8000-00000000000a",
+            "email": "cici@example.com",
+            "display_name": "Cici",
+            "avatar_url": null
+          },
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "role": "admin",
+            "joined_at": "2026-01-02T00:00:00.000Z",
+            "id": "<id 1>",
+            "invited_by": null,
+            "email": "ani@example.com",
+            "display_name": "Ani",
+            "avatar_url": null
+          },
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000d",
+            "role": "admin",
+            "joined_at": "2026-01-05T00:00:00.000Z",
+            "id": "<id 2>",
+            "invited_by": null,
+            "email": "dodi@example.com",
+            "display_name": "",
+            "avatar_url": null
+          },
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000b",
+            "role": "member",
+            "joined_at": "<now>",
+            "id": "<id 4>",
+            "invited_by": "00000000-0000-4000-8000-00000000000a",
+            "email": "budi@example.com",
+            "display_name": "Budi",
+            "avatar_url": null
+          }
+        ]
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Requires owner role or higher"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Requires owner role or higher"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "deleted": true
+        }
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": []
+      }
+    }
+  ],
+  "analytics": [
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Forbidden"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Forbidden"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Forbidden"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Forbidden"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Forbidden"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Forbidden"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Forbidden"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Forbidden"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Forbidden"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Forbidden"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Forbidden"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": {
+          "visitors": 7,
+          "pageViews": 23,
+          "sessions": 11,
+          "avgDuration": 1150,
+          "bounceRate": 0,
+          "changes": {
+            "visitors": 133.33,
+            "pageViews": 666.67,
+            "sessions": 266.67,
+            "avgDuration": 64.29,
+            "bounceRate": -100
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": {
+          "visitors": 6,
+          "pageViews": 7,
+          "sessions": 6,
+          "avgDuration": 45,
+          "bounceRate": 16.666666666666664,
+          "changes": {
+            "visitors": 100,
+            "pageViews": 100,
+            "sessions": 100,
+            "avgDuration": 100,
+            "bounceRate": 100
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "path": "/",
+            "views": 18,
+            "visitors": 7,
+            "avgDuration": 1128
+          },
+          {
+            "path": "/shop",
+            "views": 5,
+            "visitors": 5,
+            "avgDuration": 1250
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "path": "/b",
+            "views": 5,
+            "visitors": 5,
+            "avgDuration": 47
+          },
+          {
+            "path": "/a",
+            "views": 2,
+            "visitors": 3,
+            "avgDuration": 40
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "source": "Direct",
+            "type": "direct",
+            "visits": 12,
+            "percent": 52.17
+          },
+          {
+            "source": "Google",
+            "type": "search",
+            "visits": 5,
+            "percent": 21.74
+          },
+          {
+            "source": "Twitter/X",
+            "type": "social",
+            "visits": 3,
+            "percent": 13.04
+          },
+          {
+            "source": "toko.example.com",
+            "type": "referral",
+            "visits": 2,
+            "percent": 8.7
+          },
+          {
+            "source": "GitHub",
+            "type": "referral",
+            "visits": 1,
+            "percent": 4.35
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "source": "Direct",
+            "type": "direct",
+            "visits": 7,
+            "percent": 100
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "device": "desktop",
+            "count": 4,
+            "percent": 57.14
+          },
+          {
+            "device": "mobile",
+            "count": 2,
+            "percent": 28.57
+          },
+          {
+            "device": "Unknown",
+            "count": 1,
+            "percent": 14.29
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "device": "desktop",
+            "count": 4,
+            "percent": 66.67
+          },
+          {
+            "device": "mobile",
+            "count": 2,
+            "percent": 33.33
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "browser": "Chrome",
+            "count": 5,
+            "percent": 83.33
+          },
+          {
+            "browser": "Unknown",
+            "count": 1,
+            "percent": 16.67
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "browser": "Chrome",
+            "count": 5,
+            "percent": 83.33
+          },
+          {
+            "browser": "Unknown",
+            "count": 1,
+            "percent": 16.67
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "os": "Linux",
+            "count": 4,
+            "percent": 66.67
+          },
+          {
+            "os": "iOS",
+            "count": 2,
+            "percent": 33.33
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "os": "Linux",
+            "count": 4,
+            "percent": 66.67
+          },
+          {
+            "os": "iOS",
+            "count": 2,
+            "percent": 33.33
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": {
+          "visitors": 6,
+          "pageViews": 6,
+          "sessions": 6,
+          "avgDuration": 300,
+          "bounceRate": 100,
+          "changes": {
+            "visitors": 0,
+            "pageViews": 0,
+            "sessions": 0,
+            "avgDuration": -64.71,
+            "bounceRate": 0
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": {
+          "visitors": 6,
+          "pageViews": 6,
+          "sessions": 6,
+          "avgDuration": 40,
+          "bounceRate": 33.33333333333333,
+          "changes": {
+            "visitors": 500,
+            "pageViews": 500,
+            "sessions": 500,
+            "avgDuration": -55.56,
+            "bounceRate": -66.67
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "path": "/",
+            "views": 4,
+            "visitors": 4,
+            "avgDuration": 250
+          },
+          {
+            "path": "/shop",
+            "views": 2,
+            "visitors": 2,
+            "avgDuration": 500
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "path": "/b",
+            "views": 4,
+            "visitors": 5,
+            "avgDuration": 40
+          },
+          {
+            "path": "/a",
+            "views": 2,
+            "visitors": 3,
+            "avgDuration": 40
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "source": "Direct",
+            "type": "direct",
+            "visits": 6,
+            "percent": 100
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "source": "Direct",
+            "type": "direct",
+            "visits": 6,
+            "percent": 100
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "device": "desktop",
+            "count": 4,
+            "percent": 66.67
+          },
+          {
+            "device": "mobile",
+            "count": 2,
+            "percent": 33.33
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "device": "desktop",
+            "count": 4,
+            "percent": 66.67
+          },
+          {
+            "device": "mobile",
+            "count": 2,
+            "percent": 33.33
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "browser": "Chrome",
+            "count": 5,
+            "percent": 83.33
+          },
+          {
+            "browser": "Unknown",
+            "count": 1,
+            "percent": 16.67
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "browser": "Chrome",
+            "count": 5,
+            "percent": 83.33
+          },
+          {
+            "browser": "Unknown",
+            "count": 1,
+            "percent": 16.67
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "os": "Linux",
+            "count": 4,
+            "percent": 66.67
+          },
+          {
+            "os": "iOS",
+            "count": 2,
+            "percent": 33.33
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "os": "Linux",
+            "count": 4,
+            "percent": 66.67
+          },
+          {
+            "os": "iOS",
+            "count": 2,
+            "percent": 33.33
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": {
+          "visitors": 10,
+          "pageViews": 26,
+          "sessions": 14,
+          "avgDuration": 1096,
+          "bounceRate": 21.428571428571427,
+          "changes": {
+            "visitors": 100,
+            "pageViews": 100,
+            "sessions": 100,
+            "avgDuration": 100,
+            "bounceRate": 100
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": {
+          "visitors": 6,
+          "pageViews": 7,
+          "sessions": 6,
+          "avgDuration": 45,
+          "bounceRate": 16.666666666666664,
+          "changes": {
+            "visitors": 100,
+            "pageViews": 100,
+            "sessions": 100,
+            "avgDuration": 100,
+            "bounceRate": 100
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "path": "/",
+            "views": 21,
+            "visitors": 10,
+            "avgDuration": 1067
+          },
+          {
+            "path": "/shop",
+            "views": 5,
+            "visitors": 5,
+            "avgDuration": 1250
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "path": "/b",
+            "views": 5,
+            "visitors": 5,
+            "avgDuration": 47
+          },
+          {
+            "path": "/a",
+            "views": 2,
+            "visitors": 3,
+            "avgDuration": 40
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "source": "Direct",
+            "type": "direct",
+            "visits": 15,
+            "percent": 57.69
+          },
+          {
+            "source": "Google",
+            "type": "search",
+            "visits": 5,
+            "percent": 19.23
+          },
+          {
+            "source": "Twitter/X",
+            "type": "social",
+            "visits": 3,
+            "percent": 11.54
+          },
+          {
+            "source": "toko.example.com",
+            "type": "referral",
+            "visits": 2,
+            "percent": 7.69
+          },
+          {
+            "source": "GitHub",
+            "type": "referral",
+            "visits": 1,
+            "percent": 3.85
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "source": "Direct",
+            "type": "direct",
+            "visits": 7,
+            "percent": 100
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "device": "Unknown",
+            "count": 4,
+            "percent": 40
+          },
+          {
+            "device": "desktop",
+            "count": 4,
+            "percent": 40
+          },
+          {
+            "device": "mobile",
+            "count": 2,
+            "percent": 20
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "device": "desktop",
+            "count": 4,
+            "percent": 66.67
+          },
+          {
+            "device": "mobile",
+            "count": 2,
+            "percent": 33.33
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "browser": "Chrome",
+            "count": 5,
+            "percent": 83.33
+          },
+          {
+            "browser": "Unknown",
+            "count": 1,
+            "percent": 16.67
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "browser": "Chrome",
+            "count": 5,
+            "percent": 83.33
+          },
+          {
+            "browser": "Unknown",
+            "count": 1,
+            "percent": 16.67
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "os": "Linux",
+            "count": 4,
+            "percent": 66.67
+          },
+          {
+            "os": "iOS",
+            "count": 2,
+            "percent": 33.33
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "os": "Linux",
+            "count": 4,
+            "percent": 66.67
+          },
+          {
+            "os": "iOS",
+            "count": 2,
+            "percent": 33.33
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": {
+          "visitors": 7,
+          "pageViews": 23,
+          "sessions": 11,
+          "avgDuration": 1150,
+          "bounceRate": 0,
+          "changes": {
+            "visitors": 133.33,
+            "pageViews": 666.67,
+            "sessions": 266.67,
+            "avgDuration": 64.29,
+            "bounceRate": -100
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": {
+          "visitors": 6,
+          "pageViews": 7,
+          "sessions": 6,
+          "avgDuration": 45,
+          "bounceRate": 16.666666666666664,
+          "changes": {
+            "visitors": 100,
+            "pageViews": 100,
+            "sessions": 100,
+            "avgDuration": 100,
+            "bounceRate": 100
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "path": "/",
+            "views": 18,
+            "visitors": 7,
+            "avgDuration": 1128
+          },
+          {
+            "path": "/shop",
+            "views": 5,
+            "visitors": 5,
+            "avgDuration": 1250
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "path": "/b",
+            "views": 5,
+            "visitors": 5,
+            "avgDuration": 47
+          },
+          {
+            "path": "/a",
+            "views": 2,
+            "visitors": 3,
+            "avgDuration": 40
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "source": "Direct",
+            "type": "direct",
+            "visits": 12,
+            "percent": 52.17
+          },
+          {
+            "source": "Google",
+            "type": "search",
+            "visits": 5,
+            "percent": 21.74
+          },
+          {
+            "source": "Twitter/X",
+            "type": "social",
+            "visits": 3,
+            "percent": 13.04
+          },
+          {
+            "source": "toko.example.com",
+            "type": "referral",
+            "visits": 2,
+            "percent": 8.7
+          },
+          {
+            "source": "GitHub",
+            "type": "referral",
+            "visits": 1,
+            "percent": 4.35
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "source": "Direct",
+            "type": "direct",
+            "visits": 7,
+            "percent": 100
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "device": "desktop",
+            "count": 4,
+            "percent": 57.14
+          },
+          {
+            "device": "mobile",
+            "count": 2,
+            "percent": 28.57
+          },
+          {
+            "device": "Unknown",
+            "count": 1,
+            "percent": 14.29
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "device": "desktop",
+            "count": 4,
+            "percent": 66.67
+          },
+          {
+            "device": "mobile",
+            "count": 2,
+            "percent": 33.33
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "browser": "Chrome",
+            "count": 5,
+            "percent": 83.33
+          },
+          {
+            "browser": "Unknown",
+            "count": 1,
+            "percent": 16.67
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "browser": "Chrome",
+            "count": 5,
+            "percent": 83.33
+          },
+          {
+            "browser": "Unknown",
+            "count": 1,
+            "percent": 16.67
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "os": "Linux",
+            "count": 4,
+            "percent": 66.67
+          },
+          {
+            "os": "iOS",
+            "count": 2,
+            "percent": 33.33
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "os": "Linux",
+            "count": 4,
+            "percent": 66.67
+          },
+          {
+            "os": "iOS",
+            "count": 2,
+            "percent": 33.33
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": {
+          "activeVisitors": 1,
+          "pages": [
+            {
+              "path": "/shop",
+              "visitors": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": {
+          "activeVisitors": 1,
+          "pages": [
+            {
+              "path": "/a",
+              "visitors": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "path": "/",
+            "views": 18,
+            "visitors": 7,
+            "avgDuration": 1128
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "path": "/",
+            "views": 18,
+            "visitors": 7,
+            "avgDuration": 1128
+          }
+        ]
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Project not found"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Forbidden"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": {
+          "enabled": true,
+          "updatedAt": "<now>"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "enabled": [
+            "Required"
+          ]
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "enabled": [
+            "Expected boolean, received number"
+          ]
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": {
+          "enabled": false,
+          "updatedAt": "<now>"
+        }
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Analytics disabled for this project"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Analytics disabled for project 20000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": {
+          "enabled": true,
+          "updatedAt": "<now>"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Invalid JSON"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Validation failed"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Validation failed"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Validation failed"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Project not found"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Validation failed"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Project 99999999-0000-4000-8000-000000000000 not found"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "error": "Validation failed"
+      }
+    },
+    {
+      "status": 204,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "x-request-id": "<new>",
+        "vary": "Origin"
+      },
+      "body": ""
+    },
+    {
+      "status": 204,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "x-request-id": "<new>",
+        "vary": "Origin"
+      },
+      "body": ""
+    },
+    {
+      "status": 204,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "x-request-id": "<new>",
+        "vary": "Origin"
+      },
+      "body": ""
+    },
+    {
+      "status": 204,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "x-request-id": "<new>",
+        "vary": "Origin"
+      },
+      "body": ""
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": {
+          "activeVisitors": 2,
+          "pages": [
+            {
+              "path": "/",
+              "visitors": 1
+            },
+            {
+              "path": "/baru",
+              "visitors": 1
+            },
+            {
+              "path": "/shop",
+              "visitors": 1
+            },
+            {
+              "path": "/x",
+              "visitors": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": {
+          "visitors": 8,
+          "pageViews": 26,
+          "sessions": 13,
+          "avgDuration": 1095,
+          "bounceRate": 7.6923076923076925,
+          "changes": {
+            "visitors": 166.67,
+            "pageViews": 766.67,
+            "sessions": 333.33,
+            "avgDuration": 56.43,
+            "bounceRate": -92.31
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "path": "/",
+            "views": 19,
+            "visitors": 8,
+            "avgDuration": 1128
+          },
+          {
+            "path": "/shop",
+            "views": 5,
+            "visitors": 5,
+            "avgDuration": 1250
+          },
+          {
+            "path": "/baru",
+            "views": 1,
+            "visitors": 1,
+            "avgDuration": 70
+          },
+          {
+            "path": "/x",
+            "views": 1,
+            "visitors": 1,
+            "avgDuration": 900
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "browser": "Chrome",
+            "count": 5,
+            "percent": 62.5
+          },
+          {
+            "browser": "Unknown",
+            "count": 3,
+            "percent": 37.5
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "os": "Linux",
+            "count": 4,
+            "percent": 50
+          },
+          {
+            "os": "Unknown",
+            "count": 2,
+            "percent": 25
+          },
+          {
+            "os": "iOS",
+            "count": 2,
+            "percent": 25
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "vary": "Origin",
+        "x-request-id": "<new>"
+      },
+      "body": {
+        "data": [
+          {
+            "device": "desktop",
+            "count": 5,
+            "percent": 62.5
+          },
+          {
+            "device": "mobile",
+            "count": 2,
+            "percent": 25
+          },
+          {
+            "device": "Unknown",
+            "count": 1,
+            "percent": 12.5
+          }
+        ]
       }
     }
   ]

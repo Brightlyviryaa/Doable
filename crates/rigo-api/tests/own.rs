@@ -378,3 +378,102 @@ async fn admins_leave_a_record() {
     assert_eq!(views, [view]);
     service.stop().await;
 }
+
+#[tokio::test]
+async fn invites_do_not_take_a_role_away() {
+    let Some(service) = seeded().await else { return };
+    let workspace = "/workspaces/10000000-0000-4000-8000-000000000001";
+    let link = |role: &'static str| {
+        let path = format!("{workspace}/invite-link");
+        let service = &service;
+        async move { service.send(Method::POST, &path, "ani", json!({ "role": role })).await }
+    };
+    let accept = |user: &'static str, token: Value| {
+        let service = &service;
+        async move { service.send(Method::POST, "/workspaces/invite/accept", user, json!({ "token": token })).await }
+    };
+    let (status, viewer) = link("viewer").await;
+    assert_eq!(status, 201);
+    let token = viewer["data"]["token"].clone();
+    assert_eq!(token.as_str().map(str::len), Some(64));
+
+    for (user, role) in [("ani", "owner"), ("budi", "viewer"), ("budi", "viewer")] {
+        let (status, joined) = accept(user, token.clone()).await;
+        assert_eq!((status, &joined["data"]["member"]["role"]), (200, &json!(role)), "{user}");
+        assert_eq!(joined["data"]["invite"]["accepted_at"], Value::Null);
+    }
+    let member = link("member").await.1["data"]["token"].clone();
+    assert_eq!(accept("budi", member).await.1["data"]["member"]["role"], "member");
+    service.stop().await;
+}
+
+#[tokio::test]
+async fn a_workspace_always_has_an_owner() {
+    let Some(service) = seeded().await else { return };
+    let workspace = "/workspaces/10000000-0000-4000-8000-000000000001";
+    let mine = json!({ "newOwnerId": "00000000-0000-4000-8000-00000000000a" });
+    let path = format!("{workspace}/transfer");
+    assert_eq!(service.send(Method::POST, &path, "ani", mine).await.0, 200);
+    let members = service.send(Method::GET, &format!("{workspace}/members"), "ani", Value::Null).await.1;
+    assert_eq!(members["data"][0]["email"], "ani@example.com");
+    assert_eq!(members["data"][0]["role"], "owner");
+    for path in ["/members/x", "/invites/x"] {
+        let path = format!("{workspace}{path}");
+        assert_eq!(service.send(Method::DELETE, &path, "ani", Value::Null).await.0, 404, "{path}");
+    }
+    service.stop().await;
+}
+
+#[tokio::test]
+async fn visits_are_counted() {
+    let Some(service) = seeded().await else { return };
+    let project = "20000000-0000-4000-8000-000000000009";
+    let read = |path: &'static str| {
+        let path = format!("/analytics/projects/{project}{path}");
+        let service = &service;
+        async move { service.send(Method::GET, &path, "budi", Value::Null).await.1["data"].clone() }
+    };
+    service.db.all("DELETE FROM analytics_events", &[]).await.unwrap();
+    let visit = |kind: &str, more: Value| {
+        let mut event = json!({ "projectId": project, "sessionId": "s", "eventType": kind, "path": "/" });
+        event.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        event
+    };
+    let body = json!({ "events": [
+        visit("page_view", json!({})),
+        visit("custom", json!({ "eventData": { "name": "beli" } })),
+        visit("page_leave", json!({ "duration": 1200 })),
+    ] });
+    let response = service.request(Method::POST, "/analytics/track").body(body.to_string()).send().await.unwrap();
+    assert_eq!(response.status(), 204);
+
+    let overview = read("/overview").await;
+    assert_eq!((&overview["pageViews"], &overview["avgDuration"]), (&json!(1), &json!(1200)));
+    let days = read("/timeseries?range=7d").await;
+    assert_eq!(days.as_array().map(Vec::len), Some(8));
+    assert_eq!(days.as_array().unwrap().iter().map(|day| day["pageViews"].as_i64().unwrap()).sum::<i64>(), 1);
+    // The original lost the names of events that came with others.
+    assert_eq!(read("/events").await[0]["eventName"], "beli");
+    assert!(read("/settings").await["trackingSnippet"].as_str().unwrap().contains(project));
+
+    let script = service.request(Method::GET, "/analytics/script.js").send().await.unwrap();
+    assert_eq!(script.headers()["content-type"], "application/javascript");
+    assert!(!script.text().await.unwrap().contains("{{"));
+
+    // Someone who leaves a page of another project does not change this one's.
+    let mut other = visit("page_leave", json!({ "duration": 1 }));
+    other["projectId"] = "20000000-0000-4000-8000-000000000001".into();
+    service.request(Method::POST, "/analytics/track").json(&other).send().await.unwrap();
+    assert_eq!(read("/overview").await["avgDuration"], 1200);
+
+    for body in ["{", "null", "[]", r#"{"projectId":"x","sessionId":"s"}"#] {
+        let request = service.request(Method::POST, "/analytics/track").header("content-type", "application/json");
+        assert_eq!(request.body(body).send().await.unwrap().status(), 400, "{body}");
+    }
+    let mut last = 0;
+    for _ in 0..100 {
+        last = service.request(Method::POST, "/analytics/track").body("{").send().await.unwrap().status().as_u16();
+    }
+    assert_eq!(last, 429);
+    service.stop().await;
+}

@@ -22,6 +22,7 @@ mod admin_plans;
 mod admin_tools;
 mod admin_users;
 mod ai_extras;
+mod analytics;
 mod api_keys;
 mod design_comments;
 mod env_vars;
@@ -38,6 +39,7 @@ mod skills;
 mod team_chat;
 mod traces;
 mod usage;
+mod workspaces;
 
 pub fn router(app: Shared) -> Router {
     let mut router = Router::new();
@@ -87,6 +89,22 @@ pub fn router(app: Shared) -> Router {
     route("/workspaces/{workspace}/skills/{id}/files/{*path}", get(skills::read_file).delete(skills::remove_file));
     route("/workspaces/{workspace}/rules", get(skills::list_rules).post(skills::create_rule));
     route("/workspaces/{workspace}/rules/{id}", put(skills::update_rule).delete(skills::remove_rule));
+
+    route("/workspaces", get(workspaces::list));
+    route("/workspaces/invite/accept", post(workspaces::accept_invite));
+    route(
+        "/workspaces/{workspace}",
+        get(workspaces::read).patch(workspaces::update).delete(workspaces::remove),
+    );
+    route("/workspaces/{workspace}/transfer", post(workspaces::transfer));
+    route("/workspaces/{workspace}/members", get(workspaces::members));
+    route(
+        "/workspaces/{workspace}/members/{member}",
+        patch(workspaces::set_role).delete(workspaces::remove_member),
+    );
+    route("/workspaces/{workspace}/invites", get(workspaces::invites));
+    route("/workspaces/{workspace}/invites/{invite}", delete(workspaces::revoke_invite));
+    route("/workspaces/{workspace}/invite-link", post(workspaces::invite_link));
 
     route("/workspaces/environments/templates", get(environments::templates));
     route("/workspaces/{workspace}/environments-default", get(environments::read_default));
@@ -181,6 +199,21 @@ pub fn router(app: Shared) -> Router {
     route("/admin/signups/blocked/{email}", delete(signups::unblock));
     route("/admin/signups/{user}/deny", post(signups::deny));
     route("/admin/signups/{user}/block", post(signups::block));
+
+    route("/analytics/script.js", get(analytics::script));
+    route("/analytics/track", post(analytics::track));
+    let mut report = |path: &str, methods| route(&format!("/analytics/projects/{{project}}{path}"), methods);
+    report("/overview", get(analytics::overview));
+    report("/timeseries", get(analytics::days));
+    report("/pageviews", get(analytics::days));
+    report("/events", get(analytics::events));
+    report("/pages", get(analytics::pages));
+    report("/referrers", get(analytics::referrers));
+    report("/devices", get(analytics::devices));
+    report("/browsers", get(analytics::browsers));
+    report("/os", get(analytics::systems));
+    report("/realtime", get(analytics::realtime));
+    report("/settings", get(analytics::settings).put(analytics::update_settings));
 
     route("/projects/{project}/traces", get(traces::list));
     route("/projects/{project}/traces/{trace}", get(traces::read));

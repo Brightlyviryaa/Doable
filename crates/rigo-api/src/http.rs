@@ -241,9 +241,11 @@ pub async fn shared(State(app): State<Shared>, request: Request, next: Next) -> 
     let given = request.headers().get("x-request-id").cloned();
     let origin = request.headers().get(header::ORIGIN).cloned();
 
-    // The pages for admins refresh themselves all the time.
     let admin = path.starts_with("/admin/");
-    let budget = app.limiter.as_ref().filter(|_| !admin).map(|limiter| limiter.count(request.headers(), &request, app.production));
+    // Published sites load a script from here, and count their visits.
+    let public = path.starts_with("/analytics/");
+    // The pages for admins refresh themselves all the time.
+    let budget = app.limiter.as_ref().filter(|_| !admin && !public).map(|limiter| limiter.count(request.headers(), &request, app.production));
     let mut response = match budget {
         Some(rate::Budget::Spent(_)) => {
             let body = json!({ "error": "Too many requests, please try again later." });
@@ -258,6 +260,11 @@ pub async fn shared(State(app): State<Shared>, request: Request, next: Next) -> 
         budget.headers(headers);
     }
     finish(&app, headers, origin.as_ref());
+    if public {
+        for (name, _) in SECURE {
+            headers.remove(name);
+        }
+    }
     if admin {
         for (name, value) in ADMIN {
             headers.insert(HeaderName::from_static(name), HeaderValue::from_static(value));
