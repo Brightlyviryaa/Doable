@@ -5,14 +5,13 @@ import { chatRoutes } from "./routes/chat/index.js";
 import { deployRoutes } from "./routes/deploy.js";
 import { projectFileRoutes } from "./routes/project-files.js";
 import { previewRoutes } from "./routes/preview-proxy.js";
-import { connectorProxyRoutes } from "./routes/connector-proxy.js";
+import { internalRoutes } from "./routes/internal.js";
 import { buildStreamRoutes } from "./routes/build-stream.js";
 import { thumbnailRoutes } from "./routes/thumbnails.js";
 import { workspaceSandboxRoutes } from "./routes/workspaces/sandbox.js";
 import { adminRoutes } from "./routes/admin.js";
 import { tracingControlRouter } from "./admin/tracing-control.js";
 import { integrationRoutes } from "./routes/integrations.js";
-import { notebooklmRoutes } from "./routes/notebooklm.js";
 import { directSaveRoutes } from "./direct-save/index.js";
 import artifactsRoutes from "./routes/artifacts.js";
 // Per-app database (PRD per-app-db). Mounted only when the feature flag is on.
@@ -36,16 +35,8 @@ app.route("/artifacts", artifactsRoutes);
 // Preview reverse proxy — forwards /preview/:projectId/* to the Vite dev server.
 // Must be before other catch-all routes.
 app.route("/", previewRoutes);
-// NotebookLM extension bridge: POST /sync-cookies + GET /auth-events. No Bearer
-// required — proxies straight to the standalone NotebookLM MCP server on
-// 127.0.0.1:3001 (which does its own per-user_token auth). Must be mounted
-// BEFORE any subrouter that installs `.use("*", authMiddleware)` on "/" so
-// the extension's tokenless requests don't get intercepted by auth.
-app.route("/", notebooklmRoutes);
-// Connector-bridge proxy — POST /__doable/connector-proxy/:integration/:action.
-// Lets static-kind generated apps reach connected integrations server-side
-// without ever holding the raw secret. JWT-protected, allowlist-gated, audited.
-app.route("/", connectorProxyRoutes);
+// What rigo-api has this program do.
+app.route("/internal", internalRoutes);
 // Per-app DB data plane (/__doable/data/*), settings data-token minter, and the
 // MCP Apps inspector resources — gated behind DOABLE_APP_DB_ENABLED. With the
 // flag off there is no /__doable/data/* surface at all (PRD 08 §6 kill switch).

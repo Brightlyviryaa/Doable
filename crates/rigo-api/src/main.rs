@@ -12,7 +12,7 @@ use std::{
 };
 
 use rigo_api::{
-    App,
+    App, apps,
     auth::Auth,
     cloudflare::Cloudflare,
     db::Db,
@@ -28,7 +28,7 @@ use rigo_api::{
     node::Node,
     providers::Ai,
     rate::Limiter,
-    routes,
+    routes::{self, Notebooks},
     sites::Sites,
     stripe::Stripe,
     vault::Vault,
@@ -142,6 +142,10 @@ async fn serve(command: &[OsString]) -> Outcome {
         path if path.is_empty() => secrets::repo_root().join("services/api/thumbnails"),
         path => std::path::absolute(path)?,
     };
+    let data = match or("DATA_DIR", "") {
+        path if path.is_empty() => secrets::repo_root().join("services/api/data"),
+        path => std::path::absolute(path)?,
+    };
     let internal_secret = secrets::resolve("INTERNAL_SECRET", production)?;
     let (jwt_secret, issuer) = (secrets::resolve("JWT_SECRET", production)?, or("JWT_ISSUER", "doable"));
     let app = Arc::new(App {
@@ -152,9 +156,11 @@ async fn serve(command: &[OsString]) -> Outcome {
         gateway: Gateway::new(format!("127.0.0.1:{node_port}")),
         cors: Cors::from_env(production),
         limiter: Limiter::from_env(),
+        calls: apps::limiter(),
         vault: vault(production)?,
         production,
         projects: projects.clone(),
+        made: data.join("integration-files"),
         thumbnails: thumbnails.clone(),
         sites: Sites {
             target: var("CLOUDFLARE_TUNNEL_ID").ok().filter(|id| !id.is_empty()).map(|id| format!("{id}.cfargotunnel.com")),
@@ -167,6 +173,7 @@ async fn serve(command: &[OsString]) -> Outcome {
         },
         integrations: Integrations::from_env()?,
         mcp: Mcp::from_env(production)?,
+        notebooks: Notebooks::new(&or("NOTEBOOKLM_SERVICE_URL", "http://127.0.0.1:3001"))?,
         cloudflare: Cloudflare::new(
             "https://api.cloudflare.com/client/v4",
             ["CF_API_TOKEN", "CF_ZONE_ID", "CLOUDFLARED_TUNNEL_ID", "DOABLE_DOMAIN"].map(|name| or(name, "")),
@@ -181,7 +188,7 @@ async fn serve(command: &[OsString]) -> Outcome {
 
     let listener = TcpListener::bind((or("API_HOST", "127.0.0.1"), port)).await?;
     tracing::info!("listening on {}, Node on port {node_port}", listener.local_addr()?);
-    let mut node = Node::start(command, node_port, &projects, &thumbnails)?;
+    let mut node = Node::start(command, node_port, [&projects, &thumbnails, &data])?;
 
     tokio::spawn(newcomers::check_builtins(app.clone()));
     let letters = tokio::spawn(mail::work(app.clone()));

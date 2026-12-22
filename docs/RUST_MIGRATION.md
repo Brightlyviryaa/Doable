@@ -12,7 +12,7 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `doable-cli` | – | Was already Rust |
 | `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. The originals stay until the API that imports them is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the API routes that use them |
-| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, connects services such as Slack and Supabase, and finds, tests and signs in to MCP servers (526 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
+| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, connects services such as Slack and Supabase, finds, tests and signs in to MCP servers, and calls the connected services for the apps that users make (536 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
 | `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
@@ -207,6 +207,14 @@ Differences from the original:
   none. A changed `authType` is saved. Access is renewed by one request at a time.
 - Signing in to an MCP server ends on the website, `/connect/server`, for the user who asked. Someone who is
   not an admin gets the server for themselves, not for the workspace.
+- Apps and widgets in the chat can only call MCP servers of their workspace, of their project and of the user
+  who opened them. They could also call the personal ones of other members, and those of other projects.
+- Keys and tokens of a deleted project stop working. An allowlist of actions that cannot be read allows
+  nothing, where it allowed everything.
+- Pictures that NotebookLM makes are only fetched from its own server, and only saved for who can edit the
+  project. A tool could name any address, also inside of the network.
+- An app opens a new session with an MCP server for each call; Node kept them. Actions of ActivePieces still
+  run in Node, which `rigo-api` asks at `/internal`.
 - Without systemd, the list of running projects says what the database knows.
 - A folder cannot be moved into one of its own subfolders.
 - Bodies are limited to 1 MB on ported routes, and to 8 MB for skills and their files. Malformed JSON always gets a JSON answer.

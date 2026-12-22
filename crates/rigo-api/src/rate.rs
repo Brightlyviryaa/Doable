@@ -79,6 +79,11 @@ impl Limiter {
     }
 
     pub fn take(&self, key: String, now: Instant) -> Budget {
+        self.take_of(key, self.max, now)
+    }
+
+    /// For a client with a limit of its own.
+    pub fn take_of(&self, key: String, max: u32, now: Instant) -> Budget {
         let mut seen = self.seen.lock();
         if seen.len() >= MAX_RATE_KEYS && !seen.contains_key(&key) {
             seen.retain(|_, (_, end)| *end > now);
@@ -93,10 +98,10 @@ impl Limiter {
             (*count, *end) = (0, now + self.window);
         }
         *count = count.saturating_add(1);
-        if *count > self.max {
+        if *count > max {
             return Budget::Spent(*end - now);
         }
-        Budget::Left { max: self.max, left: self.max - *count, window: self.window }
+        Budget::Left { max, left: max - *count, window: self.window }
     }
 }
 

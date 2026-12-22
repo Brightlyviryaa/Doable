@@ -1769,6 +1769,17 @@ fn tool_server() -> axum::Router {
     fn reply(question: &Value) -> Value {
         let result = match question["method"].as_str().unwrap() {
             "initialize" => json!({ "capabilities": { "tools": {} } }),
+            "tools/call" => {
+                let asked = &question["params"];
+                // As the one of NotebookLM does.
+                let text = match asked["name"].as_str().unwrap() {
+                    "generate_infographic" => json!({ "status": "completed", "job_id": "job_1", "image_url": "http://localhost:3001/x" }),
+                    _ => asked["arguments"].clone(),
+                };
+                let picture = json!({ "type": "image", "mimeType": "image/jpeg", "data": "cGljdHVyZQ==" });
+                let content = [json!({ "type": "text", "text": text.to_string() }), picture];
+                json!({ "content": content, "isError": asked["name"] == "fail" })
+            }
             _ => json!({ "tools": [{ "name": "send", "description": "Sends", "inputSchema": { "type": "object" } }] }),
         };
         json!({ "jsonrpc": "2.0", "id": question["id"], "result": result })
@@ -1796,8 +1807,9 @@ fn tool_server() -> axum::Router {
     async fn locked(headers: HeaderMap, question: Json<Value>) -> axum::response::Response {
         if headers.get("authorization").is_none_or(|token| token != "Bearer t2") {
             let host = headers["host"].to_str().unwrap();
+            let page = json!({ "error": { "code": -32001, "data": { "loginUrl": "https://sign.example/in" } } });
             let wanted = format!("Bearer resource_metadata=\"http://{host}/about\"");
-            return (StatusCode::UNAUTHORIZED, [(header::WWW_AUTHENTICATE, wanted)], "no").into_response();
+            return (StatusCode::UNAUTHORIZED, [(header::WWW_AUTHENTICATE, wanted)], Json(page)).into_response();
         }
         Json(reply(&question)).into_response()
     }
@@ -1951,5 +1963,142 @@ async fn tools_come_from_servers() {
     ask["authorizationEndpoint"] = "javascript:alert(1)".into();
     assert_eq!(post("/mcp-oauth/authorize", "cici", ask).await.0, 502);
     drop(app);
+    service.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn apps_use_what_is_connected() {
+    use axum::{Json, Router, http::HeaderMap, routing::post};
+    // Runs services, and the database of an app.
+    let node = Router::new()
+        .route("/internal/action", post(|headers: HeaderMap, Json(asked): Json<Value>| async move {
+            assert_eq!(headers["x-internal-secret"], "internal-test-secret");
+            Json(match asked["actionName"].as_str() {
+                Some("fail") => json!({ "success": false, "output": null, "error": "It is broken" }),
+                _ => json!({ "success": true, "output": asked }),
+            })
+        }))
+        .route("/internal/actions", post(|| async { Json(json!([{ "name": "ask", "displayName": "Ask", "description": "" }])) }))
+        .route("/internal/tool", post(|Json(asked): Json<Value>| async move {
+            Json(json!({ "content": [{ "type": "text", "text": asked["tool"] }] }))
+        }));
+    let Some(service) = Service::with(None, node).await else { return };
+    service.seed().await;
+    let root = service.write(PROJECT, &[("package.json", b"{}")]);
+    let host = format!("http://{}", common::listen("127.0.0.1:0", tool_server()).await);
+    let base = "/__doable/connector-proxy";
+    let add = async |name: &str, scope: &str, user: char, path: &str, auth: &str| {
+        const QUERY: &str = "
+            INSERT INTO mcp_connectors (workspace_id, created_by, scope, name, transport_type, server_url, status, auth_type)
+            VALUES ('10000000-0000-4000-8000-000000000001', ('00000000-0000-4000-8000-00000000000' || $1::text)::uuid,
+              $2::text::mcp_connector_scope, $3, 'streamable_http', $4, 'active', $5::text::mcp_auth_type) RETURNING id";
+        let row = service.db.one(QUERY, rigo_api::params![user.to_string(), scope, name, format!("{host}{path}"), auth]).await;
+        row.unwrap().unwrap()["id"].as_str().unwrap().to_owned()
+    };
+    let shared = add("Shared", "workspace", 'a', "/mcp", "none").await;
+    add("Locked", "workspace", 'a', "/locked", "none").await;
+    add("Lost", "workspace", 'a', "/locked", "oauth2").await;
+    let private = add("Of Cici too", "user", 'c', "/mcp", "none").await;
+    let ask = async |path: &str, token: &str, origin: &str, props: Value| {
+        let mut request = service.request(Method::POST, &format!("{base}/{path}")).bearer_auth(token);
+        if !origin.is_empty() {
+            request = request.header("origin", origin);
+        }
+        let answer = request.json(&json!({ "props": props })).send().await.unwrap();
+        let from = answer.headers()["access-control-allow-origin"].to_str().unwrap().to_owned();
+        (answer.status().as_u16(), answer.json::<Value>().await.unwrap(), from)
+    };
+    let app = common::token("app");
+
+    let (code, body, from) = ask("mcp/mcp_shared_send", &app, "https://shop.example", json!({ "a": 1 })).await;
+    assert_eq!((code, &body["data"], &*from), (200, &json!({ "a": 1 }), "https://shop.example"), "{body}");
+    let (_, body, from) = ask("mcp/mcp_shared_fail", &app, "", json!({ "a": 1 })).await;
+    assert_eq!((&body["success"], &body["error"]["code"], &*from), (&json!(false), &json!("MCP_TOOL_ERROR"), "*"), "{body}");
+    let (code, body, _) = ask("mcp/mcp_locked_send", &app, "", json!({})).await;
+    assert_eq!((code, &body["error"]["loginUrl"]), (200, &json!("https://sign.example/in")), "{body}");
+    assert_eq!(ask("mcp/mcp_lost_send", &app, "", json!({})).await.1["error"]["code"], "AUTH_REQUIRED");
+    assert_eq!(ask("mcp/mcp_of_cici_too_send", &app, "", json!({})).await.0, 404, "it is only for cici");
+    let (_, body, _) = ask("mcp/mcp_doable_per_app_database_query", &app, "", json!({})).await;
+    assert_eq!(body["data"], "query", "{body}");
+
+    let (code, body, _) = ask("openai/ask", &app, "", json!({ "b": 2 })).await;
+    let given = &body["data"];
+    assert_eq!((code, &given["props"]["b"], &given["projectId"]), (200, &json!(2), &json!(PROJECT)), "{body}");
+    assert_eq!(ask("openai/fail", &app, "", json!({})).await.1["error"]["message"], "It is broken");
+    let listed = service.request(Method::GET, &format!("{base}/available")).bearer_auth(&app).send().await.unwrap();
+    let listed: Value = listed.json().await.unwrap();
+    assert_eq!((&listed["integrations"][0]["id"], &listed["integrations"][0]["actions"][0]["name"]), (&json!("openai"), &json!("ask")));
+    // A project may name the only ones, and a file that is broken names none.
+    for (list, code) in [(r#"{"allow":[{"integration":"openai","action":"ask"}]}"#, 200), ("{", 403)] {
+        std::fs::create_dir_all(root.join(".doable")).unwrap();
+        std::fs::write(root.join(".doable/connector-allowlist.json"), list).unwrap();
+        assert_eq!(ask("openai/ask", &app, "", json!({})).await.0, code);
+        assert_eq!(ask("openai/other", &app, "", json!({})).await.0, 403);
+    }
+
+    // With keys of a published app.
+    let keys = format!("/projects/{PROJECT}/api-keys");
+    let new = async |body: Value| service.send(Method::POST, &keys, "ani", body).await.1["key"].as_str().unwrap().to_owned();
+    let page = new(json!({ "allowed_tools": ["mcp_shared_send"], "allowed_origins": ["https://shop.example"] })).await;
+    let server = new(json!({ "tier": "server", "allowed_origins": ["https://shop.example"] })).await;
+    let tool = "mcp/mcp_shared_send";
+    assert_eq!(ask(tool, &page, "https://www.shop.example", json!({})).await.0, 200);
+    assert_eq!(ask(tool, &page, "https://evil.example", json!({})).await.1["error"]["code"], "ORIGIN_NOT_ALLOWED");
+    assert_eq!(ask(tool, &page, "", json!({})).await.1["error"]["code"], "ORIGIN_REQUIRED");
+    assert_eq!(ask("mcp/mcp_shared_fail", &page, "https://shop.example", json!({})).await.1["error"]["code"], "TOOL_NOT_ALLOWED");
+    assert_eq!(ask(tool, &server, "", json!({})).await.0, 200);
+    assert_eq!(ask(tool, "dpk_c_unknown", "", json!({})).await.0, 401);
+    // The limit is of the project, whoever asks.
+    let limit = json!({ "rateLimitPerMinute": 3 });
+    service.db.all("UPDATE projects SET connector_settings = $2 WHERE id = $1", rigo_api::params![PROJECT, rigo_api::db::json(&limit)]).await.unwrap();
+    assert_eq!(ask(tool, &server, "", json!({})).await.1["error"]["code"], "RATE_LIMITED");
+    let noted = "SELECT status, count(*)::int AS count FROM connector_audit GROUP BY 1 ORDER BY 1";
+    let noted = service.db.all(noted, &[]).await.unwrap();
+    assert_eq!(noted.iter().map(|row| row["status"].as_str().unwrap()).collect::<Vec<_>>(), ["denied", "error", "ok"]);
+    service.db.all("UPDATE projects SET deleted_at = now() WHERE id = $1", rigo_api::params![PROJECT]).await.unwrap();
+    for token in [&app, &server] {
+        assert_eq!(ask(tool, token, "", json!({})).await.0, 401, "the project is gone");
+    }
+    service.db.all("UPDATE projects SET deleted_at = NULL WHERE id = $1", rigo_api::params![PROJECT]).await.unwrap();
+
+    // What tools show in the chat uses them as well.
+    let chat = async |user: &str, id: &str, tool: &str| {
+        let body = json!({ "connectorId": id, "toolName": tool, "params": { "a": 1 } });
+        service.send(Method::POST, &format!("/projects/{PROJECT}/chat/mcp-call"), user, body).await.1
+    };
+    assert_eq!(chat("ani", &shared, "send").await["content"][0]["text"], r#"{"a":1}"#);
+    assert_eq!(chat("ani", &private, "send").await["error"], "Connector not found");
+    assert_eq!(chat("cici", &private, "send").await["success"], true);
+    // A picture goes into the project, but not by someone who may only look.
+    let picture = root.join("public/infographics/job_1.jpg");
+    assert!(chat("cici", &shared, "generate_infographic").await["content"][0]["text"].as_str().unwrap().contains("localhost"));
+    assert!(!picture.exists());
+    let text = chat("ani", &shared, "generate_infographic").await["content"][0]["text"].as_str().unwrap().to_owned();
+    assert!(text.contains(r#""image_url":"infographics/job_1.jpg""#), "{text}");
+    assert_eq!(std::fs::read(&picture).unwrap(), b"picture");
+
+    let name = format!("{PROJECT}.mp3");
+    std::fs::write(service.projects.join(&name), "sound").unwrap();
+    let sound = service.request(Method::GET, &format!("/files/integration/{name}")).send().await.unwrap();
+    assert_eq!((sound.headers()["content-type"].to_str().unwrap(), sound.headers()["content-length"].to_str().unwrap()), ("audio/mpeg", "5"));
+    assert_eq!(sound.text().await.unwrap(), "sound");
+    service.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_browser_brings_cookies_to_notebooklm() {
+    use axum::{Json, Router, extract::Query, http::StatusCode, routing::{get, post}};
+    let notebooks = Router::new()
+        .route("/sync-cookies", post(|Json(body): Json<Value>| async move { (StatusCode::CREATED, Json(body)) }))
+        .route("/auth-events", get(|Query(query): Query<std::collections::HashMap<String, String>>| async move {
+            format!("data: {}\n\n", query["user_token"])
+        }));
+    let url = format!("http://{}", common::listen("127.0.0.1:0", notebooks).await);
+    let Some(service) = Service::with_github(&url).await else { return };
+    let sent = service.request(Method::POST, "/sync-cookies").json(&json!({ "a": 1 })).send().await.unwrap();
+    assert_eq!((sent.status().as_u16(), sent.json::<Value>().await.unwrap()), (201, json!({ "a": 1 })));
+    let heard = service.request(Method::GET, "/auth-events?user_token=a%20b").send().await.unwrap();
+    assert_eq!(heard.headers()["content-type"], "text/event-stream");
+    assert_eq!(heard.text().await.unwrap(), "data: a b\n\n");
     service.stop().await;
 }

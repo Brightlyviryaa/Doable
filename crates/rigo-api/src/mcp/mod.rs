@@ -43,6 +43,8 @@ pub struct Error {
     pub status: Option<u16>,
     /// How it wants people to sign in.
     pub wanted: Option<String>,
+    /// Where they do.
+    pub page: Option<String>,
 }
 
 impl fmt::Display for Error {
@@ -271,6 +273,18 @@ impl<'a> Server<'a> {
         }
     }
 
+    /// Uses a tool. What it says is in `content`, also with `isError`.
+    pub async fn call(&mut self, tool: &str, arguments: &Value) -> Result<Value, Error> {
+        let mut answer = self.ask("tools/call", json!({ "name": tool, "arguments": arguments })).await?;
+        if let Some(error) = answer.get("error").filter(|error| !error.is_null()) {
+            let code = if error["code"].is_null() { "unknown".into() } else { error["code"].to_string() };
+            let more = if error["data"].is_null() { String::new() } else { format!(" (data: {})", error["data"]) };
+            let text = format!("Error [{code}]: {}{more}", error["message"].as_str().unwrap_or("the server refused"));
+            return Ok(json!({ "content": [{ "type": "text", "text": text }], "isError": true }));
+        }
+        Ok(answer["result"].take())
+    }
+
     /// Returns `result` or `error`, as the server said it.
     async fn ask(&mut self, method: &str, params: Value) -> Result<Value, Error> {
         self.last += 1;
@@ -356,9 +370,15 @@ async fn accepted(answer: Response) -> Result<Response, Error> {
     }
     let wanted = answer.headers().get(WWW_AUTHENTICATE).and_then(|text| text.to_str().ok()).map(str::to_owned);
     let body = read(answer).await.unwrap_or_default();
+    let page = serde_json::from_slice(&body).ok().and_then(|body: Value| {
+        let page = |about: &Value| about["data"]["loginUrl"].as_str().map(str::to_owned);
+        page(&body["error"]).or_else(|| page(&body))
+    });
+    // Someone opens it.
+    let page = page.filter(|url| Url::parse(url).is_ok_and(|url| matches!(url.scheme(), "http" | "https")));
     let body: String = String::from_utf8_lossy(&body).chars().take(500).collect();
     let reason = format!("MCP request failed: {} — {body}", status.as_u16());
-    Err(Error { reason, status: Some(status.as_u16()), wanted })
+    Err(Error { reason, status: Some(status.as_u16()), wanted, page })
 }
 
 async fn read(mut answer: Response) -> Result<Vec<u8>, Error> {

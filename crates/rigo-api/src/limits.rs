@@ -156,3 +156,13 @@ pub const DISCOVERY_TIMEOUT: Duration = Duration::from_secs(15);
 pub const MAX_MCP_ANSWER: usize = 8 * 1024 * 1024;
 /// New servers that are tried out at once.
 pub const MAX_MCP_CHECKS: usize = 8;
+
+/// What an app sends to a service or a tool.
+pub const MAX_ARGUMENTS: usize = 8 * 1024 * 1024;
+/// For Node to use a service or the database of an app.
+pub const ACTION_TIMEOUT: Duration = Duration::from_secs(300);
+pub const MAX_ACTION_ANSWER: usize = 32 * 1024 * 1024;
+/// A picture that a tool made for a project.
+pub const MAX_PICTURE: usize = 16 * 1024 * 1024;
+/// Browsers that wait to hear from NotebookLM.
+pub const MAX_LISTENERS: usize = 512;

@@ -55,7 +55,7 @@ pub async fn way(app: &App, id: &str, renew: bool) -> Result<Result<Way, Error>,
             Some(token) => Some(("authorization".to_owned(), format!("Bearer {token}"))),
             None => {
                 let why = "OAuth credentials missing or expired. Please re-authenticate by connecting via OAuth again.";
-                return Ok(Err(why.into()));
+                return Ok(Err(Error { reason: why.into(), status: Some(401), ..Error::default() }));
             }
         },
         _ => None,
@@ -77,6 +77,39 @@ pub async fn open<'a>(app: &'a App, id: &str) -> Result<Result<Server<'a>, Error
         return Ok(Server::open(&app.mcp, way, "doable").await);
     }
     Ok(opened)
+}
+
+/// Those that someone may use in a project, with the tools that they had when
+/// they were tried out.
+pub async fn usable(app: &App, workspace: Uuid, project: Uuid, user: Option<Uuid>) -> Result<Vec<Value>, Failure> {
+    const QUERY: &str = "
+        SELECT id, name, capabilities_cache->'tools'->'list' AS tools FROM mcp_connectors
+        WHERE workspace_id = $1 AND status = 'active'
+          AND (scope = 'workspace' OR scope = 'project' AND project_id = $2 OR scope = 'user' AND created_by = $3)
+        ORDER BY scope, name, id";
+    Ok(app.db.all(QUERY, params![workspace, project, user]).await?)
+}
+
+/// Uses a tool of a saved server.
+pub async fn call(app: &App, id: &str, tool: &str, arguments: &Value) -> Result<Result<Value, Error>, Failure> {
+    let mut renew = false;
+    loop {
+        let way = match way(app, id, renew).await? {
+            Ok(way) => way,
+            Err(error) => return Ok(Err(error)),
+        };
+        if matches!(way, Way::Data) {
+            let asked = json!({ "connector": id, "tool": tool, "arguments": arguments });
+            return Ok(app.gateway.ask("/internal/tool", &app.internal_secret, &asked).await.map_err(Error::from));
+        }
+        let again = !renew && !matches!(way, Way::Program { .. });
+        let answer = async { Server::open(&app.mcp, way, "doable").await?.call(tool, arguments).await }.await;
+        if again && answer.as_ref().is_err_and(|error| error.status == Some(401)) {
+            renew = true;
+            continue;
+        }
+        return Ok(answer);
+    }
 }
 
 fn is_over(known: &Value) -> bool {

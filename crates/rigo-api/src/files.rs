@@ -74,7 +74,7 @@ pub fn inside(root: &Path, name: &str) -> Option<PathBuf> {
 }
 
 /// Writes a file, unless its name or a link leads out of the project.
-pub fn write(root: &Path, name: &str, content: &str) -> Result<(), String> {
+pub fn write(root: &Path, name: &str, content: impl AsRef<[u8]>) -> Result<(), String> {
     let inside = !name.is_empty() && Path::new(name).components().all(|part| matches!(part, Component::Normal(_)));
     let path = root.join(name);
     let folder = path.parent().filter(|_| inside).ok_or("not a name in the project")?;

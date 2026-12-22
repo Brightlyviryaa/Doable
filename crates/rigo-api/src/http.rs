@@ -250,6 +250,8 @@ pub async fn shared(State(app): State<Shared>, request: Request, next: Next) -> 
     // Published sites load a script from here, and count their visits.
     let public = path.starts_with("/analytics/");
     let picture = path.starts_with("/thumbnails/");
+    // Apps play or show it.
+    let made = path.starts_with("/files/integration/");
     // The website shows it in a frame, from another address.
     let framed = path.strip_prefix("/templates/").is_some_and(|path| path.trim_end_matches('/').ends_with("/preview"));
     // The pages for admins refresh themselves all the time. Signing in has limits of its own.
@@ -269,10 +271,18 @@ pub async fn shared(State(app): State<Shared>, request: Request, next: Next) -> 
         budget.headers(headers);
     }
     finish(&app, headers, origin.as_ref());
-    if public || framed || picture {
+    // Apps are on sites of their own, and send no cookies.
+    if path.starts_with("/__doable/connector-proxy/") {
+        let from = origin.unwrap_or(HeaderValue::from_static("*"));
+        headers.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, from);
+    }
+    if public || framed || picture || made {
         for (name, _) in SECURE {
             headers.remove(name);
         }
+    }
+    if made {
+        headers.insert("cross-origin-resource-policy", HeaderValue::from_static("cross-origin"));
     }
     if admin {
         for (name, value) in ADMIN {

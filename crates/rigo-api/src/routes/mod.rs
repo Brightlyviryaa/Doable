@@ -33,6 +33,7 @@ mod ai_providers;
 mod ai_settings;
 mod analytics;
 mod api_keys;
+mod app_calls;
 mod audit;
 mod auth;
 mod billing;
@@ -54,6 +55,7 @@ mod log_filters;
 mod marketplace;
 mod moderation;
 mod mfa;
+mod notebooks;
 mod notifications;
 mod plans;
 mod project_ai;
@@ -75,6 +77,7 @@ mod versions;
 mod workspaces;
 
 pub(crate) use admin_ai::copy_ai;
+pub use notebooks::Notebooks;
 pub(crate) use ai_settings::save_defaults;
 
 pub fn router(app: Shared) -> Router {
@@ -89,6 +92,16 @@ pub fn router(app: Shared) -> Router {
     };
 
     route("/__doable/mcp-apps/data/{*name}", get(inspectors::read));
+
+    route("/__doable/connector-proxy/available", get(app_calls::list_services));
+    route("/__doable/connector-proxy/mcp/available", get(app_calls::list_tools));
+    route("/__doable/connector-proxy/mcp/{tool}", post(app_calls::use_tool));
+    route("/__doable/connector-proxy/{service}/{action}", post(app_calls::use_service));
+    route("/files/integration/{name}", get(app_calls::made));
+    route("/projects/{project}/chat/mcp-tools", get(app_calls::chat_tools));
+    route("/projects/{project}/chat/mcp-call", post(app_calls::chat_call));
+    route("/sync-cookies", post(notebooks::sync));
+    route("/auth-events", get(notebooks::events));
 
     let limit = |which: Which| from_fn_with_state((app.clone(), which), crate::auth::limit);
     route("/auth/register", post(auth::register).layer(limit(|limits| &limits.register)));

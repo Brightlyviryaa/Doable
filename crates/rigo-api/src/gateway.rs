@@ -4,7 +4,7 @@
 use std::net::SocketAddr;
 
 use axum::{
-    body::Body,
+    body::{Body, to_bytes},
     extract::{ConnectInfo, Request, State},
     http::{HeaderMap, HeaderValue, Uri, header, uri::PathAndQuery},
     response::{IntoResponse, Response},
@@ -13,12 +13,13 @@ use hyper_util::{
     client::legacy::{Client, connect::HttpConnector},
     rt::{TokioExecutor, TokioIo, TokioTimer},
 };
-use tokio::io::copy_bidirectional;
+use serde_json::Value;
+use tokio::{io::copy_bidirectional, time::timeout};
 
 use crate::{
     Shared,
     http::unavailable,
-    limits::{CONNECT_TIMEOUT, NODE_IDLE, NODE_IDLE_CONNECTIONS},
+    limits::{ACTION_TIMEOUT, CONNECT_TIMEOUT, MAX_ACTION_ANSWER, NODE_IDLE, NODE_IDLE_CONNECTIONS},
 };
 
 pub struct Gateway {
@@ -110,6 +111,30 @@ impl Gateway {
             });
         }
         response.into_response()
+    }
+
+    /// Has Node do something that only it can, or says why it could not.
+    pub async fn ask(&self, path: &str, secret: &str, body: &Value) -> Result<Value, String> {
+        let request = Request::post(format!("http://{}{path}", self.node))
+            .header(header::CONTENT_TYPE, "application/json")
+            .header("x-internal-secret", secret)
+            .body(Body::from(body.to_string()))
+            .map_err(|error| error.to_string())?;
+        let work = async {
+            let response = self.client.request(request).await.map_err(|error| {
+                tracing::warn!("no answer from the Node API: {error:?}");
+                "The API is starting or not reachable. Try again in a moment.".to_owned()
+            })?;
+            let status = response.status();
+            let bytes = to_bytes(Body::new(response.into_body()), MAX_ACTION_ANSWER).await;
+            let bytes = bytes.map_err(|_| "The answer is too large".to_owned())?;
+            let answer: Value = serde_json::from_slice(&bytes).map_err(|_| format!("the Node API answered {status}"))?;
+            if status.is_success() {
+                return Ok(answer);
+            }
+            Err(answer["error"].as_str().unwrap_or("Unknown error").to_owned())
+        };
+        timeout(ACTION_TIMEOUT, work).await.map_err(|_| "It took too long".to_owned())?
     }
 }
 

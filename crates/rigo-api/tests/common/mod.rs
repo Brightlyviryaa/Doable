@@ -35,6 +35,13 @@ pub fn token(user: &str) -> String {
     });
     let mut secret = JWT_SECRET;
     match user {
+        // What runs in the preview of the shop, which ani has open.
+        "app" => {
+            claims = json!({
+                "projectId": "20000000-0000-4000-8000-000000000001", "workspaceId": "10000000-0000-4000-8000-000000000001",
+                "userId": id('a'), "kind": "connector-proxy", "iat": now, "exp": now + 900,
+            });
+        }
         "ani" | "budi" | "cici" | "dodi" => {}
         "expired" => claims["exp"] = 1000.into(),
         "forged" => secret = "another secret",
@@ -159,10 +166,12 @@ impl Service {
             gateway: Gateway::new(node.to_string()),
             cors: Cors::new("", false),
             limiter,
+            calls: rigo_api::apps::limiter(),
             // As in `seed.sql`.
             vault: Vault::new("doable-dev-encryption-key".into(), Some(KEK), envelope).unwrap(),
             production: false,
             projects: projects.clone(),
+            made: projects.clone(),
             thumbnails: projects.clone(),
             sites: Sites {
                 target: Some("test.cfargotunnel.com".into()),
@@ -179,6 +188,7 @@ impl Service {
                 Integrations::new(returns, None, None, stand_in).unwrap()
             },
             mcp: Mcp::new(true, "http://api.test/mcp".into()).unwrap(),
+            notebooks: routes::Notebooks::new(github).unwrap(),
             cloudflare: {
                 let texts = if github.is_empty() { [""; 4] } else { ["cf-token", "zone-1", "tunnel-1", "a.sites.example"] };
                 Cloudflare::new(github, texts.map(str::to_owned)).unwrap()

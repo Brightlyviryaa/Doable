@@ -94,6 +94,13 @@ impl Tokens {
         encode(&Header::new(Algorithm::HS256), &claims, &self.signing)
     }
 
+    /// The claims of a token that need not say who made it, or for whom.
+    pub fn read(&self, token: &str) -> Option<Value> {
+        let mut validation = Validation::new(Algorithm::HS256);
+        validation.leeway = 0;
+        Some(decode::<Value>(token, &self.key, &validation).ok()?.claims)
+    }
+
     /// The claims of a token that was made for this purpose only.
     pub fn open(&self, token: &str, purpose: Option<&str>) -> Option<Value> {
         let claims = decode::<Value>(token, &self.key, &self.validation).ok()?.claims;

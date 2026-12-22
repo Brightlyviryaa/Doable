@@ -5,6 +5,7 @@
 //! Bounds on memory are listed in [`limits`].
 
 pub mod activity;
+pub mod apps;
 pub mod audit;
 pub mod auth;
 pub mod bundle;
@@ -54,16 +55,21 @@ pub struct App {
     pub gateway: gateway::Gateway,
     pub cors: http::Cors,
     pub limiter: Option<rate::Limiter>,
+    /// Of what apps call.
+    pub calls: rate::Limiter,
     pub vault: vault::Vault,
     pub production: bool,
     /// Where the files of projects are, each in a folder named after its id.
     pub projects: std::path::PathBuf,
+    /// Files that services made, such as sounds.
+    pub made: std::path::PathBuf,
     /// Where the pictures of projects are.
     pub thumbnails: std::path::PathBuf,
     pub sites: sites::Sites,
     pub cloudflare: cloudflare::Cloudflare,
     pub integrations: integrations::Integrations,
     pub mcp: mcp::Mcp,
+    pub notebooks: routes::Notebooks,
     pub ai: providers::Ai,
     pub mail: mail::Mail,
     pub auth: auth::Auth,

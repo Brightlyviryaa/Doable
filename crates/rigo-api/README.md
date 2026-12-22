@@ -13,6 +13,7 @@ It reads the same variables as the Node API, from the environment or the reposit
 listens on `API_HOST` and `API_PORT` (4000). Node listens on this machine only, on `API_NODE_PORT`
 (`API_PORT` + 10000). New are `RIGO_MCP_BIN`, the program with the builtin tools, and
 `DOABLE_MCP_ALLOW_PRIVATE=true`, which lets people add MCP servers in the same network in production.
+What integrations make is in `DATA_DIR`, which is `services/api/data` when it is not set.
 
 If either of the two stops, so does the other. `run-service.sh`, Docker or systemd then starts both.
 

@@ -12,7 +12,6 @@ import { registerFixErrorRoute } from "./fix-error.js";
 import { registerSuggestionsRoute } from "./suggestions.js";
 import { registerQueueRoutes } from "./queue.js";
 import { registerMiscRoutes } from "./misc-routes.js";
-import { registerMcpCallRoute } from "./mcp-call.js";
 import { rateLimiter, getTrustedClientIp } from "../../middleware/rate-limit.js";
 
 export { getChatSessionsSnapshot } from "./session-state.js";
@@ -180,4 +179,3 @@ registerFixErrorRoute(chatRoutes);
 registerSuggestionsRoute(chatRoutes);
 registerQueueRoutes(chatRoutes);
 registerMiscRoutes(chatRoutes);
-registerMcpCallRoute(chatRoutes);
