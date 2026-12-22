@@ -15,6 +15,8 @@ pub enum Schema {
     Number { whole: bool, min: Option<f64>, max: Option<f64> },
     /// A whole number from 1.
     Positive,
+    /// An object with any fields.
+    Record,
     Object(Vec<(&'static str, Schema)>),
     /// With the fewest and the most items it may have.
     List(Box<Schema>, usize, usize),
@@ -169,6 +171,10 @@ impl Schema {
                 }
                 Some(number)
             }
+            Self::Record => match value {
+                Some(Value::Object(_)) => value.cloned().map(plain),
+                _ => wrong("object"),
+            },
             Self::Object(fields) => {
                 let Some(Value::Object(given)) = value else { return wrong("object") };
                 let mut parsed = Map::new();

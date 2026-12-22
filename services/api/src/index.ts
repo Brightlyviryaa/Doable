@@ -66,7 +66,6 @@ import { handleLovableChatBridge } from "./routes/preview-proxy/proxy-handler.js
 import { rateLimiter, getTrustedClientIp } from "./middleware/rate-limit.js";
 import { getConnectorManager } from "./mcp/connector-manager.js";
 import { getCopilotManager } from "./ai/providers/copilot-manager.js";
-import { getOAuthRedirectUri } from "./integrations/oauth2.js";
 import { mountRoutes } from "./routes.js";
 import { tracingMiddleware } from "./tracing/middleware.js";
 import { startTracingRetention } from "./tracing/retention.js";
@@ -497,7 +496,6 @@ if (Number.isInteger(gateway)) {
 }
 
 console.log(`Doable API starting on ${host}:${port}`);
-console.log(`[Integrations] OAuth callback URI: ${getOAuthRedirectUri()} — add this to your OAuth providers' allowed redirect URIs`);
 
 await ensureProjectFilesTableExists().catch((err) => {
   console.warn("[startup] ensure project_files table failed:", err);
@@ -528,7 +526,7 @@ sql.listen("project_context", (project) => {
 });
 // It also removes the files of a deleted project.
 import { rm } from "node:fs/promises";
-import { stopDevServer } from "./projects/dev-server.js";
+import { isRunning, restartDevServer, stopDevServer } from "./projects/dev-server.js";
 import { getThumbnailPath } from "./thumbnails/capture.js";
 sql.listen("project_deleted", async (project) => {
   evictProjectSessions(project);
@@ -537,6 +535,20 @@ sql.listen("project_deleted", async (project) => {
   await rm(getThumbnailPath(project), { force: true }).catch(() => {});
 }).catch((err: unknown) => {
   console.warn("[startup] cannot listen for deleted projects:", err);
+});
+
+// It connected a service to a project, or removed one: the AI and the preview
+// have to know.
+sql.listen("project_environment", async (change) => {
+  const [project = "", userId] = change.split(" ");
+  evictProjectSessions(project);
+  if (isRunning(project)) {
+    await restartDevServer(project, { userId }).catch((err: unknown) => {
+      console.warn(`[startup] cannot restart the preview of ${project}:`, err);
+    });
+  }
+}).catch((err: unknown) => {
+  console.warn("[startup] cannot listen for connected services:", err);
 });
 
 // Bootstrap the setup wizard from env vars when the admin exported a key

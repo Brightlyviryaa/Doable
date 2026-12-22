@@ -18,6 +18,7 @@ pub mod git;
 pub mod github;
 pub mod http;
 pub mod imported;
+pub mod integrations;
 pub mod limits;
 pub mod live;
 pub mod mail;
@@ -34,6 +35,7 @@ pub mod scan;
 pub mod sites;
 pub mod social;
 pub mod stripe;
+pub mod supabase;
 pub mod templates;
 pub mod totp;
 pub mod vault;
@@ -59,6 +61,7 @@ pub struct App {
     pub thumbnails: std::path::PathBuf,
     pub sites: sites::Sites,
     pub cloudflare: cloudflare::Cloudflare,
+    pub integrations: integrations::Integrations,
     pub ai: providers::Ai,
     pub mail: mail::Mail,
     pub auth: auth::Auth,

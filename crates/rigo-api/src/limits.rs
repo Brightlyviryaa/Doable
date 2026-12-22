@@ -89,6 +89,18 @@ pub const MAX_CONNECTED: i64 = 20;
 /// Of an imported project, that are searched for what it uses, and of one of them.
 pub const MAX_SEARCHED_FILES: usize = 5000;
 pub const MAX_SEARCHED: u64 = 512 * 1024;
+/// For one question to a service that users connect.
+pub const SERVICE_TIMEOUT: Duration = Duration::from_secs(30);
+/// For finding out whether a service is there.
+pub const REACH_TIMEOUT: Duration = Duration::from_secs(5);
+pub const MAX_SERVICE_ANSWER: usize = 4 * 1024 * 1024;
+/// Seconds for allowing access at a service.
+pub const CONSENT_LIFE: i64 = 10 * 60;
+/// A new project at Supabase takes a while until it works.
+pub const PROVISION_TIMEOUT: Duration = Duration::from_secs(120);
+pub const PROVISION_INTERVAL: Duration = Duration::from_secs(3);
+/// Projects that are being made at Supabase at once, one for each user.
+pub const MAX_PROVISIONS: usize = 64;
 pub const GIT_TIMEOUT: Duration = Duration::from_secs(30);
 /// The contents that are shown with a comparison, and of how many files.
 pub const MAX_COMPARED: usize = 8 * 1024 * 1024;

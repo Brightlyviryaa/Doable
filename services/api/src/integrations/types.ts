@@ -94,18 +94,6 @@ export interface EnvKeyMapping {
 // ─── Enhanced Auth Types ────────────────────────────────
 
 /**
- * A resource the user can select after OAuth (e.g., a Supabase project,
- * a Vercel team, a Stripe account).
- */
-export interface EnhancedAuthResource {
-  id: string;
-  name: string;
-  description?: string;
-  icon?: string;
-  meta?: Record<string, unknown>;
-}
-
-/**
  * Configuration for an enhanced auth connector module.
  * When present on an IntegrationDefinition, the connect dialog offers
  * an "easy connect" button alongside the manual form.
@@ -162,22 +150,6 @@ export interface DecryptedConnection extends Omit<IntegrationConnection, "creden
 }
 
 // ─── OAuth Types ─────────────────────────────────────────
-
-export interface OAuthApp {
-  id: string;
-  workspace_id?: string;
-  integration_id: string;
-  client_id: string;
-  client_secret_encrypted: Buffer;
-  extra_config: Record<string, unknown>;
-  is_global: boolean;
-  created_at: Date;
-  updated_at: Date;
-}
-
-export interface DecryptedOAuthApp extends Omit<OAuthApp, "client_secret_encrypted"> {
-  clientSecret: string;
-}
 
 export interface OAuth2TokenData {
   access_token: string;

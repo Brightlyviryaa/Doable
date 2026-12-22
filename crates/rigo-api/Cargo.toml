@@ -10,6 +10,7 @@ description = "The API: ported routes, and a gateway to the Node API for the res
 workspace = true
 
 [dependencies]
+futures-util = "0.3.34"
 argon2 = "0.6.0"
 aws-lc-rs = "1.20.0"
 axum = { version = "0.8.9", features = ["multipart"] }
@@ -42,5 +43,4 @@ zip = { version = "9.10.0", default-features = false, features = ["deflate"] }
 [dev-dependencies]
 axum = { version = "0.8.9", features = ["ws"] }
 jsonwebtoken = { version = "12.0.0", features = ["rust_crypto"] }
-futures-util = "0.3.34"
 tokio-tungstenite = "0.30.0"

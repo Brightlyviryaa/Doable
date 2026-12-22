@@ -19,7 +19,7 @@
  *   node services/api/scripts/check-integration-pieces.mjs --check-resolve
  */
 
-import { readFile, readdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,29 +27,15 @@ import { createRequire } from "node:module";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const apiRoot = resolve(here, "..");
-const registryDir = join(apiRoot, "src", "integrations", "registry");
+const registryPath = join(apiRoot, "src", "integrations", "registry.json");
 const pkgPath = join(apiRoot, "package.json");
 
 const checkResolve = process.argv.includes("--check-resolve");
 
 // ─── Collect piecePackages from registry ─────────────────
-const registryFiles = (await readdir(registryDir)).filter((f) => f.endsWith(".ts"));
-const referenced = new Map(); // pkg -> [{ file, line }]
-const PIECE_RE = /piecePackage:\s*"([^"]+)"/g;
-
-for (const file of registryFiles) {
-  const text = await readFile(join(registryDir, file), "utf8");
-  const lines = text.split(/\r?\n/);
-  lines.forEach((line, idx) => {
-    PIECE_RE.lastIndex = 0;
-    let m;
-    while ((m = PIECE_RE.exec(line)) !== null) {
-      const pkg = m[1];
-      const arr = referenced.get(pkg) ?? [];
-      arr.push({ file, line: idx + 1 });
-      referenced.set(pkg, arr);
-    }
-  });
+const referenced = new Map(); // pkg -> ids
+for (const [id, { piecePackage }] of Object.entries(JSON.parse(await readFile(registryPath, "utf8")))) {
+  if (piecePackage) referenced.set(piecePackage, [...(referenced.get(piecePackage) ?? []), id]);
 }
 
 // ─── Collect declared deps ───────────────────────────────
@@ -71,7 +57,7 @@ if (missing.length > 0) {
     `\n✖ Integration registry drift: ${missing.length} piecePackage(s) referenced but not declared in services/api/package.json\n`
   );
   for (const { pkg, refs } of missing) {
-    const where = refs.map((r) => `${r.file}:${r.line}`).join(", ");
+    const where = refs.join(", ");
     console.error(`  - ${pkg}  (${where})`);
   }
   console.error(

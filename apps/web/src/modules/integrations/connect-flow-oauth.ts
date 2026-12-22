@@ -80,6 +80,7 @@ export async function runEnhancedAuthPopup(opts: {
     popup.location.href = url;
 
     messageHandler = (ev: MessageEvent) => {
+      if (ev.origin !== window.location.origin) return;
       const data = ev.data;
       if (!data || typeof data !== "object") return;
       if (data.type !== "doable:enhanced-auth-complete") return;

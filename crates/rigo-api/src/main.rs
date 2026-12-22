@@ -18,6 +18,7 @@ use rigo_api::{
     db::Db,
     gateway::Gateway,
     http::Cors,
+    integrations::Integrations,
     limits::STOP_TIMEOUT,
     live::Live,
     mail::{self, Hosts, Mail, Service},
@@ -163,6 +164,7 @@ async fn serve(command: &[OsString]) -> Outcome {
             reload: ["systemctl", "reload", "caddy"].map(str::to_owned).into(),
             lock: Mutex::default(),
         },
+        integrations: Integrations::from_env()?,
         cloudflare: Cloudflare::new(
             "https://api.cloudflare.com/client/v4",
             ["CF_API_TOKEN", "CF_ZONE_ID", "CLOUDFLARED_TUNNEL_ID", "DOABLE_DOMAIN"].map(|name| or(name, "")),

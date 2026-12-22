@@ -1622,3 +1622,140 @@ async fn projects_stay_in_step_with_github() {
     assert_eq!(service.db.one(persona, params![PROJECT]).await.unwrap().unwrap()["text"], "You are Ember.");
     service.stop().await;
 }
+
+/// Slack and Supabase, whose addresses come after that of this server.
+fn services() -> axum::Router {
+    use std::collections::HashMap;
+    use axum::{Form, Json, Router, extract::Path, http::{HeaderMap, StatusCode}, routing::{get, post}};
+    type Fields = Form<HashMap<String, String>>;
+    async fn slack(Form(form): Fields) -> Json<Value> {
+        let right = form["code"] == "good" && form["client_secret"] == "slack-secret" && form["client_id"] == "slack-1";
+        Json(if right {
+            json!({ "ok": true, "access_token": "xoxb-1", "refresh_token": "r", "expires_in": 60 })
+        } else {
+            json!({ "ok": false, "error": "invalid_code" })
+        })
+    }
+    async fn account(Form(form): Fields) -> Json<Value> {
+        let renewed = form["grant_type"] == "refresh_token" && form["refresh_token"] == "again";
+        Json(if renewed || form.get("code_verifier").is_some_and(|text| text.len() >= 43) {
+            json!({ "access_token": "sbp", "refresh_token": "again", "expires_in": if renewed { 3600 } else { 1 } })
+        } else {
+            json!({ "error": "invalid_grant" })
+        })
+    }
+    fn known(headers: &HeaderMap) -> Result<(), StatusCode> {
+        if headers["authorization"] == "Bearer sbp" { Ok(()) } else { Err(StatusCode::UNAUTHORIZED) }
+    }
+    async fn projects(headers: HeaderMap) -> Result<Json<Value>, StatusCode> {
+        known(&headers)?;
+        Ok(Json(json!([
+            { "id": "abc", "name": "Shop", "region": "eu", "organization_id": "o", "status": "ACTIVE_HEALTHY" },
+            { "id": "old", "name": "Old", "region": "eu", "organization_id": "o", "status": "PAUSED" },
+        ])))
+    }
+    async fn create(headers: HeaderMap, Json(body): Json<Value>) -> Result<Json<Value>, StatusCode> {
+        known(&headers)?;
+        assert!(body["db_pass"].as_str().unwrap().len() >= 32);
+        Ok(Json(json!({ "id": "new" })))
+    }
+    async fn keys(headers: HeaderMap) -> Result<Json<Value>, StatusCode> {
+        known(&headers)?;
+        Ok(Json(json!([{ "name": "anon", "api_key": "a" }, { "name": "service_role", "api_key": "s" }])))
+    }
+    let one = |Path(id): Path<String>| async move { Json(json!({ "id": id, "status": "ACTIVE_HEALTHY" })) };
+    Router::new()
+        .route("/slack.com/api/oauth.v2.access", post(slack))
+        .route("/api.supabase.com/v1/oauth/token", post(account))
+        .route("/api.supabase.com/v1/projects", get(projects).post(create))
+        .route("/api.supabase.com/v1/projects/{id}", get(one))
+        .route("/api.supabase.com/v1/projects/{id}/api-keys", get(keys))
+        .route("/abc.supabase.co/rest/v1/", get(|| async { "{}" }))
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn services_are_connected_by_who_asked() {
+    let url = format!("http://{}", common::listen("127.0.0.1:0", services()).await);
+    let Some(service) = Service::with_github(&url).await else { return };
+    service.seed().await;
+    let app = service.app.clone().unwrap();
+    const W: &str = "10000000-0000-4000-8000-000000000001";
+    let get = async |path: &str, user: &str| service.send(Method::GET, path, user, Value::Null).await;
+    let post = async |path: &str, user: &str, body: Value| service.send(Method::POST, path, user, body).await;
+    let state = |url: &str| {
+        let url = reqwest::Url::parse(url).unwrap();
+        url.query_pairs().find(|(name, _)| name == "state").unwrap().1.into_owned()
+    };
+    let saved = async |id: &str| {
+        const QUERY: &str = "
+            SELECT pgp_sym_decrypt(credentials_encrypted, $2) AS text, metadata, scope, project_id, (count(*) OVER ())::int AS count
+            FROM integration_connections WHERE integration_id = $1 ORDER BY created_at DESC LIMIT 1";
+        let row = app.db.one(QUERY, params![id, &app.vault.passphrase]).await.unwrap().unwrap();
+        (serde_json::from_str::<Value>(row["text"].as_str().unwrap()).unwrap(), row)
+    };
+    let finish = "/integrations/oauth/finish";
+
+    let slack = format!("/integrations/oauth/slack/authorize?workspaceId={W}");
+    let (code, body) = get(&slack, "ani").await;
+    let address = body["authorizationUrl"].as_str().unwrap_or_else(|| panic!("{code} {body}")).to_owned();
+    assert!(address.starts_with("https://slack.com/oauth/v2/authorize?") && address.contains("client_id=slack-1"));
+    let given = json!({ "code": "good", "state": state(&address) });
+    // A link does not connect anything for someone else, not even with a state that is changed.
+    assert_eq!(post(finish, "cici", given.clone()).await.0, 400);
+    assert_eq!(post(finish, "ani", json!({ "code": "good", "state": "x.y.z" })).await.0, 400);
+    let (code, body) = post(finish, "ani", json!({ "code": "bad", "state": given["state"] })).await;
+    assert_eq!((code, &body["error"]), (400, &json!("invalid_code")));
+    for _ in 0..2 {
+        assert_eq!(post(finish, "ani", given.clone()).await.0, 200);
+    }
+    let (credentials, row) = saved("slack").await;
+    assert_eq!((&credentials["access_token"], &credentials["client_secret"]), (&json!("xoxb-1"), &json!("slack-secret")));
+    assert_eq!((&credentials["data"]["ok"], &row["count"]), (&json!(true), &json!(1)));
+    // The service sends people back to the website.
+    let back = service.request(Method::GET, "/integrations/oauth/callback?code=a%26b&state=c").send().await.unwrap();
+    assert!(back.headers()["location"].to_str().unwrap().ends_with("/connect/integration#code=a%26b&state=c"));
+    // Not for a workspace, nor for a project, that is not theirs to change.
+    for (more, user, status) in [
+        ("&scope=workspace".to_owned(), "cici", 403),
+        (format!("&scope=project&projectId={PROJECT}"), "cici", 403),
+        ("&scope=x".into(), "ani", 400),
+    ] {
+        assert_eq!(get(&format!("{slack}{more}"), user).await.0, status, "{more}");
+    }
+    let body = json!({ "workspaceId": W, "integrationId": "openai", "scope": "project", "projectId": PROJECT });
+    assert_eq!(post("/integrations/connect", "cici", body).await.0, 403);
+
+    app.db.all(
+        "INSERT INTO oauth_apps (integration_id, client_id, client_secret_encrypted, is_global)
+         VALUES ('supabase-mgmt', 'c', pgp_sym_encrypt('s', $1), true)",
+        params![&app.vault.passphrase],
+    ).await.unwrap();
+    let (_, body) = get(&format!("/integrations/enhanced-auth/supabase/authorize?workspaceId={W}"), "ani").await;
+    let address = body["authorizationUrl"].as_str().unwrap_or_else(|| panic!("{body}"));
+    assert!(address.contains("code_challenge_method=S256"), "{address}");
+    let (code, body) = post(finish, "ani", json!({ "code": "x", "state": state(address) })).await;
+    let found = &body["data"]["resources"];
+    assert_eq!((code, found.as_array().unwrap().len(), &found[0]["id"]), (200, 1, &json!("abc")), "{body}");
+    let choose = "/integrations/oauth/choose";
+    let choice = |id: &str| json!({ "session": body["data"]["session"], "resourceId": id });
+    assert_eq!(post(choose, "cici", choice("abc")).await.0, 400);
+    assert_eq!(post(choose, "ani", choice("old")).await.0, 400);
+    // Access ended already, so it is renewed.
+    let (code, answer) = post(choose, "ani", choice("abc")).await;
+    assert_eq!((code, &answer["data"]["displayName"]), (200, &json!("Supabase: Shop")), "{answer}");
+    let (credentials, row) = saved("supabase").await;
+    assert_eq!(credentials["url"], "https://abc.supabase.co");
+    assert_eq!((&credentials["anonKey"], &row["metadata"]["projectRef"]), (&json!("a"), &json!("abc")));
+    assert_eq!(saved("supabase-mgmt").await.0["refresh_token"], "again");
+
+    let (code, body) = post("/integrations/supabase/use-existing", "ani", json!({ "projectId": PROJECT, "projectRef": "abc" })).await;
+    assert_eq!((code, saved("supabase").await.1["project_id"].clone()), (200, json!(PROJECT)), "{body}");
+    let ask = json!({ "projectId": PROJECT, "orgId": "o", "region": "eu", "name": "Fresh" });
+    let steps = service.request(Method::POST, "/integrations/supabase/provision").bearer_auth(token("ani")).json(&ask);
+    let steps = steps.send().await.unwrap().text().await.unwrap();
+    assert!(steps.contains("is ready") && steps.trim_end().ends_with("data: [DONE]"), "{steps}");
+    let (credentials, row) = saved("supabase").await;
+    assert!(credentials["dbPassword"].is_string() && row["metadata"]["projectRef"] == "new" && row["count"] == 2);
+    drop(app);
+    service.stop().await;
+}

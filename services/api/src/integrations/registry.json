@@ -1,0 +1,5395 @@
+{
+ "discord": {
+  "id": "discord",
+  "piecePackage": "@activepieces/piece-discord",
+  "displayName": "Discord",
+  "description": "Send messages, manage channels, and moderate members in Discord servers.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/discord.png",
+  "category": "communication",
+  "tags": [
+   "chat",
+   "community",
+   "gaming",
+   "voice"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "send_message_webhook",
+   "ban_guild_member",
+   "create_channel",
+   "add_role",
+   "remove_role"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "microsoft_teams": {
+  "id": "microsoft_teams",
+  "piecePackage": "@activepieces/piece-microsoft-teams",
+  "displayName": "Microsoft Teams",
+  "description": "Send messages, create channels, and collaborate in Microsoft Teams.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/microsoft-teams.png",
+  "category": "communication",
+  "tags": [
+   "chat",
+   "team",
+   "microsoft",
+   "enterprise"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+   "tokenUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+   "scopes": [
+    "Chat.ReadWrite",
+    "ChannelMessage.Send",
+    "User.Read"
+   ]
+  },
+  "actions": [
+   "send_message",
+   "create_channel",
+   "listUsers"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "telegram_bot": {
+  "id": "telegram_bot",
+  "piecePackage": "@activepieces/piece-telegram-bot",
+  "displayName": "Telegram Bot",
+  "description": "Send messages, photos, and documents via a Telegram bot.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/telegram-bot.png",
+  "category": "communication",
+  "tags": [
+   "chat",
+   "messaging",
+   "bot",
+   "telegram"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "send_text_message",
+   "send_media",
+   "send_media",
+   "get_chat_member"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "whatsapp": {
+  "id": "whatsapp",
+  "piecePackage": "@activepieces/piece-whatsapp",
+  "displayName": "WhatsApp",
+  "description": "Send messages, templates, and media through the WhatsApp Business API.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/whatsapp.png",
+  "category": "communication",
+  "tags": [
+   "messaging",
+   "chat",
+   "mobile",
+   "business"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "send_message",
+   "send_template_message",
+   "send_media"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "mattermost": {
+  "id": "mattermost",
+  "piecePackage": "@activepieces/piece-mattermost",
+  "displayName": "Mattermost",
+  "description": "Send messages and manage channels in Mattermost.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/mattermost.png",
+  "category": "communication",
+  "tags": [
+   "chat",
+   "open-source",
+   "team",
+   "self-hosted"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "send_message",
+   "create_channel"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "googlechat": {
+  "id": "googlechat",
+  "piecePackage": "@activepieces/piece-googlechat",
+  "displayName": "Google Chat",
+  "description": "Send messages in Google Chat spaces and conversations.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/googlechat.png",
+  "category": "communication",
+  "tags": [
+   "chat",
+   "google",
+   "workspace",
+   "team"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+   "tokenUrl": "https://oauth2.googleapis.com/token",
+   "scopes": [
+    "https://www.googleapis.com/auth/chat.messages"
+   ]
+  },
+  "actions": [
+   "send_message"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "line": {
+  "id": "line",
+  "piecePackage": "@activepieces/piece-line",
+  "displayName": "LINE",
+  "description": "Send messages and replies through the LINE Messaging API.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/line.png",
+  "category": "communication",
+  "tags": [
+   "messaging",
+   "chat",
+   "mobile",
+   "asia"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "send_message",
+   "send_reply"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "gmail": {
+  "id": "gmail",
+  "piecePackage": "@activepieces/piece-gmail",
+  "displayName": "Gmail",
+  "description": "Send, reply, search, and read emails in Gmail. Create drafts, request approvals, and manage your inbox.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/gmail.png",
+  "category": "communication",
+  "tags": [
+   "email",
+   "google",
+   "inbox",
+   "mail",
+   "send",
+   "read"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+   "tokenUrl": "https://oauth2.googleapis.com/token",
+   "scopes": [
+    "https://www.googleapis.com/auth/gmail.send",
+    "https://www.googleapis.com/auth/gmail.readonly",
+    "https://www.googleapis.com/auth/gmail.compose"
+   ]
+  },
+  "actions": [
+   "send_email",
+   "reply_to_email",
+   "create_draft_reply",
+   "gmail_get_mail",
+   "gmail_search_mail",
+   "request_approval_in_mail",
+   "custom_api_call"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "microsoft_outlook": {
+  "id": "microsoft_outlook",
+  "piecePackage": "@activepieces/piece-microsoft-outlook",
+  "displayName": "Microsoft Outlook",
+  "description": "Send, search, and read emails in Microsoft Outlook.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/microsoft-outlook.png",
+  "category": "communication",
+  "tags": [
+   "email",
+   "microsoft",
+   "inbox",
+   "mail",
+   "enterprise"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+   "tokenUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+   "scopes": [
+    "Mail.Send",
+    "Mail.Read",
+    "User.Read"
+   ]
+  },
+  "actions": [
+   "send_email",
+   "send-email",
+   "get_email",
+   "list_folders"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "sendgrid": {
+  "id": "sendgrid",
+  "piecePackage": "@activepieces/piece-sendgrid",
+  "displayName": "SendGrid",
+  "description": "Send transactional emails and manage contacts via SendGrid.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/sendgrid.png",
+  "category": "marketing",
+  "tags": [
+   "email",
+   "transactional",
+   "marketing",
+   "contacts"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "send_email",
+   "create_contact",
+   "add_contact_to_list"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "resend": {
+  "id": "resend",
+  "piecePackage": "@activepieces/piece-resend",
+  "displayName": "Resend",
+  "description": "Send transactional and marketing emails with the Resend API.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/resend.png",
+  "category": "communication",
+  "tags": [
+   "email",
+   "transactional",
+   "developer",
+   "api"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "send_email"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "twilio": {
+  "id": "twilio",
+  "piecePackage": "@activepieces/piece-twilio",
+  "displayName": "Twilio",
+  "description": "Send SMS messages and make phone calls with Twilio.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/twilio.png",
+  "category": "communication",
+  "tags": [
+   "sms",
+   "voice",
+   "phone",
+   "messaging"
+  ],
+  "authType": "custom_auth",
+  "customAuthFields": [
+   {
+    "name": "accountSid",
+    "displayName": "Account SID",
+    "description": "Your Twilio Account SID",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "authToken",
+    "displayName": "Auth Token",
+    "description": "Your Twilio Auth Token",
+    "type": "secret",
+    "required": true
+   }
+  ],
+  "actions": [
+   "send_sms",
+   "make_call",
+   "get_message"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "crisp": {
+  "id": "crisp",
+  "piecePackage": "@activepieces/piece-crisp",
+  "displayName": "Crisp",
+  "description": "Send messages and manage conversations in Crisp live chat.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/crisp.png",
+  "category": "customer_support",
+  "tags": [
+   "live-chat",
+   "support",
+   "messaging",
+   "customer"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "send_message",
+   "create_conversation"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "intercom": {
+  "id": "intercom",
+  "piecePackage": "@activepieces/piece-intercom",
+  "displayName": "Intercom",
+  "description": "Create contacts, send messages, and manage conversations in Intercom.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/intercom.png",
+  "category": "customer_support",
+  "tags": [
+   "support",
+   "messaging",
+   "crm",
+   "live-chat"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://app.intercom.com/oauth",
+   "tokenUrl": "https://api.intercom.com/auth/eagle/token",
+   "scopes": []
+  },
+  "actions": [
+   "create_contact",
+   "send_message",
+   "findConversation"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "front": {
+  "id": "front",
+  "piecePackage": "@activepieces/piece-front",
+  "displayName": "Front",
+  "description": "Send messages, list conversations, and manage tags in Front.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/front.png",
+  "category": "customer_support",
+  "tags": [
+   "inbox",
+   "support",
+   "email",
+   "team"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "send_message",
+   "find-conversation",
+   "create_tag"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "pushover": {
+  "id": "pushover",
+  "piecePackage": "@activepieces/piece-pushover",
+  "displayName": "Pushover",
+  "description": "Send push notifications to mobile and desktop devices via Pushover.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/pushover.png",
+  "category": "communication",
+  "tags": [
+   "push",
+   "notifications",
+   "alerts",
+   "mobile"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "send_notification"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "ntfy": {
+  "id": "ntfy",
+  "piecePackage": "@activepieces/piece-ntfy",
+  "displayName": "ntfy",
+  "description": "Send push notifications to any device using the ntfy pub/sub service.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/ntfy.png",
+  "category": "communication",
+  "tags": [
+   "push",
+   "notifications",
+   "open-source",
+   "self-hosted"
+  ],
+  "authType": "none",
+  "actions": [
+   "send_notification"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": false
+ },
+ "pushbullet": {
+  "id": "pushbullet",
+  "piecePackage": "@activepieces/piece-pushbullet",
+  "displayName": "Pushbullet",
+  "description": "Send pushes and notifications across devices with Pushbullet.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/pushbullet.png",
+  "category": "communication",
+  "tags": [
+   "push",
+   "notifications",
+   "cross-device",
+   "sync"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "send_push"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "gotify": {
+  "id": "gotify",
+  "piecePackage": "@activepieces/piece-gotify",
+  "displayName": "Gotify",
+  "description": "Send messages and notifications via a self-hosted Gotify server.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/gotify.png",
+  "category": "communication",
+  "tags": [
+   "push",
+   "notifications",
+   "self-hosted",
+   "open-source"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "send_message"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "google_docs": {
+  "id": "google_docs",
+  "piecePackage": "@activepieces/piece-google-docs",
+  "displayName": "Google Docs",
+  "description": "Create and edit documents in Google Docs.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/google-docs.png",
+  "category": "productivity",
+  "tags": [
+   "google",
+   "documents",
+   "writing",
+   "docs"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+   "tokenUrl": "https://oauth2.googleapis.com/token",
+   "prompt": "consent",
+   "extraParams": {
+    "access_type": "offline"
+   },
+   "scopes": [
+    "https://www.googleapis.com/auth/documents"
+   ]
+  },
+  "actions": [
+   "create_document",
+   "get_document",
+   "append_text"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "google_calendar": {
+  "id": "google_calendar",
+  "piecePackage": "@activepieces/piece-google-calendar",
+  "displayName": "Google Calendar",
+  "description": "Create events, check availability, and manage your Google Calendar.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/google-calendar.png",
+  "category": "productivity",
+  "tags": [
+   "google",
+   "calendar",
+   "events",
+   "scheduling"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+   "tokenUrl": "https://oauth2.googleapis.com/token",
+   "prompt": "consent",
+   "extraParams": {
+    "access_type": "offline"
+   },
+   "scopes": [
+    "https://www.googleapis.com/auth/calendar.events"
+   ]
+  },
+  "actions": [
+   "create_event",
+   "list_events",
+   "update_event",
+   "delete_event",
+   "find_free_time"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "google_drive": {
+  "id": "google_drive",
+  "piecePackage": "@activepieces/piece-google-drive",
+  "displayName": "Google Drive",
+  "description": "Upload files, create folders, and manage content in Google Drive.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/google-drive.png",
+  "category": "productivity",
+  "tags": [
+   "google",
+   "drive",
+   "files",
+   "storage",
+   "cloud"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+   "tokenUrl": "https://oauth2.googleapis.com/token",
+   "prompt": "consent",
+   "extraParams": {
+    "access_type": "offline"
+   },
+   "scopes": [
+    "https://www.googleapis.com/auth/drive"
+   ]
+  },
+  "actions": [
+   "upload_file",
+   "create_folder",
+   "list_files",
+   "search-folder",
+   "read-file"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "google_contacts": {
+  "id": "google_contacts",
+  "piecePackage": "@activepieces/piece-google-contacts",
+  "displayName": "Google Contacts",
+  "description": "Create, list, and search contacts in Google Contacts.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/google-contacts.png",
+  "category": "productivity",
+  "tags": [
+   "google",
+   "contacts",
+   "address-book",
+   "people"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+   "tokenUrl": "https://oauth2.googleapis.com/token",
+   "prompt": "consent",
+   "extraParams": {
+    "access_type": "offline"
+   },
+   "scopes": [
+    "https://www.googleapis.com/auth/contacts"
+   ]
+  },
+  "actions": [
+   "create_contact",
+   "find-contact",
+   "create-contact"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "google_forms": {
+  "id": "google_forms",
+  "piecePackage": "@activepieces/piece-google-forms",
+  "displayName": "Google Forms",
+  "description": "Read form definitions and list responses from Google Forms.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/google-forms.png",
+  "category": "productivity",
+  "tags": [
+   "google",
+   "forms",
+   "surveys",
+   "responses"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+   "tokenUrl": "https://oauth2.googleapis.com/token",
+   "prompt": "consent",
+   "extraParams": {
+    "access_type": "offline"
+   },
+   "scopes": [
+    "https://www.googleapis.com/auth/forms.body.readonly"
+   ]
+  },
+  "actions": [
+   "get_form",
+   "list_responses"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "google_tasks": {
+  "id": "google_tasks",
+  "piecePackage": "@activepieces/piece-google-tasks",
+  "displayName": "Google Tasks",
+  "description": "Create, list, and manage tasks in Google Tasks.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/google-tasks.png",
+  "category": "productivity",
+  "tags": [
+   "google",
+   "tasks",
+   "todo",
+   "checklist"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+   "tokenUrl": "https://oauth2.googleapis.com/token",
+   "prompt": "consent",
+   "extraParams": {
+    "access_type": "offline"
+   },
+   "scopes": [
+    "https://www.googleapis.com/auth/tasks"
+   ]
+  },
+  "actions": [
+   "create_task",
+   "add_task",
+   "update_task"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "airtable": {
+  "id": "airtable",
+  "piecePackage": "@activepieces/piece-airtable",
+  "displayName": "Airtable",
+  "description": "Create, find, update, and delete records in Airtable bases.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/airtable.png",
+  "category": "productivity",
+  "tags": [
+   "database",
+   "spreadsheet",
+   "nocode",
+   "records"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_record",
+   "find_record",
+   "update_record",
+   "delete_record",
+   "find_record"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "monday": {
+  "id": "monday",
+  "piecePackage": "@activepieces/piece-monday",
+  "displayName": "monday.com",
+  "description": "Create and update items, list boards, and post updates in monday.com.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/monday.png",
+  "category": "productivity",
+  "tags": [
+   "project-management",
+   "boards",
+   "tasks",
+   "work-os"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_item",
+   "update_item",
+   "list_boards",
+   "list_items",
+   "monday_create_update"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "asana": {
+  "id": "asana",
+  "piecePackage": "@activepieces/piece-asana",
+  "displayName": "Asana",
+  "description": "Create tasks, manage projects, and collaborate in Asana.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/asana.png",
+  "category": "productivity",
+  "tags": [
+   "project-management",
+   "tasks",
+   "collaboration",
+   "team"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://app.asana.com/-/oauth_authorize",
+   "tokenUrl": "https://app.asana.com/-/oauth_token",
+   "scopes": [
+    "default"
+   ]
+  },
+  "actions": [
+   "create_task",
+   "update_task",
+   "find_task",
+   "create_project",
+   "add_comment"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "clickup": {
+  "id": "clickup",
+  "piecePackage": "@activepieces/piece-clickup",
+  "displayName": "ClickUp",
+  "description": "Create and manage tasks, lists, and comments in ClickUp.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/clickup.png",
+  "category": "productivity",
+  "tags": [
+   "project-management",
+   "tasks",
+   "collaboration"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_task",
+   "update_task",
+   "get_task",
+   "create_card",
+   "add_comment"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "trello": {
+  "id": "trello",
+  "piecePackage": "@activepieces/piece-trello",
+  "displayName": "Trello",
+  "description": "Create cards, manage lists, and add comments in Trello boards.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/trello.png",
+  "category": "productivity",
+  "tags": [
+   "kanban",
+   "boards",
+   "cards",
+   "project-management"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_card",
+   "update_card",
+   "get_card",
+   "create_list",
+   "add_comment"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "todoist": {
+  "id": "todoist",
+  "piecePackage": "@activepieces/piece-todoist",
+  "displayName": "Todoist",
+  "description": "Create, update, and complete tasks in Todoist.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/todoist.png",
+  "category": "productivity",
+  "tags": [
+   "tasks",
+   "todo",
+   "personal-productivity",
+   "gtd"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_task",
+   "update_task",
+   "find_task",
+   "complete_task",
+   "list_projects"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "coda": {
+  "id": "coda",
+  "piecePackage": "@activepieces/piece-coda",
+  "displayName": "Coda",
+  "description": "Create rows, list tables, and manage data in Coda docs.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/coda.png",
+  "category": "productivity",
+  "tags": [
+   "docs",
+   "tables",
+   "database",
+   "collaborative"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_row",
+   "find-row",
+   "update_row",
+   "list-tables"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "baserow": {
+  "id": "baserow",
+  "piecePackage": "@activepieces/piece-baserow",
+  "displayName": "Baserow",
+  "description": "Create, list, update, and delete rows in Baserow databases.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/baserow.png",
+  "category": "productivity",
+  "tags": [
+   "database",
+   "open-source",
+   "nocode",
+   "airtable-alternative"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_row",
+   "upsert_row",
+   "update_row",
+   "delete_row"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "nocodb": {
+  "id": "nocodb",
+  "piecePackage": "@activepieces/piece-nocodb",
+  "displayName": "NocoDB",
+  "description": "Create, list, and update records in NocoDB databases.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/nocodb.png",
+  "category": "productivity",
+  "tags": [
+   "database",
+   "open-source",
+   "nocode",
+   "airtable-alternative"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_record",
+   "find_record",
+   "update_record"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "linear": {
+  "id": "linear",
+  "piecePackage": "@activepieces/piece-linear",
+  "displayName": "Linear",
+  "description": "Create issues, list teams, and manage projects in Linear.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/linear.png",
+  "category": "project_management",
+  "tags": [
+   "issues",
+   "project-management",
+   "engineering",
+   "agile"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://linear.app/oauth/authorize",
+   "tokenUrl": "https://api.linear.app/oauth/token",
+   "scopes": [
+    "read",
+    "write"
+   ]
+  },
+  "actions": [
+   "create_issue",
+   "update_issue",
+   "find_issue",
+   "create_comment",
+   "list_teams"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "jira_cloud": {
+  "id": "jira_cloud",
+  "piecePackage": "@activepieces/piece-jira-cloud",
+  "displayName": "Jira Cloud",
+  "description": "Create and search issues, add comments, and manage projects in Jira.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/jira.png",
+  "category": "project_management",
+  "tags": [
+   "issues",
+   "project-management",
+   "agile",
+   "atlassian"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://auth.atlassian.com/authorize",
+   "tokenUrl": "https://auth.atlassian.com/oauth/token",
+   "scopes": [
+    "read:jira-work",
+    "write:jira-work"
+   ]
+  },
+  "actions": [
+   "create_issue",
+   "update_issue",
+   "search_issues",
+   "add_comment",
+   "list_projects"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "confluence": {
+  "id": "confluence",
+  "piecePackage": "@activepieces/piece-confluence",
+  "displayName": "Confluence",
+  "description": "Create pages, search content, and manage knowledge bases in Confluence.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/confluence.png",
+  "category": "project_management",
+  "tags": [
+   "wiki",
+   "docs",
+   "knowledge-base",
+   "atlassian"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://auth.atlassian.com/authorize",
+   "tokenUrl": "https://auth.atlassian.com/oauth/token",
+   "scopes": [
+    "read:confluence-content.all",
+    "write:confluence-content"
+   ]
+  },
+  "actions": [
+   "create_page",
+   "update_page",
+   "getPageContent",
+   "get_page"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "productboard": {
+  "id": "productboard",
+  "piecePackage": "@activepieces/piece-productboard",
+  "displayName": "Productboard",
+  "description": "Create notes and manage features in Productboard.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/productboard.png",
+  "category": "project_management",
+  "tags": [
+   "product",
+   "roadmap",
+   "features",
+   "feedback"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_note",
+   "list_features",
+   "create_feature"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "clockify": {
+  "id": "clockify",
+  "piecePackage": "@activepieces/piece-clockify",
+  "displayName": "Clockify",
+  "description": "Create time entries and list projects in Clockify.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/clockify.png",
+  "category": "project_management",
+  "tags": [
+   "time-tracking",
+   "timesheets",
+   "productivity"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_time_entry",
+   "find-time-entry",
+   "list_projects"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "everhour": {
+  "id": "everhour",
+  "piecePackage": "@activepieces/piece-everhour",
+  "displayName": "Everhour",
+  "description": "Track time and list tasks in Everhour.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/everhour.png",
+  "category": "project_management",
+  "tags": [
+   "time-tracking",
+   "timesheets",
+   "budgeting"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_time_entry",
+   "list_tasks"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "harvest": {
+  "id": "harvest",
+  "piecePackage": "@activepieces/piece-harvest",
+  "displayName": "Harvest",
+  "description": "Create and list time entries in Harvest.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/harvest.png",
+  "category": "project_management",
+  "tags": [
+   "time-tracking",
+   "invoicing",
+   "timesheets"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_time_entry",
+   "get_time_entries"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "toggl_track": {
+  "id": "toggl_track",
+  "piecePackage": "@activepieces/piece-toggl-track",
+  "displayName": "Toggl Track",
+  "description": "Create time entries and list projects in Toggl Track.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/toggl.png",
+  "category": "project_management",
+  "tags": [
+   "time-tracking",
+   "timesheets",
+   "productivity"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_time_entry",
+   "list_time_entries",
+   "list_projects"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "ticktick": {
+  "id": "ticktick",
+  "piecePackage": "@activepieces/piece-ticktick",
+  "displayName": "TickTick",
+  "description": "Create, list, and complete tasks in TickTick.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/ticktick.png",
+  "category": "productivity",
+  "tags": [
+   "tasks",
+   "todo",
+   "habits",
+   "personal-productivity"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_task",
+   "list_tasks",
+   "complete_task"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "meistertask": {
+  "id": "meistertask",
+  "piecePackage": "@activepieces/piece-meistertask",
+  "displayName": "MeisterTask",
+  "description": "Create, list, and update tasks in MeisterTask.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/meistertask.png",
+  "category": "productivity",
+  "tags": [
+   "tasks",
+   "kanban",
+   "project-management"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_task",
+   "list_tasks",
+   "update_task"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "taskade": {
+  "id": "taskade",
+  "piecePackage": "@activepieces/piece-taskade",
+  "displayName": "Taskade",
+  "description": "Create and list tasks in Taskade workspaces.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/taskade.png",
+  "category": "productivity",
+  "tags": [
+   "tasks",
+   "collaboration",
+   "notes",
+   "ai"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_task",
+   "list_tasks"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "nifty": {
+  "id": "nifty",
+  "piecePackage": "@activepieces/piece-nifty",
+  "displayName": "Nifty",
+  "description": "Create and list tasks in Nifty project management.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/nifty.png",
+  "category": "productivity",
+  "tags": [
+   "project-management",
+   "tasks",
+   "collaboration"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_task",
+   "list_tasks"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "github": {
+  "id": "github",
+  "piecePackage": "@activepieces/piece-github",
+  "displayName": "GitHub",
+  "description": "Create issues, manage repos, and open pull requests on GitHub.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/github.png",
+  "category": "developer_tools",
+  "tags": [
+   "git",
+   "vcs",
+   "code",
+   "pull-request",
+   "issues"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://github.com/login/oauth/authorize",
+   "tokenUrl": "https://github.com/login/oauth/access_token",
+   "scopes": [
+    "repo",
+    "read:user"
+   ]
+  },
+  "actions": [
+   "create_issue",
+   "get_repo",
+   "list_repos",
+   "create_pull_request",
+   "create_issue"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true,
+  "envKeyMap": {
+   "server": {
+    "access_token": "GITHUB_TOKEN"
+   },
+   "runtimeHint": "GitHub API access (repos, issues, PRs)."
+  }
+ },
+ "gitlab": {
+  "id": "gitlab",
+  "piecePackage": "@activepieces/piece-gitlab",
+  "displayName": "GitLab",
+  "description": "Create issues, list projects, and open merge requests on GitLab.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/gitlab.png",
+  "category": "developer_tools",
+  "tags": [
+   "git",
+   "vcs",
+   "code",
+   "merge-request",
+   "ci-cd"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://gitlab.com/oauth/authorize",
+   "tokenUrl": "https://gitlab.com/oauth/token",
+   "scopes": [
+    "api"
+   ]
+  },
+  "actions": [
+   "create_issue",
+   "list_projects",
+   "create_merge_request",
+   "list_issues"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "bitly": {
+  "id": "bitly",
+  "piecePackage": "@activepieces/piece-bitly",
+  "displayName": "Bitly",
+  "description": "Create and manage shortened links with Bitly.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/bitly.png",
+  "category": "developer_tools",
+  "tags": [
+   "links",
+   "url-shortener",
+   "analytics"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_short_link",
+   "list_links"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "vercel": {
+  "id": "vercel",
+  "piecePackage": "@activepieces/piece-vercel",
+  "displayName": "Vercel",
+  "description": "Manage deployments and projects on Vercel.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/vercel.png",
+  "category": "developer_tools",
+  "tags": [
+   "hosting",
+   "deployment",
+   "serverless",
+   "frontend"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "list_projects",
+   "create_deployment",
+   "list_projects"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "netlify": {
+  "id": "netlify",
+  "piecePackage": "@activepieces/piece-netlify",
+  "displayName": "Netlify",
+  "description": "List sites and trigger deploys on Netlify.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/netlify.png",
+  "category": "developer_tools",
+  "tags": [
+   "hosting",
+   "deployment",
+   "jamstack",
+   "frontend"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "list_sites",
+   "start_deploy"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "figma": {
+  "id": "figma",
+  "piecePackage": "@activepieces/piece-figma",
+  "displayName": "Figma",
+  "description": "Retrieve files, list projects, and read comments in Figma.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/figma.png",
+  "category": "developer_tools",
+  "tags": [
+   "design",
+   "ui",
+   "prototyping",
+   "collaboration"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "get_file",
+   "list_projects",
+   "get_comments"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "datadog": {
+  "id": "datadog",
+  "piecePackage": "@activepieces/piece-datadog",
+  "displayName": "Datadog",
+  "description": "Send events, list monitors, and create monitors in Datadog.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/datadog.png",
+  "category": "developer_tools",
+  "tags": [
+   "monitoring",
+   "observability",
+   "apm",
+   "logs",
+   "infrastructure"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "send_event",
+   "list_monitors",
+   "create_monitor"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "posthog": {
+  "id": "posthog",
+  "piecePackage": "@activepieces/piece-posthog",
+  "displayName": "PostHog",
+  "description": "Capture events, list events, and query persons in PostHog.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/posthog.png",
+  "category": "analytics",
+  "tags": [
+   "analytics",
+   "product",
+   "events",
+   "open-source"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "capture_event",
+   "list_events",
+   "get_persons"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "logrocket": {
+  "id": "logrocket",
+  "piecePackage": "@activepieces/piece-logrocket",
+  "displayName": "LogRocket",
+  "description": "List user sessions recorded by LogRocket.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/logrocket.png",
+  "category": "analytics",
+  "tags": [
+   "session-replay",
+   "debugging",
+   "frontend",
+   "ux"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "list_sessions"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "postgres": {
+  "id": "postgres",
+  "piecePackage": "@activepieces/piece-postgres",
+  "displayName": "PostgreSQL",
+  "description": "Run queries, insert, update, and delete rows in a PostgreSQL database.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/postgres.png",
+  "category": "data_storage",
+  "tags": [
+   "database",
+   "sql",
+   "relational",
+   "open-source"
+  ],
+  "authType": "custom_auth",
+  "customAuthFields": [
+   {
+    "name": "host",
+    "displayName": "Host",
+    "description": "Database server hostname or IP address",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "port",
+    "displayName": "Port",
+    "description": "Database server port (default 5432)",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "user",
+    "displayName": "User",
+    "description": "Database username",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "password",
+    "displayName": "Password",
+    "description": "Database password",
+    "type": "secret",
+    "required": true
+   },
+   {
+    "name": "database",
+    "displayName": "Database",
+    "description": "Database name to connect to",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "actions": [
+   "run_query",
+   "insert_row",
+   "update_row",
+   "delete_row"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true,
+  "envKeyMap": {
+   "server": {
+    "host": "PGHOST",
+    "port": "PGPORT",
+    "database": "PGDATABASE",
+    "user": "PGUSER",
+    "password": "PGPASSWORD"
+   },
+   "runtimeHint": "PostgreSQL database connection."
+  }
+ },
+ "mysql": {
+  "id": "mysql",
+  "piecePackage": "@activepieces/piece-mysql",
+  "displayName": "MySQL",
+  "description": "Run queries, insert, update, and delete rows in a MySQL database.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/mysql.png",
+  "category": "data_storage",
+  "tags": [
+   "database",
+   "sql",
+   "relational",
+   "open-source"
+  ],
+  "authType": "custom_auth",
+  "customAuthFields": [
+   {
+    "name": "host",
+    "displayName": "Host",
+    "description": "Database server hostname or IP address",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "port",
+    "displayName": "Port",
+    "description": "Database server port (default 3306)",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "user",
+    "displayName": "User",
+    "description": "Database username",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "password",
+    "displayName": "Password",
+    "description": "Database password",
+    "type": "secret",
+    "required": true
+   },
+   {
+    "name": "database",
+    "displayName": "Database",
+    "description": "Database name to connect to",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "actions": [
+   "run_query",
+   "insert_row",
+   "update_row",
+   "delete_row"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "mongodb": {
+  "id": "mongodb",
+  "piecePackage": "@activepieces/piece-mongodb",
+  "displayName": "MongoDB",
+  "description": "Find, insert, update, and delete documents in MongoDB collections.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/mongodb.png",
+  "category": "data_storage",
+  "tags": [
+   "database",
+   "nosql",
+   "document",
+   "json"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "find_documents",
+   "insert_document",
+   "update_documents",
+   "delete_document"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "supabase": {
+  "id": "supabase",
+  "piecePackage": "@activepieces/piece-supabase",
+  "displayName": "Supabase",
+  "description": "Create, update, delete, search rows, upload files, and make custom API calls to Supabase.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/supabase.png",
+  "category": "data_storage",
+  "tags": [
+   "database",
+   "postgres",
+   "backend-as-a-service",
+   "open-source"
+  ],
+  "authType": "custom_auth",
+  "customAuthFields": [
+   {
+    "name": "url",
+    "displayName": "Project URL",
+    "description": "Your Supabase project URL (e.g., https://your-project-ref.supabase.co)",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "apiKey",
+    "displayName": "API Key",
+    "description": "Service Role Key (for full access) or Anonymous Key (for read-only)",
+    "type": "secret",
+    "required": true
+   }
+  ],
+  "actions": [
+   "execute_sql",
+   "upload-file",
+   "create_row",
+   "update_row",
+   "upsert_row",
+   "delete_rows",
+   "search_rows",
+   "custom_api_call"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true,
+  "enhancedAuth": {
+   "providerKey": "supabase",
+   "connectLabel": "Sign in with Supabase",
+   "oauthIntegrationKey": "supabase-mgmt",
+   "oauth2Config": {
+    "authUrl": "https://api.supabase.com/v1/oauth/authorize",
+    "tokenUrl": "https://api.supabase.com/v1/oauth/token",
+    "scopes": [
+     "all"
+    ],
+    "pkce": true,
+    "pkceMethod": "S256"
+   },
+   "requiresResourceSelection": true,
+   "resourceLabel": "Select a Supabase project",
+   "provisioner": {
+    "enabled": true,
+    "requiredScopes": [
+     "projects:create"
+    ]
+   }
+  },
+  "envKeyMap": {
+   "client": {
+    "url": "VITE_SUPABASE_URL",
+    "anonKey": "VITE_SUPABASE_ANON_KEY"
+   },
+   "server": {
+    "url": "SUPABASE_URL",
+    "serviceRoleKey": "SUPABASE_SERVICE_ROLE_KEY"
+   },
+   "runtimeHint": "Postgres DB + auth + storage (Supabase)."
+  }
+ },
+ "pocketbase": {
+  "id": "pocketbase",
+  "piecePackage": "@activepieces/piece-pocketbase",
+  "displayName": "PocketBase",
+  "description": "List and manage records in PocketBase collections.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/pocketbase.png",
+  "category": "data_storage",
+  "tags": [
+   "database",
+   "backend-as-a-service",
+   "open-source",
+   "self-hosted"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "list_records"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "snowflake": {
+  "id": "snowflake",
+  "piecePackage": "@activepieces/piece-snowflake",
+  "displayName": "Snowflake",
+  "description": "Run SQL queries against Snowflake data warehouses.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/snowflake.png",
+  "category": "data_storage",
+  "tags": [
+   "data-warehouse",
+   "sql",
+   "analytics",
+   "cloud"
+  ],
+  "authType": "custom_auth",
+  "customAuthFields": [
+   {
+    "name": "account",
+    "displayName": "Account",
+    "description": "Snowflake account identifier (e.g. xy12345.us-east-1)",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "username",
+    "displayName": "Username",
+    "description": "Snowflake login username",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "password",
+    "displayName": "Password",
+    "description": "Snowflake login password",
+    "type": "secret",
+    "required": true
+   },
+   {
+    "name": "database",
+    "displayName": "Database",
+    "description": "Default database to use",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "warehouse",
+    "displayName": "Warehouse",
+    "description": "Compute warehouse to use",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "actions": [
+   "run_query"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "duckdb": {
+  "id": "duckdb",
+  "piecePackage": "@activepieces/piece-duckdb",
+  "displayName": "DuckDB",
+  "description": "Run analytical SQL queries with embedded DuckDB.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/duckdb.png",
+  "category": "data_storage",
+  "tags": [
+   "database",
+   "sql",
+   "analytics",
+   "embedded",
+   "olap"
+  ],
+  "authType": "none",
+  "actions": [
+   "run_query"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": false
+ },
+ "couchbase": {
+  "id": "couchbase",
+  "piecePackage": "@activepieces/piece-couchbase",
+  "displayName": "Couchbase",
+  "description": "Run N1QL queries and upsert documents in Couchbase.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/couchbase.png",
+  "category": "data_storage",
+  "tags": [
+   "database",
+   "nosql",
+   "document",
+   "distributed"
+  ],
+  "authType": "custom_auth",
+  "customAuthFields": [
+   {
+    "name": "connectionString",
+    "displayName": "Connection String",
+    "description": "Couchbase connection string (e.g. couchbase://localhost)",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "username",
+    "displayName": "Username",
+    "description": "Cluster username",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "password",
+    "displayName": "Password",
+    "description": "Cluster password",
+    "type": "secret",
+    "required": true
+   },
+   {
+    "name": "bucketName",
+    "displayName": "Bucket Name",
+    "description": "Default bucket to operate on",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "actions": [
+   "run_query",
+   "upsert_document"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "pinecone": {
+  "id": "pinecone",
+  "piecePackage": "@activepieces/piece-pinecone",
+  "displayName": "Pinecone",
+  "description": "Upsert and query vector embeddings in Pinecone indexes.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/pinecone.png",
+  "category": "data_storage",
+  "tags": [
+   "vector",
+   "embeddings",
+   "ai",
+   "similarity-search"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "upsert_vectors",
+   "query_vectors"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "qdrant": {
+  "id": "qdrant",
+  "piecePackage": "@activepieces/piece-qdrant",
+  "displayName": "Qdrant",
+  "description": "Upsert points and run similarity searches in Qdrant collections.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/qdrant.png",
+  "category": "data_storage",
+  "tags": [
+   "vector",
+   "embeddings",
+   "ai",
+   "similarity-search",
+   "open-source"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "get_points",
+   "search_points"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "amazon-s3": {
+  "id": "amazon-s3",
+  "piecePackage": "@activepieces/piece-amazon-s3",
+  "displayName": "Amazon S3",
+  "description": "Upload, download, list, and delete objects in Amazon S3 buckets.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/amazon-s3.png",
+  "category": "data_storage",
+  "tags": [
+   "storage",
+   "cloud",
+   "aws",
+   "files",
+   "objects"
+  ],
+  "authType": "custom_auth",
+  "customAuthFields": [
+   {
+    "name": "accessKeyId",
+    "displayName": "Access Key ID",
+    "description": "AWS access key ID",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "secretAccessKey",
+    "displayName": "Secret Access Key",
+    "description": "AWS secret access key",
+    "type": "secret",
+    "required": true
+   },
+   {
+    "name": "region",
+    "displayName": "Region",
+    "description": "AWS region (e.g. us-east-1)",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "actions": [
+   "upload_file",
+   "download_file",
+   "clone_object",
+   "delete_object"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "google_cloud_storage": {
+  "id": "google_cloud_storage",
+  "piecePackage": "@activepieces/piece-google-cloud-storage",
+  "displayName": "Google Cloud Storage",
+  "description": "Upload, download, and list objects in Google Cloud Storage buckets.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/google-cloud-storage.png",
+  "category": "data_storage",
+  "tags": [
+   "storage",
+   "cloud",
+   "gcp",
+   "files",
+   "objects"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+   "tokenUrl": "https://oauth2.googleapis.com/token",
+   "scopes": [
+    "https://www.googleapis.com/auth/devstorage.full_control"
+   ],
+   "prompt": "consent",
+   "extraParams": {
+    "access_type": "offline"
+   }
+  },
+  "actions": [
+   "upload_file",
+   "download_file",
+   "list-files"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "azure_blob_storage": {
+  "id": "azure_blob_storage",
+  "piecePackage": "@activepieces/piece-azure-blob-storage",
+  "displayName": "Azure Blob Storage",
+  "description": "Upload, download, and list blobs in Azure Blob Storage containers.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/azure-blob-storage.png",
+  "category": "data_storage",
+  "tags": [
+   "storage",
+   "cloud",
+   "azure",
+   "microsoft",
+   "blobs"
+  ],
+  "authType": "custom_auth",
+  "customAuthFields": [
+   {
+    "name": "accountName",
+    "displayName": "Account Name",
+    "description": "Azure storage account name",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "accountKey",
+    "displayName": "Account Key",
+    "description": "Azure storage account key",
+    "type": "secret",
+    "required": true
+   }
+  ],
+  "actions": [
+   "readBlob",
+   "download_blob",
+   "listBlobs"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "dropbox": {
+  "id": "dropbox",
+  "piecePackage": "@activepieces/piece-dropbox",
+  "displayName": "Dropbox",
+  "description": "Upload, download, list, and share files in Dropbox.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/dropbox.png",
+  "category": "data_storage",
+  "tags": [
+   "storage",
+   "files",
+   "sync",
+   "sharing"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://www.dropbox.com/oauth2/authorize",
+   "tokenUrl": "https://api.dropboxapi.com/oauth2/token",
+   "scopes": []
+  },
+  "actions": [
+   "upload_file",
+   "download_file",
+   "list_folder",
+   "create_folder",
+   "share_file"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "box": {
+  "id": "box",
+  "piecePackage": "@activepieces/piece-box",
+  "displayName": "Box",
+  "description": "Upload, download, and list items in Box cloud storage.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/box.png",
+  "category": "data_storage",
+  "tags": [
+   "storage",
+   "files",
+   "enterprise",
+   "collaboration"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://account.box.com/api/oauth2/authorize",
+   "tokenUrl": "https://api.box.com/oauth2/token",
+   "scopes": []
+  },
+  "actions": [
+   "upload_file",
+   "download_file",
+   "list_items"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "backblaze": {
+  "id": "backblaze",
+  "piecePackage": "@activepieces/piece-backblaze",
+  "displayName": "Backblaze B2",
+  "description": "Upload and list files in Backblaze B2 cloud storage.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/backblaze.png",
+  "category": "data_storage",
+  "tags": [
+   "storage",
+   "cloud",
+   "backup",
+   "files"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "upload_file",
+   "list_files"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "digital-ocean": {
+  "id": "digital-ocean",
+  "piecePackage": "@activepieces/piece-digital-ocean",
+  "displayName": "DigitalOcean",
+  "description": "List and create droplets on DigitalOcean.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/digital-ocean.png",
+  "category": "developer_tools",
+  "tags": [
+   "cloud",
+   "infrastructure",
+   "hosting",
+   "droplets",
+   "vps"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "list_droplets",
+   "create_droplet"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "claude": {
+  "id": "claude",
+  "piecePackage": "@activepieces/piece-claude",
+  "displayName": "Claude",
+  "description": "Generate text and have conversations using Anthropic's Claude models.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/claude.png",
+  "category": "ai_ml",
+  "tags": [
+   "ai",
+   "anthropic",
+   "claude",
+   "llm",
+   "text-generation"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "ask_claude",
+   "generate_text"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "google_gemini": {
+  "id": "google_gemini",
+  "piecePackage": "@activepieces/piece-google-gemini",
+  "displayName": "Google Gemini",
+  "description": "Generate text, chat, and create images using Google Gemini models.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/google-gemini.png",
+  "category": "ai_ml",
+  "tags": [
+   "ai",
+   "google",
+   "gemini",
+   "llm",
+   "multimodal"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "generate_text",
+   "chat",
+   "generate_image"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "groq": {
+  "id": "groq",
+  "piecePackage": "@activepieces/piece-groq",
+  "displayName": "Groq",
+  "description": "Run ultra-fast LLM inference with Groq's LPU hardware.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/groq.png",
+  "category": "ai_ml",
+  "tags": [
+   "ai",
+   "groq",
+   "llm",
+   "fast-inference"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "chat_completion"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "mistral_ai": {
+  "id": "mistral_ai",
+  "piecePackage": "@activepieces/piece-mistral-ai",
+  "displayName": "Mistral AI",
+  "description": "Generate text completions and embeddings using Mistral AI models.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/mistral-ai.png",
+  "category": "ai_ml",
+  "tags": [
+   "ai",
+   "mistral",
+   "llm",
+   "embeddings",
+   "open-source"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "chat_completion",
+   "generate_embeddings"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "deepseek": {
+  "id": "deepseek",
+  "piecePackage": "@activepieces/piece-deepseek",
+  "displayName": "DeepSeek",
+  "description": "Generate text and code completions using DeepSeek models.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/deepseek.png",
+  "category": "ai_ml",
+  "tags": [
+   "ai",
+   "deepseek",
+   "llm",
+   "code-generation"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "chat_completion"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "cohere": {
+  "id": "cohere",
+  "piecePackage": "@activepieces/piece-cohere",
+  "displayName": "Cohere",
+  "description": "Generate text, create embeddings, classify content, and rerank results with Cohere.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/cohere.png",
+  "category": "ai_ml",
+  "tags": [
+   "ai",
+   "cohere",
+   "llm",
+   "embeddings",
+   "classification",
+   "rag"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "generate_text",
+   "embed",
+   "classify",
+   "rerank"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "perplexity_ai": {
+  "id": "perplexity_ai",
+  "piecePackage": "@activepieces/piece-perplexity-ai",
+  "displayName": "Perplexity AI",
+  "description": "Ask questions and search the web with AI-powered answers via Perplexity.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/perplexity-ai.png",
+  "category": "ai_ml",
+  "tags": [
+   "ai",
+   "perplexity",
+   "search",
+   "answers",
+   "research"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "ask_question",
+   "search"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "amazon_bedrock": {
+  "id": "amazon_bedrock",
+  "piecePackage": "@activepieces/piece-amazon-bedrock",
+  "displayName": "Amazon Bedrock",
+  "description": "Invoke foundation models on AWS Bedrock including Claude, Llama, and Titan.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/amazon-bedrock.png",
+  "category": "ai_ml",
+  "tags": [
+   "ai",
+   "aws",
+   "bedrock",
+   "llm",
+   "enterprise"
+  ],
+  "authType": "custom_auth",
+  "customAuthFields": [
+   {
+    "name": "accessKeyId",
+    "displayName": "Access Key ID",
+    "description": "Your AWS access key ID",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "secretAccessKey",
+    "displayName": "Secret Access Key",
+    "description": "Your AWS secret access key",
+    "type": "secret",
+    "required": true
+   },
+   {
+    "name": "region",
+    "displayName": "Region",
+    "description": "AWS region (e.g. us-east-1)",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "actions": [
+   "invoke_model"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "azure_openai": {
+  "id": "azure_openai",
+  "piecePackage": "@activepieces/piece-azure-openai",
+  "displayName": "Azure OpenAI",
+  "description": "Generate text and embeddings using OpenAI models hosted on Microsoft Azure.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/azure-openai.png",
+  "category": "ai_ml",
+  "tags": [
+   "ai",
+   "azure",
+   "openai",
+   "llm",
+   "enterprise",
+   "microsoft"
+  ],
+  "authType": "custom_auth",
+  "customAuthFields": [
+   {
+    "name": "endpoint",
+    "displayName": "Endpoint",
+    "description": "Your Azure OpenAI resource endpoint URL",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "apiKey",
+    "displayName": "API Key",
+    "description": "Your Azure OpenAI API key",
+    "type": "secret",
+    "required": true
+   },
+   {
+    "name": "deploymentName",
+    "displayName": "Deployment Name",
+    "description": "The name of your model deployment",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "actions": [
+   "chat_completion",
+   "generate_embeddings"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "google_vertexai": {
+  "id": "google_vertexai",
+  "piecePackage": "@activepieces/piece-google-vertexai",
+  "displayName": "Google Vertex AI",
+  "description": "Run predictions and generate text using models on Google Cloud Vertex AI.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/google-vertexai.png",
+  "category": "ai_ml",
+  "tags": [
+   "ai",
+   "google",
+   "vertex",
+   "gcp",
+   "enterprise",
+   "ml"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+   "tokenUrl": "https://oauth2.googleapis.com/token",
+   "scopes": [
+    "https://www.googleapis.com/auth/cloud-platform"
+   ],
+   "prompt": "consent",
+   "extraParams": {
+    "access_type": "offline"
+   }
+  },
+  "actions": [
+   "predict",
+   "generate_text"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "open_router": {
+  "id": "open_router",
+  "piecePackage": "@activepieces/piece-open-router",
+  "displayName": "OpenRouter",
+  "description": "Access hundreds of AI models through a single API with OpenRouter.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/open-router.png",
+  "category": "ai_ml",
+  "tags": [
+   "ai",
+   "openrouter",
+   "llm",
+   "aggregator",
+   "multi-model"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "chat_completion"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "grok_xai": {
+  "id": "grok_xai",
+  "piecePackage": "@activepieces/piece-grok-xai",
+  "displayName": "Grok (xAI)",
+  "description": "Generate text completions using xAI's Grok models.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/grok-xai.png",
+  "category": "ai_ml",
+  "tags": [
+   "ai",
+   "xai",
+   "grok",
+   "llm"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "chat_completion"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "localai": {
+  "id": "localai",
+  "piecePackage": "@activepieces/piece-localai",
+  "displayName": "LocalAI",
+  "description": "Run AI models locally with a self-hosted LocalAI instance.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/localai.png",
+  "category": "ai_ml",
+  "tags": [
+   "ai",
+   "local",
+   "self-hosted",
+   "open-source",
+   "llm"
+  ],
+  "authType": "custom_auth",
+  "customAuthFields": [
+   {
+    "name": "baseUrl",
+    "displayName": "Base URL",
+    "description": "URL of your LocalAI instance (e.g. http://localhost:8080)",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "actions": [
+   "chat_completion"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "hugging_face": {
+  "id": "hugging_face",
+  "piecePackage": "@activepieces/piece-hugging-face",
+  "displayName": "Hugging Face",
+  "description": "Run text generation, classification, and image classification models on Hugging Face.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/hugging-face.png",
+  "category": "ai_ml",
+  "tags": [
+   "ai",
+   "huggingface",
+   "ml",
+   "open-source",
+   "models"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "image_generation",
+   "text_classification",
+   "image_classification"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "elevenlabs": {
+  "id": "elevenlabs",
+  "piecePackage": "@activepieces/piece-elevenlabs",
+  "displayName": "ElevenLabs",
+  "description": "Generate realistic speech and manage voices with ElevenLabs.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/elevenlabs.png",
+  "category": "ai_ml",
+  "tags": [
+   "speech",
+   "tts",
+   "voice",
+   "audio",
+   "ai"
+  ],
+  "authType": "custom_auth",
+  "customAuthFields": [
+   {
+    "name": "region",
+    "displayName": "Region",
+    "description": "Select your ElevenLabs account region",
+    "type": "dropdown",
+    "required": true,
+    "options": [
+     {
+      "label": "Default (api.elevenlabs.io)",
+      "value": "default"
+     },
+     {
+      "label": "US (api.us.elevenlabs.io)",
+      "value": "us"
+     },
+     {
+      "label": "EU (api.eu.elevenlabs.io)",
+      "value": "eu"
+     }
+    ]
+   },
+   {
+    "name": "apiKey",
+    "displayName": "API Key",
+    "description": "Your ElevenLabs API key. Required permissions: user:read, text_to_speech, voices:read, models",
+    "type": "secret",
+    "required": true
+   }
+  ],
+  "actions": [
+   "elevenlabs-text-to-speech",
+   "elevenlabs-speech-to-text",
+   "custom_api_call"
+  ],
+  "actionOverrides": {
+   "elevenlabs-text-to-speech": {
+    "description": "Convert text to speech using ElevenLabs free tier model (non-streaming, cost-effective) and get back an audio URL. PROPS: { text: string (required — the text to speak), voice: string (required — MUST be a voice ID, NOT a name; use the default Sarah voice ID \"EXAVITQu4vr4xnSDxMaL\" unless the user explicitly picks another) }. Uses free-tier model \"eleven_turbo_v2_5\" and non-streaming endpoint to avoid costs. OUTPUT: result.data is a plain string URL (e.g. \"https://api.doable.me/files/integration/uuid.mp3\") — NOT an object. Render audio with: <audio src={result.data} autoPlay controls />. NEVER access result.data.url or result.data.audioUrl — it is the URL itself."
+   },
+   "elevenlabs-speech-to-text": {
+    "description": "Transcribe audio to text using ElevenLabs Scribe (scribe_v1 model). PROPS: { audioBase64: string (required — base64-encoded audio data from MediaRecorder or file input), mimeType: string (optional — MIME type of the audio e.g. \"audio/webm\", \"audio/wav\", \"audio/mp4\"; defaults to \"audio/webm\"; codec params like \";codecs=opus\" are stripped automatically), languageCode: string (optional — BCP-47 language code e.g. \"en\"; leave empty for auto-detect) }. OUTPUT: result.data is a plain transcribed text string — NOT an object. NEVER access result.data.text — it is the text itself. To capture audio from the browser use MediaRecorder API, collect chunks into a Blob, then convert to base64 with: const reader = new FileReader(); reader.readAsDataURL(blob); reader.onload = () => { const base64 = reader.result.split(\",\")[1]; }."
+   }
+  },
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "deepgram": {
+  "id": "deepgram",
+  "piecePackage": "@activepieces/piece-deepgram",
+  "displayName": "Deepgram",
+  "description": "Transcribe audio and generate speech with Deepgram's AI-powered APIs.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/deepgram.png",
+  "category": "ai_ml",
+  "tags": [
+   "speech",
+   "transcription",
+   "tts",
+   "audio",
+   "ai"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "transcribe",
+   "text_to_speech"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "assemblyai": {
+  "id": "assemblyai",
+  "piecePackage": "@activepieces/piece-assemblyai",
+  "displayName": "AssemblyAI",
+  "description": "Transcribe audio and summarize content using AssemblyAI.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/assemblyai.png",
+  "category": "ai_ml",
+  "tags": [
+   "speech",
+   "transcription",
+   "summarization",
+   "audio",
+   "ai"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "transcribe_audio",
+   "summarize"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "gladia": {
+  "id": "gladia",
+  "piecePackage": "@activepieces/piece-gladia",
+  "displayName": "Gladia",
+  "description": "Transcribe audio files with Gladia's speech-to-text API.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/gladia.png",
+  "category": "ai_ml",
+  "tags": [
+   "speech",
+   "transcription",
+   "audio",
+   "ai"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "transcribe_audio"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "murf_api": {
+  "id": "murf_api",
+  "piecePackage": "@activepieces/piece-murf-api",
+  "displayName": "Murf",
+  "description": "Generate lifelike voiceovers and manage voices with the Murf API.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/murf-api.png",
+  "category": "ai_ml",
+  "tags": [
+   "speech",
+   "tts",
+   "voice",
+   "voiceover",
+   "ai"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "text_to_speech",
+   "list_voices"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "stability_ai": {
+  "id": "stability_ai",
+  "piecePackage": "@activepieces/piece-stability-ai",
+  "displayName": "Stability AI",
+  "description": "Generate and upscale images using Stable Diffusion models via Stability AI.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/stability-ai.png",
+  "category": "ai_ml",
+  "tags": [
+   "image",
+   "stable-diffusion",
+   "generation",
+   "upscale",
+   "ai"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "generate_image",
+   "upscale_image"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "runway": {
+  "id": "runway",
+  "piecePackage": "@activepieces/piece-runway",
+  "displayName": "Runway",
+  "description": "Generate videos and images using Runway's AI creative tools.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/runway.png",
+  "category": "ai_ml",
+  "tags": [
+   "video",
+   "image",
+   "generation",
+   "creative",
+   "ai"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "generate_video",
+   "generate_image"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "photoroom": {
+  "id": "photoroom",
+  "piecePackage": "@activepieces/piece-photoroom",
+  "displayName": "PhotoRoom",
+  "description": "Remove backgrounds from images automatically with PhotoRoom.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/photoroom.png",
+  "category": "ai_ml",
+  "tags": [
+   "image",
+   "background-removal",
+   "editing",
+   "ai"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "remove_background"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "heygen": {
+  "id": "heygen",
+  "piecePackage": "@activepieces/piece-heygen",
+  "displayName": "HeyGen",
+  "description": "Create AI-generated videos with virtual avatars using HeyGen.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/heygen.png",
+  "category": "ai_ml",
+  "tags": [
+   "video",
+   "avatar",
+   "generation",
+   "ai",
+   "presentation"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_video",
+   "list_avatars"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "synthesia": {
+  "id": "synthesia",
+  "piecePackage": "@activepieces/piece-synthesia",
+  "displayName": "Synthesia",
+  "description": "Create AI-generated videos from text using Synthesia templates and avatars.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/synthesia.png",
+  "category": "ai_ml",
+  "tags": [
+   "video",
+   "avatar",
+   "generation",
+   "ai",
+   "enterprise"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_video",
+   "list_templates"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "modelslab": {
+  "id": "modelslab",
+  "piecePackage": "@activepieces/piece-modelslab",
+  "displayName": "ModelsLab",
+  "description": "Generate images using Stable Diffusion and other models via ModelsLab.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/modelslab.png",
+  "category": "ai_ml",
+  "tags": [
+   "image",
+   "generation",
+   "stable-diffusion",
+   "ai"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "generate_image"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "runware": {
+  "id": "runware",
+  "piecePackage": "@activepieces/piece-runware",
+  "displayName": "Runware",
+  "description": "Generate images and run AI models with Runware's inference API.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/runware.png",
+  "category": "ai_ml",
+  "tags": [
+   "image",
+   "generation",
+   "inference",
+   "ai"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "generate_image",
+   "run_model"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "firecrawl": {
+  "id": "firecrawl",
+  "piecePackage": "@activepieces/piece-firecrawl",
+  "displayName": "Firecrawl",
+  "description": "Scrape, crawl, and search web pages with AI-friendly extraction via Firecrawl.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/firecrawl.png",
+  "category": "ai_ml",
+  "tags": [
+   "scraping",
+   "crawling",
+   "web",
+   "extraction",
+   "ai"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "scrape",
+   "crawl",
+   "search"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "tavily": {
+  "id": "tavily",
+  "piecePackage": "@activepieces/piece-tavily",
+  "displayName": "Tavily",
+  "description": "Search the web and extract structured content with Tavily's AI search API.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/tavily.png",
+  "category": "ai_ml",
+  "tags": [
+   "search",
+   "extraction",
+   "web",
+   "ai",
+   "research"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "search",
+   "extract"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "exa": {
+  "id": "exa",
+  "piecePackage": "@activepieces/piece-exa",
+  "displayName": "Exa",
+  "description": "Search the web, find similar pages, and get page contents with Exa's neural search.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/exa.png",
+  "category": "ai_ml",
+  "tags": [
+   "search",
+   "neural-search",
+   "web",
+   "ai",
+   "discovery"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "search",
+   "find_similar_links",
+   "get_contents"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "brave_search": {
+  "id": "brave_search",
+  "piecePackage": "@activepieces/piece-brave-search",
+  "displayName": "Brave Search",
+  "description": "Search the web using Brave's privacy-focused search API.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/brave-search.png",
+  "category": "ai_ml",
+  "tags": [
+   "search",
+   "web",
+   "privacy",
+   "brave"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "web_search"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "google_search": {
+  "id": "google_search",
+  "piecePackage": "@activepieces/piece-google-search",
+  "displayName": "Google Search",
+  "description": "Perform web searches using the Google Custom Search JSON API.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/google-search.png",
+  "category": "ai_ml",
+  "tags": [
+   "search",
+   "web",
+   "google",
+   "serp"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "search"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "jina_ai": {
+  "id": "jina_ai",
+  "piecePackage": "@activepieces/piece-jina-ai",
+  "displayName": "Jina AI",
+  "description": "Create embeddings, rerank search results, and perform neural search with Jina AI.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/jina-ai.png",
+  "category": "ai_ml",
+  "tags": [
+   "embeddings",
+   "reranking",
+   "search",
+   "ai",
+   "neural-search"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "embed",
+   "rerank",
+   "search"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "eden_ai": {
+  "id": "eden_ai",
+  "piecePackage": "@activepieces/piece-eden-ai",
+  "displayName": "Eden AI",
+  "description": "Access multiple AI providers for text generation, image creation, and OCR through Eden AI.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/eden-ai.png",
+  "category": "ai_ml",
+  "tags": [
+   "ai",
+   "aggregator",
+   "text",
+   "image",
+   "ocr"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "text_summarization",
+   "image_generation",
+   "ocr"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "flowise": {
+  "id": "flowise",
+  "piecePackage": "@activepieces/piece-flowise",
+  "displayName": "Flowise",
+  "description": "Run chatflows and predictions on a self-hosted Flowise instance.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/flowise.png",
+  "category": "automation",
+  "tags": [
+   "automation",
+   "chatflow",
+   "langchain",
+   "self-hosted",
+   "ai"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "run_chatflow",
+   "make_prediction"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "griptape": {
+  "id": "griptape",
+  "piecePackage": "@activepieces/piece-griptape",
+  "displayName": "Griptape",
+  "description": "Run AI agents built with the Griptape framework.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/griptape.png",
+  "category": "automation",
+  "tags": [
+   "automation",
+   "agents",
+   "griptape",
+   "framework",
+   "ai"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "run_agent"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "hubspot": {
+  "id": "hubspot",
+  "piecePackage": "@activepieces/piece-hubspot",
+  "displayName": "HubSpot",
+  "description": "Create and manage contacts, deals, and companies in HubSpot CRM.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/hubspot.png",
+  "category": "crm_sales",
+  "tags": [
+   "crm",
+   "sales",
+   "contacts",
+   "deals",
+   "marketing"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://app.hubspot.com/oauth/authorize",
+   "tokenUrl": "https://api.hubapi.com/oauth/v1/token",
+   "scopes": [
+    "crm.objects.contacts.read",
+    "crm.objects.contacts.write",
+    "crm.objects.deals.read"
+   ]
+  },
+  "actions": [
+   "create_contact",
+   "update_contact",
+   "create-deal",
+   "add_contact",
+   "search_contacts"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "salesforce": {
+  "id": "salesforce",
+  "piecePackage": "@activepieces/piece-salesforce",
+  "displayName": "Salesforce",
+  "description": "Create records, run queries, and manage objects in Salesforce CRM.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/salesforce.png",
+  "category": "crm_sales",
+  "tags": [
+   "crm",
+   "sales",
+   "enterprise",
+   "leads",
+   "opportunities"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://login.salesforce.com/services/oauth2/authorize",
+   "tokenUrl": "https://login.salesforce.com/services/oauth2/token",
+   "scopes": [
+    "api",
+    "refresh_token"
+   ]
+  },
+  "actions": [
+   "create_record",
+   "update_record",
+   "query",
+   "list_records"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "pipedrive": {
+  "id": "pipedrive",
+  "piecePackage": "@activepieces/piece-pipedrive",
+  "displayName": "Pipedrive",
+  "description": "Create deals, manage contacts, and track activities in Pipedrive.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/pipedrive.png",
+  "category": "crm_sales",
+  "tags": [
+   "crm",
+   "sales",
+   "pipeline",
+   "deals"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://oauth.pipedrive.com/oauth/authorize",
+   "tokenUrl": "https://oauth.pipedrive.com/oauth/token",
+   "scopes": []
+  },
+  "actions": [
+   "create_deal",
+   "create_person",
+   "find-deal",
+   "create-person",
+   "create_contact"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "zoho_crm": {
+  "id": "zoho_crm",
+  "piecePackage": "@activepieces/piece-zoho-crm",
+  "displayName": "Zoho CRM",
+  "description": "Create and manage records, search, and list data in Zoho CRM.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/zoho-crm.png",
+  "category": "crm_sales",
+  "tags": [
+   "crm",
+   "sales",
+   "zoho",
+   "leads",
+   "contacts"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://accounts.zoho.com/oauth/v2/auth",
+   "tokenUrl": "https://accounts.zoho.com/oauth/v2/token",
+   "scopes": [
+    "ZohoCRM.modules.ALL"
+   ]
+  },
+  "actions": [
+   "create_record",
+   "update_record",
+   "search_records",
+   "list_records"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "attio": {
+  "id": "attio",
+  "piecePackage": "@activepieces/piece-attio",
+  "displayName": "Attio",
+  "description": "Create, list, and update records in Attio's relationship-driven CRM.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/attio.png",
+  "category": "crm_sales",
+  "tags": [
+   "crm",
+   "contacts",
+   "relationships",
+   "data"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_record",
+   "list_records",
+   "update_record"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "close": {
+  "id": "close",
+  "piecePackage": "@activepieces/piece-close",
+  "displayName": "Close",
+  "description": "Create leads, log activities, and manage your sales pipeline in Close.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/close.png",
+  "category": "crm_sales",
+  "tags": [
+   "crm",
+   "sales",
+   "leads",
+   "pipeline",
+   "calling"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_lead",
+   "find_lead",
+   "create-activity"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "freshsales": {
+  "id": "freshsales",
+  "piecePackage": "@activepieces/piece-freshsales",
+  "displayName": "Freshsales",
+  "description": "Create contacts, manage deals, and track your sales in Freshsales.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/freshsales.png",
+  "category": "crm_sales",
+  "tags": [
+   "crm",
+   "sales",
+   "contacts",
+   "deals",
+   "freshworks"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_contact",
+   "get-contact",
+   "create_deal"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "copper": {
+  "id": "copper",
+  "piecePackage": "@activepieces/piece-copper",
+  "displayName": "Copper",
+  "description": "Create people, track opportunities, and manage relationships in Copper CRM.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/copper.png",
+  "category": "crm_sales",
+  "tags": [
+   "crm",
+   "sales",
+   "google-workspace",
+   "relationships"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_person",
+   "list_people",
+   "create_opportunity"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "capsule_crm": {
+  "id": "capsule_crm",
+  "piecePackage": "@activepieces/piece-capsule-crm",
+  "displayName": "Capsule CRM",
+  "description": "Create parties, track opportunities, and manage contacts in Capsule CRM.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/capsule-crm.png",
+  "category": "crm_sales",
+  "tags": [
+   "crm",
+   "contacts",
+   "sales",
+   "small-business"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_party",
+   "list_parties",
+   "create_opportunity"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "folk": {
+  "id": "folk",
+  "piecePackage": "@activepieces/piece-folk",
+  "displayName": "Folk",
+  "description": "Create and list contacts in Folk's collaborative CRM.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/folk.png",
+  "category": "crm_sales",
+  "tags": [
+   "crm",
+   "contacts",
+   "relationships",
+   "collaborative"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_contact",
+   "list_contacts"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "kommo": {
+  "id": "kommo",
+  "piecePackage": "@activepieces/piece-kommo",
+  "displayName": "Kommo",
+  "description": "Create leads and manage your messenger-based sales pipeline in Kommo.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/kommo.png",
+  "category": "crm_sales",
+  "tags": [
+   "crm",
+   "sales",
+   "messenger",
+   "leads"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_lead",
+   "list_leads"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "insightly": {
+  "id": "insightly",
+  "piecePackage": "@activepieces/piece-insightly",
+  "displayName": "Insightly",
+  "description": "Create and list contacts in Insightly CRM.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/insightly.png",
+  "category": "crm_sales",
+  "tags": [
+   "crm",
+   "contacts",
+   "projects",
+   "small-business"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_contact",
+   "list_contacts"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "mailchimp": {
+  "id": "mailchimp",
+  "piecePackage": "@activepieces/piece-mailchimp",
+  "displayName": "Mailchimp",
+  "description": "Manage audiences, add subscribers, and send campaigns in Mailchimp.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/mailchimp.png",
+  "category": "marketing",
+  "tags": [
+   "email",
+   "newsletter",
+   "campaigns",
+   "audiences"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://login.mailchimp.com/oauth2/authorize",
+   "tokenUrl": "https://login.mailchimp.com/oauth2/token",
+   "scopes": []
+  },
+  "actions": [
+   "add_member_to_list",
+   "create_audience",
+   "create_campaign",
+   "send_campaign"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "activecampaign": {
+  "id": "activecampaign",
+  "piecePackage": "@activepieces/piece-activecampaign",
+  "displayName": "ActiveCampaign",
+  "description": "Create contacts, manage lists, and track deals in ActiveCampaign.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/activecampaign.png",
+  "category": "marketing",
+  "tags": [
+   "email",
+   "automation",
+   "crm",
+   "marketing"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_contact",
+   "add_contact_to_list",
+   "create_deal",
+   "list_contacts"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "convertkit": {
+  "id": "convertkit",
+  "piecePackage": "@activepieces/piece-convertkit",
+  "displayName": "ConvertKit",
+  "description": "Add subscribers, manage tags, and grow your email list with ConvertKit.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/convertkit.png",
+  "category": "marketing",
+  "tags": [
+   "email",
+   "newsletter",
+   "creators",
+   "subscribers"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "find_subscriber",
+   "find_subscriber",
+   "add_tag"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "beehiiv": {
+  "id": "beehiiv",
+  "piecePackage": "@activepieces/piece-beehiiv",
+  "displayName": "beehiiv",
+  "description": "Create subscribers, list publications, and manage your newsletter on beehiiv.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/beehiiv.png",
+  "category": "marketing",
+  "tags": [
+   "email",
+   "newsletter",
+   "publishing",
+   "creators"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_subscription",
+   "tags_tag_subscriber",
+   "list_automations"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "klaviyo": {
+  "id": "klaviyo",
+  "piecePackage": "@activepieces/piece-klaviyo",
+  "displayName": "Klaviyo",
+  "description": "Create profiles, manage lists, and track events in Klaviyo.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/klaviyo.png",
+  "category": "marketing",
+  "tags": [
+   "email",
+   "ecommerce",
+   "sms",
+   "marketing-automation"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "createProfile",
+   "add_to_list",
+   "create_event"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "constant_contact": {
+  "id": "constant_contact",
+  "piecePackage": "@activepieces/piece-constant-contact",
+  "displayName": "Constant Contact",
+  "description": "Create contacts, manage lists, and send campaigns with Constant Contact.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/constant-contact.png",
+  "category": "marketing",
+  "tags": [
+   "email",
+   "campaigns",
+   "small-business",
+   "marketing"
+  ],
+  "authType": "oauth2",
+  "actions": [
+   "create_contact",
+   "list_contacts",
+   "create_campaign"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "mailer_lite": {
+  "id": "mailer_lite",
+  "piecePackage": "@activepieces/piece-mailer-lite",
+  "displayName": "MailerLite",
+  "description": "Create subscribers, manage groups, and grow your email list with MailerLite.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/mailer-lite.png",
+  "category": "marketing",
+  "tags": [
+   "email",
+   "newsletter",
+   "automation",
+   "subscribers"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "upsert_subscriber",
+   "find_subscriber",
+   "add_to_group"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "lemlist": {
+  "id": "lemlist",
+  "piecePackage": "@activepieces/piece-lemlist",
+  "displayName": "lemlist",
+  "description": "Add leads to campaigns and manage cold outreach in lemlist.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/lemlist.png",
+  "category": "marketing",
+  "tags": [
+   "email",
+   "outreach",
+   "cold-email",
+   "sales"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "add_lead",
+   "list_campaigns"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "campaign_monitor": {
+  "id": "campaign_monitor",
+  "piecePackage": "@activepieces/piece-campaign-monitor",
+  "displayName": "Campaign Monitor",
+  "description": "Add and list subscribers in Campaign Monitor email lists.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/campaign-monitor.png",
+  "category": "marketing",
+  "tags": [
+   "email",
+   "campaigns",
+   "newsletter",
+   "subscribers"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "tags_tag_subscriber",
+   "list_subscribers"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "drip": {
+  "id": "drip",
+  "piecePackage": "@activepieces/piece-drip",
+  "displayName": "Drip",
+  "description": "Create subscribers, apply tags, and manage your Drip email marketing.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/drip.png",
+  "category": "marketing",
+  "tags": [
+   "email",
+   "ecommerce",
+   "automation",
+   "tags"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "find_subscriber",
+   "upsert_subscriber"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "loops": {
+  "id": "loops",
+  "piecePackage": "@activepieces/piece-loops",
+  "displayName": "Loops",
+  "description": "Create contacts and send events in Loops email platform.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/loops.png",
+  "category": "marketing",
+  "tags": [
+   "email",
+   "transactional",
+   "product-email",
+   "saas"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_contact",
+   "send_event"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "buttondown": {
+  "id": "buttondown",
+  "piecePackage": "@activepieces/piece-buttondown",
+  "displayName": "Buttondown",
+  "description": "Create and list subscribers in your Buttondown newsletter.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/buttondown.png",
+  "category": "marketing",
+  "tags": [
+   "email",
+   "newsletter",
+   "simple",
+   "indie"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_subscriber",
+   "list_subscribers"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "getresponse": {
+  "id": "getresponse",
+  "piecePackage": "@activepieces/piece-getresponse",
+  "displayName": "GetResponse",
+  "description": "Create and list contacts in GetResponse email marketing.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/getresponse.png",
+  "category": "marketing",
+  "tags": [
+   "email",
+   "marketing-automation",
+   "landing-pages",
+   "webinars"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_contact",
+   "list_contacts"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "sendinblue": {
+  "id": "sendinblue",
+  "piecePackage": "@activepieces/piece-sendinblue",
+  "displayName": "Brevo (Sendinblue)",
+  "description": "Create contacts and send transactional emails with Brevo (formerly Sendinblue).",
+  "logoUrl": "https://cdn.activepieces.com/pieces/sendinblue.png",
+  "category": "marketing",
+  "tags": [
+   "email",
+   "transactional",
+   "sms",
+   "marketing"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_contact",
+   "send_email"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "mailjet": {
+  "id": "mailjet",
+  "piecePackage": "@activepieces/piece-mailjet",
+  "displayName": "Mailjet",
+  "description": "Send transactional emails and manage contacts with Mailjet.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/mailjet.png",
+  "category": "marketing",
+  "tags": [
+   "email",
+   "transactional",
+   "api",
+   "marketing"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "send_email",
+   "create_contact"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "twitter": {
+  "id": "twitter",
+  "piecePackage": "@activepieces/piece-twitter",
+  "displayName": "X (Twitter)",
+  "description": "Create tweets, search content, and manage your presence on X (Twitter).",
+  "logoUrl": "https://cdn.activepieces.com/pieces/twitter.png",
+  "category": "social_media",
+  "tags": [
+   "social",
+   "twitter",
+   "x",
+   "tweets",
+   "microblogging"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://twitter.com/i/oauth2/authorize",
+   "tokenUrl": "https://api.twitter.com/2/oauth2/token",
+   "scopes": [
+    "tweet.read",
+    "tweet.write",
+    "users.read"
+   ],
+   "pkce": true,
+   "pkceMethod": "S256"
+  },
+  "actions": [
+   "create-tweet",
+   "create-tweet",
+   "get_user"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "linkedin": {
+  "id": "linkedin",
+  "piecePackage": "@activepieces/piece-linkedin",
+  "displayName": "LinkedIn",
+  "description": "Create posts and manage your professional profile on LinkedIn.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/linkedin.png",
+  "category": "social_media",
+  "tags": [
+   "social",
+   "professional",
+   "networking",
+   "posts"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://www.linkedin.com/oauth/v2/authorization",
+   "tokenUrl": "https://www.linkedin.com/oauth/v2/accessToken",
+   "scopes": [
+    "w_member_social",
+    "r_liteprofile"
+   ]
+  },
+  "actions": [
+   "create_post",
+   "get_profile"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "instagram_business": {
+  "id": "instagram_business",
+  "piecePackage": "@activepieces/piece-instagram-business",
+  "displayName": "Instagram Business",
+  "description": "Create posts, list media, and manage your Instagram Business profile.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/instagram-business.png",
+  "category": "social_media",
+  "tags": [
+   "social",
+   "photos",
+   "stories",
+   "instagram",
+   "meta"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://api.instagram.com/oauth/authorize",
+   "tokenUrl": "https://api.instagram.com/oauth/access_token",
+   "scopes": [
+    "instagram_basic",
+    "instagram_content_publish"
+   ]
+  },
+  "actions": [
+   "create_post",
+   "list_media",
+   "get_profile"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "facebook_pages": {
+  "id": "facebook_pages",
+  "piecePackage": "@activepieces/piece-facebook-pages",
+  "displayName": "Facebook Pages",
+  "description": "Create posts, list content, and manage your Facebook Page.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/facebook-pages.png",
+  "category": "social_media",
+  "tags": [
+   "social",
+   "facebook",
+   "pages",
+   "meta",
+   "community"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://www.facebook.com/v18.0/dialog/oauth",
+   "tokenUrl": "https://graph.facebook.com/v18.0/oauth/access_token",
+   "scopes": [
+    "pages_manage_posts",
+    "pages_read_engagement"
+   ]
+  },
+  "actions": [
+   "create_post",
+   "list_posts",
+   "get_page"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "reddit": {
+  "id": "reddit",
+  "piecePackage": "@activepieces/piece-reddit",
+  "displayName": "Reddit",
+  "description": "Submit posts, search content, and browse subreddits on Reddit.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/reddit.png",
+  "category": "social_media",
+  "tags": [
+   "social",
+   "forum",
+   "community",
+   "subreddits"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://www.reddit.com/api/v1/authorize",
+   "tokenUrl": "https://www.reddit.com/api/v1/access_token",
+   "scopes": [
+    "submit",
+    "read"
+   ]
+  },
+  "actions": [
+   "submit_post",
+   "search",
+   "get_subreddit"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "bluesky": {
+  "id": "bluesky",
+  "piecePackage": "@activepieces/piece-bluesky",
+  "displayName": "Bluesky",
+  "description": "Create posts, view profiles, and search content on Bluesky.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/bluesky.png",
+  "category": "social_media",
+  "tags": [
+   "social",
+   "microblogging",
+   "decentralized",
+   "at-protocol"
+  ],
+  "authType": "custom_auth",
+  "customAuthFields": [
+   {
+    "name": "handle",
+    "displayName": "Handle",
+    "description": "Your Bluesky handle (e.g. user.bsky.social)",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "appPassword",
+    "displayName": "App Password",
+    "description": "Generate an App Password in Bluesky Settings > App Passwords",
+    "type": "secret",
+    "required": true
+   }
+  ],
+  "actions": [
+   "create_post",
+   "get_profile",
+   "search"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "pinterest": {
+  "id": "pinterest",
+  "piecePackage": "@activepieces/piece-pinterest",
+  "displayName": "Pinterest",
+  "description": "Create pins, manage boards, and browse your Pinterest content.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/pinterest.png",
+  "category": "social_media",
+  "tags": [
+   "social",
+   "visual",
+   "pins",
+   "boards",
+   "inspiration"
+  ],
+  "authType": "oauth2",
+  "actions": [
+   "createPin",
+   "list_boards",
+   "list_pins"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "youtube": {
+  "id": "youtube",
+  "piecePackage": "@activepieces/piece-youtube",
+  "displayName": "YouTube",
+  "description": "List videos, search content, and manage your YouTube channel.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/youtube.png",
+  "category": "social_media",
+  "tags": [
+   "video",
+   "social",
+   "google",
+   "streaming",
+   "content"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+   "tokenUrl": "https://oauth2.googleapis.com/token",
+   "prompt": "consent",
+   "extraParams": {
+    "access_type": "offline"
+   },
+   "scopes": [
+    "https://www.googleapis.com/auth/youtube"
+   ]
+  },
+  "actions": [
+   "list_videos",
+   "search",
+   "get_channel"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "mastodon": {
+  "id": "mastodon",
+  "piecePackage": "@activepieces/piece-mastodon",
+  "displayName": "Mastodon",
+  "description": "Create statuses and search content on Mastodon instances.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/mastodon.png",
+  "category": "social_media",
+  "tags": [
+   "social",
+   "fediverse",
+   "microblogging",
+   "open-source",
+   "decentralized"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "post_status",
+   "search"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "twitch": {
+  "id": "twitch",
+  "piecePackage": "@activepieces/piece-twitch",
+  "displayName": "Twitch",
+  "description": "Get channel info, list streams, and manage your Twitch presence.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/twitch.png",
+  "category": "social_media",
+  "tags": [
+   "streaming",
+   "gaming",
+   "live",
+   "chat"
+  ],
+  "authType": "oauth2",
+  "actions": [
+   "get_channel",
+   "list_streams",
+   "search_channels"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "spotify": {
+  "id": "spotify",
+  "piecePackage": "@activepieces/piece-spotify",
+  "displayName": "Spotify",
+  "description": "Search tracks, manage playlists, and browse your Spotify library.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/spotify.png",
+  "category": "social_media",
+  "tags": [
+   "music",
+   "audio",
+   "playlists",
+   "streaming"
+  ],
+  "authType": "oauth2",
+  "actions": [
+   "search_tracks",
+   "list_playlists",
+   "get_profile"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "stripe": {
+  "id": "stripe",
+  "piecePackage": "@activepieces/piece-stripe",
+  "displayName": "Stripe",
+  "description": "Create payment intents, manage customers, invoices, and subscriptions with Stripe.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/stripe.png",
+  "category": "finance_payments",
+  "tags": [
+   "payments",
+   "billing",
+   "subscriptions",
+   "invoicing"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_payment_intent",
+   "create_customer",
+   "list_customers",
+   "create_invoice",
+   "list_subscriptions"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true,
+  "envKeyMap": {
+   "client": {
+    "publishableKey": "VITE_STRIPE_PUBLISHABLE_KEY"
+   },
+   "server": {
+    "secretKey": "STRIPE_SECRET_KEY"
+   },
+   "runtimeHint": "Stripe payments and subscriptions."
+  }
+ },
+ "quickbooks": {
+  "id": "quickbooks",
+  "piecePackage": "@activepieces/piece-quickbooks",
+  "displayName": "QuickBooks",
+  "description": "Create invoices, manage customers, and sync accounting data with QuickBooks Online.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/quickbooks.png",
+  "category": "finance_payments",
+  "tags": [
+   "accounting",
+   "invoicing",
+   "bookkeeping",
+   "finance"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://appcenter.intuit.com/connect/oauth2",
+   "tokenUrl": "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer",
+   "scopes": [
+    "com.intuit.quickbooks.accounting"
+   ]
+  },
+  "actions": [
+   "create_invoice",
+   "list_invoices",
+   "create_customer",
+   "list_customers"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "xero": {
+  "id": "xero",
+  "piecePackage": "@activepieces/piece-xero",
+  "displayName": "Xero",
+  "description": "Create invoices, manage contacts, and track transactions in Xero.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/xero.png",
+  "category": "finance_payments",
+  "tags": [
+   "accounting",
+   "invoicing",
+   "finance",
+   "bookkeeping"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://login.xero.com/identity/connect/authorize",
+   "tokenUrl": "https://identity.xero.com/connect/token",
+   "scopes": [
+    "openid",
+    "accounting.transactions"
+   ]
+  },
+  "actions": [
+   "create_invoice",
+   "list_invoices",
+   "create_contact"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "square": {
+  "id": "square",
+  "piecePackage": "@activepieces/piece-square",
+  "displayName": "Square",
+  "description": "Process payments, manage customers, and create invoices with Square.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/square.png",
+  "category": "finance_payments",
+  "tags": [
+   "payments",
+   "pos",
+   "invoicing",
+   "commerce"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_payment",
+   "list_customers",
+   "create_invoice"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "mollie": {
+  "id": "mollie",
+  "piecePackage": "@activepieces/piece-mollie",
+  "displayName": "Mollie",
+  "description": "Create and manage payments with the Mollie payment gateway.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/mollie.png",
+  "category": "finance_payments",
+  "tags": [
+   "payments",
+   "gateway",
+   "europe",
+   "billing"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_payment",
+   "create_payment"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "lemon-squeezy": {
+  "id": "lemon-squeezy",
+  "piecePackage": "@activepieces/piece-lemon-squeezy",
+  "displayName": "Lemon Squeezy",
+  "description": "List products and create checkout links with Lemon Squeezy.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/lemon-squeezy.png",
+  "category": "finance_payments",
+  "tags": [
+   "payments",
+   "digital-products",
+   "subscriptions",
+   "checkout"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "Find Product",
+   "create_checkout"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "razorpay": {
+  "id": "razorpay",
+  "piecePackage": "@activepieces/piece-razorpay",
+  "displayName": "Razorpay",
+  "description": "Create payment links and manage payments with Razorpay.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/razorpay.png",
+  "category": "finance_payments",
+  "tags": [
+   "payments",
+   "india",
+   "gateway",
+   "billing"
+  ],
+  "authType": "custom_auth",
+  "customAuthFields": [
+   {
+    "name": "keyId",
+    "displayName": "Key ID",
+    "description": "Your Razorpay Key ID",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "keySecret",
+    "displayName": "Key Secret",
+    "description": "Your Razorpay Key Secret",
+    "type": "secret",
+    "required": true
+   }
+  ],
+  "actions": [
+   "create_payment_link",
+   "list_payments"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "paywhirl": {
+  "id": "paywhirl",
+  "piecePackage": "@activepieces/piece-paywhirl",
+  "displayName": "PayWhirl",
+  "description": "Manage subscription customers and billing with PayWhirl.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/paywhirl.png",
+  "category": "finance_payments",
+  "tags": [
+   "subscriptions",
+   "billing",
+   "recurring",
+   "payments"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_customer",
+   "list_subscriptions"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "shopify": {
+  "id": "shopify",
+  "piecePackage": "@activepieces/piece-shopify",
+  "displayName": "Shopify",
+  "description": "Create products, manage orders, and update inventory in your Shopify store.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/shopify.png",
+  "category": "ecommerce",
+  "tags": [
+   "store",
+   "products",
+   "orders",
+   "inventory",
+   "shop"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_product",
+   "list_products",
+   "create_order",
+   "list_orders",
+   "update_order"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "woocommerce": {
+  "id": "woocommerce",
+  "piecePackage": "@activepieces/piece-woocommerce",
+  "displayName": "WooCommerce",
+  "description": "Create and manage products and orders in your WooCommerce store.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/woocommerce.png",
+  "category": "ecommerce",
+  "tags": [
+   "store",
+   "wordpress",
+   "products",
+   "orders"
+  ],
+  "authType": "custom_auth",
+  "customAuthFields": [
+   {
+    "name": "url",
+    "displayName": "Store URL",
+    "description": "Your WooCommerce store URL (e.g. https://mystore.com)",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "consumerKey",
+    "displayName": "Consumer Key",
+    "description": "WooCommerce REST API Consumer Key",
+    "type": "secret",
+    "required": true
+   },
+   {
+    "name": "consumerSecret",
+    "displayName": "Consumer Secret",
+    "description": "WooCommerce REST API Consumer Secret",
+    "type": "secret",
+    "required": true
+   }
+  ],
+  "actions": [
+   "create_product",
+   "list_products",
+   "create_order",
+   "list_orders"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "bigcommerce": {
+  "id": "bigcommerce",
+  "piecePackage": "@activepieces/piece-bigcommerce",
+  "displayName": "BigCommerce",
+  "description": "Create products, list products, and manage orders in BigCommerce.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/bigcommerce.png",
+  "category": "ecommerce",
+  "tags": [
+   "store",
+   "products",
+   "orders",
+   "enterprise"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_product",
+   "list_products",
+   "list_orders"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "saleor": {
+  "id": "saleor",
+  "piecePackage": "@activepieces/piece-saleor",
+  "displayName": "Saleor",
+  "description": "Create and list products in your Saleor headless commerce store.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/saleor.png",
+  "category": "ecommerce",
+  "tags": [
+   "headless",
+   "commerce",
+   "products",
+   "graphql"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_product",
+   "list_products"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "vtex": {
+  "id": "vtex",
+  "piecePackage": "@activepieces/piece-vtex",
+  "displayName": "VTEX",
+  "description": "List products and create orders in your VTEX commerce platform.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/vtex.png",
+  "category": "ecommerce",
+  "tags": [
+   "commerce",
+   "marketplace",
+   "orders",
+   "products"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "list_products",
+   "create_order"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "cartloom": {
+  "id": "cartloom",
+  "piecePackage": "@activepieces/piece-cartloom",
+  "displayName": "Cartloom",
+  "description": "List products from your Cartloom storefront.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/cartloom.png",
+  "category": "ecommerce",
+  "tags": [
+   "store",
+   "products",
+   "simple-commerce"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "list_products"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "wordpress": {
+  "id": "wordpress",
+  "piecePackage": "@activepieces/piece-wordpress",
+  "displayName": "WordPress",
+  "description": "Create posts, pages, and upload media to your WordPress site.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/wordpress.png",
+  "category": "content",
+  "tags": [
+   "cms",
+   "blog",
+   "posts",
+   "pages",
+   "media"
+  ],
+  "authType": "custom_auth",
+  "customAuthFields": [
+   {
+    "name": "url",
+    "displayName": "WordPress URL",
+    "description": "Your WordPress site URL (e.g. https://mysite.com)",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "username",
+    "displayName": "Username",
+    "description": "WordPress username or email",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "password",
+    "displayName": "Application Password",
+    "description": "WordPress application password (not your login password)",
+    "type": "secret",
+    "required": true
+   }
+  ],
+  "actions": [
+   "create_post",
+   "list_posts",
+   "update_post",
+   "create_page",
+   "upload_media"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "webflow": {
+  "id": "webflow",
+  "piecePackage": "@activepieces/piece-webflow",
+  "displayName": "Webflow",
+  "description": "Manage sites, collections, and CMS items in Webflow.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/webflow.png",
+  "category": "content",
+  "tags": [
+   "cms",
+   "website",
+   "design",
+   "no-code"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "list_sites",
+   "find_collection_item",
+   "create_item",
+   "update_item",
+   "list_items"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "contentful": {
+  "id": "contentful",
+  "piecePackage": "@activepieces/piece-contentful",
+  "displayName": "Contentful",
+  "description": "Create, update, and publish entries in your Contentful content infrastructure.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/contentful.png",
+  "category": "content",
+  "tags": [
+   "cms",
+   "headless",
+   "content",
+   "api-first"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_entry",
+   "list_entries",
+   "update_entry",
+   "publish_entry"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "ghostcms": {
+  "id": "ghostcms",
+  "piecePackage": "@activepieces/piece-ghostcms",
+  "displayName": "Ghost",
+  "description": "Create, list, and update posts on your Ghost publication.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/ghostcms.png",
+  "category": "content",
+  "tags": [
+   "cms",
+   "blog",
+   "publishing",
+   "newsletter"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_post",
+   "list_posts",
+   "update_post"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "drupal": {
+  "id": "drupal",
+  "piecePackage": "@activepieces/piece-drupal",
+  "displayName": "Drupal",
+  "description": "Create and list content nodes in your Drupal site.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/drupal.png",
+  "category": "content",
+  "tags": [
+   "cms",
+   "enterprise",
+   "content",
+   "open-source"
+  ],
+  "authType": "custom_auth",
+  "customAuthFields": [
+   {
+    "name": "url",
+    "displayName": "Drupal URL",
+    "description": "Your Drupal site URL",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "username",
+    "displayName": "Username",
+    "description": "Drupal admin username",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "password",
+    "displayName": "Password",
+    "description": "Drupal admin password",
+    "type": "secret",
+    "required": true
+   }
+  ],
+  "actions": [
+   "create_node",
+   "list_nodes"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "datocms": {
+  "id": "datocms",
+  "piecePackage": "@activepieces/piece-datocms",
+  "displayName": "DatoCMS",
+  "description": "Create records, list records, and upload assets in DatoCMS.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/datocms.png",
+  "category": "content",
+  "tags": [
+   "cms",
+   "headless",
+   "graphql",
+   "assets"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_record",
+   "list_records",
+   "upload_asset"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "softr": {
+  "id": "softr",
+  "piecePackage": "@activepieces/piece-softr",
+  "displayName": "Softr",
+  "description": "Create, list, update, and delete records in Softr applications.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/softr.png",
+  "category": "content",
+  "tags": [
+   "no-code",
+   "apps",
+   "airtable",
+   "website"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_record",
+   "list_records",
+   "update_record",
+   "delete_record"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "bubble": {
+  "id": "bubble",
+  "piecePackage": "@activepieces/piece-bubble",
+  "displayName": "Bubble",
+  "description": "Create, list, update, and delete things in your Bubble app.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/bubble.png",
+  "category": "content",
+  "tags": [
+   "no-code",
+   "apps",
+   "visual-programming",
+   "database"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_thing",
+   "list_things",
+   "update_thing",
+   "delete_thing"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "zendesk": {
+  "id": "zendesk",
+  "piecePackage": "@activepieces/piece-zendesk",
+  "displayName": "Zendesk",
+  "description": "Create, update, and search tickets, and add comments in Zendesk.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/zendesk.png",
+  "category": "customer_support",
+  "tags": [
+   "helpdesk",
+   "tickets",
+   "support",
+   "customer-service"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create-ticket",
+   "get_tickets",
+   "find-tickets",
+   "add_comment",
+   "create-ticket"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "freshdesk": {
+  "id": "freshdesk",
+  "piecePackage": "@activepieces/piece-freshdesk",
+  "displayName": "Freshdesk",
+  "description": "Create and manage support tickets and add notes in Freshdesk.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/freshdesk.png",
+  "category": "customer_support",
+  "tags": [
+   "helpdesk",
+   "tickets",
+   "support",
+   "freshworks"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_ticket",
+   "update-ticket",
+   "list_tickets",
+   "add_note"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "help-scout": {
+  "id": "help-scout",
+  "piecePackage": "@activepieces/piece-help-scout",
+  "displayName": "Help Scout",
+  "description": "Create conversations, list conversations, and add replies in Help Scout.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/help-scout.png",
+  "category": "customer_support",
+  "tags": [
+   "helpdesk",
+   "email",
+   "support",
+   "shared-inbox"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_conversation",
+   "find_conversation",
+   "send_reply"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "chatwoot": {
+  "id": "chatwoot",
+  "piecePackage": "@activepieces/piece-chatwoot",
+  "displayName": "Chatwoot",
+  "description": "Create conversations, send messages, and manage contacts in Chatwoot.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/chatwoot.png",
+  "category": "customer_support",
+  "tags": [
+   "live-chat",
+   "support",
+   "open-source",
+   "messaging"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_conversation",
+   "send_message",
+   "list_contacts"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "bamboohr": {
+  "id": "bamboohr",
+  "piecePackage": "@activepieces/piece-bamboohr",
+  "displayName": "BambooHR",
+  "description": "List, get, and create employees in BambooHR.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/bamboohr.png",
+  "category": "hr",
+  "tags": [
+   "hr",
+   "employees",
+   "people-ops",
+   "hris"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "list_employees",
+   "get_employee",
+   "create_employee"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "lever": {
+  "id": "lever",
+  "piecePackage": "@activepieces/piece-lever",
+  "displayName": "Lever",
+  "description": "List job postings and create candidates in Lever ATS.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/lever.png",
+  "category": "hr",
+  "tags": [
+   "ats",
+   "recruiting",
+   "hiring",
+   "candidates"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "list_postings",
+   "create_candidate"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "ashby": {
+  "id": "ashby",
+  "piecePackage": "@activepieces/piece-ashby",
+  "displayName": "Ashby",
+  "description": "List and create candidates in Ashby ATS.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/ashby.png",
+  "category": "hr",
+  "tags": [
+   "ats",
+   "recruiting",
+   "hiring",
+   "candidates"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "getCandidate",
+   "create_candidate"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "workable": {
+  "id": "workable",
+  "piecePackage": "@activepieces/piece-workable",
+  "displayName": "Workable",
+  "description": "List candidates and job postings in Workable.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/workable.png",
+  "category": "hr",
+  "tags": [
+   "ats",
+   "recruiting",
+   "jobs",
+   "hiring"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "list_candidates",
+   "list_jobs"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "typeform": {
+  "id": "typeform",
+  "piecePackage": "@activepieces/piece-typeform",
+  "displayName": "Typeform",
+  "description": "List forms and retrieve responses from Typeform.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/typeform.png",
+  "category": "other",
+  "tags": [
+   "forms",
+   "surveys",
+   "responses",
+   "data-collection"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "list_forms",
+   "list_responses"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "jotform": {
+  "id": "jotform",
+  "piecePackage": "@activepieces/piece-jotform",
+  "displayName": "Jotform",
+  "description": "List forms and retrieve submissions from Jotform.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/jotform.png",
+  "category": "other",
+  "tags": [
+   "forms",
+   "submissions",
+   "data-collection"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "list_forms",
+   "list_submissions"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "tally": {
+  "id": "tally",
+  "piecePackage": "@activepieces/piece-tally",
+  "displayName": "Tally",
+  "description": "List forms and retrieve submissions from Tally.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/tally.png",
+  "category": "other",
+  "tags": [
+   "forms",
+   "surveys",
+   "free",
+   "simple"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "list_forms",
+   "list_submissions"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "surveymonkey": {
+  "id": "surveymonkey",
+  "piecePackage": "@activepieces/piece-surveymonkey",
+  "displayName": "SurveyMonkey",
+  "description": "List surveys and retrieve responses from SurveyMonkey.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/surveymonkey.png",
+  "category": "other",
+  "tags": [
+   "surveys",
+   "responses",
+   "feedback",
+   "research"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "list_surveys",
+   "list_responses"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "fillout-forms": {
+  "id": "fillout-forms",
+  "piecePackage": "@activepieces/piece-fillout-forms",
+  "displayName": "Fillout Forms",
+  "description": "List forms and retrieve submissions from Fillout.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/fillout-forms.png",
+  "category": "other",
+  "tags": [
+   "forms",
+   "submissions",
+   "no-code"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "list_forms",
+   "list_submissions"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "cognito-forms": {
+  "id": "cognito-forms",
+  "piecePackage": "@activepieces/piece-cognito-forms",
+  "displayName": "Cognito Forms",
+  "description": "List forms and retrieve entries from Cognito Forms.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/cognito-forms.png",
+  "category": "other",
+  "tags": [
+   "forms",
+   "entries",
+   "data-collection",
+   "payments"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "list_forms",
+   "list_entries"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "docusign": {
+  "id": "docusign",
+  "piecePackage": "@activepieces/piece-docusign",
+  "displayName": "DocuSign",
+  "description": "Create, list, and send envelopes for e-signatures with DocuSign.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/docusign.png",
+  "category": "other",
+  "tags": [
+   "e-signature",
+   "documents",
+   "contracts",
+   "legal"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://account-d.docusign.com/oauth/auth",
+   "tokenUrl": "https://account-d.docusign.com/oauth/token",
+   "scopes": [
+    "signature"
+   ]
+  },
+  "actions": [
+   "getEnvelope",
+   "listEnvelopes",
+   "getEnvelope"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "pandadoc": {
+  "id": "pandadoc",
+  "piecePackage": "@activepieces/piece-pandadoc",
+  "displayName": "PandaDoc",
+  "description": "Create, list, and send documents with PandaDoc.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/pandadoc.png",
+  "category": "other",
+  "tags": [
+   "documents",
+   "proposals",
+   "contracts",
+   "e-signature"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_document",
+   "list_documents",
+   "send_document"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "sign-now": {
+  "id": "sign-now",
+  "piecePackage": "@activepieces/piece-sign-now",
+  "displayName": "signNow",
+  "description": "Create documents and send signing invites with signNow.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/sign-now.png",
+  "category": "other",
+  "tags": [
+   "e-signature",
+   "documents",
+   "signing"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "create_document",
+   "send_invite"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "mixpanel": {
+  "id": "mixpanel",
+  "piecePackage": "@activepieces/piece-mixpanel",
+  "displayName": "Mixpanel",
+  "description": "Track events and query analytics data in Mixpanel.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/mixpanel.png",
+  "category": "analytics",
+  "tags": [
+   "analytics",
+   "product-analytics",
+   "events",
+   "funnels"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "track_event",
+   "track_event"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "plausible": {
+  "id": "plausible",
+  "piecePackage": "@activepieces/piece-plausible",
+  "displayName": "Plausible",
+  "description": "Retrieve website analytics stats from Plausible.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/plausible.png",
+  "category": "analytics",
+  "tags": [
+   "analytics",
+   "privacy",
+   "open-source",
+   "stats"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "get_stats",
+   "get_breakdown"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "matomo": {
+  "id": "matomo",
+  "piecePackage": "@activepieces/piece-matomo",
+  "displayName": "Matomo",
+  "description": "Retrieve visits, page views, and reports from Matomo analytics.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/matomo.png",
+  "category": "analytics",
+  "tags": [
+   "analytics",
+   "privacy",
+   "self-hosted",
+   "reports"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "get_visits",
+   "get_page_views"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "segment": {
+  "id": "segment",
+  "piecePackage": "@activepieces/piece-segment",
+  "displayName": "Segment",
+  "description": "Track events and identify users with Segment CDP.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/segment.png",
+  "category": "analytics",
+  "tags": [
+   "cdp",
+   "analytics",
+   "tracking",
+   "data-pipeline"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "track_event",
+   "identifyUser"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "calendly": {
+  "id": "calendly",
+  "piecePackage": "@activepieces/piece-calendly",
+  "displayName": "Calendly",
+  "description": "List scheduled events and event types from Calendly.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/calendly.png",
+  "category": "productivity",
+  "tags": [
+   "scheduling",
+   "calendar",
+   "meetings",
+   "booking"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "list_events",
+   "list_event_types"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "cal-com": {
+  "id": "cal-com",
+  "piecePackage": "@activepieces/piece-cal-com",
+  "displayName": "Cal.com",
+  "description": "List bookings and event types from Cal.com.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/cal-com.png",
+  "category": "productivity",
+  "tags": [
+   "scheduling",
+   "calendar",
+   "open-source",
+   "booking"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "list_bookings",
+   "list_event_types"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "zoom": {
+  "id": "zoom",
+  "piecePackage": "@activepieces/piece-zoom",
+  "displayName": "Zoom",
+  "description": "Create and list meetings in Zoom.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/zoom.png",
+  "category": "communication",
+  "tags": [
+   "video",
+   "meetings",
+   "conferencing",
+   "webinars"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://zoom.us/oauth/authorize",
+   "tokenUrl": "https://zoom.us/oauth/token",
+   "scopes": []
+  },
+  "actions": [
+   "createMessage",
+   "list_meetings"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "webex": {
+  "id": "webex",
+  "piecePackage": "@activepieces/piece-webex",
+  "displayName": "Webex",
+  "description": "Create and list meetings in Cisco Webex.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/webex.png",
+  "category": "communication",
+  "tags": [
+   "video",
+   "meetings",
+   "conferencing",
+   "cisco"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "zoom_create_meeting",
+   "list_meetings"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "documerge": {
+  "id": "documerge",
+  "piecePackage": "@activepieces/piece-documerge",
+  "displayName": "Documerge",
+  "description": "Merge data into document templates with Documerge.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/documerge.png",
+  "category": "other",
+  "tags": [
+   "documents",
+   "templates",
+   "merge",
+   "pdf"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "merge_document"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "cloudconvert": {
+  "id": "cloudconvert",
+  "piecePackage": "@activepieces/piece-cloudconvert",
+  "displayName": "CloudConvert",
+  "description": "Convert files between formats using CloudConvert.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/cloudconvert.png",
+  "category": "other",
+  "tags": [
+   "conversion",
+   "files",
+   "pdf",
+   "media"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "convert_file"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "cloudinary": {
+  "id": "cloudinary",
+  "piecePackage": "@activepieces/piece-cloudinary",
+  "displayName": "Cloudinary",
+  "description": "Upload and transform images and media with Cloudinary.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/cloudinary.png",
+  "category": "other",
+  "tags": [
+   "images",
+   "media",
+   "cdn",
+   "transformation"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "upload_image",
+   "transformResource"
+  ],
+  "tier": "community",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "rss": {
+  "id": "rss",
+  "piecePackage": "@activepieces/piece-rss",
+  "displayName": "RSS",
+  "description": "Fetch and parse items from any RSS or Atom feed.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/rss.png",
+  "category": "other",
+  "tags": [
+   "feed",
+   "news",
+   "content",
+   "syndication"
+  ],
+  "authType": "none",
+  "actions": [
+   "get_feed_items"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": false
+ },
+ "slack": {
+  "id": "slack",
+  "piecePackage": "@activepieces/piece-slack",
+  "displayName": "Slack",
+  "description": "Send messages, manage channels, and react to messages in Slack.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/slack.png",
+  "category": "communication",
+  "tags": [
+   "messaging",
+   "chat",
+   "team",
+   "notifications"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://slack.com/oauth/v2/authorize",
+   "tokenUrl": "https://slack.com/api/oauth.v2.access",
+   "scopes": [
+    "chat:write",
+    "channels:read",
+    "channels:manage",
+    "users:read",
+    "reactions:write"
+   ]
+  },
+  "actions": [
+   "send_channel_message",
+   "send_direct_message",
+   "create_channel",
+   "list_channels",
+   "slack-add-reaction-to-message"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "notion": {
+  "id": "notion",
+  "piecePackage": "@activepieces/piece-notion",
+  "displayName": "Notion",
+  "description": "Create pages, manage databases, and search content in Notion.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/notion.png",
+  "category": "productivity",
+  "tags": [
+   "wiki",
+   "docs",
+   "database",
+   "knowledge-base"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://api.notion.com/v1/oauth/authorize",
+   "tokenUrl": "https://api.notion.com/v1/oauth/token",
+   "scopes": [],
+   "authorizationMethod": "HEADER"
+  },
+  "actions": [
+   "create_page",
+   "create_database_item",
+   "update_database_item",
+   "retrieve_database",
+   "search"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ },
+ "openai": {
+  "id": "openai",
+  "piecePackage": "@activepieces/piece-openai",
+  "displayName": "OpenAI",
+  "description": "Generate text, images, and audio using OpenAI models.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/openai.png",
+  "category": "ai_ml",
+  "tags": [
+   "ai",
+   "gpt",
+   "chatgpt",
+   "dall-e",
+   "whisper"
+  ],
+  "authType": "secret_text",
+  "actions": [
+   "ask_chatgpt",
+   "generate_image",
+   "text_to_speech",
+   "transcribe",
+   "vision_prompt"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": false,
+  "supportsUserProvidedCredentials": true
+ },
+ "google_sheets": {
+  "id": "google_sheets",
+  "piecePackage": "@activepieces/piece-google-sheets",
+  "displayName": "Google Sheets",
+  "description": "Read, write, and manage data in Google Sheets spreadsheets.",
+  "logoUrl": "https://cdn.activepieces.com/pieces/google-sheets.png",
+  "category": "productivity",
+  "tags": [
+   "spreadsheet",
+   "data",
+   "google",
+   "sheets"
+  ],
+  "authType": "oauth2",
+  "oauth2Config": {
+   "authUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+   "tokenUrl": "https://oauth2.googleapis.com/token",
+   "scopes": [
+    "https://www.googleapis.com/auth/spreadsheets"
+   ],
+   "pkce": true,
+   "pkceMethod": "S256",
+   "prompt": "consent",
+   "extraParams": {
+    "access_type": "offline"
+   }
+  },
+  "actions": [
+   "insert_row",
+   "get_values",
+   "update_row",
+   "clear_sheet",
+   "find_rows"
+  ],
+  "tier": "built_in",
+  "requiresOAuthApp": true,
+  "supportsUserProvidedCredentials": true
+ }
+}

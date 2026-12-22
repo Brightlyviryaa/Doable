@@ -12,7 +12,7 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `doable-cli` | – | Was already Rust |
 | `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. The originals stay until the API that imports them is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the API routes that use them |
-| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub (483 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
+| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, and connects services such as Slack and Supabase (515 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
 | `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
@@ -179,6 +179,21 @@ Differences from the original:
   project, and settings of git that start programs are dropped from projects. A webhook only makes the
   server look at GitHub. Someone who did not connect the project uses their own GitHub account. An import
   uses the usual branch of the repository. The routes are only below `/projects/{id}/github`.
+- Connecting a service ends on the website, `/connect/integration`, for the signed-in user who asked. The
+  original kept who asked in an address that was not signed (for Supabase), so that a link could connect a
+  service to the account or workspace of someone else. The addresses to register at services stay the same.
+- Someone who may only look at a project can no longer connect services to it, nor make a project at
+  Supabase for it, and a project has to be of the workspace that is given. Only admins of the platform see
+  the OAuth apps of all workspaces, and an admin of a workspace cannot make one that applies to everyone.
+  Which services a workspace uses is only told to its members.
+- New keys of an OAuth app replace the old ones, which the original went on using. Connecting again
+  replaces what the user had connected. Which Supabase project is connected was saved as text, so that
+  tools did not find it (migration 106 repairs that).
+- The Supabase dialog could be sent migrations and functions to run, which nothing did; that is gone.
+- `/xray/*` is for admins of the platform. The list of services is a data file,
+  `services/api/src/integrations/registry.json`, that both servers read.
+- As in the original, the keys that admins of the platform save for services with a secret are not used
+  by anything yet.
 - Without systemd, the list of running projects says what the database knows.
 - A folder cannot be moved into one of its own subfolders.
 - Bodies are limited to 1 MB on ported routes, and to 8 MB for skills and their files. Malformed JSON always gets a JSON answer.

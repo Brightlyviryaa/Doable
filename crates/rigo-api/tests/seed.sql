@@ -264,3 +264,15 @@ INSERT INTO github_connections (id, project_id, repo_owner, repo_name, default_b
 INSERT INTO github_commits (id, connection_id, sha, message, author, branch, direction, created_at)
   SELECT ('f8000000-0000-4000-8000-0000000001' || lpad(n::text, 2, '0'))::uuid, 'f8000000-0000-4000-8000-000000000001', repeat(n::text, 7), 'Commit ' || n, 'Doable', 'main',
     CASE WHEN n = 2 THEN 'pull' ELSE 'push' END, '2026-01-02+00'::timestamptz + n * interval '1 hour' FROM generate_series(1, 3) n;
+TRUNCATE oauth_apps, platform_integration_credentials, workspace_enabled_integrations, platform_enabled_integrations;
+DELETE FROM integration_connections;
+INSERT INTO oauth_apps (id, workspace_id, integration_id, client_id, client_secret_encrypted, extra_config, is_global, created_at) VALUES
+  ('f9000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'slack', 'slack-1', pgp_sym_encrypt('slack-secret', 'doable-dev-encryption-key'), '{}', false, '2026-01-01+00'),
+  ('f9000000-0000-4000-8000-000000000002', NULL, 'notion', 'notion-1', pgp_sym_encrypt('notion-secret', 'doable-dev-encryption-key'), '{"a": 1}', true, '2026-01-01+00'),
+  ('f9000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000002', 'google_sheets', 'sheets-2', pgp_sym_encrypt('x', 'doable-dev-encryption-key'), '{}', false, '2026-01-01+00');
+INSERT INTO integration_connections (id, workspace_id, user_id, integration_id, scope, project_id, auth_type, credentials_encrypted, display_name, status, created_at) VALUES
+  ('f9000000-0000-4000-8000-000000000011', '10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000a', 'openai', 'workspace', NULL, 'secret_text', pgp_sym_encrypt('{"apiKey":"k"}', 'doable-dev-encryption-key'), 'Ours', 'active', '2026-01-01+00'),
+  ('f9000000-0000-4000-8000-000000000012', '10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000c', 'notion', 'user', NULL, 'oauth2', pgp_sym_encrypt('{"access_token":"t"}', 'doable-dev-encryption-key'), NULL, 'error', '2026-01-01+00'),
+  ('f9000000-0000-4000-8000-000000000013', '10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000a', 'gone_piece', 'user', NULL, 'secret_text', pgp_sym_encrypt('{}', 'doable-dev-encryption-key'), NULL, 'active', '2026-01-01+00');
+INSERT INTO platform_integration_credentials (id, integration_id, auth_type, credentials_encrypted, display_hint, created_by) VALUES
+  ('f9000000-0000-4000-8000-000000000021', 'stripe', 'secret_text', pgp_sym_encrypt('{"apiKey":"k"}', 'doable-dev-encryption-key'), '...abcd', '00000000-0000-4000-8000-00000000000d');

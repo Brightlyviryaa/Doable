@@ -13,7 +13,6 @@ import { adminRoutes } from "./routes/admin.js";
 import { tracingControlRouter } from "./admin/tracing-control.js";
 import { connectorRoutes, mcpOAuthCallbackRoute } from "./routes/connectors.js";
 import { integrationRoutes } from "./routes/integrations.js";
-import { supabaseProvisionRoutes } from "./routes/integrations/supabase/provision.js";
 import { notebooklmRoutes } from "./routes/notebooklm.js";
 import { directSaveRoutes } from "./direct-save/index.js";
 import artifactsRoutes from "./routes/artifacts.js";
@@ -106,6 +105,5 @@ app.route("/admin/tracing", tracingControlRouter);
 app.route("/workspaces", connectorRoutes);
 app.route("/", mcpOAuthCallbackRoute);
 app.route("/", integrationRoutes);
-app.route("/", supabaseProvisionRoutes);
 
 }

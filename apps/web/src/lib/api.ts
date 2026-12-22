@@ -144,3 +144,9 @@ export {
   connectGitHub,
   finishConnectingGitHub,
 } from "./api-github";
+
+export {
+  finishConnectingIntegration,
+  chooseForIntegration,
+  type ConnectedIntegration,
+} from "./api-integrations";

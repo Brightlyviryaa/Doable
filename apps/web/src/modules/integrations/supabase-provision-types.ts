@@ -94,6 +94,7 @@ export function openSupabaseOAuthPopup(
     };
 
     const onMessage = (ev: MessageEvent) => {
+      if (ev.origin !== window.location.origin) return;
       const data = ev.data as { type?: string; integrationId?: string; status?: string } | null;
       if (!data || data.type !== "doable:enhanced-auth-complete") return;
       if (data.integrationId !== "supabase") return;

@@ -13,7 +13,7 @@ use std::{
 use axum::{Json, Router, extract::State, http::HeaderMap, routing::post};
 use jsonwebtoken::{EncodingKey, Header, encode};
 use reqwest::{Client, Method, RequestBuilder};
-use rigo_api::{App, Shared, auth::{Auth, Limits}, cloudflare::Cloudflare, db::Db, gateway::Gateway, http::Cors, live::Live, mail::{Hosts, Mail}, migrate, newcomers::builtins, providers::Ai, rate::Limiter, routes, sites::Sites, social, stripe::Stripe, vault::Vault};
+use rigo_api::{App, Shared, auth::{Auth, Limits}, cloudflare::Cloudflare, db::Db, gateway::Gateway, http::Cors, integrations::Integrations, live::Live, mail::{Hosts, Mail}, migrate, newcomers::builtins, providers::Ai, rate::Limiter, routes, sites::Sites, social, stripe::Stripe, vault::Vault};
 use rigo_agent::{Engines, engine::EngineConfig};
 use rigo_common::{auth::Tokens, db};
 use serde_json::{Value, json};
@@ -172,6 +172,11 @@ impl Service {
                 caddyfile: caddyfile.clone(),
                 reload: vec!["test".into(), "-f".into(), caddyfile.to_str().unwrap().into()],
                 lock: Mutex::default(),
+            },
+            integrations: {
+                let stand_in = Some(github.to_owned()).filter(|url| !url.is_empty());
+                let returns = ["connect", "enhanced"].map(|name| format!("http://api.test/{name}"));
+                Integrations::new(returns, None, None, stand_in).unwrap()
             },
             cloudflare: {
                 let texts = if github.is_empty() { [""; 4] } else { ["cf-token", "zone-1", "tunnel-1", "a.sites.example"] };
