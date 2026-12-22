@@ -6,6 +6,8 @@ import { connectorQueries } from "@doable/db";
 import { sql } from "../db/index.js";
 import { INTERNAL_SECRET } from "../lib/secrets.js";
 import { getIntegrationActions, runAction } from "../integrations/runner.js";
+import { runOnProject } from "../data-worker/pool.js";
+import type { WorkerRequest } from "../data-worker/types.js";
 import { getConnectorManager } from "../mcp/connector-manager.js";
 import type { RunActionParams } from "../integrations/types.js";
 
@@ -33,6 +35,11 @@ internalRoutes.post("/actions", async (c) => {
       description: description ?? "",
     })),
   );
+});
+
+internalRoutes.post("/database", async (c) => {
+  const { project, request } = await c.req.json<{ project: string; request: Omit<WorkerRequest, "id"> }>();
+  return c.json(await runOnProject(project, request));
 });
 
 internalRoutes.post("/tool", async (c) => {

@@ -2286,3 +2286,61 @@ async fn apps_have_accounts_of_their_own() {
     assert!(service.db.all("SELECT id FROM app_end_users", &[]).await.unwrap().is_empty());
     service.stop().await;
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn apps_reach_their_database_through_node() {
+    use axum::{Json, Router, routing::post};
+    use rigo_api::params;
+    // Runs the database of an app: says what it was asked, or what is wrong with it.
+    let node = Router::new().route("/internal/database", post(|Json(asked): Json<Value>| async move {
+        assert_eq!(asked["project"], PROJECT);
+        let request = asked["request"].clone();
+        let query = request["sql"].as_str().unwrap().to_owned();
+        let refused = |code: &str| Json(json!({ "ok": false, "error": { "code": code, "message": "no" } }));
+        match &*query {
+            "slow" => refused("TIMEOUT"),
+            "others" => refused("RLS_VIOLATION"),
+            "typo" => refused("SYNTAX"),
+            "crash" => refused("WORKER_CRASHED"),
+            _ if query.contains("applied_at DESC") => {
+                Json(json!({ "ok": false, "error": { "code": "SYNTAX", "message": "relation does not exist" } }))
+            }
+            _ if query.contains("FROM pg_tables") => Json(json!({ "ok": true, "rows": [{ "tablename": "a\"b" }] })),
+            _ => Json(json!({ "ok": true, "rows": [request], "rowCount": 1 })),
+        }
+    }));
+    let Some(service) = Service::with(None, node).await else { return };
+    service.seed().await;
+    let key = "dpk_s_test";
+    const KEY: &str = "
+        INSERT INTO project_api_keys (project_id, key_hash, key_prefix, tier, created_by, allowed_tools)
+        VALUES ($1, $2, 'dpk_s_test', 'server', '00000000-0000-4000-8000-00000000000a', '{data.query,data.exec}')";
+    service.db.all(KEY, params![PROJECT, rigo_api::database::hash(key)]).await.unwrap();
+    let ask = async |op: &str, token: &str, name: &str, value: &str, body: Value| {
+        let request = service.request(Method::POST, &format!("/__doable/data/{op}")).bearer_auth(token);
+        let answer = request.header("x-doable-data-api", "1").header(name, value).json(&body).send().await.unwrap();
+        (answer.status().as_u16(), answer.json::<Value>().await.unwrap())
+    };
+    let app = common::token("app");
+    for (query, status) in [("slow", 408), ("others", 403), ("typo", 400), ("crash", 503)] {
+        assert_eq!(ask("query", &app, "x-a", "", json!({ "sql": query })).await.0, status, "{query}");
+    }
+    // Only a server can say who its visitor is, and nobody asks for more than there may be.
+    let more = json!({ "sql": "SELECT", "row_cap": 1e12, "timeout_ms": 1e12, "elevated": true, "app_user_id": "eve" });
+    for (token, who) in [(&*app, "00000000-0000-4000-8000-00000000000a"), (key, "eve")] {
+        let (_, answer) = ask("query", token, "x-doable-app-user", "eve", more.clone()).await;
+        let asked = &answer["rows"][0];
+        assert_eq!((asked["app_user_id"].as_str(), &asked["elevated"]), (Some(who), &json!(false)));
+        assert_eq!((&asked["row_cap"], &asked["timeout_ms"]), (&json!(10_000), &json!(30_000)));
+    }
+    assert_eq!(ask("exec", key, "x-a", "", json!({ "sql": "CREATE" })).await.0, 200);
+    assert_eq!(ask("schema", key, "x-a", "", json!({})).await.1["error"]["code"], "TOOL_NOT_ALLOWED");
+    assert_eq!(ask("exec", &app, "x-a", "", json!({ "sql": "CREATE" })).await.1["error"]["code"], "TIER_INSUFFICIENT");
+
+    let noted = "SELECT count(*)::int AS count FROM connector_audit WHERE integration = 'doable.data'";
+    assert_eq!(service.db.one(noted, &[]).await.unwrap().unwrap()["count"], 7);
+    let path = format!("/projects/{PROJECT}/data");
+    assert_eq!(service.send(Method::GET, &format!("{path}/migrations"), "ani", json!({})).await.1, json!({ "migrations": [] }));
+    assert_eq!(service.send(Method::POST, &format!("{path}/reset"), "ani", json!({})).await.1["dropped"], 1);
+    service.stop().await;
+}

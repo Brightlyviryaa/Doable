@@ -229,9 +229,6 @@ app.use("*", async (c, next) => {
 // for origins that did NOT receive an ACAO header.
 function resolveAllowedCorsOrigin(c: { req: { path: string; header(name: string): string | undefined } }, origin: string): string | null {
   if (c.req.path.startsWith("/preview/")) return "";
-  if (c.req.path.startsWith("/__doable/connector-proxy")) {
-    return origin || "*";
-  }
 
   const allowed = (process.env.CORS_ORIGINS ?? "")
     .split(",")

@@ -12,6 +12,7 @@ pub mod bundle;
 pub mod cloudflare;
 pub mod context;
 pub mod credits;
+pub mod database;
 pub mod db;
 pub mod engine;
 pub mod files;

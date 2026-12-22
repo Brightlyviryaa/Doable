@@ -14,12 +14,6 @@ import { tracingControlRouter } from "./admin/tracing-control.js";
 import { integrationRoutes } from "./routes/integrations.js";
 import { directSaveRoutes } from "./direct-save/index.js";
 import artifactsRoutes from "./routes/artifacts.js";
-// Per-app database (PRD per-app-db). Mounted only when the feature flag is on.
-import { appDataRoutes } from "./routes/app-data.js";
-import { dataTokenRoutes } from "./routes/projects/data-token.js";
-import { DOABLE_APP_DB_ENABLED } from "./data-worker/config.js";
-import { embeddingsRoutes as projectEmbeddingsRoutes } from "./routes/projects/embeddings.js";
-import { DOABLE_APP_AI_ENABLED } from "./ai/runtime-config.js";
 import { geminiProxyRoutes } from "./routes/gemini-proxy.js";
 
 // Routes that are ported to Rust are not here: see crates/rigo-api/src/routes.
@@ -34,20 +28,6 @@ app.route("/artifacts", artifactsRoutes);
 app.route("/", previewRoutes);
 // What rigo-api has this program do.
 app.route("/internal", internalRoutes);
-// Per-app DB data plane (/__doable/data/*), settings data-token minter, and the
-// MCP Apps inspector resources — gated behind DOABLE_APP_DB_ENABLED. With the
-// flag off there is no /__doable/data/* surface at all (PRD 08 §6 kill switch).
-if (DOABLE_APP_DB_ENABLED) {
-  app.route("/", appDataRoutes);
-  // own prefix, NOT at "/", or the {.+} wildcard swallows every GET request
-  // (/workspaces, /projects, …) and 404s the whole app.
-  // NOTE: dataTokenRoutes is mounted further down — AFTER chatRoutes — because
-  // it applies authMiddlewareWithRls on "/projects/*". Mounting it here (before
-  // chat) wrapped the streaming /projects/:id/chat route in the RLS
-  // single-connection transaction, which deadlocked the chat handler's
-  // concurrent Promise.all() DB queries (AI turns hung 180s, "no tools, no
-  // content"). See the mount below.
-}
 // Per-project build-event SSE stream (PRD 03 §4.3)
 app.route("/", buildStreamRoutes);
 // Setting up a project and its preview. Checks who may open a project, also for
@@ -57,20 +37,6 @@ app.route("/", projectFileRoutes);
 app.route("/", directSaveRoutes);
 // Chat routes BEFORE project routes (projectRoutes has wildcard auth middleware)
 app.route("/", chatRoutes);
-// Per-app DB data-token routes mount AFTER chat/editor: their
-// authMiddlewareWithRls "/projects/*" wildcard must NOT wrap the streaming
-// /projects/:id/chat route, or the chat handler's concurrent Promise.all() DB
-// queries deadlock inside the single-connection RLS transaction (AI turns hang
-// 180s with no output). Same ordering rationale as projectRoutes below.
-if (DOABLE_APP_DB_ENABLED) {
-  app.route("/projects", dataTokenRoutes);
-}
-// Erasing the embeddings of a project. Mounted AFTER
-// chatRoutes for the same RLS-deadlock reason documented above for
-// dataTokenRoutes — the router applies authMiddlewareWithRls on "/projects/*".
-if (DOABLE_APP_AI_ENABLED) {
-  app.route("/projects", projectEmbeddingsRoutes);
-}
 app.route("/projects", projectRoutes);
 app.route("/workspaces", workspaceSandboxRoutes);
 app.route("/deploy", deployRoutes);

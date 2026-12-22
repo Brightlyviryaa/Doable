@@ -20,7 +20,7 @@ export class FrameError extends Error {
 }
 
 export function encodeFrame(value: unknown): Buffer {
-  const json = JSON.stringify(value);
+  const json = JSON.stringify(value, (_, value) => (typeof value === "bigint" ? value.toString() : value));
   const body = Buffer.from(json, "utf8");
   if (body.length > MAX_BODY) {
     throw new FrameError(

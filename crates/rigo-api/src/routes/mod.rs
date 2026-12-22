@@ -36,6 +36,7 @@ mod api_keys;
 mod app_accounts;
 mod app_ai;
 mod app_calls;
+mod app_data;
 mod audit;
 mod auth;
 mod billing;
@@ -103,12 +104,22 @@ pub fn router(app: Shared) -> Router {
     if is_on("DOABLE_APP_AI_ENABLED") {
         route("/__doable/ai/chat", post(app_ai::chat));
         route("/__doable/ai/embed", post(app_ai::embed));
+        route("/projects/{project}/embeddings", delete(app_data::erase_embeddings));
+        route("/projects/{project}/embeddings/stats", get(app_data::embeddings));
     }
     if is_on("DOABLE_APP_DB_ENABLED") {
         route("/__doable/auth/signup", post(app_accounts::sign_up));
         route("/__doable/auth/login", post(app_accounts::sign_in));
         route("/__doable/auth/me", get(app_accounts::me));
         route("/__doable/auth/logout", post(app_accounts::sign_out));
+        route("/__doable/data/query", post(app_data::query));
+        route("/__doable/data/exec", post(app_data::exec));
+        route("/__doable/data/schema", post(app_data::schema));
+        route("/__doable/data/migrate", post(app_data::migrate));
+        route("/projects/{project}/data/migrations", get(app_data::migrations));
+        route("/projects/{project}/data/drop-table", post(app_data::drop_table));
+        route("/projects/{project}/data/reset", post(app_data::reset));
+        route("/projects/{project}/data/enable-rls", post(app_data::protect));
     }
     route("/files/integration/{name}", get(app_calls::made));
     route("/projects/{project}/chat/mcp-tools", get(app_calls::chat_tools));

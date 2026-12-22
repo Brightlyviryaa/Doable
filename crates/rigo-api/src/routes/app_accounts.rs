@@ -133,17 +133,20 @@ pub async fn sign_in(State(app): State<Shared>, caller: Caller, client: Client, 
     welcome(&app, caller.project, &person)
 }
 
-pub async fn me(State(app): State<Shared>, caller: Caller, headers: HeaderMap) -> Answer {
+/// Who is signed in to the app of a project: the claims of their token.
+pub(super) fn session(app: &Shared, project: Uuid, headers: &HeaderMap) -> Option<Value> {
     let given = |name: &str| headers.get(name).and_then(|value| value.to_str().ok()).filter(|text| !text.is_empty());
     let cookie = || {
         let pairs = given("cookie")?.split(';').filter_map(|pair| pair.trim().split_once('='));
         pairs.filter(|(name, _)| *name == COOKIE).map(|(_, value)| value).next()
     };
-    let claims = given("x-doable-app-session").map(str::trim).or_else(cookie).and_then(|token| app.tokens.read(token));
-    let claims = claims.filter(|claims| {
-        claims["kind"] == "app-session" && claims["projectId"] == caller.project.to_string() && claims["sub"].is_string()
-    });
-    let user = claims.map(|claims| {
+    let claims = app.tokens.read(given("x-doable-app-session").map(str::trim).or_else(cookie)?)?;
+    let here = claims["kind"] == "app-session" && claims["projectId"] == project.to_string();
+    (here && claims["sub"].as_str().is_some_and(|id| !id.is_empty())).then_some(claims)
+}
+
+pub async fn me(State(app): State<Shared>, caller: Caller, headers: HeaderMap) -> Answer {
+    let user = session(&app, caller.project, &headers).map(|claims| {
         json!({
             "id": claims["sub"], "email": claims["email"], "name": claims["name"], "isAdmin": claims["adm"] == true,
         })

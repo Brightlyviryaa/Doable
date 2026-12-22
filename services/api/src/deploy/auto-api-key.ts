@@ -11,11 +11,16 @@
  * seamlessly without the project owner needing to manually configure anything.
  */
 
+import { createHash, randomBytes } from "node:crypto";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { sql } from "../db/index.js";
-import { generateProjectApiKey } from "../routes/connector-proxy.js";
 import { ENCRYPTION_KEY } from "../lib/secrets.js";
+
+function generateProjectApiKey(tier: "client" | "server"): { key: string; hash: string; prefix: string } {
+  const key = `${tier === "server" ? "dpk_s_" : "dpk_c_"}${randomBytes(24).toString("base64url")}`;
+  return { key, hash: createHash("sha256").update(key).digest("hex"), prefix: key.slice(0, 8) };
+}
 
 /**
  * Scan project source files for MCP tool calls and return list of tool names used.
