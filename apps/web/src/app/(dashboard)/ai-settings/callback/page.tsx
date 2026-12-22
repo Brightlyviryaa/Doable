@@ -1,7 +1,7 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   apiAddCopilotAccount,
   apiListCopilotAccounts,
@@ -40,8 +40,8 @@ function broadcastConnected(accountId: string, githubLogin: string): void {
   }
 }
 
-function CopilotOAuthCallbackInner() {
-  const searchParams = useSearchParams();
+export default function CopilotOAuthCallback() {
+  const started = useRef(false);
   const router = useRouter();
   const [status, setStatus] = useState<"processing" | "success" | "error">("processing");
   const [error, setError] = useState("");
@@ -64,6 +64,11 @@ function CopilotOAuthCallbackInner() {
   const [isPopup, setIsPopup] = useState(false);
 
   useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    // The token is after the #, so servers and their logs never see it.
+    const searchParams = new URLSearchParams(window.location.hash.slice(1));
+    window.history.replaceState(null, "", window.location.pathname);
     const wizard = searchParams.get("fromWizard") === "1";
     const popup =
       typeof window !== "undefined" &&
@@ -163,7 +168,7 @@ function CopilotOAuthCallbackInner() {
           window.opener?.postMessage(errMsg, window.location.origin);
         }
       });
-  }, [searchParams, router]);
+  }, [router]);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
@@ -200,13 +205,5 @@ function CopilotOAuthCallbackInner() {
         </>
       )}
     </div>
-  );
-}
-
-export default function CopilotOAuthCallback() {
-  return (
-    <Suspense fallback={null}>
-      <CopilotOAuthCallbackInner />
-    </Suspense>
   );
 }

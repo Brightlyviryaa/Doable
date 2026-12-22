@@ -1,5 +1,4 @@
-//! For admins of the platform: who may sign up. Approving is still in Node, since
-//! it also makes a workspace.
+//! For admins of the platform: who may sign up.
 
 use std::sync::LazyLock;
 
@@ -11,7 +10,7 @@ use crate::{
     Shared,
     db::json,
     http::{Answer, Failure, Json, PlatformAdmin, answer, fail, refuse},
-    params,
+    newcomers, params,
     zod::{Bool, Schema, flatten, object, text, trim},
 };
 
@@ -19,7 +18,6 @@ static CONFIG: LazyLock<Schema> =
     LazyLock::new(|| object([("enabled", Bool), ("pending_message", text().max(2000).optional())]));
 static BLOCK: LazyLock<Schema> = LazyLock::new(|| object([("reason", text().max(500).optional())]));
 
-/// The same as in `packages/db/src/queries/signup-approval.ts`.
 const PENDING: &str = "Doable is invite-only right now. You have successfully signed up to be on the list and you \
     will receive your surprise to enjoy it very soon.";
 const MISSING: &str = "User not found";
@@ -28,7 +26,7 @@ fn check_id(user: &str) -> Result<Uuid, Failure> {
     user.parse().or_else(|_| fail(404, MISSING))
 }
 
-async fn config(app: &Shared) -> Result<Value, Failure> {
+pub async fn config(app: &Shared) -> Result<Value, Failure> {
     let row = app.db.one("SELECT value FROM platform_config WHERE key = 'signup_approval'", &[]).await?;
     let mut value = row.unwrap_or_default()["value"].clone();
     // Older versions saved JSON in a JSON string.
@@ -70,6 +68,24 @@ pub async fn list(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin) ->
     let pending = app.db.all(people!("'pending' ORDER BY created_at DESC"), &[]).await?;
     let decided = app.db.all(people!("'rejected' ORDER BY updated_at DESC LIMIT 20"), &[]).await?;
     answer(200, json!({ "pending": pending, "recentlyDecided": decided, "config": config(&app).await? }))
+}
+
+/// Whether an address may never sign up.
+pub async fn is_blocked(app: &Shared, email: &str) -> Result<bool, Failure> {
+    const QUERY: &str = "SELECT email FROM blocked_signup_emails WHERE email = $1";
+    Ok(app.db.one(QUERY, params![email.to_lowercase()]).await?.is_some())
+}
+
+pub async fn approve(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin, Path(user): Path<String>) -> Answer {
+    const QUERY: &str = "
+        UPDATE users SET approval_status = 'approved' WHERE id = $1 RETURNING id, email, display_name";
+    let Some(user) = app.db.one(QUERY, params![check_id(&user)?]).await? else { return fail(404, MISSING) };
+    // They had no use for a workspace until now. If it fails, they get one when
+    // they sign in.
+    if let Err(Failure::Internal(error)) = newcomers::ensure_workspace(&app, &user).await {
+        tracing::error!("someone was approved, but has no workspace: {error}");
+    }
+    answer(200, json!({ "ok": true, "user_id": user["id"], "approval_status": "approved" }))
 }
 
 pub async fn deny(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin, Path(user): Path<String>) -> Answer {

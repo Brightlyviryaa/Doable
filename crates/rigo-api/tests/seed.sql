@@ -247,3 +247,10 @@ INSERT INTO email_config (id, provider, label, from_address, credentials_encrypt
   ('f8000000-0000-4000-8000-000000000001', 'smtp', 'Mail', 'Doable <a@example.com>',
    pgp_sym_encrypt('{"host":"127.0.0.1","port":1,"user":"someone@example.com","pass":"short"}', 'doable-dev-encryption-key'),
    '00000000-0000-4000-8000-00000000000d', '2026-01-02+00', '2026-01-02+00');
+-- The password is `Rahasia123`. budi also needs a code: of the secret JBSWY3DPEHPK3PXP twice, or `abcde-23456`.
+UPDATE users SET password_hash = '$argon2id$v=19$m=1024,t=2,p=1$PPhtX+3n1A8yBRiQVnkWOg$j5UQouL97W8MvQCqG44Z6LesM5ixXRjxWj/B7fCE3+I'
+  WHERE email <> 'cici@example.com';
+UPDATE user_mfa_factors SET secret_ciphertext = 'EDJBWHfhg+7Fq2r1QQdRQ0WeDHOYSl+Zk9/5yfXp6BSaSFfy5057nQVEGpz8DUkQaIIMQYUaWsMceUIEmw=='
+  WHERE user_id = '00000000-0000-4000-8000-00000000000b';
+INSERT INTO mfa_recovery_codes (user_id, code_hash) VALUES
+  ('00000000-0000-4000-8000-00000000000b', '3f3ca7d0c3da794e94f9b663af89ec93566b1ec3bb117818eacf40187a0e54ab');

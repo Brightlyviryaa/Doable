@@ -13,7 +13,7 @@ use std::{
 use axum::{Json, Router, extract::State, http::HeaderMap, routing::post};
 use jsonwebtoken::{EncodingKey, Header, encode};
 use reqwest::{Client, Method, RequestBuilder};
-use rigo_api::{App, Shared, db::Db, gateway::Gateway, http::Cors, live::Live, mail::{Hosts, Mail}, migrate, providers::Ai, rate::Limiter, routes, sites::Sites, stripe::Stripe, vault::Vault};
+use rigo_api::{App, Shared, auth::{Auth, Limits}, db::Db, gateway::Gateway, http::Cors, live::Live, mail::{Hosts, Mail}, migrate, newcomers::builtins, providers::Ai, rate::Limiter, routes, sites::Sites, social, stripe::Stripe, vault::Vault};
 use rigo_agent::{Engines, engine::EngineConfig};
 use rigo_common::{auth::Tokens, db};
 use serde_json::{Value, json};
@@ -114,7 +114,7 @@ impl Service {
         };
         let (sender, messages) = mpsc::channel(64);
         let ws = Router::new().route("/internal/broadcast", post(receive)).with_state(sender);
-        let client = Client::builder().no_proxy().timeout(Duration::from_secs(20)).build().unwrap();
+        let client = Client::builder().no_proxy().redirect(reqwest::redirect::Policy::none()).timeout(Duration::from_secs(20)).build().unwrap();
         if let Ok(url) = var("RECORD_URL") {
             listen("127.0.0.1:4998", ws).await;
             let db = Db::new(db::pool(&server, 2).unwrap());
@@ -172,6 +172,31 @@ impl Service {
                 lock: Mutex::default(),
             },
             ai: Ai::new(github, Engines::new(engine), "doable-dev-encryption-key".into()).unwrap(),
+            auth: {
+                let one = |host: &str| format!("{github}{host}");
+                let hosts = social::Hosts {
+                    github: github.into(),
+                    github_api: github.into(),
+                    google: one("/google"),
+                    google_token: one("/google/token"),
+                    google_user: one("/google/user"),
+                };
+                let back = |path: &str| format!("http://localhost:4000{path}");
+                let returns = social::Returns {
+                    login: back("/oauth/github/login/callback"),
+                    copilot: back("/oauth/github/copilot/callback"),
+                    repository: back("/oauth/github/repo/callback"),
+                    google: back("/auth/google/callback"),
+                };
+                let keys = Some(("id".to_owned(), "secret".to_owned()));
+                let social = social::Social::new(hosts, returns, keys.clone(), keys).unwrap();
+                // `with_envelopes` is also with limits.
+                let mut auth = Auth::new(social, envelope.then(Limits::default));
+                auth.install = Some(("install".into(), None));
+                auth
+            },
+            // Any file will do, as nobody starts them.
+            builtins: builtins("/bin/sh".into(), "/nowhere".into()),
             mail: Mail::new(hosts, None, Some(("google-id".into(), "google-secret".into())), texts, INTERNAL_SECRET).unwrap(),
             stripe,
         };

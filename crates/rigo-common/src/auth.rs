@@ -1,8 +1,11 @@
 //! Access tokens, origins and the internal secret.
 
+use std::time::{SystemTime, UNIX_EPOCH};
+
 use jsonwebtoken::errors::ErrorKind;
-use jsonwebtoken::{Algorithm, DecodingKey, Validation, decode};
+use jsonwebtoken::{Algorithm, DecodingKey, EncodingKey, Header, Validation, decode, encode};
 use serde::Deserialize;
+use serde_json::{Map, Value};
 use subtle::ConstantTimeEq;
 
 #[derive(Deserialize)]
@@ -29,6 +32,8 @@ pub struct Identity {
 
 pub struct Tokens {
     key: DecodingKey,
+    signing: EncodingKey,
+    issuer: String,
     validation: Validation,
 }
 
@@ -41,6 +46,8 @@ impl Tokens {
         validation.validate_nbf = true;
         Ok(Self {
             key: DecodingKey::from_secret(secret.as_bytes())?,
+            signing: EncodingKey::from_secret(secret.as_bytes())?,
+            issuer: issuer.to_owned(),
             validation,
         })
     }
@@ -69,6 +76,28 @@ impl Tokens {
             user_id: claims.sub,
             name,
         })
+    }
+
+    /// A token for `seconds`. Its claims must include a `sub`. Without an
+    /// `email`, or with a `purpose`, it is not an access token.
+    pub fn sign(
+        &self,
+        mut claims: Map<String, Value>,
+        seconds: i64,
+    ) -> Result<String, jsonwebtoken::errors::Error> {
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |time| time.as_secs().cast_signed());
+        claims.insert("iss".into(), self.issuer.as_str().into());
+        claims.insert("iat".into(), now.into());
+        claims.insert("exp".into(), now.saturating_add(seconds).into());
+        encode(&Header::new(Algorithm::HS256), &claims, &self.signing)
+    }
+
+    /// The claims of a token that was made for this purpose only.
+    pub fn open(&self, token: &str, purpose: Option<&str>) -> Option<Value> {
+        let claims = decode::<Value>(token, &self.key, &self.validation).ok()?.claims;
+        (claims["purpose"].as_str() == purpose).then_some(claims)
     }
 }
 
@@ -143,6 +172,23 @@ mod tests {
         // Refresh tokens have no email.
         assert_eq!(refused(json!({ "email": null })), Some(Refused::Payload));
         assert_eq!(tokens.check("nonsense").err(), Some(Refused::Invalid));
+    }
+
+    #[test]
+    fn a_token_serves_one_purpose() {
+        let tokens = Tokens::new("k", "doable").unwrap();
+        let claims = |purpose: Value| {
+            let claims = json!({ "sub": "u1", "email": "ani@example.com", "purpose": purpose });
+            claims.as_object().unwrap().clone()
+        };
+        let state = tokens.sign(claims("state".into()), 60).unwrap();
+        assert_eq!(tokens.open(&state, Some("state")).unwrap()["sub"], "u1");
+        assert!(tokens.open(&state, Some("other")).is_none() && tokens.open(&state, None).is_none());
+        assert!(tokens.verify(&state).is_none());
+        assert!(tokens.open(&tokens.sign(claims("state".into()), -1).unwrap(), Some("state")).is_none());
+        let mut access = claims(Value::Null);
+        access.remove("purpose");
+        assert!(tokens.verify(&tokens.sign(access, 60).unwrap()).is_some());
     }
 
     #[test]

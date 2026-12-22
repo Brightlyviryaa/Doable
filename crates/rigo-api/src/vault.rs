@@ -13,6 +13,9 @@ use serde_json::Value;
 use crate::{db::Db, params};
 
 const VERSION: u8 = 1;
+/// Of what belongs to no workspace, and is encrypted with `DOABLE_KEK` itself:
+/// this, a nonce, a tag and the encrypted text.
+const SEALED: u8 = 0x10;
 const NONCE: usize = 12;
 const TAG: usize = 16;
 const HEADER: usize = 5 + NONCE + TAG;
@@ -122,6 +125,21 @@ impl Vault {
         Ok(String::from_utf8_lossy(&text).into_owned())
     }
 
+    pub fn seal(&self, text: &str) -> Result<String, Error> {
+        let sealed = seal(self.kek()?, text.as_bytes())?;
+        Ok(STANDARD.encode([&[SEALED], &sealed.nonce[..], &sealed.tag, &sealed.text].concat()))
+    }
+
+    pub fn unseal(&self, blob: &str) -> Result<String, Error> {
+        let blob = STANDARD.decode(blob)?;
+        if blob.len() < 1 + NONCE + TAG || blob[0] != SEALED {
+            return Err("not encrypted with DOABLE_KEK".into());
+        }
+        let (nonce, rest) = blob[1..].split_at(NONCE);
+        let (tag, text) = rest.split_at(TAG);
+        Ok(String::from_utf8(open(self.kek()?, nonce, tag, text)?)?)
+    }
+
     /// Reads a row of which the query selected `envelope`, in base64, or
     /// `plain`, which Postgres decrypted.
     pub async fn read(&self, db: &Db, workspace: &str, row: &Value) -> Result<Option<String>, Error> {
@@ -144,6 +162,17 @@ mod tests {
         assert!(open(&[2; 32], &sealed.nonce, &sealed.tag, &sealed.text).is_err());
         assert!(open(&[1; 32], &sealed.nonce, &sealed.tag, b"tex.").is_err());
         assert!(open(&[1; 32], b"short", &sealed.tag, &sealed.text).is_err());
+    }
+
+    #[test]
+    fn what_was_sealed_comes_back() {
+        let vault = Vault::new(String::new(), Some("MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="), true).unwrap();
+        // The second one is from the original.
+        let old = "EDJBWHfhg+7Fq2r1QQdRQ0WeDHOYSl+Zk9/5yfXp6BSaSFfy5057nQVEGpz8DUkQaIIMQYUaWsMceUIEmw==";
+        for blob in [vault.seal("JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP").unwrap().as_str(), old] {
+            assert_eq!(vault.unseal(blob).unwrap(), "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP");
+        }
+        assert!(vault.unseal("EDJB").is_err() && vault.unseal("x").is_err());
     }
 
     #[test]

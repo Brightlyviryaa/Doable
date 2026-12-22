@@ -24,7 +24,7 @@ import { resolveVaultEnv } from "../env/vault-bridge.js";
 import { SUPABASE_MCP_FULL_TOOL_NAMES } from "../mcp/presets/supabase.js";
 import { sql } from "../db/index.js";
 import { connectorQueries } from "@doable/db";
-import { BUILTIN_MCP_APPS } from "../mcp/builtin-connectors.js";
+import { BUILTIN_CONNECTOR_NAMES } from "../mcp/builtin-connectors.js";
 import { ensureMcpCacheFresh } from "../mcp/cache-warmer.js";
 
 /**
@@ -135,8 +135,6 @@ export async function buildConnectedIntegrationsContext(
 
 /** Builtin connector display names that must NOT be advertised as runtime
  *  data sources for the generated app (per-app DB + builder MCP Apps). */
-const BUILTIN_CONNECTOR_NAMES = new Set(BUILTIN_MCP_APPS.map((a) => a.name));
-
 /**
  * Build the `<connected-mcp-servers>` system-prompt block.
  *

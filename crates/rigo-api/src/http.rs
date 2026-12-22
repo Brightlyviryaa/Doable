@@ -144,6 +144,11 @@ fn is_json(kind: &str) -> bool {
 }
 
 impl<const LIMIT: usize> Json<LIMIT> {
+    /// Without a body that can be read, an empty one.
+    pub fn or_empty(self) -> Self {
+        Self(self.0.or_else(|_| Ok(json!({}))), self.1)
+    }
+
     pub fn value(self) -> Result<Value, Failure> {
         self.0
     }

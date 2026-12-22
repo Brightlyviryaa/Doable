@@ -1,7 +1,5 @@
 import { apiFetch } from "./api-core";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
-
 // ─── GitHub Types ──────────────────────────────────────────
 
 export interface ApiGitHubUserStatus {
@@ -51,6 +49,19 @@ export async function apiImportGitHubRepo(
   });
 }
 
-export function getGitHubConnectUrl(userId: string, returnUrl: string): string {
-  return `${API_URL}/github/connect?userId=${encodeURIComponent(userId)}&returnUrl=${encodeURIComponent(returnUrl)}`;
+/** Goes to GitHub, which comes back to /connect/github, which goes to `returnTo`. */
+export async function connectGitHub(returnTo: string): Promise<void> {
+  const { data } = await apiFetch<{ data: { url: string } }>("/github/connect", {
+    method: "POST",
+    body: JSON.stringify({ returnTo }),
+  });
+  window.location.href = data.url;
+}
+
+export async function finishConnectingGitHub(code: string, state: string): Promise<{ returnTo: string }> {
+  const { data } = await apiFetch<{ data: { returnTo: string } }>("/github/connect/finish", {
+    method: "POST",
+    body: JSON.stringify({ code, state }),
+  });
+  return data;
 }

@@ -515,6 +515,20 @@ fn invitation(workspace: &str, inviter: &str, url: &str) -> String {
     page(&fill(include_str!("invite.html"), &[("NAME", workspace), ("WHO", inviter), ("URL", url)]))
 }
 
+/// For someone who forgot their password.
+pub async fn reset(app: &Shared, to: &str, name: &str, token: &str) -> Result<(), Failure> {
+    let url = format!("{}/reset-password?token={token}", app.mail.site);
+    let html = page(&fill(include_str!("reset.html"), &[("NAME", name), ("URL", &url)]));
+    // The link is not in the data, which admins can see.
+    let given = json!({ "userName": name });
+    enqueue(app, to, "Reset your Doable password", &html, Some(("password-reset", given))).await
+}
+
+pub async fn welcome(app: &Shared, to: &str, name: &str) -> Result<(), Failure> {
+    let html = page(&fill(include_str!("welcome.html"), &[("NAME", name), ("URL", &app.mail.site)]));
+    enqueue(app, to, "Welcome to Doable!", &html, Some(("welcome", json!({ "userName": name })))).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

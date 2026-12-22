@@ -11,10 +11,10 @@
  * access out of the box.
  */
 
-import { sql } from "../../db/index.js";
+import { sql } from "../db/index.js";
 import { aiSettingsQueries, platformAiDefaultsQueries } from "@doable/db";
-import { ENCRYPTION_KEY } from "../../lib/secrets.js";
-import { getConfig, getEncryptedConfig } from "../../lib/platformConfig.js";
+import { ENCRYPTION_KEY } from "../lib/secrets.js";
+import { getConfig, getEncryptedConfig } from "../lib/platformConfig.js";
 
 const aiSettings = aiSettingsQueries(sql, ENCRYPTION_KEY);
 const platformDefaults = platformAiDefaultsQueries(sql);

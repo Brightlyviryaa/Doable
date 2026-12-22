@@ -19,8 +19,7 @@ import {
 } from "@/lib/api";
 import { IntegrationsPanel } from "@/modules/integrations/integrations-panel";
 import { GitHubSettings } from "@/modules/settings/components/github-settings";
-import { useAuth } from "@/hooks/use-auth";
-import { getGitHubConnectUrl, getStoredTokens } from "@/lib/api";
+import { connectGitHub, getStoredTokens } from "@/lib/api";
 import { SectionCard, InfoItem } from "./project-settings-shared";
 
 // ═══════════════════════════════════════════════════════════════
@@ -215,7 +214,6 @@ export function GeneralTab({
 // ═══════════════════════════════════════════════════════════════
 
 export function IntegrationsPanelWrapper({ projectId }: { projectId: string }) {
-  const { user } = useAuth();
   const { accessToken } = getStoredTokens();
   const workspaceId =
     typeof window !== "undefined"
@@ -223,10 +221,10 @@ export function IntegrationsPanelWrapper({ projectId }: { projectId: string }) {
       : "";
 
   const handleGitHubConnect = useCallback(() => {
-    if (!user?.id) return;
-    const returnUrl = `${window.location.origin}/projects/${projectId}/settings?tab=integrations`;
-    window.location.href = getGitHubConnectUrl(user.id, returnUrl);
-  }, [user, projectId]);
+    connectGitHub(`/projects/${projectId}/settings?tab=integrations`).catch((err: unknown) => {
+      window.alert(err instanceof Error ? err.message : "Failed to connect GitHub");
+    });
+  }, [projectId]);
 
   return (
     <div className="space-y-4">

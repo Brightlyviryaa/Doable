@@ -53,7 +53,6 @@ const _idleDetector = startIdleDetection();
 
 import { serve } from "@hono/node-server";
 import { initDocore, shutdownDocore } from "./ai/docore-bridge.js";
-import { backfillBuiltinConnectors } from "./mcp/builtin-connectors.js";
 import { seedAiProviderFromEnv } from "./lib/seedAiProviderFromEnv.js";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
@@ -521,11 +520,6 @@ import { evictProjectSessions } from "./routes/chat/session-state.js";
 sql.listen("project_context", (project) => { evictProjectSessions(project); }).catch((err: unknown) => {
   console.warn("[startup] cannot listen for changes to context:", err);
 });
-
-// Provision built-in MCP Apps for any workspace that doesn't have them yet.
-// Runs once per startup; per-workspace state is tracked in
-// workspace_builtin_provisioned so user deletions are respected.
-void backfillBuiltinConnectors();
 
 // Bootstrap the setup wizard from env vars when the admin exported a key
 // before starting the API (e.g. MINIMAX_API_KEY=... docker compose up). Never

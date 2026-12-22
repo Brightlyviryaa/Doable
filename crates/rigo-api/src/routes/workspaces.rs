@@ -1,5 +1,4 @@
-//! Workspaces and who is in them. Making one is still in Node, which also sets
-//! up AI.
+//! Workspaces and who is in them.
 
 use std::sync::LazyLock;
 
@@ -8,11 +7,13 @@ use reqwest::Url;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use super::admin_users::ROLES;
+use super::{admin_users::ROLES, environments::start_with};
 use crate::{
     Shared,
     http::{Answer, Failure, Json, User, answer, data, fail},
-    mail, params,
+    mail,
+    newcomers::{Start, create_workspace},
+    params,
     plans::limits,
     zod::{self, Rule, Schema, object, one_of, text, uuid},
 };
@@ -20,6 +21,15 @@ use crate::{
 type One = Path<String>;
 type Two = Path<(String, String)>;
 
+static CREATE: LazyLock<Schema> = LazyLock::new(|| {
+    let visible = text().rule(Rule::Min(1, Some("Name cannot be empty after sanitization")));
+    object([
+        ("name", Schema::Then(text().min(1).max(100).into(), zod::without_tags, visible.into())),
+        ("slug", text().min(3).max(48).rule(Rule::Pattern(is_slug, "Invalid"))),
+        ("description", text().max(500).optional()),
+        ("environmentId", uuid().optional()),
+    ])
+});
 static UPDATE: LazyLock<Schema> = LazyLock::new(|| {
     let name = Schema::Then(text().min(1).max(100).into(), zod::without_tags, text().min(1).into());
     let url = Rule::Pattern(|text| Url::parse(text).is_ok(), "Invalid url");
@@ -44,6 +54,38 @@ const NO_MEMBER: &str = "Member not found";
 const NO_INVITE: &str = "Invalid, expired, or already accepted invite";
 /// Instead of an address, for an invite that anyone with the link can use.
 const LINK: &str = "__invite_link__";
+
+fn is_slug(text: &str) -> bool {
+    let is_edge = |byte: Option<&u8>| byte.is_some_and(|byte| *byte != b'-');
+    let bytes = text.as_bytes();
+    is_edge(bytes.first())
+        && is_edge(bytes.last())
+        && bytes.iter().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || *byte == b'-')
+}
+
+pub async fn create(State(app): State<Shared>, User(user): User, body: Json) -> Answer {
+    let body = body.fields(&CREATE)?;
+    // Whoever pays for a workspace does not start again with the free plan.
+    const BEST: &str =
+        "SELECT coalesce(max(plan), 'free')::text AS plan FROM workspaces WHERE owner_id = $1";
+    let best = app.db.one(BEST, params![user]).await?.unwrap_or_default();
+    let start = Start {
+        id: Uuid::new_v4(),
+        name: body["name"].as_str().unwrap_or_default(),
+        slug: body["slug"].as_str().unwrap_or_default(),
+        description: body["description"].as_str(),
+        plan: best["plan"].as_str().unwrap_or("free"),
+    };
+    let Some(workspace) = create_workspace(&app, &user.to_string(), start).await? else {
+        return fail(409, "A workspace with this slug already exists");
+    };
+    if let (Some(environment), Some(id)) = (body["environmentId"].as_str(), workspace["id"].as_str())
+        && let Err(Failure::Internal(error)) = start_with(&app, id, environment, user).await
+    {
+        tracing::error!("a new workspace does not have its environment: {error}");
+    }
+    answer(201, json!({ "data": workspace }))
+}
 
 async fn role(app: &Shared, workspace: &str, user: Uuid) -> Result<Option<String>, Failure> {
     const QUERY: &str = "SELECT role FROM workspace_members WHERE workspace_id = $1 AND user_id = $2";

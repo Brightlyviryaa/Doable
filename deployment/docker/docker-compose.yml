@@ -178,14 +178,14 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       MINIMAX_API_KEY: ${MINIMAX_API_KEY:-}
-      # OAuth — must reach the api container so lib/oauth.ts builds the
+      # OAuth — must reach the api container so rigo-api builds the
       # auth URL with the Caddy-fronted browser-visible redirect_uri. Without
       # this passthrough the api falls back to the http://localhost:4000
-      # default in lib/oauth.ts, GitHub rejects with "redirect_uri is not
+      # default in rigo-api, GitHub rejects with "redirect_uri is not
       # associated with this application", and the setup wizard's Copilot
       # Connect button dead-ends on the GitHub authorize page.
       # GITHUB_CLIENT_ID/SECRET stay optional (the wizard's Step 3 can save
-      # them to platform_config at runtime and lib/oauth.ts reads from DB
+      # them to platform_config at runtime and rigo-api reads from DB
       # first); the *_REDIRECT_URI vars are write-once at install time so
       # they must come from .env.
       GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}

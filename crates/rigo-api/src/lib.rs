@@ -6,6 +6,7 @@
 
 pub mod activity;
 pub mod audit;
+pub mod auth;
 pub mod bundle;
 pub mod context;
 pub mod credits;
@@ -18,6 +19,7 @@ pub mod limits;
 pub mod live;
 pub mod mail;
 pub mod migrate;
+pub mod newcomers;
 pub mod node;
 pub mod plans;
 pub mod providers;
@@ -27,8 +29,10 @@ pub mod routes;
 pub mod run;
 pub mod scan;
 pub mod sites;
+pub mod social;
 pub mod stripe;
 pub mod templates;
+pub mod totp;
 pub mod vault;
 pub mod zod;
 
@@ -49,6 +53,8 @@ pub struct App {
     pub sites: sites::Sites,
     pub ai: providers::Ai,
     pub mail: mail::Mail,
+    pub auth: auth::Auth,
+    pub builtins: Vec<newcomers::Builtin>,
     /// Without it, plans and credits are free.
     pub stripe: Option<stripe::Stripe>,
 }

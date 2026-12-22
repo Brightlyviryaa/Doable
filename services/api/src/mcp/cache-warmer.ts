@@ -25,13 +25,11 @@
 
 import { sql } from "../db/index.js";
 import { connectorQueries, type McpConnectorRow } from "@doable/db";
-import { BUILTIN_MCP_APPS } from "./builtin-connectors.js";
+import { BUILTIN_CONNECTOR_NAMES } from "./builtin-connectors.js";
 import { getConnectorManager } from "./connector-manager.js";
 import type { McpConnectorConfig, McpToolDefinition } from "./types.js";
 
 const connectors = connectorQueries(sql);
-const BUILTIN_CONNECTOR_NAMES = new Set(BUILTIN_MCP_APPS.map((a) => a.name));
-
 /** Default budgets — chosen so the first generation after adding a connector
  *  waits long enough for a normal MCP server to respond, but never holds chat
  *  hostage if the server is dead. */

@@ -9,13 +9,14 @@ import type {
   UseGitHubOpts,
   UseGitHubReturn,
 } from "./use-github-types";
+import { connectGitHub } from "@/lib/api";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
 // ─── Hook ───────────────────────────────────────────────────
 
 export function useGitHub(opts: UseGitHubOpts): UseGitHubReturn {
-  const { projectId, projectPath, userId, accessToken, apiBase = API_URL, githubToken: initialGithubToken } = opts;
+  const { projectId, projectPath, accessToken, apiBase = API_URL } = opts;
 
   const [status, setStatus] = useState<SyncStatus | null>(null);
   const [repos, setRepos] = useState<GitHubRepo[]>([]);
@@ -30,7 +31,6 @@ export function useGitHub(opts: UseGitHubOpts): UseGitHubReturn {
   const [commitsLoading, setCommitsLoading] = useState(false);
 
   // Track the github token (from OAuth callback URL params or prop)
-  const [githubToken, setGithubToken] = useState<string | null>(initialGithubToken ?? null);
   const initialCheckDone = useRef(false);
 
   // ─── API helper ──────────────────────────────────────────
@@ -43,9 +43,6 @@ export function useGitHub(opts: UseGitHubOpts): UseGitHubReturn {
         ...((init?.headers as Record<string, string>) ?? {}),
       };
 
-      if (githubToken) {
-        headers["X-GitHub-Token"] = githubToken;
-      }
 
       const res = await fetch(`${apiBase}${url}`, {
         ...init,
@@ -60,32 +57,8 @@ export function useGitHub(opts: UseGitHubOpts): UseGitHubReturn {
 
       return json.data as T;
     },
-    [apiBase, accessToken, githubToken]
+    [apiBase, accessToken]
   );
-
-  // ─── Check for OAuth callback params in URL ──────────────
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const params = new URLSearchParams(window.location.search);
-    const tokenFromUrl = params.get("githubToken");
-    const usernameFromUrl = params.get("githubUsername");
-
-    if (tokenFromUrl) {
-      setGithubToken(tokenFromUrl);
-      setGithubUsername(usernameFromUrl);
-      setIsGitHubConnected(true);
-
-      // Clean the URL
-      const url = new URL(window.location.href);
-      url.searchParams.delete("githubToken");
-      url.searchParams.delete("githubUsername");
-      url.searchParams.delete("githubConnected");
-      url.searchParams.delete("projectId");
-      window.history.replaceState({}, "", url.toString());
-    }
-  }, []);
 
   // ─── Check user-level GitHub connection status ───────────
 
@@ -134,14 +107,10 @@ export function useGitHub(opts: UseGitHubOpts): UseGitHubReturn {
   // ─── Initiate OAuth ──────────────────────────────────────
 
   const initiateOAuth = useCallback(() => {
-    const returnUrl = `${window.location.origin}/editor/${projectId}`;
-    const params = new URLSearchParams({
-      projectId,
-      userId,
-      returnUrl,
+    connectGitHub(`/editor/${projectId}`).catch((err: unknown) => {
+      setError(err instanceof Error ? err.message : "Failed to connect GitHub");
     });
-    window.location.href = `${apiBase}/github/connect?${params.toString()}`;
-  }, [projectId, userId, apiBase]);
+  }, [projectId]);
 
   // ─── Load repos ──────────────────────────────────────────
 
@@ -295,7 +264,6 @@ export function useGitHub(opts: UseGitHubOpts): UseGitHubReturn {
       });
       setIsGitHubConnected(false);
       setGithubUsername(null);
-      setGithubToken(null);
       setRepos([]);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Disconnect failed";

@@ -12,7 +12,7 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `doable-cli` | – | Was already Rust |
 | `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. The originals stay until the API that imports them is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the API routes that use them |
-| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers workspaces and their members, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps and email (358 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
+| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, and email (388 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
 | `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
@@ -135,6 +135,21 @@ Differences from the original:
 - Snapshots leave out `.env` files and what is not text, which came back damaged.
 - A scan reports what `npm audit` finds; it was thrown away whenever there was something. Secrets
   are shortened in its results. Programs that run in a project do not get the secrets of the API.
+- Someone with a second factor always needs it. When the database could not say, the original let them in.
+  A code of the app works once, and so does a recovery code when it is sent twice at the same time. Codes
+  are also counted per account. A factor that is in use has to be disabled before a new one is set up.
+- A refresh token works once, also for two requests at once. Someone who was rejected cannot renew theirs.
+- A link for a new password works once, and the other links to the same account end with it.
+- Signing in with GitHub or Google starts and ends in the same browser, which a cookie proves. A link
+  could sign someone in to the account of the one who made it. An address counts only when the service
+  has checked it. When the database is down, nobody gets a token made of Google's answer.
+- Repositories of GitHub are connected to the signed-in user who asked: the website asks for the address
+  with `POST /github/connect` and finishes at `/connect/github`. The original took the user from the
+  address, so anyone could put their GitHub account in someone else's place. `/auth/github/repo/start`,
+  which nothing used, is gone. Tokens of GitHub are no longer in addresses that servers log.
+- `/auth/me` of a deleted account is a 401, not an account made up from the token.
+- A new workspace only copies an environment that its maker can see.
+- `RATE_LIMIT_DISABLED` is refused in production. Limits of signing in are per instance.
 - A folder cannot be moved into one of its own subfolders.
 - Bodies are limited to 1 MB on ported routes, and to 8 MB for skills and their files. Malformed JSON always gets a JSON answer.
 - With `RATE_LIMIT_MAX` set, ported routes are counted apart from those in Node, in memory, also when

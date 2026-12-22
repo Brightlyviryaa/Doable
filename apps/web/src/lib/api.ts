@@ -141,5 +141,6 @@ export {
   apiGitHubListRepos,
   apiGitHubDisconnect,
   apiImportGitHubRepo,
-  getGitHubConnectUrl,
+  connectGitHub,
+  finishConnectingGitHub,
 } from "./api-github";

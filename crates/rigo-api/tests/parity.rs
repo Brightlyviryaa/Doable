@@ -59,6 +59,8 @@ fn settle(value: &Value, ids: &mut HashMap<String, usize>) -> Value {
         let next = ids.len() + 1;
         format!("<id {}>", ids.entry(found[0].to_owned()).or_insert(next))
     });
+    let jwt = Regex::new(r"eyJ[\w-]+\.[\w-]+\.[\w-]+").unwrap();
+    let text = jwt.replace_all(&text, "<token>");
     let key = Regex::new("dpk_([cs])_[A-Za-z0-9_-]{32}").unwrap();
     let text = key.replace_all(&text, "<key $1>");
     // Its start, as shown in lists.

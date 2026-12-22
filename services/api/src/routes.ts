@@ -1,8 +1,6 @@
 import type { Hono } from "hono";
 import { healthRoutes } from "./routes/health.js";
-import { authRoutes } from "./routes/auth.js";
 import { projectRoutes } from "./routes/projects.js";
-import { workspaceRoutes } from "./routes/workspaces.js";
 import { editorRoutes } from "./routes/editor.js";
 import { chatRoutes } from "./routes/chat/index.js";
 import { deployRoutes } from "./routes/deploy.js";
@@ -17,7 +15,6 @@ import { workspaceSandboxRoutes } from "./routes/workspaces/sandbox.js";
 import { adminRoutes } from "./routes/admin.js";
 import { adminAuditRoutes } from "./admin/audit-routes.js";
 import { tracingControlRouter } from "./admin/tracing-control.js";
-import { adminSignupRoutes } from "./routes/admin-signups.js";
 import { connectorRoutes, mcpOAuthCallbackRoute } from "./routes/connectors.js";
 import { integrationRoutes } from "./routes/integrations.js";
 import { supabaseProvisionRoutes } from "./routes/integrations/supabase/provision.js";
@@ -45,7 +42,6 @@ export function mountRoutes(app: Hono): void {
 app.route("/__gemini-proxy", geminiProxyRoutes);
 app.route("/health", healthRoutes);
 app.route("/artifacts", artifactsRoutes);
-app.route("/auth", authRoutes);
 // Preview reverse proxy — forwards /preview/:projectId/* to the Vite dev server.
 // Must be before other catch-all routes.
 app.route("/", previewRoutes);
@@ -114,7 +110,6 @@ if (DOABLE_APP_AI_ENABLED) {
   app.route("/projects", projectEmbeddingsRoutes);
 }
 app.route("/projects", projectRoutes);
-app.route("/workspaces", workspaceRoutes);
 app.route("/workspaces", workspaceSandboxRoutes);
 app.route("/deploy", deployRoutes);
 // BUG-GH-003 / TC-GH-COMMITS-001: clients (and the spec under
@@ -122,35 +117,13 @@ app.route("/deploy", deployRoutes);
 // `/projects/:id/github/*`, but historically they were mounted at the bare
 // `/:id/github/*` prefix. Keep the legacy mount for backwards compatibility
 // AND mount the project sub-router under `/projects` so both shapes work.
-// OAuth + user-account routes (no :projectId) stay on the root mount only.
-// Consolidated GitHub OAuth callback paths under /oauth/github/{login,copilot,repo}/callback.
-// Registered directly on app (not via app.route("/", subRouter)) so they
-// short-circuit the request chain before any wildcard authMiddleware.
-// 308 redirects forward to the existing per-flow handlers in authRoutes /
-// githubRoutes so handler logic stays in one place.
-// Path-only redirects (no scheme/host) so the browser stays on the original
-// origin's HTTPS. Using `new URL(c.req.url)` would emit `http://...` because
-// Caddy terminates TLS and forwards plain HTTP to the api container.
-function preserveQuery(c: { req: { url: string } }): string {
-  const i = c.req.url.indexOf("?");
-  return i >= 0 ? c.req.url.slice(i) : "";
-}
-app.get("/oauth/github/login/callback", (c) => {
-  return c.redirect(`/auth/github/callback${preserveQuery(c)}`, 308);
-});
-app.get("/oauth/github/copilot/callback", (c) => {
-  return c.redirect(`/auth/github/copilot/callback${preserveQuery(c)}`, 308);
-});
-app.get("/oauth/github/repo/callback", (c) => {
-  return c.redirect(`/github/repo/callback${preserveQuery(c)}`, 308);
-});
+// User-account routes (no :projectId) stay on the root mount only.
 app.route("/", githubRoutes);
 app.route("/projects", githubProjectRoutes);
 app.route("/thumbnails", thumbnailRoutes);
 app.route("/admin", adminRoutes);
 app.route("/admin", adminAuditRoutes);
 app.route("/admin/tracing", tracingControlRouter);
-app.route("/admin", adminSignupRoutes);
 app.route("/setup", setupRoutes);
 app.route("/workspaces", connectorRoutes);
 app.route("/", mcpOAuthCallbackRoute);

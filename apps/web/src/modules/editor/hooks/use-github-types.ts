@@ -39,10 +39,8 @@ export interface CommitEntry {
 export interface UseGitHubOpts {
   projectId: string;
   projectPath: string;
-  userId: string;
   accessToken: string;
   apiBase?: string;
-  githubToken?: string | null;
 }
 
 export interface UseGitHubReturn {

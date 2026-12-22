@@ -6,7 +6,7 @@
 
 The logout endpoint returns **HTTP 200** even when called without an Authorization header or valid refresh token. This is intentional — logout is idempotent by design. Users who have already logged out (or never logged in) should not receive a 401 error; instead, the operation succeeds as a no-op.
 
-**Route definition:** `services/api/src/routes/auth/core.ts:155`
+**Route definition:** `logout` in `crates/rigo-api/src/routes/auth.rs`
 
 **Behavior:**
 - Without refresh token: 200 `{"message":"Logged out successfully"}`

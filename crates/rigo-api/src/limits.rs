@@ -89,3 +89,10 @@ pub const MAIL_BATCH: i32 = 10;
 pub const MAIL_TIMEOUT: Duration = Duration::from_secs(60);
 /// What a mail service may answer.
 pub const MAX_MAIL_ANSWER: usize = 64 * 1024;
+
+/// Passwords that are hashed at once, which takes 64 MB each. Others wait.
+pub const MAX_HASHES: usize = 4;
+
+/// For GitHub or Google to say who someone is, and how much they may say.
+pub const SOCIAL_TIMEOUT: Duration = Duration::from_secs(15);
+pub const MAX_SOCIAL_ANSWER: usize = 1024 * 1024;

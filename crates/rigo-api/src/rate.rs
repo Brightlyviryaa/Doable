@@ -1,5 +1,6 @@
-//! Limits how many requests a client may make, when `RATE_LIMIT_MAX` is set.
-//! Node counts the routes it still has on its own.
+//! Limits how many requests a client may make: of all routes when `RATE_LIMIT_MAX`
+//! is set, for which Node counts the routes it still has on its own, and of those
+//! with which someone could guess a password.
 
 use std::{
     collections::HashMap,
@@ -29,11 +30,28 @@ pub enum Budget {
     Spent(Duration),
 }
 
+/// Where a request comes from. Clients can write anything in X-Forwarded-For, so
+/// it is not used.
+pub fn address(request: &Request) -> String {
+    let text = |name: &str| {
+        request.headers().get(name).and_then(|value| value.to_str().ok()).map(str::trim).filter(|text| !text.is_empty())
+    };
+    if let Some(address) = text("cf-connecting-ip").or_else(|| text("x-real-ip")) {
+        return address.to_owned();
+    }
+    let socket = request.extensions().get::<ConnectInfo<SocketAddr>>();
+    socket.map_or_else(|| "unknown".into(), |ConnectInfo(address)| address.ip().to_string())
+}
+
+/// Whether nothing is limited, for tests.
+pub fn is_off() -> bool {
+    matches!(&*var("RATE_LIMIT_DISABLED").unwrap_or_default().to_lowercase(), "true" | "1" | "yes")
+}
+
 impl Limiter {
     pub fn from_env() -> Option<Self> {
         let number = |name: &str| var(name).ok().and_then(|value| value.trim().parse().ok());
-        let off = var("RATE_LIMIT_DISABLED").unwrap_or_default().to_lowercase();
-        if matches!(&*off, "true" | "1" | "yes") {
+        if is_off() {
             return None;
         }
         let max = number("RATE_LIMIT_MAX").and_then(|max: i64| u32::try_from(max).ok()).filter(|max| *max > 0)?;
@@ -53,18 +71,9 @@ impl Limiter {
         if local || (!production && forwarded.is_empty() && real.is_empty()) {
             return Budget::Free;
         }
-        // Clients can write anything in X-Forwarded-For, so it is not used.
-        let address = || match (text("cf-connecting-ip").trim(), real.trim()) {
-            ("", "") => request
-                .extensions()
-                .get::<ConnectInfo<SocketAddr>>()
-                .map_or_else(|| "unknown".into(), |ConnectInfo(address)| address.ip().to_string()),
-            ("", real) => real.to_owned(),
-            (cloudflare, _) => cloudflare.to_owned(),
-        };
         let key = match headers.get(header::AUTHORIZATION).map(HeaderValue::as_bytes) {
             Some(token) if !token.is_empty() => format!("{:?}", &token[token.len().saturating_sub(16)..]),
-            _ => address(),
+            _ => address(request),
         };
         self.take(key, Instant::now())
     }

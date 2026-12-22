@@ -87,15 +87,14 @@ pub async fn list_users(State(app): State<Shared>, PlatformAdmin(me): PlatformAd
     answer(200, json!({ "data": users, "workspaceId": workspace, "accounts": accounts, "providers": providers }))
 }
 
-/// Gives a workspace the account and the provider, by copying them, and makes
-/// them the choice of a user there and the workspace's default.
-async fn allocate(
+/// Copies the account and the provider of a choice into a workspace. Returns the
+/// choice with the copies.
+pub async fn copy_ai(
     app: &Shared,
-    admin: Uuid,
-    user: &str,
+    by: Uuid,
     workspace: &str,
     choice: &Map<String, Value>,
-) -> Result<(), Failure> {
+) -> Result<Map<String, Value>, Failure> {
     // Keys stay as they are: all have the same password.
     const ACCOUNT: &str = "
         INSERT INTO github_copilot_accounts
@@ -131,11 +130,24 @@ async fn allocate(
     let mut local = choice.clone();
     for (name, query) in [("copilot_account_id", ACCOUNT), ("provider_id", PROVIDER)] {
         let copy = match choice.get(name).and_then(Value::as_str) {
-            Some(id) => app.db.one(query, params![id, workspace, admin]).await?,
+            Some(id) => app.db.one(query, params![id, workspace, by]).await?,
             None => None,
         };
         local.insert(name.into(), copy.map(|copy| copy["id"].clone()).unwrap_or_default());
     }
+    Ok(local)
+}
+
+/// Gives a workspace what was chosen, and makes it the choice of a user there and
+/// the workspace's default.
+async fn allocate(
+    app: &Shared,
+    admin: Uuid,
+    user: &str,
+    workspace: &str,
+    choice: &Map<String, Value>,
+) -> Result<(), Failure> {
+    let local = copy_ai(app, admin, workspace, choice).await?;
     save_choices(app, workspace, &[user], local.clone()).await?;
     let defaults = local.into_iter().map(|(name, value)| (format!("default_{name}"), value)).collect();
     save_defaults(app, workspace, admin, defaults).await?;

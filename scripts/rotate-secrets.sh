@@ -20,7 +20,7 @@
 #
 # Reference code paths (confirmed by grep):
 #   JWT_SECRET      → services/api/src/lib/secrets.ts (exported JWT_SECRET)
-#                     services/api/src/lib/jwt.ts      (signing + verify)
+#                     services/api/src/lib/jwt.ts (verify), crates/rigo-common/src/auth.rs (signing + verify)
 #   INTERNAL_SECRET → services/api/src/lib/secrets.ts (exported INTERNAL_SECRET)
 #                     services/api/src/routes/internal.ts (X-Internal-Secret gate)
 #                     services/api/src/ai/yjs-bridge.ts  (WS→API calls)

@@ -94,7 +94,7 @@ macro_rules! save {
 }
 
 /// Changes the defaults of a workspace, given as columns.
-pub(super) async fn save_defaults(
+pub(crate) async fn save_defaults(
     app: &Shared,
     workspace: &str,
     user: Uuid,

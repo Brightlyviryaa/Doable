@@ -13,6 +13,7 @@ use std::{
 
 use rigo_api::{
     App,
+    auth::Auth,
     db::Db,
     gateway::Gateway,
     http::Cors,
@@ -20,6 +21,7 @@ use rigo_api::{
     live::Live,
     mail::{self, Hosts, Mail, Service},
     migrate,
+    newcomers,
     node::Node,
     providers::Ai,
     rate::Limiter,
@@ -155,6 +157,8 @@ async fn serve(command: &[OsString]) -> Outcome {
         },
         ai: Ai::new("https://api.github.com", Engines::new(EngineConfig::from_env()?), secrets::resolve("ENCRYPTION_KEY", production)?)?,
         mail: mail(&internal_secret)?,
+        auth: Auth::from_env(production)?,
+        builtins: newcomers::builtins_from_env(),
         internal_secret,
         stripe: stripe()?,
     });
@@ -163,6 +167,7 @@ async fn serve(command: &[OsString]) -> Outcome {
     tracing::info!("listening on {}, Node on port {node_port}", listener.local_addr()?);
     let mut node = Node::start(command, node_port, &projects)?;
 
+    tokio::spawn(newcomers::check_builtins(app.clone()));
     let letters = tokio::spawn(mail::work(app.clone()));
 
     let (stop, mut stopping) = watch::channel(false);

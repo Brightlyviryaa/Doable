@@ -10,6 +10,7 @@ description = "The API: ported routes, and a gateway to the Node API for the res
 workspace = true
 
 [dependencies]
+argon2 = "0.6.0"
 aws-lc-rs = "1.20.0"
 axum = { version = "0.8.9", features = ["multipart"] }
 base64 = "0.23.1"

@@ -130,10 +130,10 @@ services:
       ZHIPU_API_KEY: ${ZHIPU_API_KEY:-}
       GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
-      # *_REDIRECT_URI vars must reach the api container so lib/oauth.ts
+      # *_REDIRECT_URI vars must reach the api container so rigo-api
       # builds the auth URL with the Caddy-fronted redirect_uri. Without
       # this passthrough the api falls back to the http://localhost:4000
-      # default in lib/oauth.ts, GitHub rejects with "redirect_uri is not
+      # default in rigo-api, GitHub rejects with "redirect_uri is not
       # associated with this application", and the setup wizard's Copilot
       # Connect button dead-ends on the GitHub authorize page.
       GITHUB_REDIRECT_URI: ${GITHUB_REDIRECT_URI:-}

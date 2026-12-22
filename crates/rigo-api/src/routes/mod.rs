@@ -12,7 +12,9 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use crate::{
-    Shared, gateway,
+    Shared,
+    auth::Which,
+    gateway,
     http::{self, Failure, fail},
     limits::{MAX_BODY, MAX_BUNDLE},
     params,
@@ -31,6 +33,7 @@ mod ai_providers;
 mod ai_settings;
 mod analytics;
 mod api_keys;
+mod auth;
 mod billing;
 mod community;
 mod context;
@@ -45,17 +48,22 @@ mod inspectors;
 mod log_filters;
 mod marketplace;
 mod moderation;
+mod mfa;
 mod notifications;
 mod sandbox;
 mod security;
 mod signups;
 mod skills;
+mod social;
 mod team_chat;
 mod templates;
 mod traces;
 mod usage;
 mod versions;
 mod workspaces;
+
+pub(crate) use admin_ai::copy_ai;
+pub(crate) use ai_settings::save_defaults;
 
 pub fn router(app: Shared) -> Router {
     let mut router = Router::new();
@@ -69,6 +77,40 @@ pub fn router(app: Shared) -> Router {
     };
 
     route("/__doable/mcp-apps/data/{*name}", get(inspectors::read));
+
+    let limit = |which: Which| from_fn_with_state((app.clone(), which), crate::auth::limit);
+    route("/auth/register", post(auth::register).layer(limit(|limits| &limits.register)));
+    route("/auth/login", post(auth::login).layer(limit(|limits| &limits.login)));
+    route("/auth/refresh", post(auth::refresh));
+    route("/auth/logout", post(auth::logout));
+    route("/auth/me", get(auth::me).patch(auth::rename));
+    for path in ["/auth/forgot-password", "/auth/password-reset"] {
+        route(path, post(auth::forgot).layer(limit(|limits| &limits.forgot)));
+    }
+    route("/auth/reset-password", post(auth::reset).layer(limit(|limits| &limits.reset)));
+    route("/auth/mfa/status", get(mfa::status));
+    route("/auth/mfa/enroll/start", post(mfa::start).layer(limit(|limits| &limits.enroll)));
+    route("/auth/mfa/enroll/verify", post(mfa::finish).layer(limit(|limits| &limits.login)));
+    route("/auth/mfa/verify", post(mfa::verify).layer(limit(|limits| &limits.login)));
+    route("/auth/mfa/disable", post(mfa::disable).layer(limit(|limits| &limits.sensitive)));
+    route("/auth/mfa/recovery-codes/regenerate", post(mfa::renew_codes).layer(limit(|limits| &limits.sensitive)));
+
+    route("/auth/github", get(social::github));
+    route("/auth/google", get(social::google));
+    route("/auth/github/copilot", get(social::copilot));
+    route("/github/connect", post(social::connect));
+    route("/github/connect/finish", post(social::finish));
+    // A service sends someone back to the one that is in the settings.
+    for path in ["/auth/github/callback", "/oauth/github/login/callback"] {
+        route(path, get(social::from_github));
+    }
+    route("/auth/google/callback", get(social::from_google));
+    for path in ["/auth/github/copilot/callback", "/oauth/github/copilot/callback"] {
+        route(path, get(social::from_copilot));
+    }
+    for path in ["/auth/github/repo/callback", "/github/repo/callback", "/oauth/github/repo/callback"] {
+        route(path, get(social::from_connecting));
+    }
 
     route("/folders", get(folders::list).post(folders::create));
     route("/folders/{id}", get(folders::read).patch(folders::update).delete(folders::remove));
@@ -108,7 +150,7 @@ pub fn router(app: Shared) -> Router {
     route("/workspaces/{workspace}/rules", get(skills::list_rules).post(skills::create_rule));
     route("/workspaces/{workspace}/rules/{id}", put(skills::update_rule).delete(skills::remove_rule));
 
-    route("/workspaces", get(workspaces::list));
+    route("/workspaces", get(workspaces::list).post(workspaces::create));
     route("/workspaces/invite/accept", post(workspaces::accept_invite));
     route(
         "/workspaces/{workspace}",
@@ -265,6 +307,7 @@ pub fn router(app: Shared) -> Router {
     route("/admin/signups/config", get(signups::read_config).put(signups::set_config));
     route("/admin/signups/blocked", get(signups::list_blocked));
     route("/admin/signups/blocked/{email}", delete(signups::unblock));
+    route("/admin/signups/{user}/approve", post(signups::approve));
     route("/admin/signups/{user}/deny", post(signups::deny));
     route("/admin/signups/{user}/block", post(signups::block));
 
@@ -469,10 +512,15 @@ fn clean_name(name: &Value) -> Option<String> {
 
 /// A name for addresses.
 fn slug(name: &str) -> String {
+    slug_or(name, 50, "project")
+}
+
+/// The same, of `most` letters, or `usual` when there is nothing to make it of.
+pub(crate) fn slug_or(name: &str, most: usize, usual: &str) -> String {
     let name = name.to_lowercase().replace(|c: char| !matches!(c, 'a'..='z' | '0'..='9'), "-");
     let mut name = name.split('-').filter(|part| !part.is_empty()).collect::<Vec<_>>().join("-");
-    name.truncate(50);
-    if name.is_empty() { "project".into() } else { name }
+    name.truncate(most);
+    if name.is_empty() { usual.into() } else { name }
 }
 
 #[cfg(test)]

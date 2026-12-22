@@ -2,14 +2,13 @@
 
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/hooks/use-auth";
 import {
   apiGitHubUserStatus,
   apiGitHubListRepos,
   apiGitHubDisconnect,
   apiCreateProject,
   apiImportGitHubRepo,
-  getGitHubConnectUrl,
+  connectGitHub,
   type ApiGitHubRepo,
 } from "@/lib/api";
 import {
@@ -63,7 +62,6 @@ export function ImportGitHubProjectDialog({
   onOpenChange,
 }: ImportGitHubProjectDialogProps) {
   const router = useRouter();
-  const { user } = useAuth();
 
   const [step, setStep] = useState<Step>("checking");
   const [repos, setRepos] = useState<ApiGitHubRepo[]>([]);
@@ -130,17 +128,16 @@ export function ImportGitHubProjectDialog({
   }, [open]);
 
   const handleConnect = useCallback(() => {
-    if (!user?.id) return;
-    const returnUrl = `${window.location.origin}/dashboard?github_connected=1&import=1`;
-    window.location.href = getGitHubConnectUrl(user.id, returnUrl);
-  }, [user]);
+    connectGitHub("/dashboard?github_connected=1&import=1").catch((err: unknown) => {
+      setError(err instanceof Error ? err.message : "Failed to connect GitHub");
+    });
+  }, []);
 
   // Drop the current user-level GitHub OAuth token, reset to the connect step,
   // and immediately kick off a fresh OAuth flow. The user picks the new
   // account on github.com (GitHub remembers their last login but the
   // "Use a different account" link on the OAuth page lets them switch).
   const handleSwitchAccount = useCallback(async () => {
-    if (!user?.id) return;
     if (!confirm(
       `Disconnect ${githubUsername ? `@${githubUsername}` : "your GitHub account"} and connect a different one?\n\n` +
       "Existing project-to-repo links won't be deleted, but new pushes/pulls and imports will use the next account you sign in with.",
@@ -152,13 +149,12 @@ export function ImportGitHubProjectDialog({
       setRepos([]);
       setGithubUsername(null);
       // Re-launch OAuth — same redirect target as the initial connect path.
-      const returnUrl = `${window.location.origin}/dashboard?github_connected=1&import=1`;
-      window.location.href = getGitHubConnectUrl(user.id, returnUrl);
+      await connectGitHub("/dashboard?github_connected=1&import=1");
     } catch (err) {
       setSwitching(false);
       setError(err instanceof Error ? err.message : "Failed to disconnect");
     }
-  }, [user, githubUsername]);
+  }, [githubUsername]);
 
   const handleImport = useCallback(async () => {
     const repo = repos.find((r) => r.fullName === selectedRepo);

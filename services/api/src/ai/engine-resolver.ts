@@ -9,7 +9,7 @@ import { sql } from "../db/index.js";
 import { aiSettingsQueries, platformAiDefaultsQueries } from "@doable/db";
 import type { ByokProviderConfig } from "./providers/copilot.js";
 import { ENCRYPTION_KEY } from "../lib/secrets.js";
-import { applyPlatformAiDefault } from "../routes/auth/platform-ai-bootstrap.js";
+import { applyPlatformAiDefault } from "./platform-ai-bootstrap.js";
 
 const aiSettingsDb = aiSettingsQueries(sql, ENCRYPTION_KEY);
 const platformDefaults = platformAiDefaultsQueries(sql);

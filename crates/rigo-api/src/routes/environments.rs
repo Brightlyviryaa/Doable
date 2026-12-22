@@ -232,10 +232,13 @@ pub async fn set_default(State(app): State<Shared>, User(user): User, Path((work
     data(json!({ "workspaceId": workspace, "environmentId": id, "isDefault": true }))
 }
 
-pub async fn clone(State(app): State<Shared>, User(user): User, Path((workspace, id)): Two, body: Json) -> Answer {
-    let body = body.validated(&CLONE)?;
-    check_member(&app, &workspace, user).await?;
-    find(&app, &workspace, &id).await?;
+async fn copy_into(
+    app: &Shared,
+    id: &str,
+    workspace: &str,
+    user: Uuid,
+    name: Option<&str>,
+) -> Result<Option<Value>, Failure> {
     // Connectors hold credentials, so those of another workspace stay there.
     const QUERY: &str = "
         WITH copy AS (
@@ -263,7 +266,29 @@ pub async fn clone(State(app): State<Shared>, User(user): User, Path((workspace,
           WHERE environment_id = $1 AND item.workspace_id = $2
         )
         SELECT * FROM copy";
-    let copy = app.db.one(QUERY, params![&id, &workspace, user, body["newName"].as_str()]).await?;
+    Ok(app.db.one(QUERY, params![id, workspace, user, name]).await?)
+}
+
+/// Applies a copy of an environment to a new workspace, if the user may see it.
+pub(super) async fn start_with(app: &Shared, workspace: &str, id: &str, user: Uuid) -> Result<(), Failure> {
+    const SEEN: &str = "
+        SELECT id FROM environments e WHERE id = $1 AND (is_template OR EXISTS (
+          SELECT FROM workspace_members member WHERE user_id = $2 AND (member.workspace_id = e.workspace_id
+            OR EXISTS (SELECT FROM workspace_environments applied
+              WHERE applied.workspace_id = member.workspace_id AND environment_id = e.id))))";
+    if app.db.one(SEEN, params![id, user]).await?.is_some()
+        && let Some(copy) = copy_into(app, id, workspace, user, None).await?
+    {
+        app.db.all(APPLY, params![workspace, copy["id"].as_str()]).await?;
+    }
+    Ok(())
+}
+
+pub async fn clone(State(app): State<Shared>, User(user): User, Path((workspace, id)): Two, body: Json) -> Answer {
+    let body = body.validated(&CLONE)?;
+    check_member(&app, &workspace, user).await?;
+    find(&app, &workspace, &id).await?;
+    let copy = copy_into(&app, &id, &workspace, user, body["newName"].as_str()).await?;
     answer(201, json!({ "data": copy }))
 }
 

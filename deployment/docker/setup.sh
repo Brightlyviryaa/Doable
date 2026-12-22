@@ -515,7 +515,7 @@ WS_ALLOWED_ORIGINS=${CORS}
 
 # ─── OAuth redirect URIs (browser-visible, Caddy-fronted) ───────────────
 # These MUST be the exact URLs your browser will be redirected to after
-# GitHub OAuth. lib/oauth.ts uses these when building the auth URL it
+# GitHub OAuth. rigo-api uses these when building the auth URL it
 # sends to GitHub; GitHub then validates the redirect_uri against the
 # Authorization callback URL registered in your OAuth App. Registering
 # the PARENT path ${API_URL}/oauth/github/ in GitHub covers all three
