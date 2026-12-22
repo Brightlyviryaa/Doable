@@ -1,21 +1,16 @@
 /**
- * Miscellaneous small chat routes: ai-status, traces/live, chat/status,
- * chat/history, clear chat, abort, models, auth-status.
+ * What only this program knows about running turns: ai-status, traces/live,
+ * stream-resume, abort, answers to questions.
  */
 import { Hono } from "hono";
 import { streamSSE } from "hono/streaming";
 import { sql } from "../../db/index.js";
-import { getCopilotEngine } from "../../ai/providers/copilot.js";
 import { getCopilotManager } from "../../ai/providers/copilot-manager.js";
 import { getActiveTrace } from "../../ai/trace-collector.js";
-import { aiSettingsQueries, selectMessageContent } from "@doable/db";
 import { authMiddleware, type AuthEnv } from "../../middleware/auth.js";
 import { projectSessions, activeRequests } from "./session-state.js";
-import { ENCRYPTION_KEY } from "../../lib/secrets.js";
 import { readStreamBuffer } from "./stream-buffer.js";
 import { resolveUserInput } from "./user-input-registry.js";
-
-const aiSettingsDb = aiSettingsQueries(sql, ENCRYPTION_KEY);
 
 export function registerMiscRoutes(app: Hono<AuthEnv>) {
   // ─── POST /projects/:id/chat/user-input ──
@@ -72,25 +67,6 @@ export function registerMiscRoutes(app: Hono<AuthEnv>) {
       if (row) return c.json({ active: false, trace: row });
     } catch { /* non-critical */ }
     return c.json({ active: false, trace: null });
-  });
-
-  // ─── GET /projects/:id/chat/status ──
-  app.get("/projects/:id/chat/status", async (c) => {
-    const projectId = c.req.param("id");
-    try {
-      const [row] = await sql`SELECT message_id, started_at FROM ai_active_streams WHERE project_id = ${projectId}`;
-      if (row) {
-        const age = Date.now() - new Date(row.started_at).getTime();
-        if (age > 5 * 60 * 1000) {
-          sql`DELETE FROM ai_active_streams WHERE project_id = ${projectId}`.catch(() => {});
-          return c.json({ streaming: false });
-        }
-        return c.json({ streaming: true, messageId: row.message_id, startedAt: row.started_at });
-      }
-      return c.json({ streaming: false });
-    } catch {
-      return c.json({ streaming: false });
-    }
   });
 
   // ─── GET /projects/:id/chat/stream-resume ──
@@ -197,112 +173,6 @@ export function registerMiscRoutes(app: Hono<AuthEnv>) {
     });
   });
 
-  // ─── GET /projects/:id/chat/history ──
-  // Supports cursor-based pagination:
-  //   ?limit=50       — number of messages to return (default 50, max 200)
-  //   ?before=<id>    — return messages older than this message id
-  //   ?all=true       — return all messages (legacy compat, no pagination)
-  app.get("/projects/:id/chat/history", async (c) => {
-    const projectId = c.req.param("id");
-    const beforeCursor = c.req.query("before") ?? null;
-    const returnAll = c.req.query("all") === "true";
-    const limit = Math.min(Math.max(parseInt(c.req.query("limit") ?? "50", 10) || 50, 1), 200);
-
-    try {
-      const [dbSession] = await sql`SELECT id FROM ai_sessions WHERE project_id = ${projectId} ORDER BY created_at DESC LIMIT 1`;
-      if (!dbSession) return c.json({ data: [], hasMore: false });
-
-      if (returnAll) {
-        const messages = await sql`
-          SELECT id, role, ${selectMessageContent(sql)} AS content,
-                 tool_calls, suggestions, tool_actions, attachments,
-                 sent_by_user_id, display_name, user_color, created_at,
-                 version_sha, had_tool_calls, thinking_content
-          FROM ai_messages WHERE session_id = ${dbSession.id}
-          ORDER BY created_at ASC
-        `;
-        return c.json({ data: messages, hasMore: false });
-      }
-
-      // Cursor-based: get newest N messages (or N before cursor)
-      let messages;
-      if (beforeCursor) {
-        messages = await sql`
-          SELECT id, role, ${selectMessageContent(sql)} AS content,
-                 tool_calls, suggestions, tool_actions, attachments,
-                 sent_by_user_id, display_name, user_color, created_at,
-                 version_sha, had_tool_calls, thinking_content
-          FROM ai_messages
-          WHERE session_id = ${dbSession.id}
-            AND created_at < (SELECT created_at FROM ai_messages WHERE id = ${beforeCursor} AND session_id = ${dbSession.id})
-          ORDER BY created_at DESC
-          LIMIT ${limit}
-        `;
-        // Reverse so oldest-first within the page
-        messages = messages.reverse();
-      } else {
-        // Get the latest N messages
-        messages = await sql`
-          SELECT id, role, ${selectMessageContent(sql)} AS content,
-                 tool_calls, suggestions, tool_actions, attachments,
-                 sent_by_user_id, display_name, user_color, created_at,
-                 version_sha, had_tool_calls, thinking_content
-          FROM ai_messages
-          WHERE session_id = ${dbSession.id}
-          ORDER BY created_at DESC
-          LIMIT ${limit}
-        `;
-        messages = messages.reverse();
-      }
-
-      // Check if there are older messages
-      const oldestInPage = messages[0];
-      let hasMore = false;
-      if (oldestInPage) {
-        const [older] = await sql`
-          SELECT 1 FROM ai_messages
-          WHERE session_id = ${dbSession.id}
-            AND created_at < ${oldestInPage.created_at}
-          LIMIT 1
-        `;
-        hasMore = !!older;
-      }
-
-      return c.json({ data: messages, hasMore });
-    } catch (err) {
-      console.warn("[Chat] Failed to load history from DB:", err);
-      const sessionId = projectSessions.get(projectId);
-      if (!sessionId) return c.json({ data: [], hasMore: false });
-      try {
-        const engine = await getCopilotEngine();
-        const messages = await engine.getSessionMessages(sessionId);
-        return c.json({ data: messages, hasMore: false });
-      } catch {
-        return c.json({ data: [], hasMore: false });
-      }
-    }
-  });
-
-  // ─── DELETE /projects/:id/chat ──
-  app.delete("/projects/:id/chat", async (c) => {
-    const projectId = c.req.param("id");
-    const sessionId = projectSessions.get(projectId);
-    if (sessionId) {
-      try {
-        const engine = await getCopilotEngine();
-        await engine.deleteSession(sessionId);
-      } catch { /* Ignore */ }
-      projectSessions.delete(projectId);
-    }
-    try {
-      const [dbSession] = await sql`SELECT id FROM ai_sessions WHERE project_id = ${projectId} ORDER BY created_at DESC LIMIT 1`;
-      if (dbSession) await sql`DELETE FROM ai_messages WHERE session_id = ${dbSession.id}`;
-    } catch (e) {
-      console.warn("[Chat] Failed to clear DB messages:", e);
-    }
-    return c.json({ data: { cleared: true } });
-  });
-
   // ─── POST /projects/:id/chat/abort ──
   app.post("/projects/:id/chat/abort", async (c) => {
     const projectId = c.req.param("id");
@@ -316,90 +186,4 @@ export function registerMiscRoutes(app: Hono<AuthEnv>) {
     return c.json({ data: { aborted: true } });
   });
 
-  // ─── GET /ai/models ──
-  // Cache + in-flight dedup so multiple AI Settings hooks (4 instances of
-  // useCopilotModels per page) collapse to a single upstream Copilot API
-  // call. Each upstream call is ~1.8s; without this, every AI Settings
-  // visit fires 4-8 parallel calls that all wait on a slow Copilot probe.
-  const MODELS_TTL_MS = 5 * 60_000;
-  const modelsCache = new Map<string, { data: unknown; expires: number }>();
-  const modelsInflight = new Map<string, Promise<unknown>>();
-  app.get("/ai/models", async (c) => {
-    const copilotAccountId = c.req.query("copilotAccountId");
-    const cacheKey = `models:${copilotAccountId ?? "default"}`;
-
-    const cached = modelsCache.get(cacheKey);
-    if (cached && cached.expires > Date.now()) {
-      return c.json({ data: cached.data });
-    }
-
-    let pending = modelsInflight.get(cacheKey);
-    if (!pending) {
-      pending = (async () => {
-        let githubToken: string | undefined;
-        if (copilotAccountId) {
-          githubToken = (await aiSettingsDb.getCopilotAccountToken(copilotAccountId)) ?? undefined;
-        }
-        const manager = getCopilotManager();
-        const engine = await manager.getEngine(cacheKey, githubToken);
-        const models = await engine.listModels();
-        modelsCache.set(cacheKey, { data: models, expires: Date.now() + MODELS_TTL_MS });
-        return models;
-      })().finally(() => {
-        modelsInflight.delete(cacheKey);
-      });
-      modelsInflight.set(cacheKey, pending);
-    }
-
-    try {
-      const models = await pending;
-      return c.json({ data: models });
-    } catch (err) {
-      return c.json({ data: [], error: err instanceof Error ? err.message : "Failed to list models" });
-    }
-  });
-
-  // ─── GET /chat/modes ──
-  // BUG-AI-018: expose the canonical list of chat modes so the UI doesn't
-  // have to hard-code them (and tester tooling can introspect them). The
-  // four entries here MUST match the `mode` z.enum in send-handler.ts
-  // (sendMessageSchema) — keep them in sync if a new mode is added.
-  app.get("/chat/modes", async (c) => {
-    return c.json({
-      data: [
-        {
-          id: "agent",
-          label: "Agent",
-          description: "AI builds, edits, and runs your project using tools.",
-          default: true,
-        },
-        {
-          id: "plan",
-          label: "Plan",
-          description: "AI returns a structured build plan; no files written.",
-        },
-        {
-          id: "visual-edit",
-          label: "Visual Edit",
-          description: "Targeted edit on a selected element in Design View.",
-        },
-        {
-          id: "chat",
-          label: "Chat",
-          description: "Plain Q&A — no tool calls, no file writes.",
-        },
-      ],
-    });
-  });
-
-  // ─── GET /ai/auth-status ──
-  app.get("/ai/auth-status", async (c) => {
-    try {
-      const engine = await getCopilotEngine();
-      const status = await engine.getAuthStatus();
-      return c.json({ data: status });
-    } catch (err) {
-      return c.json({ data: { authenticated: false }, error: err instanceof Error ? err.message : "Auth check failed" });
-    }
-  });
 }

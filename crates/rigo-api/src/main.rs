@@ -184,6 +184,7 @@ async fn serve(command: &[OsString]) -> Outcome {
             "https://api.cloudflare.com/client/v4",
             ["CF_API_TOKEN", "CF_ZONE_ID", "CLOUDFLARED_TUNNEL_ID", "DOABLE_DOMAIN"].map(|name| or(name, "")),
         )?,
+        chats: rigo_api::routes::Chats::from_env(),
         ai: Ai::new("https://api.github.com", Engines::new(EngineConfig::from_env()?), secrets::resolve("ENCRYPTION_KEY", production)?)?,
         mail: mail(&internal_secret)?,
         auth: Auth::from_env(production)?,

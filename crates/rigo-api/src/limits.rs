@@ -197,3 +197,12 @@ pub const SPEED_TIMEOUT: Duration = Duration::from_secs(8);
 pub const MAX_ASSETS: usize = 40;
 pub const MAX_ASSET: usize = 10_000_000;
 pub const SPEED_AT_ONCE: usize = 8;
+
+/// Messages of a conversation that are shown at once.
+pub const MAX_HISTORY: i64 = 2000;
+/// Messages that wait for the AI, in a project.
+pub const MAX_QUEUE: i64 = 100;
+pub const SUGGESTION_TIMEOUT: Duration = Duration::from_secs(15);
+/// Accounts whose models are remembered, and for how long.
+pub const MAX_LISTED_ACCOUNTS: usize = 200;
+pub const MODELS_AGE: Duration = Duration::from_secs(5 * 60);

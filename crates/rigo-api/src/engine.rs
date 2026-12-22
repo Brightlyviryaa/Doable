@@ -2,6 +2,9 @@
 //! workspace insists on, what a member chose, what is usual in the workspace, and
 //! what the platform has for its plan.
 
+use std::time::Duration;
+
+use rigo_agent::{SessionConfig, Error, engine::{Azure, Provider}};
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -10,20 +13,72 @@ use crate::{Shared, http::Failure, newcomers::give_ai, params, social::setting};
 #[derive(Default)]
 pub struct Engine {
     pub model: Option<String>,
-    /// A row for `ai_providers::service`. Without it, there is none, or it is an
-    /// account of GitHub Copilot.
+    /// A row for `ai_providers::service`.
     pub provider: Option<Value>,
+    /// Of an account of GitHub Copilot, when that is used instead.
+    pub token: Option<String>,
+}
+
+impl Engine {
+    pub fn is_none(&self) -> bool {
+        self.provider.is_none() && self.token.is_none()
+    }
+
+    /// Asks it something in a conversation of its own.
+    pub async fn ask(&self, app: &Shared, rules: &str, question: &str, limit: Duration) -> Result<String, Error> {
+        let row = self.provider.as_ref();
+        let text = |name: &str| row.and_then(|row| row[name].as_str()).filter(|text| !text.is_empty()).map(str::to_owned);
+        let provider = row.map(|_| Provider {
+            kind: text("provider_type"),
+            wire_api: text("wire_api"),
+            base_url: text("base_url").unwrap_or_default(),
+            api_key: text("key"),
+            bearer_token: text("bearer"),
+            azure: text("azure_api_version").map(|version| Azure { api_version: Some(version) }),
+        });
+        // An engine works for one account at a time.
+        let name = self.token.as_ref().map_or_else(|| "ask".into(), |token| format!("ask:{:x}", digest(token)));
+        let engine = app.ai.engines.get(&name, self.token.as_deref()).await?;
+        let config = SessionConfig {
+            model: self.model.clone(),
+            provider,
+            system_prompt: Some(rules.into()),
+            ..SessionConfig::default()
+        };
+        let session = engine.create_session(config).await?;
+        let answer = session.ask(question, limit).await;
+        // It would stay on the disk.
+        if let Err(error) = engine.delete_session(session.id()).await {
+            tracing::warn!("a conversation of the AI was not deleted: {error}");
+        }
+        answer
+    }
+}
+
+/// Tells accounts apart, without showing their tokens.
+fn digest(token: &str) -> u64 {
+    let digest = aws_lc_rs::digest::digest(&aws_lc_rs::digest::SHA256, token.as_bytes());
+    u64::from_be_bytes(digest.as_ref()[..8].try_into().expect("32 bytes"))
 }
 
 /// A provider that is in use, with its keys. One of another workspace only when
 /// the platform chose it.
 async fn open(app: &Shared, id: &str, workspace: Option<Uuid>) -> Result<Option<Value>, Failure> {
     const QUERY: &str = "
-        SELECT provider_type, base_url, azure_api_version, preset_id,
+        SELECT provider_type, base_url, wire_api, azure_api_version, preset_id,
           pgp_sym_decrypt(encrypted_api_key::bytea, $2) AS key,
           pgp_sym_decrypt(encrypted_bearer_token::bytea, $2) AS bearer
         FROM ai_providers WHERE id = $1 AND is_valid AND ($3::uuid IS NULL OR workspace_id = $3)";
     Ok(app.db.one(QUERY, params![id, &app.ai.passphrase, workspace]).await?)
+}
+
+/// The token of an account that works, under the same rule.
+async fn sign_in(app: &Shared, id: &str, workspace: Option<Uuid>) -> Result<Option<String>, Failure> {
+    const QUERY: &str = "
+        SELECT pgp_sym_decrypt(encrypted_token::bytea, $2) AS token FROM github_copilot_accounts
+        WHERE id = $1 AND is_valid AND ($3::uuid IS NULL OR workspace_id = $3)";
+    let row = app.db.one(QUERY, params![id, &app.ai.passphrase, workspace]).await?;
+    Ok(row.and_then(|row| row["token"].as_str().map(str::to_owned)))
 }
 
 /// What was chosen, before it is looked up.
@@ -104,11 +159,50 @@ pub async fn engine(app: &Shared, workspace: Uuid, user: Option<Uuid>) -> Result
         }
     }
     let choice = choose(&row);
+    look_up(app, &choice, workspace).await
+}
+
+async fn look_up(app: &Shared, choice: &Choice<'_>, workspace: Uuid) -> Result<Engine, Failure> {
+    let workspace = (!choice.platform).then_some(workspace);
     let provider = match choice.provider {
-        Some(id) => open(app, id, (!choice.platform).then_some(workspace)).await?,
+        Some(id) => open(app, id, workspace).await?,
         None => None,
     };
-    Ok(Engine { model: choice.model.map(str::to_owned), provider })
+    let token = match choice.account {
+        Some(id) if provider.is_none() => sign_in(app, id, workspace).await?,
+        _ => None,
+    };
+    Ok(Engine { model: choice.model.map(str::to_owned), provider, token })
+}
+
+/// What a workspace wants to have suggestions from, or what it uses anyway.
+pub async fn suggester(app: &Shared, workspace: Uuid) -> Result<Engine, Failure> {
+    const QUERY: &str = "
+        SELECT enforce_ai, suggestion_source, suggestion_provider_id, suggestion_provider_model,
+          suggestion_copilot_account_id, suggestion_copilot_model
+        FROM workspace_ai_settings WHERE workspace_id = $1";
+    let row = app.db.one(QUERY, params![workspace]).await?.unwrap_or_default();
+    let text = |name: &str| row[name].as_str().filter(|text| !text.is_empty());
+    let mut choice = Choice::default();
+    if text("suggestion_source") == Some("custom") {
+        choice.provider = text("suggestion_provider_id");
+        choice.model = text("suggestion_provider_model");
+    } else {
+        choice.account = text("suggestion_copilot_account_id");
+        choice.model = text("suggestion_copilot_model");
+    }
+    let enforced = row["enforce_ai"] == true;
+    let mut found = Engine::default();
+    if !enforced && !choice.is_none() {
+        found = look_up(app, &choice, workspace).await?;
+    }
+    if found.is_none() {
+        found = engine(app, workspace, None).await?;
+        // The models that write code cost more.
+        found.model = found.model.filter(|_| enforced || found.token.is_none());
+    }
+    found.model = found.model.or_else(|| Some("gpt-4o-mini".into()));
+    Ok(found)
 }
 
 /// What makes embeddings for the app of a project: `given` for the project, usual in

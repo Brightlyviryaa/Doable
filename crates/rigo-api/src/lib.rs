@@ -79,6 +79,7 @@ pub struct App {
     pub mcp: mcp::Mcp,
     pub notebooks: routes::Notebooks,
     pub ai: providers::Ai,
+    pub chats: routes::Chats,
     pub mail: mail::Mail,
     pub auth: auth::Auth,
     pub builtins: Vec<newcomers::Builtin>,

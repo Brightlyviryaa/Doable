@@ -9,8 +9,6 @@ import { shareTrackingQueries } from "@doable/db";
 import { sql } from "../../db/index.js";
 import { registerSendHandler } from "./send-handler.js";
 import { registerFixErrorRoute } from "./fix-error.js";
-import { registerSuggestionsRoute } from "./suggestions.js";
-import { registerQueueRoutes } from "./queue.js";
 import { registerMiscRoutes } from "./misc-routes.js";
 import { rateLimiter, getTrustedClientIp } from "../../middleware/rate-limit.js";
 
@@ -20,10 +18,9 @@ export const chatRoutes = new Hono<AuthEnv>({ strict: false });
 
 const shareTrackingDb = shareTrackingQueries(sql);
 
-// Require authentication for all chat and AI routes
+// Require authentication for all chat routes
 chatRoutes.use("/projects/:id/chat", authMiddleware);
 chatRoutes.use("/projects/:id/chat/*", authMiddleware);
-chatRoutes.use("/ai/*", authMiddleware);
 
 // ─── AI chat rate limiting (per-user, in-memory) ────────
 // Tunable via env so operators can raise limits for power users / load-test
@@ -32,7 +29,6 @@ chatRoutes.use("/ai/*", authMiddleware);
 //
 //   CHAT_RATE_LIMIT_PER_MIN     authed cap, default 30 (was effectively 10)
 //   CHAT_RATE_LIMIT_ANON_PER_MIN unauthed cap, default 5
-//   SUGGEST_RATE_LIMIT_PER_MIN  suggestion cap, default 10
 //   CHAT_RATE_LIMIT_BYPASS_ADMIN  "1" (default) skips limits for is_platform_admin
 //
 // Set any to 0 to fully disable that bucket (rateLimiter() short-circuits on max<=0).
@@ -44,7 +40,6 @@ const envInt = (name: string, fallback: number): number => {
 };
 const CHAT_LIMIT_AUTHED = envInt("CHAT_RATE_LIMIT_PER_MIN", 30);
 const CHAT_LIMIT_ANON = envInt("CHAT_RATE_LIMIT_ANON_PER_MIN", 5);
-const SUGGEST_LIMIT = envInt("SUGGEST_RATE_LIMIT_PER_MIN", 10);
 const ADMIN_BYPASS = (process.env.CHAT_RATE_LIMIT_BYPASS_ADMIN ?? "1") !== "0";
 
 // Per-userId limiter (auth runs before this — userId is set on the context).
@@ -67,18 +62,6 @@ const chatSendLimiterAnon = rateLimiter({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   keyGenerator: (c: any) => `ip:${getTrustedClientIp(c)}`,
 });
-const suggestionLimiter = rateLimiter({
-  windowMs: 60_000,
-  max: SUGGEST_LIMIT,
-  prefix: "suggest-u",
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  keyGenerator: (c: any) => {
-    const userId = c.get?.("userId");
-    if (userId && userId !== "anonymous") return `u:${userId}`;
-    return `ip:${getTrustedClientIp(c)}`;
-  },
-});
-
 // Cache platform-admin lookups for 60s to keep the bypass cheap on long
 // conversations. Negative results are cached too so non-admin users don't
 // hammer the DB on every send.
@@ -119,22 +102,12 @@ const chatSendLimiter = async (c: any, next: any) => {
 };
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-// Apply rate limiters to chat send + fix-error + suggestions
+// Apply rate limiters to chat send + fix-error
 chatRoutes.use("/projects/:id/chat", async (c, next) => {
   if (c.req.method === "POST") return chatSendLimiter(c, next);
   return next();
 });
 chatRoutes.use("/projects/:id/chat/fix-error", chatSendLimiter);
-chatRoutes.use("/projects/:id/chat/suggestions", async (c, next) => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const userId = (c as any).get?.("userId") as string | undefined;
-  if (userId && userId !== "anonymous" && await isPlatformAdminCached(userId)) {
-    c.header("X-RateLimit-Bypass", "platform-admin");
-    return next();
-  }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return suggestionLimiter(c as any, next);
-});
 
 // Credit check: require at least 1 credit before allowing AI chat
 chatRoutes.use("/projects/:id/chat", async (c, next) => {
@@ -176,6 +149,4 @@ chatRoutes.use("/projects/:id/chat", async (c, next) => {
 // Mount all route modules
 registerSendHandler(chatRoutes);
 registerFixErrorRoute(chatRoutes);
-registerSuggestionsRoute(chatRoutes);
-registerQueueRoutes(chatRoutes);
 registerMiscRoutes(chatRoutes);

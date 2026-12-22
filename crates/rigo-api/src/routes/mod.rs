@@ -41,6 +41,7 @@ pub mod artifacts;
 mod audit;
 mod auth;
 mod billing;
+mod chat;
 mod community;
 mod connectors;
 mod context;
@@ -86,6 +87,7 @@ mod workspaces;
 mod xray;
 
 pub(crate) use admin_ai::copy_ai;
+pub use chat::Chats;
 pub use notebooks::Notebooks;
 pub(crate) use ai_settings::save_defaults;
 
@@ -128,6 +130,15 @@ pub fn router(app: Shared) -> Router {
         route("/projects/{project}/data/enable-rls", post(app_data::protect));
     }
     route("/files/integration/{name}", get(app_calls::made));
+    route("/projects/{project}/chat", delete(chat::clear));
+    route("/projects/{project}/chat/history", get(chat::history));
+    route("/projects/{project}/chat/status", get(chat::status));
+    route("/projects/{project}/chat/queue", get(chat::queue).post(chat::wait));
+    route("/projects/{project}/chat/queue/{message}", delete(chat::cancel));
+    route("/projects/{project}/chat/suggestions", post(chat::suggest));
+    route("/chat/modes", get(chat::modes));
+    route("/ai/models", get(chat::models));
+    route("/ai/auth-status", get(chat::signed_in));
     route("/projects/{project}/chat/mcp-tools", get(app_calls::chat_tools));
     route("/projects/{project}/chat/mcp-call", post(app_calls::chat_call));
     route("/sync-cookies", post(notebooks::sync));

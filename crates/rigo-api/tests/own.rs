@@ -2661,3 +2661,52 @@ async fn files_that_the_ai_made_are_kept_for_a_day() {
     assert!(folder.join("other.txt").exists());
     service.stop().await;
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn conversations_are_read_in_pages() {
+    let Some(service) = Service::start().await else { return };
+    service.seed().await;
+    // Several at the same time, as when they were imported.
+    const FILL: &str = "
+        INSERT INTO ai_messages (session_id, role, content, created_at)
+        SELECT id, 'user', n::text, timestamptz '2030-01-01' + interval '1 microsecond' * (n / 3)
+        FROM ai_sessions, generate_series(1, 25) n WHERE project_id = $1";
+    service.db.all(FILL, rigo_api::params![PROJECT]).await.unwrap();
+    let chat = format!("/projects/{PROJECT}/chat");
+    let mut seen = std::collections::HashSet::new();
+    let mut before = String::new();
+    loop {
+        let (status, page) = service.send(Method::GET, &format!("{chat}/history?limit=4{before}"), "cici", json!({})).await;
+        assert_eq!(status, 200, "{page}");
+        let messages = page["data"].as_array().unwrap();
+        assert!(messages.iter().all(|message| seen.insert(message["id"].to_string())), "{page}");
+        if page["hasMore"] == false {
+            break;
+        }
+        assert_eq!(messages.len(), 4);
+        before = format!("&before={}", messages[0]["id"].as_str().unwrap());
+    }
+    assert_eq!(seen.len(), 27);
+
+    const STREAM: &str = "INSERT INTO ai_active_streams (project_id, message_id, started_at) VALUES ($1, 'm', now() - $2::text::interval)
+        ON CONFLICT (project_id) DO UPDATE SET started_at = excluded.started_at";
+    for (age, streams) in [("1 minute", true), ("6 minutes", false)] {
+        service.db.all(STREAM, rigo_api::params![PROJECT, age]).await.unwrap();
+        let status = service.send(Method::GET, &format!("{chat}/status"), "ani", json!({})).await.1;
+        assert_eq!(status["streaming"], json!(streams), "{status}");
+    }
+
+    let queue = format!("{chat}/queue");
+    for _ in 0..rigo_api::limits::MAX_QUEUE {
+        assert_eq!(service.send(Method::POST, &queue, "ani", json!({ "content": "next" })).await.0, 200);
+    }
+    assert_eq!(service.send(Method::POST, &queue, "ani", json!({ "content": "next" })).await.0, 429);
+
+    assert_eq!(service.send(Method::DELETE, &chat, "ani", json!({})).await.0, 200);
+    let left = service.send(Method::GET, &format!("{chat}/history"), "ani", json!({})).await.1;
+    assert_eq!(left, json!({ "data": [], "hasMore": false }));
+    const KNOWN: &str = "SELECT copilot_session_id FROM ai_sessions WHERE project_id = $1";
+    let session = service.db.one(KNOWN, rigo_api::params![PROJECT]).await.unwrap().unwrap();
+    assert!(session["copilot_session_id"].is_null());
+    service.stop().await;
+}

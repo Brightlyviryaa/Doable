@@ -196,6 +196,7 @@ impl Service {
                 let texts = if github.is_empty() { [""; 4] } else { ["cf-token", "zone-1", "tunnel-1", "a.sites.example"] };
                 Cloudflare::new(github, texts.map(str::to_owned)).unwrap()
             },
+            chats: rigo_api::routes::Chats::new(0),
             ai: Ai::new(github, Engines::new(engine), "doable-dev-encryption-key".into()).unwrap(),
             auth: {
                 let one = |host: &str| format!("{github}{host}");
