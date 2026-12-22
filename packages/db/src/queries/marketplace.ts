@@ -1,20 +1,29 @@
-export * from "./marketplace-types.js";
-export * from "./marketplace-bundles.js";
-export * from "./marketplace-moderation.js";
-export * from "./marketplace-featured.js";
 import type postgres from "postgres";
-import { marketplaceListingQueries } from "./marketplace-listings.js";
-import { marketplaceExtraQueries } from "./marketplace-extras.js";
-import { marketplaceBundleQueries } from "./marketplace-bundles.js";
-import { marketplaceModerationQueries } from "./marketplace-moderation.js";
-import { marketplaceFeaturedQueries } from "./marketplace-featured.js";
+import { environmentQueries } from "./environments.js";
+import type { EnvironmentWithItems } from "./environments-types.js";
 
 export function marketplaceQueries(sql: postgres.Sql) {
+  const environments = environmentQueries(sql);
   return {
-    ...marketplaceListingQueries(sql),
-    ...marketplaceExtraQueries(sql),
-    ...marketplaceBundleQueries(sql),
-    ...marketplaceModerationQueries(sql),
-    ...marketplaceFeaturedQueries(sql),
+    /**
+     * The environment a project works with: its own, that of its workspace, or
+     * none, which means everything in the workspace.
+     */
+    async resolveEffectiveEnvironment(
+      workspaceId: string,
+      projectId?: string,
+    ): Promise<{ environment: EnvironmentWithItems | null; source: "project" | "workspace" | "default" }> {
+      if (projectId) {
+        const [own] = await sql<{ environment_id: string }[]>`
+          SELECT environment_id FROM project_environments WHERE project_id = ${projectId}
+        `;
+        const environment = own && (await environments.getById(own.environment_id));
+        if (environment) return { environment, source: "project" };
+      }
+      const chosen = await environments.getDefault(workspaceId);
+      const environment = chosen && (await environments.getById(chosen.id));
+      if (environment) return { environment, source: "workspace" };
+      return { environment: null, source: "default" };
+    },
   };
 }

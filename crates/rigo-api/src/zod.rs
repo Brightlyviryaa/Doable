@@ -32,6 +32,7 @@ pub enum Rule {
     Min(usize, Option<&'static str>),
     Max(usize),
     Uuid,
+    Url,
     /// A regular expression, and what to say when it does not match.
     Pattern(fn(&str) -> bool, &'static str),
 }
@@ -283,6 +284,9 @@ fn check_text(text: &str, rules: &[Rule], path: &[Value], issues: &mut Vec<Value
             }
             Rule::Uuid if !is_uuid(&text) => issues.push(json!({
                 "validation": "uuid", "code": "invalid_string", "message": "Invalid uuid", "path": path,
+            })),
+            Rule::Url if reqwest::Url::parse(&text).is_err() => issues.push(json!({
+                "validation": "url", "code": "invalid_string", "message": "Invalid url", "path": path,
             })),
             Rule::Pattern(matches, message) if !matches(&text) => issues.push(json!({
                 "validation": "regex", "code": "invalid_string", "message": message, "path": path,

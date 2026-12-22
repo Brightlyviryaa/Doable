@@ -1,6 +1,6 @@
 //! Runs the Node API for as long as this program runs.
 
-use std::{ffi::OsString, os::unix::process::ExitStatusExt, process::{ExitStatus, Stdio}};
+use std::{ffi::OsString, os::unix::process::ExitStatusExt, path::Path, process::{ExitStatus, Stdio}};
 
 use rustix::process::{Pid, Signal, kill_process_group};
 use tokio::{
@@ -17,12 +17,13 @@ pub struct Node {
 }
 
 impl Node {
-    pub fn start(command: &[OsString], port: u16) -> Result<Self, String> {
+    pub fn start(command: &[OsString], port: u16, projects: &Path) -> Result<Self, String> {
         let (program, args) = command.split_first().ok_or("no command for the Node API")?;
         let child = Command::new(program)
             .args(args)
             .env("API_NODE_PORT", port.to_string())
             .env("API_GATEWAY_PID", std::process::id().to_string())
+            .env("DOABLE_PROJECTS_DIR", projects)
             // It is not in the foreground, so reading the terminal would stop it.
             .stdin(Stdio::null())
             .process_group(0)

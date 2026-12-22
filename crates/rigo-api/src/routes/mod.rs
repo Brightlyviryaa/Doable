@@ -2,6 +2,7 @@
 
 use axum::{
     Router,
+    extract::DefaultBodyLimit,
     middleware::from_fn_with_state,
     routing::{MethodRouter, delete, get, patch, post, put},
 };
@@ -13,6 +14,7 @@ use uuid::Uuid;
 use crate::{
     Shared, gateway,
     http::{self, Failure, fail},
+    limits::MAX_BUNDLE,
     params,
     zod,
 };
@@ -24,6 +26,7 @@ mod admin_users;
 mod ai_extras;
 mod analytics;
 mod api_keys;
+mod community;
 mod design_comments;
 mod env_vars;
 mod environments;
@@ -31,6 +34,7 @@ mod features;
 mod folders;
 mod frameworks;
 mod log_filters;
+mod marketplace;
 mod moderation;
 mod notifications;
 mod sandbox;
@@ -221,6 +225,46 @@ pub fn router(app: Shared) -> Router {
     route("/admin/traces/search", get(traces::search));
     route("/admin/traces/{trace}", get(traces::bundle));
 
+    route("/community/discover", get(community::discover));
+    route("/community/featured", get(community::featured));
+    route("/community/categories", get(community::categories));
+    route("/community/my/shared", get(community::shared));
+    route("/community/{project}/share", post(community::share).delete(community::unshare));
+    // What it was called before.
+    route("/community/{project}/publish", post(community::renamed).delete(community::renamed));
+    route("/community/{project}/remix", post(community::remix));
+    route("/community/{project}/featured", put(community::feature));
+
+    route("/marketplace", get(marketplace::overview));
+    route("/marketplace/categories", get(marketplace::categories));
+    route("/marketplace/featured", get(marketplace::featured));
+    route("/marketplace/feed.json", get(marketplace::feed));
+    route("/marketplace/my-listings", get(marketplace::mine));
+    route("/marketplace/listings", get(marketplace::list).post(marketplace::create));
+    // By its slug to read it, otherwise by its id.
+    let listing = get(marketplace::read).put(marketplace::update).delete(marketplace::remove);
+    route("/marketplace/listings/{id}", listing);
+    route("/marketplace/listings/{id}/reviews", get(marketplace::reviews));
+    route("/marketplace/listings/{id}/bundle", get(marketplace::download));
+    route("/marketplace/listings/{id}/review", post(marketplace::review).delete(marketplace::remove_review));
+    route("/marketplace/listings/{id}/build", post(marketplace::build));
+    route("/marketplace/listings/{id}/publish", post(marketplace::publish));
+    route("/marketplace/listings/{id}/install", post(marketplace::install).delete(marketplace::uninstall));
+    route("/workspaces/{workspace}/marketplace/installs", get(marketplace::installs));
+    route("/workspaces/{workspace}/environments/{id}/export", get(marketplace::export));
+    // The marketplace's page asks for the second ones.
+    for base in ["/workspaces/{workspace}/environments", "/marketplace/{workspace}/environments"] {
+        route(&format!("{base}/import"), post(marketplace::import));
+        let upload = post(marketplace::import_file).layer(DefaultBodyLimit::max(MAX_BUNDLE));
+        route(&format!("{base}/import-bundle"), upload);
+        route(&format!("{base}/import-url"), post(marketplace::import_url));
+    }
+    route(
+        "/projects/{project}/environment",
+        get(environments::read_of_project).put(environments::set_of_project).delete(environments::clear_of_project),
+    );
+    route("/workspaces/{workspace}/projects/{project}/effective-environment", get(environments::effective));
+
     route("/marketplace/listings/{id}/report", post(moderation::report));
     let mut market = |path: &str, methods| route(&format!("/admin/marketplace{path}"), methods);
     market("/moderation/queue", get(moderation::queue));
@@ -292,6 +336,13 @@ async fn open_project(app: &Shared, id: &str, user: Uuid) -> Result<Access, Fail
     match project_access(app.db.pool(), project, user).await? {
         Access::None => fail(404, "Project not found"),
         access => Ok(access),
+    }
+}
+
+async fn edit_project(app: &Shared, id: &str, user: Uuid) -> Result<(), Failure> {
+    match open_project(app, id, user).await? {
+        Access::Edit => Ok(()),
+        _ => fail(403, "You can only view this project"),
     }
 }
 

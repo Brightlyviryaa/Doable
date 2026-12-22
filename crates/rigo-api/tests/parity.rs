@@ -33,7 +33,7 @@ fn headers(response: &reqwest::Response) -> Value {
         headers.insert(name.to_string(), values.join(", ").into());
     }
     headers.sort_keys();
-    if headers["x-request-id"].as_str().is_some_and(|id| id.starts_with("req_") && id.len() == 20) {
+    if headers.get("x-request-id").and_then(Value::as_str).is_some_and(|id| id.starts_with("req_") && id.len() == 20) {
         headers["x-request-id"] = "<new>".into();
     }
     headers.into()
@@ -56,6 +56,9 @@ fn settle(value: &Value, ids: &mut HashMap<String, usize>) -> Value {
     // Its start, as shown in lists.
     let start = Regex::new("dpk_([cs])_[A-Za-z0-9_-]{2}\"").unwrap();
     let text = start.replace_all(&text, "<start $1>\"");
+    // Of bundles, which say when they were made.
+    let hash = Regex::new(r#""[0-9a-f]{64}""#).unwrap();
+    let text = hash.replace_all(&text, "\"<hash>\"");
     let now = Regex::new(&format!(r#""{}-\d\dT\d\d:\d\d:\d\d\.\d{{3}}Z""#, chrono::Utc::now().format("%Y-%m"))).unwrap();
     serde_json::from_str(&now.replace_all(&text, "\"<now>\"")).unwrap()
 }

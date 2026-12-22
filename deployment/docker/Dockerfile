@@ -34,7 +34,6 @@ COPY packages/shared/package.json packages/shared/
 COPY packages/docore/package.json packages/docore/
 COPY packages/dovault/package.json packages/dovault/
 COPY packages/doable-sdk/package.json packages/doable-sdk/
-COPY packages/marketplace-bundle/package.json packages/marketplace-bundle/
 # notebooklm/server is a workspace member (pnpm-workspace.yaml). Without
 # its package.json in this stage, `pnpm install --frozen-lockfile` errors
 # with "workspace package not found: notebooklm-mcp-server" and the whole

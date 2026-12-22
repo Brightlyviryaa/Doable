@@ -22,3 +22,19 @@ pub const BROADCAST_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// Clients the rate limiter remembers at once.
 pub const MAX_RATE_KEYS: usize = 50_000;
+
+/// A bundle of the marketplace, packed and unpacked.
+pub const MAX_BUNDLE: usize = 16 * 1024 * 1024;
+/// The files in a zip, also those that are not looked at.
+pub const MAX_BUNDLE_FILES: usize = 20_000;
+/// A repository on GitHub, as a zip.
+pub const MAX_REPOSITORY: usize = 64 * 1024 * 1024;
+pub const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(60);
+/// Zips that are read at once. Others wait.
+pub const MAX_IMPORTS: usize = 2;
+
+/// Files of a project that are copied for a remix. Larger ones are left out.
+pub const MAX_REMIX_FILE: u64 = 1024 * 1024;
+pub const MAX_REMIX_FILES: usize = 10_000;
+pub const MAX_REMIX: usize = 256 * 1024 * 1024;
+pub const REMIX_TIMEOUT: Duration = Duration::from_secs(120);

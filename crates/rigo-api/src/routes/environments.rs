@@ -10,7 +10,7 @@ use axum::extract::{Path, Query, State};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use super::{check_member, check_project};
+use super::{check_member, check_project, edit_project, find_project, open_project};
 use crate::{
     Shared,
     http::{Answer, Failure, Json, User, answer, data, fail},
@@ -48,7 +48,7 @@ fn fields(name: Schema) -> Schema {
 }
 
 /// An environment the workspace may read.
-async fn find(app: &Shared, workspace: &str, id: &str) -> Result<Value, Failure> {
+pub(super) async fn find(app: &Shared, workspace: &str, id: &str) -> Result<Value, Failure> {
     const QUERY: &str = "
         SELECT * FROM environments e
         WHERE id = $1 AND (workspace_id = $2 OR is_template
@@ -140,7 +140,13 @@ const CONNECTORS: &str = "
 
 pub async fn read(State(app): State<Shared>, User(user): User, Path((workspace, id)): Two) -> Answer {
     check_member(&app, &workspace, user).await?;
-    let mut environment = find(&app, &workspace, &id).await?;
+    let environment = find(&app, &workspace, &id).await?;
+    data(complete(&app, environment).await?)
+}
+
+/// Adds what is in it.
+pub(super) async fn complete(app: &Shared, mut environment: Value) -> Result<Value, Failure> {
+    let id = environment["id"].as_str().unwrap_or_default().to_owned();
     for (name, ids, query) in [
         ("skills", Some("skillRefs"), SKILLS),
         ("rules", Some("ruleRefs"), RULES),
@@ -154,7 +160,7 @@ pub async fn read(State(app): State<Shared>, User(user): User, Path((workspace, 
         }
         environment[name] = items.into();
     }
-    data(environment)
+    Ok(environment)
 }
 
 pub async fn update(State(app): State<Shared>, User(user): User, Path((workspace, id)): Two, body: Json) -> Answer {
@@ -261,13 +267,14 @@ pub async fn clone(State(app): State<Shared>, User(user): User, Path((workspace,
     answer(201, json!({ "data": copy }))
 }
 
+const CHOSEN: &str = "
+    SELECT e.* FROM environments e JOIN workspace_environments used ON used.environment_id = e.id
+    WHERE used.workspace_id = $1 AND used.is_default";
+
 /// The environment new projects start with: one that was chosen, or everything
 /// in the workspace.
 pub async fn read_default(State(app): State<Shared>, User(user): User, Path(workspace): One) -> Answer {
     check_member(&app, &workspace, user).await?;
-    const CHOSEN: &str = "
-        SELECT e.* FROM environments e JOIN workspace_environments used ON used.environment_id = e.id
-        WHERE used.workspace_id = $1 AND used.is_default";
     if let Some(chosen) = app.db.one(CHOSEN, params![&workspace]).await? {
         return answer(200, json!({ "data": chosen, "isCustom": true }));
     }
@@ -292,6 +299,59 @@ pub async fn read_default(State(app): State<Shared>, User(user): User, Path(work
         ).await?,
     });
     answer(200, json!({ "data": null, "isCustom": false, "items": items }))
+}
+
+const OF_PROJECT: &str = "SELECT * FROM project_environments WHERE project_id = $1";
+
+pub async fn read_of_project(State(app): State<Shared>, User(user): User, Path(project): One) -> Answer {
+    open_project(&app, &project, user).await?;
+    data(app.db.one(OF_PROJECT, params![&project]).await?.unwrap_or_default())
+}
+
+pub async fn set_of_project(State(app): State<Shared>, User(user): User, Path(project): One, body: Json) -> Answer {
+    edit_project(&app, &project, user).await?;
+    let body = body.value()?;
+    let Some(id) = body["environmentId"].as_str().filter(|id| !id.is_empty()) else {
+        return fail(400, "environmentId required");
+    };
+    find(&app, &find_project(&app, &project).await?, id).await?;
+    const QUERY: &str = "
+        INSERT INTO project_environments (project_id, environment_id) VALUES ($1, $2)
+        ON CONFLICT (project_id) DO UPDATE SET environment_id = excluded.environment_id, created_at = now()
+        RETURNING *";
+    data(app.db.one(QUERY, params![&project, id]).await?.unwrap_or_default())
+}
+
+pub async fn clear_of_project(State(app): State<Shared>, User(user): User, Path(project): One) -> Answer {
+    edit_project(&app, &project, user).await?;
+    const QUERY: &str = "DELETE FROM project_environments WHERE project_id = $1 RETURNING id";
+    match app.db.one(QUERY, params![&project]).await? {
+        Some(_) => data(json!({ "cleared": true })),
+        None => fail(404, "No project environment set"),
+    }
+}
+
+/// The environment a project works with: its own, that of the workspace, or
+/// none, which means everything in the workspace.
+pub async fn effective(State(app): State<Shared>, User(user): User, Path((workspace, project)): Two) -> Answer {
+    check_member(&app, &workspace, user).await?;
+    let project = check_project(&project)?;
+    const OWN: &str = "
+        SELECT e.* FROM project_environments used
+        JOIN projects p ON p.id = used.project_id JOIN environments e ON e.id = used.environment_id
+        WHERE p.id = $1 AND p.workspace_id = $2";
+    let mut source = "project";
+    let mut environment = app.db.one(OWN, params![project, &workspace]).await?;
+    if environment.is_none() {
+        source = "workspace";
+        environment = app.db.one(CHOSEN, params![&workspace]).await?;
+    }
+    match environment {
+        Some(environment) => {
+            data(json!({ "environment": complete(&app, environment).await?, "source": source }))
+        }
+        None => data(json!({ "environment": null, "source": "default" })),
+    }
 }
 
 /// Skills, rules and connectors are kept elsewhere; an environment refers to

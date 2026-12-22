@@ -11,7 +11,7 @@ workspace = true
 
 [dependencies]
 aws-lc-rs = "1.20.0"
-axum = "0.8.9"
+axum = { version = "0.8.9", features = ["multipart"] }
 base64 = "0.23.1"
 bytes = "1.12.2"
 chrono = "0.4.46"
@@ -27,11 +27,12 @@ reqwest = { version = "0.13.5", features = ["json"] }
 rigo-common = { path = "../rigo-common" }
 rustix = { version = "1", features = ["process"] }
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
-tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "net", "time", "sync", "signal", "process", "io-util"] }
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "net", "time", "sync", "signal", "process", "io-util", "fs"] }
 tokio-postgres = { version = "0.7.19", features = ["with-uuid-1", "with-serde_json-1", "with-chrono-0_4"] }
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
 uuid = { version = "1.29.3", features = ["v4"] }
+zip = { version = "9.10.0", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
 axum = { version = "0.8.9", features = ["ws"] }

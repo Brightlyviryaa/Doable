@@ -56,7 +56,6 @@ import { initDocore, shutdownDocore } from "./ai/docore-bridge.js";
 import { initEmailService, stopEmailService } from "./lib/email/index.js";
 import { backfillBuiltinConnectors } from "./mcp/builtin-connectors.js";
 import { seedAiProviderFromEnv } from "./lib/seedAiProviderFromEnv.js";
-import { startMarketplaceFeaturedRefresher } from "./jobs/marketplace-featured-refresher.js";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
@@ -532,10 +531,6 @@ void backfillBuiltinConnectors();
 // before starting the API (e.g. MINIMAX_API_KEY=... docker compose up). Never
 // overwrites an existing platform_config.setup.ai_provider_key.
 void seedAiProviderFromEnv();
-
-// Refresh the featured-listings/discover materialised views every 5 min.
-// Cheap (sub-second on small datasets) and avoids stale featured strips.
-startMarketplaceFeaturedRefresher({ intervalMs: 5 * 60 * 1000 });
 
 // Daily retention sweep for spans/trace_logs/traces. No-op when no
 // data exists yet (e.g. before migration 053 applied).

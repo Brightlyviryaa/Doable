@@ -93,6 +93,11 @@ async fn serve(command: &[OsString]) -> Outcome {
     let node_port = number("API_NODE_PORT", &port.checked_add(10_000).unwrap_or(4001).to_string())?;
     let url = var("DATABASE_URL").map_err(|_| "DATABASE_URL is required")?;
     let connections = number("DATABASE_POOL_SIZE", "20")?.max(1);
+    // Without this, Node looks where it was started.
+    let projects = match or("DOABLE_PROJECTS_DIR", "") {
+        path if path.is_empty() => secrets::repo_root().join("services/api/projects"),
+        path => std::path::absolute(path)?,
+    };
     let internal_secret = secrets::resolve("INTERNAL_SECRET", production)?;
     let app = Arc::new(App {
         db: Db::new(db::pool(&url, connections.into()).map_err(|error| format!("DATABASE_URL: {error}"))?),
@@ -104,11 +109,12 @@ async fn serve(command: &[OsString]) -> Outcome {
         limiter: Limiter::from_env(),
         vault: vault(production)?,
         production,
+        projects: projects.clone(),
     });
 
     let listener = TcpListener::bind((or("API_HOST", "127.0.0.1"), port)).await?;
     tracing::info!("listening on {}, Node on port {node_port}", listener.local_addr()?);
-    let mut node = Node::start(command, node_port)?;
+    let mut node = Node::start(command, node_port, &projects)?;
 
     let (stop, mut stopping) = watch::channel(false);
     let router = routes::router(app).into_make_service_with_connect_info::<SocketAddr>();

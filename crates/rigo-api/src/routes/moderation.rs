@@ -39,7 +39,7 @@ static QUEUE: LazyLock<Schema> = LazyLock::new(|| page(&["pending", "approved", 
 static REPORTS: LazyLock<Schema> = LazyLock::new(|| page(&["open", "reviewing", "actioned", "dismissed"]));
 
 /// The query, whose numbers are text.
-fn parse(asked: HashMap<String, String>, schema: &Schema) -> Result<Value, Failure> {
+pub(super) fn parse(asked: HashMap<String, String>, schema: &Schema) -> Result<Value, Failure> {
     let mut fields = json!({});
     for (name, value) in asked {
         fields[&name] = match name.as_str() {

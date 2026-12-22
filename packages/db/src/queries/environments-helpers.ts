@@ -102,14 +102,6 @@ export function environmentHelperQueries(sql: postgres.Sql, core: ReturnType<typ
       return env ?? null;
     },
 
-    async removeFromWorkspace(workspaceId: string, environmentId: string): Promise<boolean> {
-      const result = await sql`
-        DELETE FROM workspace_environments
-        WHERE workspace_id = ${workspaceId} AND environment_id = ${environmentId}
-      `;
-      return result.count > 0;
-    },
-
     // ── Clone an environment (copies knowledge, refs & instructions) ──
     async clone(sourceId: string, targetWorkspaceId: string, createdBy: string, newName?: string): Promise<EnvironmentRow> {
       const source = await core.getById(sourceId);

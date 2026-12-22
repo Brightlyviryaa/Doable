@@ -547,7 +547,6 @@
     "@activepieces/shared": "^0.50.0",
     "@doable/ai": "workspace:*",
     "@doable/db": "workspace:*",
-    "@doable/marketplace-bundle": "workspace:*",
     "@doable/shared": "workspace:*",
     "@e965/xlsx": "^0.20.3",
     "@electric-sql/pglite": "0.4.5",

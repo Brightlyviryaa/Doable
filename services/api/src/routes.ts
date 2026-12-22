@@ -27,11 +27,9 @@ import { adminAuditRoutes } from "./admin/audit-routes.js";
 import { tracingControlRouter } from "./admin/tracing-control.js";
 import { adminSignupRoutes } from "./routes/admin-signups.js";
 import { securityRoutes } from "./routes/security.js";
-import { communityRoutes } from "./routes/community.js";
 import { connectorRoutes, mcpOAuthCallbackRoute } from "./routes/connectors.js";
 import { integrationRoutes } from "./routes/integrations.js";
 import { supabaseProvisionRoutes } from "./routes/integrations/supabase/provision.js";
-import { marketplaceRoutes } from "./routes/marketplace.js";
 import { notebooklmRoutes } from "./routes/notebooklm.js";
 import { planRoutes } from "./routes/plan.js";
 import { directSaveRoutes } from "./direct-save/index.js";
@@ -175,13 +173,10 @@ app.route("/admin/tracing", tracingControlRouter);
 app.route("/admin", adminSignupRoutes);
 app.route("/setup", setupRoutes);
 app.route("/projects", securityRoutes);
-app.route("/community", communityRoutes);
 app.route("/workspaces", connectorRoutes);
 app.route("/", mcpOAuthCallbackRoute);
 app.route("/", integrationRoutes);
 app.route("/", supabaseProvisionRoutes);
-app.route("/", marketplaceRoutes);
-app.route("/workspaces", marketplaceRoutes);
 app.route("/workspaces/:wid/context", workspaceContextRoutes);
 
 }

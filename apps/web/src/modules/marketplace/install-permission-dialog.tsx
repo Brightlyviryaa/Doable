@@ -32,7 +32,7 @@ import type { MarketplaceListing } from "./use-marketplace";
  * no extra round-trip — and surface anything that needs informed consent
  * (network/filesystem/shell/credentials).
  *
- * Mirrors `computePermissions()` from `@doable/marketplace-bundle` but
+ * Mirrors `summary()` in `crates/rigo-api/src/bundle.rs` but
  * operates on the lightweight listing summary so we don't need to fetch
  * the whole bundle for the dialog.
  */

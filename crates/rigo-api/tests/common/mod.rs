@@ -130,6 +130,7 @@ impl Service {
             // As in `seed.sql`.
             vault: Vault::new("doable-dev-encryption-key".into(), Some(KEK), envelope).unwrap(),
             production: false,
+            projects: root.join("target/test-projects"),
         };
         let api = listen("127.0.0.1:0", routes::router(Arc::new(app))).await;
         Some(Self { client, url: format!("http://{api}"), db, own: Some((server, name)), messages })

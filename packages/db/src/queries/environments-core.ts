@@ -124,12 +124,6 @@ export function environmentCoreQueries(sql: postgres.Sql) {
       return env!;
     },
 
-    // ── Delete environment ──
-    async remove(id: string): Promise<boolean> {
-      const result = await sql`DELETE FROM environments WHERE id = ${id}`;
-      return result.count > 0;
-    },
-
     // ── Ref-based item management (add/remove references) ──
 
     async addSkillRef(environmentId: string, skillId: string): Promise<SkillRefRow> {

@@ -178,3 +178,16 @@ INSERT INTO analytics_events (project_id, session_id, event_type, path, device_t
     CASE WHEN n % 6 < 4 THEN 'Linux' ELSE 'iOS' END, n * 10,
     CASE WHEN n = 2 THEN '{"name": "beli"}'::jsonb WHEN n % 3 = 2 THEN '{"name": "lihat"}' END, now() - n * interval '20 hours'
   FROM generate_series(0, 9) n, projects p WHERE p.id IN ('20000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000009');
+INSERT INTO marketplace_listings (id, environment_id, publisher_id, category_id, title, slug, short_desc, status, tags, avg_rating, install_count, featured, published_at, created_at, updated_at)
+  SELECT id::uuid, env::uuid, '00000000-0000-4000-8000-00000000000b', (SELECT id FROM marketplace_categories ORDER BY slug LIMIT 1), title, lower(title), 'Untuk ' || title, 'published', tags::text[], rating, installs, featured, at::timestamptz, '2026-01-02+00', at::timestamptz
+  FROM (VALUES
+    ('e5000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000008', 'Laris', '{a,b}', 3.25, 9, true, '2026-01-03+00'),
+    ('e5000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000008', 'Baru', '{b}', 5, 1, false, '2026-01-05+00'),
+    ('e5000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000009', 'Kosong', '{}', 0, 0, false, '2026-01-04+00')
+  ) AS given (id, env, title, tags, rating, installs, featured, at);
+INSERT INTO marketplace_reviews (id, listing_id, user_id, rating, title, body, created_at) VALUES
+  ('e6000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-00000000000c', 5, 'Bagus', '', '2026-01-06+00');
+UPDATE marketplace_listings SET updated_at = published_at WHERE id::text LIKE 'e5%';
+INSERT INTO public_projects (id, project_id, title, description, category, remix_count, view_count, featured, published_at, shared_by, updated_at) VALUES
+  ('e7000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000009', 'Rahasia', 'Toko % kecil', 'shop', 1, 5, true, '2026-01-02+00', '00000000-0000-4000-8000-00000000000b', '2026-01-02+00');
+INSERT INTO project_files (project_id, file_path, content) VALUES ('20000000-0000-4000-8000-000000000009', 'index.html', '<h1>'), ('20000000-0000-4000-8000-000000000009', 'src/a.ts', 'a');

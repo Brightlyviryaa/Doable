@@ -5,6 +5,7 @@
 //! Bounds on memory are listed in [`limits`].
 
 pub mod audit;
+pub mod bundle;
 pub mod credits;
 pub mod db;
 pub mod gateway;
@@ -31,6 +32,8 @@ pub struct App {
     pub limiter: Option<rate::Limiter>,
     pub vault: vault::Vault,
     pub production: bool,
+    /// Where the files of projects are, each in a folder named after its id.
+    pub projects: std::path::PathBuf,
 }
 
 pub type Shared = Arc<App>;

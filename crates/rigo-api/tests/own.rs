@@ -5,6 +5,7 @@ mod common;
 
 use common::{Service, token};
 use reqwest::Method;
+use rigo_api::params;
 use serde_json::{Value, json};
 
 const PROJECT: &str = "20000000-0000-4000-8000-000000000001";
@@ -475,5 +476,163 @@ async fn visits_are_counted() {
         last = service.request(Method::POST, "/analytics/track").body("{").send().await.unwrap().status().as_u16();
     }
     assert_eq!(last, 429);
+    service.stop().await;
+}
+
+#[tokio::test]
+async fn listings_go_from_one_workspace_to_another() {
+    let Some(service) = seeded().await else { return };
+    let send = |method, path: &str, user: &'static str, body| {
+        let (service, path) = (&service, path.to_owned());
+        async move { service.send(method, &path, user, body).await }
+    };
+    const ONE: &str = "10000000-0000-4000-8000-000000000001";
+    const TWO: &str = "10000000-0000-4000-8000-000000000002";
+    let body = json!({
+        "environmentId": "a0000000-0000-4000-8000-000000000001", "title": "Punya Ani", "slug": "punya-ani",
+        "version": "1.0.0",
+    });
+    let (status, made) = send(Method::POST, "/marketplace/listings", "ani", body).await;
+    assert_eq!(status, 201);
+    let own = format!("/marketplace/listings/{}", made["data"]["listing"]["id"].as_str().unwrap());
+
+    // Only its maker and admins see a draft. How connectors are reached stays private.
+    let page = "/marketplace/listings/punya-ani";
+    assert_eq!(service.request(Method::GET, page).send().await.unwrap().status(), 404);
+    for (user, status) in [("budi", 404), ("ani", 200), ("dodi", 200)] {
+        assert_eq!(send(Method::GET, page, user, Value::Null).await.0, status, "{user}");
+    }
+    let connector = &send(Method::GET, page, "ani", Value::Null).await.1["data"]["environment"]["connectors"][0];
+    assert_eq!(connector["name"], "Mail");
+    assert!(connector.get("server_args").is_none() && connector.get("server_url").is_none());
+
+    assert_eq!(send(Method::POST, &format!("{own}/publish"), "budi", json!({})).await.0, 403);
+    for format in ["doable.json.v1", "standards.zip.v1"] {
+        let (status, built) = send(Method::POST, &format!("{own}/build"), "ani", json!({ "format": format })).await;
+        assert_eq!((status, &built["data"]["format"]), (200, &json!(format)));
+    }
+    assert_eq!(send(Method::POST, &format!("{own}/publish"), "ani", json!({})).await.0, 200);
+    let url = format!("{page}/bundle?format=standards.zip.v1");
+    let response = service.request(Method::GET, &url).send().await.unwrap();
+    assert_eq!(response.headers()["content-disposition"], "attachment; filename=\"punya-ani-1.0.0.zip\"");
+    let zip = response.bytes().await.unwrap();
+    assert!(zip.starts_with(b"PK"));
+
+    let install = json!({ "workspaceId": TWO });
+    let answers = tokio::join!(
+        send(Method::POST, &format!("{own}/install"), "budi", install.clone()),
+        send(Method::POST, &format!("{own}/install"), "budi", install),
+    );
+    let mut statuses = [answers.0.0, answers.1.0];
+    statuses.sort();
+    assert_eq!(statuses, [201, 409]);
+    let count = |query: &'static str| {
+        let db = service.db.clone();
+        async move { db.one(query, &[]).await.unwrap().unwrap()["count"].as_i64().unwrap() }
+    };
+    const COPIES: &str = "
+        SELECT count(*)::int FROM environments e JOIN environment_skill_refs s ON s.environment_id = e.id
+          JOIN environment_rule_refs r ON r.environment_id = e.id JOIN environment_knowledge k ON k.environment_id = e.id
+          JOIN environment_instructions i ON i.environment_id = e.id
+        WHERE name = 'Punya Ani' AND workspace_id = '10000000-0000-4000-8000-000000000002'";
+    assert_eq!(count(COPIES).await, 1);
+    const INSTALLS: &str = "SELECT install_count AS count FROM marketplace_listings WHERE slug = 'punya-ani'";
+    assert_eq!(count(INSTALLS).await, 1);
+    let uninstall = format!("{own}/install?workspaceId={TWO}");
+    assert_eq!(send(Method::DELETE, &uninstall, "budi", Value::Null).await.0, 200);
+    assert_eq!(count(COPIES).await, 0);
+
+    // The same file can be brought in by hand, also under the path the page uses.
+    for path in [format!("/workspaces/{ONE}/environments"), format!("/marketplace/{ONE}/environments")] {
+        let upload = |file: Vec<u8>| {
+            let edge = "edge";
+            let mut body = format!(
+                "--{edge}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.zip\"\r\n\r\n"
+            )
+            .into_bytes();
+            body.extend(file);
+            body.extend(format!("\r\n--{edge}--\r\n").into_bytes());
+            let request = service.request(Method::POST, &format!("{path}/import-bundle")).bearer_auth(token("ani"));
+            request.header("content-type", format!("multipart/form-data; boundary={edge}")).body(body).send()
+        };
+        assert_eq!(upload(zip.to_vec()).await.unwrap().status(), 201);
+        assert_eq!(upload(b"no zip".to_vec()).await.unwrap().status(), 400);
+        assert_eq!(upload(vec![0; 17 << 20]).await.map_or(413, |answer| answer.status().as_u16()), 413);
+    }
+
+    // What a moderator took down stays down.
+    let down = own.replace("/marketplace", "/admin/marketplace") + "/unpublish";
+    assert_eq!(send(Method::POST, &down, "dodi", json!({})).await.0, 200);
+    assert_eq!(send(Method::POST, &format!("{own}/publish"), "ani", json!({})).await.0, 403);
+    service.stop().await;
+}
+
+#[tokio::test]
+async fn environments_of_others_stay_closed() {
+    let Some(service) = seeded().await else { return };
+    let others = "a0000000-0000-4000-8000-000000000009";
+    let export = format!("/workspaces/10000000-0000-4000-8000-000000000001/environments/{others}/export");
+    assert_eq!(service.send(Method::GET, &export, "ani", Value::Null).await.0, 404);
+    let path = "/projects/20000000-0000-4000-8000-000000000001/environment";
+    let own = json!({ "environmentId": "a0000000-0000-4000-8000-000000000003" });
+    for (user, body, status) in [
+        ("ani", json!({ "environmentId": others }), 404),
+        ("budi", own.clone(), 404),
+        ("cici", own.clone(), 403),
+        ("ani", own, 200),
+    ] {
+        assert_eq!(service.send(Method::PUT, path, user, body).await.0, status, "{user}");
+    }
+    assert_eq!(service.send(Method::GET, path, "budi", Value::Null).await.0, 404);
+    service.stop().await;
+}
+
+#[tokio::test]
+async fn remixes_copy_the_files_but_not_the_secrets() {
+    let Some(service) = seeded().await else { return };
+    // Its own id, since the folder outlives the test's database.
+    let id = uuid::Uuid::new_v4();
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/test-projects").join(id.to_string());
+    for (name, content) in [
+        ("index.html", &b"<h1>"[..]),
+        ("src/a.ts", b"a"),
+        (".env.example", b"KEY="),
+        (".env", b"KEY=1"),
+        ("src/.env.local", b"KEY=2"),
+        ("node_modules/x/index.js", b"x"),
+        ("logo.txt", b"a\0b"),
+        ("photo.png", b"\xff\xd8"),
+    ] {
+        let path = root.join(name);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, content).unwrap();
+    }
+    std::os::unix::fs::symlink("/etc/passwd", root.join("passwd")).unwrap();
+    const PROJECT: &str = "
+        WITH project AS (
+          INSERT INTO projects (id, workspace_id, name, slug)
+          VALUES ($1, '10000000-0000-4000-8000-000000000002', 'Buka', 'buka') RETURNING id
+        )
+        INSERT INTO public_projects (project_id, title) SELECT id, 'Buka' FROM project";
+    service.db.all(PROJECT, params![id]).await.unwrap();
+
+    let path = format!("/community/{id}/remix");
+    let (status, answer) = service.send(Method::POST, &path, "ani", json!({})).await;
+    std::fs::remove_dir_all(&root).unwrap();
+    assert_eq!((status, &answer["data"]["filesCopied"]), (201, &json!(3)), "{answer}");
+    let copy = answer["data"]["projectId"].as_str().unwrap();
+    const FILES: &str = "SELECT file_path FROM project_files WHERE project_id = $1 ORDER BY file_path COLLATE \"C\"";
+    let files = service.db.all(FILES, params![copy]).await.unwrap();
+    let files: Vec<_> = files.iter().map(|file| file["file_path"].as_str().unwrap()).collect();
+    assert_eq!(files, [".env.example", "index.html", "src/a.ts"]);
+
+    // Nothing is left of a copy that had no files.
+    assert_eq!(service.send(Method::POST, &path, "ani", json!({})).await.0, 400);
+    let left = service.db.one("SELECT count(*)::int FROM projects WHERE name = 'Remix of Buka'", &[]).await.unwrap();
+    assert_eq!(left.unwrap()["count"], 1);
+
+    // Cici can only view the workspace.
+    let share = "/community/20000000-0000-4000-8000-000000000001/share";
+    assert_eq!(service.send(Method::POST, share, "cici", json!({ "title": "x" })).await.0, 404);
     service.stop().await;
 }
