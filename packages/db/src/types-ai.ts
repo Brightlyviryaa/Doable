@@ -7,21 +7,6 @@ import type { AiProviderType } from "@doable/shared";
  */
 export type AiAccountScope = "workspace" | "user";
 
-export interface GitHubCopilotAccountRow {
-  id: string;
-  workspace_id: string;
-  label: string;
-  github_login: string;
-  github_id: string | null;
-  encrypted_token: string;
-  is_valid: boolean;
-  added_by: string;
-  scope: AiAccountScope;
-  owner_user_id: string | null;
-  created_at: Date;
-  updated_at: Date;
-}
-
 export interface AiProviderRow {
   id: string;
   workspace_id: string;
@@ -80,25 +65,6 @@ export interface WorkspaceAiSettingsRow {
    */
   default_framework_id: string | null;
   updated_by: string | null;
-  created_at: Date;
-  updated_at: Date;
-}
-
-export interface UserAiPreferencesRow {
-  workspace_id: string;
-  user_id: string;
-  source: AiSource;
-  copilot_account_id: string | null;
-  copilot_model: string | null;
-  provider_id: string | null;
-  provider_model: string | null;
-  /** @deprecated kept for back-compat; use copilot_model / provider_model */
-  model: string | null;
-  suggestion_source: AiSource;
-  suggestion_copilot_account_id: string | null;
-  suggestion_copilot_model: string | null;
-  suggestion_provider_id: string | null;
-  suggestion_provider_model: string | null;
   created_at: Date;
   updated_at: Date;
 }

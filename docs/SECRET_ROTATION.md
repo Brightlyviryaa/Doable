@@ -264,9 +264,9 @@ If you add new consumers, update this list.
 - `services/api/src/lib/secrets.ts` — exports `ENCRYPTION_KEY`
 - `services/api/src/integrations/credential-vault.ts` — integration credential
   encrypt/decrypt (`pgp_sym_encrypt` / `pgp_sym_decrypt`)
-- `services/api/src/routes/ai-settings-providers.ts` — AI provider API key storage
+- `crates/rigo-api/src/routes/ai_providers.rs`, `ai_settings.rs` — keys of AI providers
+  and tokens of Copilot accounts
 - `services/api/src/ai/engine-resolver.ts` — reads provider keys at runtime
-- `services/api/src/routes/provider-bridge.ts` — provider-bridge key access
 - `services/api/src/routes/auth/platform-ai-bootstrap.ts` — GitHub + provider
   token bootstrap (encrypted_token, encrypted_api_key, encrypted_bearer_token)
 - `services/api/src/deploy/auto-api-key.ts` — deploy API key encryption

@@ -768,3 +768,103 @@ async fn domains_are_served_once_they_are_found() {
     assert!(!config().contains("host localhost") && config().contains("host toko.example.com"));
     service.stop().await;
 }
+
+#[tokio::test]
+async fn keys_go_to_their_service_and_nowhere_else() {
+    use axum::{Json, Router, http::{HeaderMap, StatusCode}, response::Redirect, routing::{get, post}};
+
+    const W: &str = "10000000-0000-4000-8000-000000000001";
+    let bearer = |headers: &HeaderMap| headers.get("authorization").map(|value| value.to_str().unwrap().to_owned());
+    let models = move |headers: HeaderMap| async move {
+        if bearer(&headers).as_deref() != Some("Bearer good") {
+            return (StatusCode::UNAUTHORIZED, Json(json!({ "error": { "message": "No such key" } })));
+        }
+        (StatusCode::OK, Json(json!({ "data": [{ "id": "b" }, { "id": "a", "context_length": 9 }, { "id": "b" }] })))
+    };
+    let user = move |headers: HeaderMap| async move {
+        match bearer(&headers).as_deref() {
+            Some("Bearer down") => (StatusCode::BAD_GATEWAY, Json(json!({}))),
+            Some("Bearer gone") => (StatusCode::UNAUTHORIZED, Json(json!({}))),
+            _ => (StatusCode::OK, Json(json!({ "login": "octo", "id": 7 }))),
+        }
+    };
+    let other = common::listen("127.0.0.1:0", Router::new().fallback(|| async { "{}" })).await;
+    let away = format!("http://{other}/models");
+    let stub = Router::new()
+        .route("/v1/models", get(models))
+        .route("/away/v1/models", get(move || async move { Redirect::temporary(&away) }))
+        .route("/chat/chat/completions", post(|| async { "{}" }))
+        .route("/user", get(user));
+    let stub = format!("http://{}", common::listen("127.0.0.1:0", stub).await);
+    let Some(service) = Service::with_github(&stub).await else { return };
+    service.seed().await;
+    let base = format!("/workspaces/{W}/ai-settings");
+
+    let trial = async |body: Value| {
+        service.send(Method::POST, "/ai/providers/test-connection", "cici", body).await.1["data"].clone()
+    };
+    let good = trial(json!({ "type": "openai", "baseUrl": format!("{stub}/v1/"), "apiKey": "good" })).await;
+    assert_eq!((&good["ok"], good["models"].as_array().unwrap().len()), (&json!(true), 3));
+    let bad = trial(json!({ "type": "openai", "baseUrl": format!("{stub}/v1"), "apiKey": "bad" })).await;
+    assert_eq!((&bad["ok"], &bad["error"]), (&json!(false), &json!("No such key")));
+    let away = trial(json!({ "type": "anthropic", "baseUrl": format!("{stub}/away"), "apiKey": "good" })).await;
+    assert_eq!(away["error"], "HTTP 307 Temporary Redirect");
+    // This one is known to have no list, so it is asked something.
+    let silent = json!({ "type": "openai", "baseUrl": format!("{stub}/chat"), "apiKey": "k", "presetId": "minimax" });
+    let silent = trial(silent).await;
+    assert!(silent["ok"] == true && !silent["models"].as_array().unwrap().is_empty(), "{silent}");
+
+    let new = json!({ "label": "x", "providerType": "openai", "baseUrl": format!("{stub}/v1"), "apiKey": "good" });
+    let (status, added) = service.send(Method::POST, &format!("{base}/providers"), "cici", new).await;
+    assert_eq!(status, 201);
+    assert!(!added.to_string().contains("encrypted"), "{added}");
+    let provider = format!("{base}/providers/{}", added["data"]["id"].as_str().unwrap());
+    let checked = service.send(Method::POST, &format!("{provider}/validate"), "cici", Value::Null).await.1;
+    assert_eq!(checked["data"]["healthStatus"], "healthy");
+    let known = service.send(Method::GET, &format!("{provider}/models"), "cici", Value::Null).await.1;
+    assert_eq!((&known["data"]["models"][0]["id"], &known["data"]["models"][0]["contextWindow"]), (&json!("a"), &json!(9)));
+    assert!(known["data"]["cachedAt"].is_string());
+    assert_eq!(service.send(Method::GET, &format!("{provider}/models"), "ani", Value::Null).await.0, 404);
+
+    // Without the runtime, nobody knows whether there is Copilot. GitHub's word is enough then.
+    let accounts = format!("{base}/copilot-accounts");
+    let account = |token: &str| json!({ "label": "x", "githubToken": token });
+    assert_eq!(service.send(Method::POST, &accounts, "cici", account("gone")).await.0, 400);
+    let (status, added) = service.send(Method::POST, &accounts, "cici", account("fine")).await;
+    assert_eq!((status, &added["data"]["github_login"]), (201, &json!("octo")));
+    assert_eq!(service.send(Method::POST, &accounts, "cici", account("fine")).await.0, 409);
+    let account = format!("{accounts}/{}", added["data"]["id"].as_str().unwrap());
+    let state = async |token: &str| {
+        service.send(Method::PATCH, &account, "cici", json!({ "githubToken": token })).await;
+        let checked = service.send(Method::POST, &format!("{account}/validate"), "cici", Value::Null).await.1;
+        assert_eq!(checked["data"]["valid"], false);
+        let list = service.send(Method::GET, &accounts, "cici", Value::Null).await.1;
+        list["data"].as_array().unwrap().iter().find(|row| row["id"] == added["data"]["id"]).unwrap()["is_valid"].clone()
+    };
+    assert_eq!(state("down").await, true);
+    assert_eq!(state("gone").await, false);
+    service.stop().await;
+}
+
+#[tokio::test]
+async fn providers_are_only_chosen_in_their_own_workspace() {
+    let Some(service) = seeded().await else { return };
+    const BASE: &str = "/workspaces/10000000-0000-4000-8000-000000000001/ai-settings";
+    let put = async |path: &str, user: &str, body: Value| {
+        service.send(Method::PUT, &format!("{BASE}/{path}"), user, body).await
+    };
+    // Of the second workspace.
+    let theirs = json!({ "providerId": "e2000000-0000-4000-8000-000000000002" });
+    assert_eq!(put("user-preferences", "cici", theirs.clone()).await.0, 400);
+    let member = "user-allocations/00000000-0000-4000-8000-00000000000c";
+    assert_eq!(put(member, "ani", theirs).await.0, 400);
+    let theirs = json!({ "enforcedCopilotAccountId": "e1000000-0000-4000-8000-000000000002" });
+    assert_eq!(put("defaults", "ani", theirs).await.0, 400);
+
+    // What is not mentioned stays.
+    let forced = json!({ "enforceAi": true, "enforcedModel": "only" });
+    assert_eq!(put("defaults", "ani", forced).await.0, 200);
+    let kept = put("defaults", "ani", json!({ "defaultFrameworkId": "astro" })).await.1;
+    assert_eq!((&kept["data"]["enforce_ai"], &kept["data"]["enforced_model"]), (&json!(true), &json!("only")));
+    service.stop().await;
+}

@@ -9,6 +9,10 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+# The runtime inside the program, so that it need not be installed.
+bundled = ["copilot-sdk/bundled-cli"]
+
 [dependencies]
 async-trait = "0.1"
 chrono = { version = "0.4.46", default-features = false, features = ["clock", "std"] }

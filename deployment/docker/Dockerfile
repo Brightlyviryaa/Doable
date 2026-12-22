@@ -182,9 +182,15 @@ CMD ["api", "rigo-api", "--", "npx", "tsx", "services/api/src/index.ts"]
 
 # --- Rust services ---
 FROM rust:1.97-slim-bookworm AS rust
+# For the client of the AI runtime, which wants to be linked with the system's.
+RUN apt-get update && apt-get install -y --no-install-recommends pkg-config libssl-dev \
+  && rm -rf /var/lib/apt/lists/*
+ENV OPENSSL_STATIC=0 OPENSSL_NO_VENDOR=1
 WORKDIR /src
 COPY Cargo.toml Cargo.lock clippy.toml ./
 COPY crates crates
+# Included in rigo-api.
+COPY packages/shared/src/ai/providers.json packages/shared/src/ai/
 RUN --mount=type=cache,id=cargo,target=/usr/local/cargo/registry \
     --mount=type=cache,id=cargo-target,target=/src/target \
   cargo build --release --locked -p rigo-ws -p rigo-mcp -p rigo-api \
@@ -225,6 +231,7 @@ CMD ["tmux-entrypoint", "web", "node", "apps/web/server.js"]
 
 # --- Migration runner ---
 FROM debian:bookworm-slim AS migrate
+RUN apt-get update && apt-get install -y --no-install-recommends libssl3 && rm -rf /var/lib/apt/lists/*
 RUN useradd --uid 1000 --create-home doable
 COPY --from=rust /out/rigo-api /usr/local/bin/rigo-api
 WORKDIR /app

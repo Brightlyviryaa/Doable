@@ -13,7 +13,8 @@ use std::{
 use axum::{Json, Router, extract::State, http::HeaderMap, routing::post};
 use jsonwebtoken::{EncodingKey, Header, encode};
 use reqwest::{Client, Method, RequestBuilder};
-use rigo_api::{App, db::Db, gateway::Gateway, http::Cors, live::Live, migrate, rate::Limiter, routes, sites::Sites, stripe::Stripe, vault::Vault};
+use rigo_api::{App, db::Db, gateway::Gateway, http::Cors, live::Live, migrate, providers::Ai, rate::Limiter, routes, sites::Sites, stripe::Stripe, vault::Vault};
+use rigo_agent::{Engines, engine::EngineConfig};
 use rigo_common::{auth::Tokens, db};
 use serde_json::{Value, json};
 use tokio::{net::TcpListener, sync::{Mutex, mpsc}};
@@ -62,7 +63,7 @@ pub struct Service {
     pub messages: mpsc::Receiver<Value>,
 }
 
-async fn listen(address: &str, router: Router) -> SocketAddr {
+pub async fn listen(address: &str, router: Router) -> SocketAddr {
     let listener = TcpListener::bind(address).await.unwrap();
     let address = listener.local_addr().unwrap();
     let router = router.into_make_service_with_connect_info::<SocketAddr>();
@@ -82,22 +83,26 @@ impl Service {
 
     /// Writes secrets as `envelope_v1`.
     pub async fn with_envelopes() -> Option<Self> {
-        Self::build(None, Router::new(), true, None).await
+        Self::build(None, Router::new(), true, None, "").await
     }
 
     pub async fn with_stripe(stripe: Router) -> Option<Self> {
         let url = format!("http://{}", listen("127.0.0.1:0", stripe).await);
         let prices = vec![("pro", "monthly", "price_pro".into()), ("business", "yearly", "price_business".into())];
         let stripe = Stripe::new(&url, "sk_test".into(), STRIPE_SECRET.into(), prices).unwrap();
-        Self::build(None, Router::new(), false, Some(stripe)).await
+        Self::build(None, Router::new(), false, Some(stripe), "").await
+    }
+
+    pub async fn with_github(url: &str) -> Option<Self> {
+        Self::build(None, Router::new(), false, None, url).await
     }
 
     /// With a stand-in for Node. `None` when there is no database to use.
     pub async fn with(limiter: Option<Limiter>, node: Router) -> Option<Self> {
-        Self::build(limiter, node, false, None).await
+        Self::build(limiter, node, false, None, "").await
     }
 
-    async fn build(limiter: Option<Limiter>, node: Router, envelope: bool, stripe: Option<Stripe>) -> Option<Self> {
+    async fn build(limiter: Option<Limiter>, node: Router, envelope: bool, stripe: Option<Stripe>, github: &str) -> Option<Self> {
         let Ok(server) = var("TEST_DATABASE_URL") else {
             assert!(var("CI").is_err(), "TEST_DATABASE_URL is not set");
             eprintln!("skipped: TEST_DATABASE_URL is not set");
@@ -130,6 +135,14 @@ impl Service {
         let node = listen("127.0.0.1:0", node).await;
         let db = Db::new(pool);
         let caddyfile = std::env::temp_dir().join(&name);
+        // Nothing to start, so nobody has Copilot.
+        let engine = EngineConfig {
+            program: Some("/nowhere".into()),
+            server: None,
+            model: None,
+            github_token: None,
+            state_dir: std::env::temp_dir(),
+        };
         let app = App {
             db: db.clone(),
             tokens: Tokens::new(JWT_SECRET, "doable").unwrap(),
@@ -151,6 +164,7 @@ impl Service {
                 reload: vec!["test".into(), "-f".into(), caddyfile.to_str().unwrap().into()],
                 lock: Mutex::default(),
             },
+            ai: Ai::new(github, Engines::new(engine), "doable-dev-encryption-key".into()).unwrap(),
             stripe,
         };
         let api = listen("127.0.0.1:0", routes::router(Arc::new(app))).await;

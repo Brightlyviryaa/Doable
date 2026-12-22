@@ -15,6 +15,7 @@ pub mod live;
 pub mod migrate;
 pub mod node;
 pub mod plans;
+pub mod providers;
 pub mod rate;
 pub mod routes;
 pub mod sites;
@@ -37,6 +38,7 @@ pub struct App {
     /// Where the files of projects are, each in a folder named after its id.
     pub projects: std::path::PathBuf,
     pub sites: sites::Sites,
+    pub ai: providers::Ai,
     /// Without it, plans and credits are free.
     pub stripe: Option<stripe::Stripe>,
 }

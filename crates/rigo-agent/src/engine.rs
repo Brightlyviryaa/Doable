@@ -243,10 +243,11 @@ impl ExitPlanModeHandler for AcceptPlan {
         _: Option<RequestId>,
         data: ExitPlanModeData,
     ) -> ExitPlanModeResult {
-        let mut result = ExitPlanModeResult::default();
-        result.approved = true;
-        result.selected_action = Some(data.recommended_action);
-        result
+        ExitPlanModeResult {
+            approved: true,
+            selected_action: Some(data.recommended_action),
+            ..Default::default()
+        }
     }
 }
 
@@ -365,11 +366,8 @@ fn own_provider(provider: Provider, model: &str) -> (NamedProviderConfig, Provid
     connection.wire_api = provider.wire_api;
     connection.api_key = provider.api_key;
     connection.bearer_token = provider.bearer_token;
-    connection.azure = provider.azure.map(|azure| {
-        let mut options = AzureProviderOptions::default();
-        options.api_version = azure.api_version;
-        options
-    });
+    connection.azure =
+        provider.azure.map(|azure| AzureProviderOptions { api_version: azure.api_version });
     (connection, ProviderModelConfig::new(model, PROVIDER))
 }
 
@@ -628,7 +626,10 @@ impl Session {
             queue: self.hub.open(),
             session: self.clone(),
         };
-        let settled = async { Ok::<_, Error>(self.hub.settled().await) };
+        let settled = async {
+            self.hub.settled().await;
+            Ok::<_, Error>(())
+        };
         call("abort", CALL_TIMEOUT, settled).await?;
         call("send", SEND_TIMEOUT, self.inner.send(message)).await?;
         Ok(turn)

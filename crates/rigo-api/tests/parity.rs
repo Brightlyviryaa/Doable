@@ -59,6 +59,8 @@ fn settle(value: &Value, ids: &mut HashMap<String, usize>) -> Value {
     // Of bundles, which say when they were made.
     let hash = Regex::new(r#""[0-9a-f]{64}""#).unwrap();
     let text = hash.replace_all(&text, "\"<hash>\"");
+    let latency = Regex::new(r#""(latencyMs|health_latency_ms)":\d+"#).unwrap();
+    let text = latency.replace_all(&text, "\"$1\":0");
     let today = chrono::Utc::now().format("\"%Y-%m-%d\"").to_string();
     let text = text.replace(&today, "\"<today>\"");
     let now = Regex::new(&format!(r#""{}-\d\dT\d\d:\d\d:\d\d\.\d{{3}}Z""#, chrono::Utc::now().format("%Y-%m"))).unwrap();

@@ -19,11 +19,14 @@ use crate::{
     zod,
 };
 
+mod admin_ai;
 mod admin_mfa;
 mod admin_plans;
 mod admin_tools;
 mod admin_users;
 mod ai_extras;
+mod ai_providers;
+mod ai_settings;
 mod analytics;
 mod api_keys;
 mod billing;
@@ -148,6 +151,27 @@ pub fn router(app: Shared) -> Router {
         workspace("/personal-ai-extras", get(ai_extras::read_mine).put(ai_extras::update_mine));
         workspace("/ai-usage", get(usage::by_mode));
     }
+    workspace("/ai-settings/defaults", get(ai_settings::defaults).put(ai_settings::update_defaults));
+    workspace("/ai-settings/user-preferences", get(ai_settings::my_choices).put(ai_settings::update_my_choices));
+    workspace("/ai-settings/user-allocations", get(ai_settings::allocations));
+    workspace("/ai-settings/user-allocations/copy-my-settings", post(ai_settings::copy_mine));
+    workspace(
+        "/ai-settings/user-allocations/{member}",
+        put(ai_settings::allocate).delete(ai_settings::forget_allocation),
+    );
+    workspace("/ai-settings/effective", get(ai_settings::effective));
+    workspace("/ai-settings/copilot-accounts", get(ai_settings::accounts).post(ai_settings::add_account));
+    workspace(
+        "/ai-settings/copilot-accounts/{id}",
+        patch(ai_settings::update_account).delete(ai_settings::remove_account),
+    );
+    workspace("/ai-settings/copilot-accounts/{id}/validate", post(ai_settings::check_account));
+    workspace("/ai-settings/models", get(ai_providers::available));
+    workspace("/ai-settings/providers", get(ai_providers::list).post(ai_providers::add));
+    workspace("/ai-settings/providers/{id}", patch(ai_providers::update).delete(ai_providers::remove));
+    workspace("/ai-settings/providers/{id}/validate", post(ai_providers::check));
+    workspace("/ai-settings/providers/{id}/discover-models", post(ai_providers::discover));
+    workspace("/ai-settings/providers/{id}/models", get(ai_providers::models));
     workspace("/sandbox/settings", get(sandbox::settings).put(sandbox::update_settings));
     workspace("/sandbox/rules", get(sandbox::rules).post(sandbox::add_rule));
     workspace("/sandbox/rules/{rule}", patch(sandbox::update_rule).delete(sandbox::remove_rule));
@@ -180,6 +204,15 @@ pub fn router(app: Shared) -> Router {
     user("/credits", get(admin_users::read_credits).patch(admin_users::set_credits));
     user("/overrides", get(admin_users::overrides));
     user("/project-limit", get(admin_users::read_project_limit).patch(admin_users::set_project_limit));
+    user("/ai-allocation", put(admin_ai::set_user).delete(admin_ai::reset_user));
+    route("/admin/users/ai-allocations", get(admin_ai::list_users));
+    route("/admin/users/ai-allocations/copy-my-settings", post(admin_ai::copy_mine));
+    route("/admin/platform-ai-defaults", get(admin_ai::plan_defaults));
+    route("/admin/platform-ai-defaults/{plan}", put(admin_ai::set_plan_default));
+    route("/admin/platform-ai-defaults/apply-to-existing", post(admin_ai::apply_plan_default));
+    route("/admin/abuse-flags", get(admin_ai::abuse));
+    route("/ai/provider-catalog", get(ai_providers::catalog));
+    route("/ai/providers/test-connection", post(ai_providers::try_out));
     route("/admin/plan-limits", get(admin_plans::list));
     route("/admin/plan-limits/{plan}", put(admin_plans::update));
     route("/admin/plan-limits/{plan}/reset", put(admin_plans::reset));

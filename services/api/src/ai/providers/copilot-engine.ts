@@ -644,13 +644,6 @@ export class CopilotEngine {
     this.engines.set(engine.sessionId!, engine);
     return engine;
   }
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  static async validateToken(githubToken: string): Promise<{ models: any[] }> {
-    const e = new CopilotEngine({ githubToken });
-    try { await e.start(); const models = await e.listModels(); return { models }; }
-    finally { await e.stop(); }
-  }
 }
 
 // ─── Singleton ──────────────────────────────────────────

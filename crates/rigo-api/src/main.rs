@@ -20,12 +20,14 @@ use rigo_api::{
     live::Live,
     migrate,
     node::Node,
+    providers::Ai,
     rate::Limiter,
     routes,
     sites::Sites,
     stripe::Stripe,
     vault::Vault,
 };
+use rigo_agent::{Engines, engine::EngineConfig};
 use rigo_common::{auth::Tokens, db, secrets};
 use tokio::{
     net::TcpListener,
@@ -139,6 +141,7 @@ async fn serve(command: &[OsString]) -> Outcome {
             reload: ["systemctl", "reload", "caddy"].map(str::to_owned).into(),
             lock: Mutex::default(),
         },
+        ai: Ai::new("https://api.github.com", Engines::new(EngineConfig::from_env()?), secrets::resolve("ENCRYPTION_KEY", production)?)?,
         stripe: stripe()?,
     });
 
@@ -147,7 +150,7 @@ async fn serve(command: &[OsString]) -> Outcome {
     let mut node = Node::start(command, node_port, &projects)?;
 
     let (stop, mut stopping) = watch::channel(false);
-    let router = routes::router(app).into_make_service_with_connect_info::<SocketAddr>();
+    let router = routes::router(app.clone()).into_make_service_with_connect_info::<SocketAddr>();
     let mut server = tokio::spawn(
         axum::serve(listener, router)
             .with_graceful_shutdown(async move {
@@ -175,6 +178,7 @@ async fn serve(command: &[OsString]) -> Outcome {
     if !server.is_finished() {
         let _ = timeout(STOP_TIMEOUT, server).await;
     }
+    app.ai.engines.shut_down().await;
     tracing::info!("stopped");
     Ok(code)
 }

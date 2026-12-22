@@ -199,3 +199,17 @@ UPDATE projects SET subdomain = 'toko-dua' WHERE id = '20000000-0000-4000-8000-0
 INSERT INTO custom_domains (id, project_id, domain, status, cname_target, created_by, created_at) VALUES
   ('e9000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000009', 'toko.example.com', 'active', 'test.cfargotunnel.com', '00000000-0000-4000-8000-00000000000b', '2026-01-02+00'),
   ('e9000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000001', 'ani.invalid', 'pending', 'test.cfargotunnel.com', '00000000-0000-4000-8000-00000000000a', '2026-01-02+00');
+-- One of cici alone, and one of dodi.
+INSERT INTO ai_providers (id, workspace_id, label, provider_type, base_url, scope, owner_user_id, added_by, created_at) VALUES
+  ('e2000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000001', 'Punya cici', 'openai', 'https://ai.example/v1', 'user', '00000000-0000-4000-8000-00000000000c', '00000000-0000-4000-8000-00000000000c', '2026-01-05+00'),
+  ('e2000000-0000-4000-8000-000000000005', '10000000-0000-4000-8000-000000000001', 'Punya dodi', 'openai', 'https://ai.example/v1', 'user', '00000000-0000-4000-8000-00000000000d', '00000000-0000-4000-8000-00000000000d', '2026-01-05+00');
+INSERT INTO github_copilot_accounts (id, workspace_id, label, github_login, encrypted_token, scope, owner_user_id, added_by, created_at) VALUES
+  ('e1000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000001', 'Punya cici', 'cici', 'x', 'user', '00000000-0000-4000-8000-00000000000c', '00000000-0000-4000-8000-00000000000c', '2026-01-05+00');
+UPDATE github_copilot_accounts SET encrypted_token = pgp_sym_encrypt('ghu_' || github_login, 'doable-dev-encryption-key');
+UPDATE ai_providers SET encrypted_api_key = pgp_sym_encrypt('sk-' || label, 'doable-dev-encryption-key');
+INSERT INTO ai_provider_models (provider_id, model_id, display_name, context_window, created_at) VALUES
+  ('e2000000-0000-4000-8000-000000000001', 'gpt-x', 'GPT X', 1000, '2026-01-02+00'), ('e2000000-0000-4000-8000-000000000001', 'gpt-a', NULL, NULL, '2026-01-02+00');
+DELETE FROM platform_ai_defaults;
+INSERT INTO platform_ai_defaults (plan, source, provider_id, provider_model, created_at, updated_at) VALUES
+  ('pro', 'custom', 'e2000000-0000-4000-8000-000000000003', 'big', '2026-01-02+00', '2026-01-02+00'),
+  ('free', 'copilot', NULL, NULL, '2026-01-02+00', '2026-01-02+00');

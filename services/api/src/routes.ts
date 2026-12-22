@@ -16,10 +16,7 @@ import { connectorProxyRoutes } from "./routes/connector-proxy.js";
 import { runtimeRoutes, workspaceRuntimeRoutes } from "./routes/runtime.js";
 import { buildStreamRoutes } from "./routes/build-stream.js";
 import { thumbnailRoutes } from "./routes/thumbnails.js";
-import { aiSettingsRoutes } from "./routes/ai-settings.js";
 import { workspaceSandboxRoutes } from "./routes/workspaces/sandbox.js";
-import { providerCatalogRoutes } from "./routes/provider-catalog.js";
-import { providerBridgeRoutes } from "./routes/provider-bridge.js";
 import { adminRoutes } from "./routes/admin.js";
 import { adminAuditRoutes } from "./admin/audit-routes.js";
 import { tracingControlRouter } from "./admin/tracing-control.js";
@@ -125,10 +122,7 @@ if (DOABLE_APP_AI_ENABLED) {
 }
 app.route("/projects", projectRoutes);
 app.route("/workspaces", workspaceRoutes);
-app.route("/workspaces", aiSettingsRoutes);
 app.route("/workspaces", workspaceSandboxRoutes);
-app.route("/ai", providerCatalogRoutes);
-app.route("/workspaces", providerBridgeRoutes);
 app.route("/deploy", deployRoutes);
 app.route("/projects/:id/context", contextRoutes);
 app.route("/templates", templateRoutes);

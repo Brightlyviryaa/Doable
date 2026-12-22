@@ -27,7 +27,7 @@
  * To add a new env-seedable provider: append to SOURCES below. baseUrl is
  * required for "custom" provider type (every OpenAI-compatible endpoint).
  * Match the provider id (anthropic/openai/custom) and baseUrl to the entry
- * in packages/shared/src/ai/provider-data-*.ts so the wizard recognizes it.
+ * in packages/shared/src/ai/providers.json so the wizard recognizes it.
  */
 
 import { getConfig, setConfig, setEncryptedConfig } from "./platformConfig.js";

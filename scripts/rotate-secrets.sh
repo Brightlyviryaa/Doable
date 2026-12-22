@@ -26,7 +26,7 @@
 #                     services/api/src/ai/yjs-bridge.ts  (WS→API calls)
 #   ENCRYPTION_KEY  → services/api/src/lib/secrets.ts (exported ENCRYPTION_KEY)
 #                     services/api/src/integrations/credential-vault.ts
-#                     services/api/src/routes/ai-settings-providers.ts
+#                     crates/rigo-api/src/routes/ai_providers.rs
 #                     + 15 other call sites using pgp_sym_encrypt/decrypt
 set -euo pipefail
 

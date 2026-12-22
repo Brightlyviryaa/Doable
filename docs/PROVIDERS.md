@@ -4,7 +4,7 @@
 
 > Last updated: May 2026 — model IDs and versions verified against live provider docs.
 
-Doable ships a full provider catalog at [`packages/shared/src/ai/provider-catalog.ts`](../packages/shared/src/ai/provider-catalog.ts) with tiered discovery, health checks, and a universal BYOK bridge supporting 3 SDK wire protocols (`openai`, `azure`, `anthropic`) and 6 auth methods.
+Doable ships a full provider catalog at [`packages/shared/src/ai/providers.json`](../packages/shared/src/ai/providers.json) with tiered discovery, health checks, and a universal BYOK bridge supporting 3 SDK wire protocols (`openai`, `azure`, `anthropic`) and 6 auth methods.
 
 Any OpenAI-compatible endpoint works: set a base URL and key and you're done.
 

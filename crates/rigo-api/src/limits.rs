@@ -25,6 +25,10 @@ pub const MAX_RATE_KEYS: usize = 50_000;
 
 /// For an answer of Stripe.
 pub const PAYMENT_TIMEOUT: Duration = Duration::from_secs(30);
+/// For a service with AI models to list them.
+pub const CHECK_TIMEOUT: Duration = Duration::from_secs(5);
+pub const MAX_MODELS_BODY: usize = 8 * 1024 * 1024;
+pub const MAX_MODELS: usize = 5_000;
 /// For finding a domain.
 pub const LOOKUP_TIMEOUT: Duration = Duration::from_secs(10);
 /// For Caddy to read its configuration again.
