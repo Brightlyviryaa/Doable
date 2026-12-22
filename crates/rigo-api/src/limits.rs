@@ -73,3 +73,12 @@ pub const PACKAGES_TIMEOUT: Duration = Duration::from_secs(30);
 /// Tokens that the AI is told about a project at most. This only shows how much
 /// of it is used.
 pub const MAX_CONTEXT: usize = 12_000;
+
+/// Published apps that are shown to admins, those that run first.
+pub const MAX_INSTANCES: i32 = 1000;
+
+/// For asking the system about them.
+pub const SYSTEM_TIMEOUT: Duration = Duration::from_secs(8);
+
+/// How long their use of the processor is measured.
+pub const CPU_SAMPLE: Duration = Duration::from_millis(200);

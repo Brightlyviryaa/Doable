@@ -69025,5 +69025,1441 @@
         }
       }
     }
+  ],
+  "admin-projects": [
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Platform admin access required"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "projects": [
+            {
+              "projectId": "20000000-0000-4000-8000-000000000001",
+              "projectName": "Shop",
+              "projectSlug": "shop",
+              "frameworkId": "vite-react",
+              "status": "draft",
+              "visibility": "restricted",
+              "workspaceName": "One",
+              "ownerEmail": "ani@example.com",
+              "runtimeState": "running",
+              "runtimeKind": "process",
+              "listenAddr": "/run/shop.sock",
+              "sessionsCount": 1,
+              "messagesCount": 2,
+              "createdAt": "<now>",
+              "updatedAt": "<now>",
+              "sandboxUser": "doable-shop"
+            },
+            {
+              "projectId": "20000000-0000-4000-8000-000000000009",
+              "projectName": "Secret",
+              "projectSlug": "secret",
+              "frameworkId": "vite-react",
+              "status": "draft",
+              "visibility": "restricted",
+              "workspaceName": "Two",
+              "ownerEmail": "budi@example.com",
+              "runtimeState": "stopped",
+              "runtimeKind": "static",
+              "listenAddr": null,
+              "sessionsCount": 0,
+              "messagesCount": 0,
+              "createdAt": "<now>",
+              "updatedAt": "<now>",
+              "sandboxUser": "doable-secret"
+            }
+          ],
+          "total": 2,
+          "limit": 100,
+          "offset": 0,
+          "page": 1,
+          "meta": {
+            "total": 2,
+            "page": 1,
+            "per": 100,
+            "pages": 1
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "projects": [
+            {
+              "projectId": "20000000-0000-4000-8000-000000000001",
+              "projectName": "Shop",
+              "projectSlug": "shop",
+              "frameworkId": "vite-react",
+              "status": "draft",
+              "visibility": "restricted",
+              "workspaceName": "One",
+              "ownerEmail": "ani@example.com",
+              "runtimeState": "running",
+              "runtimeKind": "process",
+              "listenAddr": "/run/shop.sock",
+              "sessionsCount": 1,
+              "messagesCount": 2,
+              "createdAt": "<now>",
+              "updatedAt": "<now>",
+              "sandboxUser": "doable-shop"
+            },
+            {
+              "projectId": "20000000-0000-4000-8000-000000000009",
+              "projectName": "Secret",
+              "projectSlug": "secret",
+              "frameworkId": "vite-react",
+              "status": "draft",
+              "visibility": "restricted",
+              "workspaceName": "Two",
+              "ownerEmail": "budi@example.com",
+              "runtimeState": "stopped",
+              "runtimeKind": "static",
+              "listenAddr": null,
+              "sessionsCount": 0,
+              "messagesCount": 0,
+              "createdAt": "<now>",
+              "updatedAt": "<now>",
+              "sandboxUser": "doable-secret"
+            }
+          ],
+          "total": 2,
+          "limit": 100,
+          "offset": 0,
+          "page": 1,
+          "meta": {
+            "total": 2,
+            "page": 1,
+            "per": 100,
+            "pages": 1
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "projects": [
+            {
+              "projectId": "20000000-0000-4000-8000-000000000001",
+              "projectName": "Shop",
+              "projectSlug": "shop",
+              "frameworkId": "vite-react",
+              "status": "draft",
+              "visibility": "restricted",
+              "workspaceName": "One",
+              "ownerEmail": "ani@example.com",
+              "runtimeState": "running",
+              "runtimeKind": "process",
+              "listenAddr": "/run/shop.sock",
+              "sessionsCount": 1,
+              "messagesCount": 2,
+              "createdAt": "<now>",
+              "updatedAt": "<now>",
+              "sandboxUser": "doable-shop"
+            }
+          ],
+          "total": 1,
+          "limit": 100,
+          "offset": 0,
+          "page": 1,
+          "meta": {
+            "total": 1,
+            "page": 1,
+            "per": 100,
+            "pages": 1
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "projects": [],
+          "total": 1,
+          "limit": 1,
+          "offset": 1,
+          "page": 2,
+          "meta": {
+            "total": 1,
+            "page": 2,
+            "per": 1,
+            "pages": 1
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "projects": [
+            {
+              "projectId": "20000000-0000-4000-8000-000000000001",
+              "projectName": "Shop",
+              "projectSlug": "shop",
+              "frameworkId": "vite-react",
+              "status": "draft",
+              "visibility": "restricted",
+              "workspaceName": "One",
+              "ownerEmail": "ani@example.com",
+              "runtimeState": "running",
+              "runtimeKind": "process",
+              "listenAddr": "/run/shop.sock",
+              "sessionsCount": 1,
+              "messagesCount": 2,
+              "createdAt": "<now>",
+              "updatedAt": "<now>",
+              "sandboxUser": "doable-shop"
+            }
+          ],
+          "total": 2,
+          "limit": 1,
+          "offset": 1,
+          "page": 1,
+          "meta": {
+            "total": 2,
+            "page": 1,
+            "per": 1,
+            "pages": 2
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "projects": [
+            {
+              "projectId": "20000000-0000-4000-8000-000000000001",
+              "projectName": "Shop",
+              "projectSlug": "shop",
+              "frameworkId": "vite-react",
+              "status": "draft",
+              "visibility": "restricted",
+              "workspaceName": "One",
+              "ownerEmail": "ani@example.com",
+              "runtimeState": "running",
+              "runtimeKind": "process",
+              "listenAddr": "/run/shop.sock",
+              "sessionsCount": 1,
+              "messagesCount": 2,
+              "createdAt": "<now>",
+              "updatedAt": "<now>",
+              "sandboxUser": "doable-shop"
+            },
+            {
+              "projectId": "20000000-0000-4000-8000-000000000009",
+              "projectName": "Secret",
+              "projectSlug": "secret",
+              "frameworkId": "vite-react",
+              "status": "draft",
+              "visibility": "restricted",
+              "workspaceName": "Two",
+              "ownerEmail": "budi@example.com",
+              "runtimeState": "stopped",
+              "runtimeKind": "static",
+              "listenAddr": null,
+              "sessionsCount": 0,
+              "messagesCount": 0,
+              "createdAt": "<now>",
+              "updatedAt": "<now>",
+              "sandboxUser": "doable-secret"
+            }
+          ],
+          "total": 2,
+          "limit": 100,
+          "offset": 0,
+          "page": 1,
+          "meta": {
+            "total": 2,
+            "page": 1,
+            "per": 100,
+            "pages": 1
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "projects": [
+            {
+              "projectId": "20000000-0000-4000-8000-000000000001",
+              "projectName": "Shop",
+              "projectSlug": "shop",
+              "frameworkId": "vite-react",
+              "status": "draft",
+              "visibility": "restricted",
+              "workspaceName": "One",
+              "ownerEmail": "ani@example.com",
+              "runtimeState": "running",
+              "runtimeKind": "process",
+              "listenAddr": "/run/shop.sock",
+              "sessionsCount": 1,
+              "messagesCount": 2,
+              "createdAt": "<now>",
+              "updatedAt": "<now>",
+              "sandboxUser": "doable-shop"
+            },
+            {
+              "projectId": "20000000-0000-4000-8000-000000000009",
+              "projectName": "Secret",
+              "projectSlug": "secret",
+              "frameworkId": "vite-react",
+              "status": "draft",
+              "visibility": "restricted",
+              "workspaceName": "Two",
+              "ownerEmail": "budi@example.com",
+              "runtimeState": "stopped",
+              "runtimeKind": "static",
+              "listenAddr": null,
+              "sessionsCount": 0,
+              "messagesCount": 0,
+              "createdAt": "<now>",
+              "updatedAt": "<now>",
+              "sandboxUser": "doable-secret"
+            }
+          ],
+          "total": 2,
+          "limit": 500,
+          "offset": 0,
+          "page": 1,
+          "meta": {
+            "total": 2,
+            "page": 1,
+            "per": 500,
+            "pages": 1
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "projectId": "20000000-0000-4000-8000-000000000001",
+          "projectName": "Shop",
+          "projectSlug": "shop",
+          "frameworkId": "vite-react",
+          "status": "draft",
+          "visibility": "restricted",
+          "workspaceId": "10000000-0000-4000-8000-000000000001",
+          "workspaceName": "One",
+          "ownerEmail": "ani@example.com",
+          "runtimeState": "running",
+          "runtimeKind": "process",
+          "listenAddr": "/run/shop.sock",
+          "sessionsCount": 1,
+          "messagesCount": 2,
+          "createdAt": "<now>",
+          "updatedAt": "<now>",
+          "sandboxUser": "doable-shop"
+        }
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Project not found"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Project not found"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "sessions": [
+            {
+              "sessionId": "f4000000-0000-4000-8000-000000000001",
+              "userId": "00000000-0000-4000-8000-00000000000a",
+              "userEmail": "ani@example.com",
+              "projectId": "20000000-0000-4000-8000-000000000001",
+              "projectName": "Shop",
+              "projectSlug": "shop",
+              "mode": "chat",
+              "copilotSessionId": "c-1",
+              "messageCount": 2,
+              "lastMessageAt": "2026-01-05T00:00:00.000Z",
+              "createdAt": "2026-01-02T00:00:00.000Z",
+              "updatedAt": "2026-01-02T00:00:00.000Z"
+            },
+            {
+              "sessionId": "f4000000-0000-4000-8000-000000000002",
+              "userId": "nobody",
+              "userEmail": null,
+              "projectId": "gone",
+              "projectName": null,
+              "projectSlug": null,
+              "mode": "chat",
+              "copilotSessionId": null,
+              "messageCount": 0,
+              "lastMessageAt": null,
+              "createdAt": "2026-01-03T00:00:00.000Z",
+              "updatedAt": "2026-01-03T00:00:00.000Z"
+            }
+          ],
+          "total": 2,
+          "limit": 50,
+          "offset": 0
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "sessions": [
+            {
+              "sessionId": "f4000000-0000-4000-8000-000000000001",
+              "userId": "00000000-0000-4000-8000-00000000000a",
+              "userEmail": "ani@example.com",
+              "projectId": "20000000-0000-4000-8000-000000000001",
+              "projectName": "Shop",
+              "projectSlug": "shop",
+              "mode": "chat",
+              "copilotSessionId": "c-1",
+              "messageCount": 2,
+              "lastMessageAt": "2026-01-05T00:00:00.000Z",
+              "createdAt": "2026-01-02T00:00:00.000Z",
+              "updatedAt": "2026-01-02T00:00:00.000Z"
+            }
+          ],
+          "total": 1,
+          "limit": 50,
+          "offset": 0
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "sessions": [
+            {
+              "sessionId": "f4000000-0000-4000-8000-000000000001",
+              "userId": "00000000-0000-4000-8000-00000000000a",
+              "userEmail": "ani@example.com",
+              "projectId": "20000000-0000-4000-8000-000000000001",
+              "projectName": "Shop",
+              "projectSlug": "shop",
+              "mode": "chat",
+              "copilotSessionId": "c-1",
+              "messageCount": 2,
+              "lastMessageAt": "2026-01-05T00:00:00.000Z",
+              "createdAt": "2026-01-02T00:00:00.000Z",
+              "updatedAt": "2026-01-02T00:00:00.000Z"
+            }
+          ],
+          "total": 1,
+          "limit": 50,
+          "offset": 0
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "sessions": [
+            {
+              "sessionId": "f4000000-0000-4000-8000-000000000002",
+              "userId": "nobody",
+              "userEmail": null,
+              "projectId": "gone",
+              "projectName": null,
+              "projectSlug": null,
+              "mode": "chat",
+              "copilotSessionId": null,
+              "messageCount": 0,
+              "lastMessageAt": null,
+              "createdAt": "2026-01-03T00:00:00.000Z",
+              "updatedAt": "2026-01-03T00:00:00.000Z"
+            }
+          ],
+          "total": 1,
+          "limit": 1,
+          "offset": 0
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "sessions": [
+            {
+              "sessionId": "f4000000-0000-4000-8000-000000000002",
+              "userId": "nobody",
+              "userEmail": null,
+              "projectId": "gone",
+              "projectName": null,
+              "projectSlug": null,
+              "mode": "chat",
+              "copilotSessionId": null,
+              "messageCount": 0,
+              "lastMessageAt": null,
+              "createdAt": "2026-01-03T00:00:00.000Z",
+              "updatedAt": "2026-01-03T00:00:00.000Z"
+            }
+          ],
+          "total": 2,
+          "limit": 50,
+          "offset": 1
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "sessions": [],
+          "total": 0,
+          "limit": 50,
+          "offset": 0
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "session": {
+            "sessionId": "f4000000-0000-4000-8000-000000000001",
+            "userId": "00000000-0000-4000-8000-00000000000a",
+            "userEmail": "ani@example.com",
+            "projectId": "20000000-0000-4000-8000-000000000001",
+            "projectName": "Shop",
+            "projectSlug": "shop",
+            "mode": "chat",
+            "createdAt": "2026-01-02T00:00:00.000Z"
+          },
+          "messages": [
+            {
+              "id": "f5000000-0000-4000-8000-000000000001",
+              "role": "user",
+              "content": "Use password=[REDACTED], and postgres://me:[REDACTED]@db/x",
+              "toolCalls": null,
+              "thinkingContent": null,
+              "hadToolCalls": false,
+              "displayName": "Ani",
+              "createdAt": "2026-01-04T00:00:00.000Z"
+            },
+            {
+              "id": "f5000000-0000-4000-8000-000000000002",
+              "role": "assistant",
+              "content": "Hidden [AWS_KEY_REDACTED]",
+              "toolCalls": [
+                {
+                  "args": {
+                    "note": "api_key=[REDACTED]",
+                    "token": "[REDACTED]"
+                  },
+                  "name": "run"
+                }
+              ],
+              "thinkingContent": "token=[REDACTED]",
+              "hadToolCalls": true,
+              "displayName": null,
+              "createdAt": "2026-01-05T00:00:00.000Z"
+            }
+          ],
+          "redacted": true,
+          "note": "Message content is auto-redacted (secrets, JWTs, API keys, hex blobs). Every view is in admin_audit_log."
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "session": {
+            "sessionId": "f4000000-0000-4000-8000-000000000002",
+            "userId": "nobody",
+            "userEmail": null,
+            "projectId": "gone",
+            "projectName": null,
+            "projectSlug": null,
+            "mode": "chat",
+            "createdAt": "2026-01-03T00:00:00.000Z"
+          },
+          "messages": [],
+          "redacted": true,
+          "note": "Message content is auto-redacted (secrets, JWTs, API keys, hex blobs). Every view is in admin_audit_log."
+        }
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "session not found"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Platform admin access required"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "instances": [
+            {
+              "projectId": "20000000-0000-4000-8000-000000000001",
+              "projectName": "Shop",
+              "projectSlug": "shop",
+              "workspaceId": "10000000-0000-4000-8000-000000000001",
+              "workspaceName": "One",
+              "ownerEmail": "ani@example.com",
+              "frameworkId": "nextjs-app",
+              "runtimeKind": "process",
+              "listenKind": "unix-socket",
+              "listenAddr": "/run/shop.sock",
+              "systemdUnit": "doable-app@shop.service",
+              "sandboxUser": "doable-shop",
+              "dbState": "running",
+              "failCount": 0,
+              "lastActiveAt": "2026-01-02T00:00:00.000Z",
+              "lastStartedAt": null,
+              "state": "unknown",
+              "uptimeMs": null,
+              "memoryBytes": null,
+              "cpuPct": null,
+              "source": "cgroup"
+            },
+            {
+              "projectId": "20000000-0000-4000-8000-000000000009",
+              "projectName": "Secret",
+              "projectSlug": "secret",
+              "workspaceId": "10000000-0000-4000-8000-000000000002",
+              "workspaceName": "Two",
+              "ownerEmail": "budi@example.com",
+              "frameworkId": "vite-react",
+              "runtimeKind": "static",
+              "listenKind": null,
+              "listenAddr": null,
+              "systemdUnit": null,
+              "sandboxUser": "doable-secret",
+              "dbState": "stopped",
+              "failCount": 0,
+              "lastActiveAt": null,
+              "lastStartedAt": null,
+              "state": "unknown",
+              "uptimeMs": null,
+              "memoryBytes": null,
+              "cpuPct": null,
+              "source": "cgroup"
+            }
+          ],
+          "summary": {
+            "total": 2,
+            "running": 0,
+            "failed": 0,
+            "stopped": 0,
+            "totalMemoryBytes": 0
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "lines": [],
+          "systemdUnit": "doable-app@shop.service",
+          "totalLines": 1,
+          "filteredLines": 0,
+          "redacted": true,
+          "note": "Secrets auto-redacted (passwords, JWTs, API keys, hex blobs, DB URLs). SSH for raw logs."
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "lines": [],
+          "note": "no runtime registered for this project"
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "projectSlug": "shop",
+          "systemdUnit": "doable-app@shop.service",
+          "egressHosts": [
+            "api.example.com"
+          ],
+          "buildProxy": {
+            "enabled": null,
+            "recentEntries": [],
+            "note": "Squid access log not found (build-time proxy disabled, or running on non-Linux host)"
+          },
+          "egressDenials": {
+            "recentEvents": [],
+            "note": "0 potential egress-block lines in last hour"
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "projectSlug": "secret",
+          "systemdUnit": null,
+          "egressHosts": [],
+          "buildProxy": {
+            "enabled": null,
+            "recentEntries": [],
+            "note": "Squid access log not found (build-time proxy disabled, or running on non-Linux host)"
+          },
+          "egressDenials": {
+            "recentEvents": [],
+            "note": "journalctl not available"
+          }
+        }
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "no runtime row for project"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "no runtime registered"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "no runtime registered"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Platform admin access required"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "f6000000-0000-4000-8000-000000000001",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "project_name": "Old name",
+            "status": "success",
+            "preview_url": null,
+            "error_message": null,
+            "duration_ms": 12,
+            "triggered_by": "auto",
+            "created_at": "2026-01-02T00:00:00.000Z",
+            "current_project_name": "Shop"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "f6000000-0000-4000-8000-000000000001",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "project_name": "Old name",
+            "status": "success",
+            "preview_url": null,
+            "error_message": null,
+            "duration_ms": 12,
+            "triggered_by": "auto",
+            "created_at": "2026-01-02T00:00:00.000Z",
+            "current_project_name": "Shop"
+          }
+        ]
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store, private",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "pragma": "no-cache",
+        "referrer-policy": "same-origin",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Platform admin access required"
+      }
+    }
   ]
 }

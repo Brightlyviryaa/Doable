@@ -21,6 +21,7 @@ pub mod node;
 pub mod plans;
 pub mod providers;
 pub mod rate;
+pub mod redact;
 pub mod routes;
 pub mod run;
 pub mod scan;

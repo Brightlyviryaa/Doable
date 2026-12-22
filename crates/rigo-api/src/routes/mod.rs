@@ -22,6 +22,7 @@ use crate::{
 mod admin_ai;
 mod admin_mfa;
 mod admin_plans;
+mod admin_projects;
 mod admin_tools;
 mod admin_users;
 mod ai_extras;
@@ -199,6 +200,15 @@ pub fn router(app: Shared) -> Router {
     route("/workspaces/platform/usage/custom-providers", get(usage::platform_providers));
 
     route("/admin/status", get(admin_users::status));
+    route("/admin/projects", get(admin_projects::list));
+    route("/admin/projects/{id}", get(admin_projects::read));
+    route("/admin/chat-sessions", get(admin_projects::chats));
+    route("/admin/chat-sessions/{id}/messages", get(admin_projects::messages));
+    route("/admin/thumbnail-logs", get(admin_projects::thumbnails));
+    route("/admin/runtime/instances", get(admin_projects::instances));
+    route("/admin/runtime/{id}/stop", post(admin_projects::stop));
+    route("/admin/runtime/{id}/logs", get(admin_projects::logs));
+    route("/admin/runtime/{id}/egress", get(admin_projects::egress));
     route("/admin/users", get(admin_users::list_users));
     route("/admin/users/bulk-update", post(admin_users::bulk_update));
     let mut user = |path: &str, methods| route(&format!("/admin/users/{{user}}{path}"), methods);

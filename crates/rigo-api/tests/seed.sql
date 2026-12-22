@@ -1,5 +1,5 @@
 SET client_min_messages = warning;
-TRUNCATE users CASCADE;
+TRUNCATE users, ai_sessions CASCADE;
 ALTER SEQUENCE workspace_log_filters_id_seq RESTART;
 -- ani owns the first workspace, cici is a member of it, budi owns another.
 INSERT INTO users (id, email, display_name) VALUES
@@ -227,3 +227,14 @@ INSERT INTO security_findings (id, scan_id, severity, category, title, file_path
   ('f3000000-0000-4000-8000-000000000001', 'f2000000-0000-4000-8000-000000000001', 'low', 'secret', 'Low', 'a', 1, '2026-01-02+00'),
   ('f3000000-0000-4000-8000-000000000002', 'f2000000-0000-4000-8000-000000000001', 'critical', 'secret', 'Critical', 'a', 2, '2026-01-02+00'),
   ('f3000000-0000-4000-8000-000000000003', 'f2000000-0000-4000-8000-000000000001', 'high', 'secret', 'High', NULL, NULL, '2026-01-02+00');
+INSERT INTO ai_sessions (id, project_id, user_id, mode, copilot_session_id, created_at, updated_at) VALUES
+  ('f4000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000a', 'chat', 'c-1', '2026-01-02+00', '2026-01-02+00'),
+  ('f4000000-0000-4000-8000-000000000002', 'gone', 'nobody', 'chat', NULL, '2026-01-03+00', '2026-01-03+00');
+INSERT INTO ai_messages (id, session_id, role, content, encrypted_content, tool_calls, thinking_content, had_tool_calls, display_name, created_at) VALUES
+  ('f5000000-0000-4000-8000-000000000001', 'f4000000-0000-4000-8000-000000000001', 'user', 'Use password: hunter2, and postgres://me:secret@db/x', NULL, NULL, NULL, false, 'Ani', '2026-01-04+00'),
+  ('f5000000-0000-4000-8000-000000000002', 'f4000000-0000-4000-8000-000000000001', 'assistant', NULL, pgp_sym_encrypt('Hidden AKIAABCDEFGHIJKLMNOP', 'doable-dev-encryption-key'), '[{"name":"run","args":{"token":"x","note":"api_key=abc"}}]', 'token = t', true, NULL, '2026-01-05+00');
+INSERT INTO project_runtime (project_id, framework_id, runtime_kind, listen_kind, listen_addr, systemd_unit, state, last_active_at, egress_hosts) VALUES
+  ('20000000-0000-4000-8000-000000000001', 'nextjs-app', 'process', 'unix-socket', '/run/shop.sock', 'doable-app@shop.service', 'running', '2026-01-02+00', '{api.example.com}'),
+  ('20000000-0000-4000-8000-000000000009', 'vite-react', 'static', NULL, NULL, NULL, 'stopped', NULL, '{}');
+INSERT INTO thumbnail_logs (id, project_id, project_name, status, duration_ms, created_at) VALUES
+  ('f6000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 'Old name', 'success', 12, '2026-01-02+00');

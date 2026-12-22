@@ -27,15 +27,31 @@ impl FromRequestParts<Shared> for Client {
     }
 }
 
-/// Records what was done to a user. When that fails, the action still counts.
-pub async fn record(app: &Shared, admin: Uuid, client: &Client, action: &str, target: Uuid, details: &Value) {
+/// What an admin did something to, or looked at.
+pub enum Target<'a> {
+    Everything,
+    User(Uuid),
+    Runtime(Uuid),
+    /// A session of the AI, and the project it is about.
+    Session(&'a str, Option<Uuid>),
+}
+
+/// Records what an admin did. When that fails, the action still counts.
+pub async fn record(app: &Shared, admin: Uuid, client: &Client, action: &str, target: Target<'_>, details: &Value) {
     const QUERY: &str = "
         INSERT INTO admin_audit_log (actor_id, actor_email, actor_role, action, resource_type, resource_id,
-          target_user_id, details, client_ip, user_agent)
-        SELECT id, email, 'platform_admin', $2, 'user', $3::text, $3::uuid, $4, $5::inet, $6
+          target_user_id, target_project_id, details, client_ip, user_agent)
+        SELECT id, email, 'platform_admin', $2, $3, $4, $5::uuid, $6::uuid, $7, $8::inet, $9
         FROM users WHERE id = $1";
-    let values =
-        params![admin, action, target, json(details), client.address.as_deref(), client.agent.as_deref()];
+    let (kind, id, user, project) = match target {
+        Target::Everything => (None, None, None, None),
+        Target::User(user) => (Some("user"), Some(user.to_string()), Some(user), None),
+        Target::Runtime(project) => (Some("project_runtime"), Some(project.to_string()), None, Some(project)),
+        Target::Session(id, project) => (Some("ai_session"), Some(id.to_owned()), None, project),
+    };
+    let values = params![
+        admin, action, kind, id, user, project, json(details), client.address.as_deref(), client.agent.as_deref(),
+    ];
     if let Err(error) = app.db.all(QUERY, values).await {
         tracing::warn!("could not record {action}: {error:#}");
     }

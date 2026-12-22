@@ -7,7 +7,7 @@ use uuid::Uuid;
 
 use crate::{
     Shared,
-    audit::{Client, record},
+    audit::{Client, Target, record},
     http::{Answer, PlatformAdmin, answer, fail},
     params,
 };
@@ -37,6 +37,6 @@ pub async fn reset(
           sessions AS (DELETE FROM refresh_tokens WHERE user_id = $1)
         SELECT count(verified_at) > 0 AS had FROM factors";
     let had = app.db.one(QUERY, params![user]).await?.unwrap_or_default()["had"].clone();
-    record(&app, me, &client, "mfa.reset", user, &json!({ "previouslyEnabled": had })).await;
+    record(&app, me, &client, "mfa.reset", Target::User(user), &json!({ "previouslyEnabled": had })).await;
     answer(200, json!({ "ok": true, "hadFactor": had }))
 }
