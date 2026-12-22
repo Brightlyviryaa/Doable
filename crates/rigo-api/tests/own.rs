@@ -1414,3 +1414,211 @@ async fn an_audit_shows_what_was_said_last() {
     assert_eq!(found["conversations"][0]["last_user_excerpt"], "A later one", "{found}");
     service.stop().await;
 }
+
+/// A stand-in for GitHub: its API, and git itself for `{folder}/{owner}/{name}.git`.
+fn git_host(folder: std::path::PathBuf) -> axum::Router {
+    use axum::{Json, Router, body::Bytes, extract::{Path, RawQuery}, http::{HeaderMap, Method, StatusCode, Uri}, response::IntoResponse, routing::{any, get, post}};
+    use base64::{Engine, engine::general_purpose::STANDARD};
+    use std::{io::Write, process::{Command, Stdio}};
+    let about = |owner: &str, name: &str| {
+        json!({ "name": name, "owner": { "login": owner }, "default_branch": "main", "size": 1, "private": true })
+    };
+    let bare = |path: &std::path::Path| {
+        let done = Command::new("git").args(["init", "-q", "--bare", "-b", "main"]).arg(path).status().unwrap();
+        assert!(done.success());
+    };
+    let (root, all, one, last) = (folder.clone(), folder.clone(), folder.clone(), folder);
+    let create = move |Json(body): Json<Value>| async move {
+        let name = body["name"].as_str().unwrap();
+        let path = all.join("ani-gh").join(format!("{name}.git"));
+        if path.exists() {
+            return (StatusCode::UNPROCESSABLE_ENTITY, Json(json!({ "message": "name already exists" })));
+        }
+        bare(&path);
+        (StatusCode::CREATED, Json(about("ani-gh", name)))
+    };
+    let find = move |Path((owner, name)): Path<(String, String)>| async move {
+        let found = one.join(&owner).join(format!("{name}.git")).exists();
+        let answer = if found { about(&owner, &name) } else { json!({ "message": "Not Found" }) };
+        (if found { StatusCode::OK } else { StatusCode::NOT_FOUND }, Json(answer))
+    };
+    let commit = move |Path((owner, name, branch)): Path<(String, String, String)>| async move {
+        let path = last.join(owner).join(format!("{name}.git"));
+        let sha = Command::new("git").arg("-C").arg(path).args(["rev-parse", &branch]).output().unwrap().stdout;
+        let sha = String::from_utf8(sha).unwrap().trim().to_owned();
+        Json(json!({ "sha": sha, "commit": { "message": "From outside", "author": { "name": "Eka" } } }))
+    };
+    let backend = move |method: Method, uri: Uri, RawQuery(query): RawQuery, headers: HeaderMap, body: Bytes| async move {
+        let header = move |name: &str| headers.get(name).and_then(|value| value.to_str().ok()).unwrap_or_default().to_owned();
+        if header("authorization") != format!("Basic {}", STANDARD.encode("x-access-token:gho_ani")) {
+            return (StatusCode::FORBIDDEN, "no").into_response();
+        }
+        let run = move || {
+            let mut child = Command::new("git").arg("http-backend")
+                .env("GIT_PROJECT_ROOT", root).env("GIT_HTTP_EXPORT_ALL", "1").env("REMOTE_USER", "ani")
+                .env("PATH_INFO", uri.path()).env("QUERY_STRING", query.unwrap_or_default())
+                .env("REQUEST_METHOD", method.as_str()).env("CONTENT_TYPE", header("content-type"))
+                .env("HTTP_CONTENT_ENCODING", header("content-encoding")).env("CONTENT_LENGTH", body.len().to_string())
+                .env("GIT_PROTOCOL", header("git-protocol"))
+                .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+            let mut input = child.stdin.take().unwrap();
+            let writer = std::thread::spawn(move || _ = input.write_all(&body));
+            let output = child.wait_with_output().unwrap().stdout;
+            writer.join().unwrap();
+            output
+        };
+        let output = tokio::task::spawn_blocking(run).await.unwrap();
+        let end = output.windows(4).position(|part| part == b"\r\n\r\n").unwrap();
+        let mut answer = output[end + 4..].to_vec().into_response();
+        for line in std::str::from_utf8(&output[..end]).unwrap().lines() {
+            let (name, value) = line.split_once(": ").unwrap();
+            if name == "Status" {
+                *answer.status_mut() = StatusCode::from_bytes(&value.as_bytes()[..3]).unwrap();
+            } else {
+                let name: axum::http::HeaderName = name.parse().unwrap();
+                answer.headers_mut().insert(name, value.parse().unwrap());
+            }
+        }
+        answer
+    };
+    Router::new()
+        .route("/user", get(|| async { Json(json!({ "login": "ani-gh" })) }))
+        .route("/user/repos", post(create).get(|| async {
+            Json(json!([{ "id": 1, "name": "a", "full_name": "ani-gh/a", "private": true, "html_url": "x", "default_branch": "main", "secret": 1 }]))
+        }))
+        .route("/repos/{owner}/{name}", get(find))
+        .route("/repos/{owner}/{name}/commits/{branch}", get(commit))
+        .fallback(any(backend))
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn projects_stay_in_step_with_github() {
+    use std::{fs, path::Path, process::Command};
+    let host = tempfile::tempdir().unwrap();
+    let url = format!("http://{}", common::listen("127.0.0.1:0", git_host(host.path().into())).await);
+    let Some(service) = Service::with_github(&url).await else { return };
+    service.seed().await;
+    let git = |folder: &Path, args: &[&str]| {
+        let mut command = Command::new("git");
+        command.arg("-C").arg(folder).args(["-c", "user.name=Eka", "-c", "user.email=e@example.com"]).args(args);
+        let output = command.output().unwrap();
+        assert!(output.status.success(), "{args:?}: {}", String::from_utf8_lossy(&output.stderr));
+        String::from_utf8(output.stdout).unwrap().trim().to_owned()
+    };
+    let at = format!("/projects/{PROJECT}/github");
+    let call = async |name: &str, body: Value| service.send(Method::POST, &format!("{at}/{name}"), "ani", body).await;
+    let status = async || service.send(Method::GET, &format!("{at}/status"), "ani", Value::Null).await.1["data"].clone();
+    let folder = service.projects.join(PROJECT);
+    _ = fs::remove_dir_all(&folder);
+    fs::create_dir_all(&folder).unwrap();
+    fs::write(folder.join("package.json"), "{}").unwrap();
+    fs::write(folder.join("a.txt"), "one\n").unwrap();
+    service.send(Method::DELETE, &format!("{at}/connect"), "ani", Value::Null).await;
+
+    // Whoever may only look does not send anything.
+    for name in ["connect", "push", "pull", "resolve", "import"] {
+        let (code, _) = service.send(Method::POST, &format!("{at}/{name}"), "cici", json!({})).await;
+        assert_eq!(code, 403, "{name}");
+    }
+    let new = json!({ "repoOwner": "guess", "repoName": "shop", "createNew": true, "token": "gho_ani" });
+    let (code, body) = call("connect", new.clone()).await;
+    assert_eq!((code, &body["data"]["direction"]), (201, &json!("push")), "{body}");
+    // It belongs to whoever the token is of.
+    let now = status().await;
+    assert_eq!((&now["repoOwner"], &now["status"]), (&json!("ani-gh"), &json!("synced")));
+    let bare = host.path().join("ani-gh/shop.git");
+    assert_eq!(git(&bare, &["show", "main:a.txt"]), "one");
+    // The token is nowhere in the project.
+    let config = fs::read_to_string(folder.join(".git/config")).unwrap();
+    assert!(config.contains("shop.git") && !config.contains("gho_ani") && !config.contains("oken"), "{config}");
+
+    // Somebody else changes it.
+    let other = tempfile::tempdir().unwrap();
+    git(other.path(), &["clone", "-q", bare.to_str().unwrap(), "."]);
+    let change = |file: &str, text: &str| {
+        fs::write(other.path().join(file), text).unwrap();
+        git(other.path(), &["add", "-A"]);
+        git(other.path(), &["commit", "-qm", "x"]);
+        git(other.path(), &["push", "-q", "origin", "HEAD:main"]);
+    };
+    change("b.txt", "two\n");
+    let event = json!({ "ref": "refs/heads/main", "repository": { "name": "shop", "owner": { "login": "ani-gh" } } });
+    let request = service.request(Method::POST, "/github/webhook").header("x-github-event", "push").json(&event);
+    assert_eq!(request.send().await.unwrap().status(), 200);
+    assert_eq!(status().await["status"], "behind");
+    fs::write(folder.join("c.txt"), "three\n").unwrap();
+    let (code, body) = call("push", json!({ "message": "Mine" })).await;
+    assert_eq!((code, &body["error"]), (409, &json!("Conflict detected")), "{body}");
+
+    // What a project says about git is not followed.
+    let proof = host.path().join("proof");
+    let bad = format!("{config}[core]\n\tfsmonitor = touch {0}\n\thooksPath = .\n[filter \"x\"]\n\tclean = touch {0}\n", proof.display());
+    fs::write(folder.join(".git/config"), bad).unwrap();
+    fs::write(folder.join(".gitattributes"), "* filter=x\n").unwrap();
+    let (code, body) = call("pull", json!({})).await;
+    assert_eq!((code, &body["data"]["filesChanged"]), (200, &json!(1)), "{body}");
+    assert!(!proof.exists());
+    assert_eq!(fs::read_to_string(folder.join("b.txt")).unwrap(), "two\n");
+    let (code, body) = call("push", json!({ "message": "Mine" })).await;
+    assert_eq!(code, 200, "{body}");
+    assert_eq!(git(&bare, &["show", "main:c.txt"]), "three");
+
+    // Both change one file.
+    git(other.path(), &["pull", "-q", "origin", "main"]);
+    change("a.txt", "theirs\n");
+    fs::write(folder.join("a.txt"), "ours\n").unwrap();
+    let (code, body) = call("pull", json!({})).await;
+    assert_eq!(code, 409, "{body}");
+    assert!(body["message"].as_str().unwrap().contains("1 file(s): a.txt"), "{body}");
+    assert_eq!(fs::read_to_string(folder.join("a.txt")).unwrap(), "ours\n");
+    assert!(!folder.join(".git/MERGE_HEAD").exists());
+    assert_eq!(status().await["status"], "diverged");
+    assert_eq!(call("resolve", json!({ "strategy": "none" })).await.0, 400);
+    assert_eq!(call("resolve", json!({ "strategy": "theirs" })).await.0, 200);
+    assert_eq!(fs::read_to_string(folder.join("a.txt")).unwrap(), "theirs\n");
+    assert_eq!(status().await["status"], "synced");
+    let log = service.send(Method::GET, &format!("{at}/commits"), "ani", Value::Null).await.1;
+    // Connected, noticed, pulled, pushed, resolved.
+    assert_eq!(log["data"]["total"], 5, "{log}");
+
+    // One that is not empty is not replaced, unless that is asked for.
+    service.send(Method::DELETE, &format!("{at}/connect"), "ani", Value::Null).await;
+    assert!(!fs::read_to_string(folder.join(".git/config")).unwrap().contains("shop.git"));
+    change("d.txt", "four\n");
+    let head = git(&bare, &["rev-parse", "main"]);
+    let (code, body) = call("connect", new).await;
+    assert_eq!(code, 409, "{body}");
+    assert_eq!(git(&bare, &["rev-parse", "main"]), head);
+    assert_eq!(call("push", json!({ "message": "x", "force": true })).await.0, 200);
+    assert_ne!(git(&bare, &["rev-parse", "main"]), head);
+
+    // Another member needs an account of their own.
+    let (code, body) = service.send(Method::POST, &format!("{at}/push"), "dodi", json!({ "message": "x" })).await;
+    assert_eq!(code, 401, "{body}");
+
+    // A new project from a repository.
+    let source = "{ \"system\": 1 }\nstreamText({ system: \"You are Ember.\" }); createClient()";
+    fs::create_dir_all(other.path().join("src/routes/api")).unwrap();
+    git(other.path(), &["fetch", "-q"]);
+    git(other.path(), &["reset", "-q", "--hard", "origin/main"]);
+    change("src/routes/api/chat.ts", source);
+    const TOKEN: &str = "
+        INSERT INTO github_user_tokens (user_id, github_username, github_id, access_token_encrypted)
+        VALUES ($1::text::uuid, 'ani-gh', '1', pgp_sym_encrypt('gho_ani', 'doable-dev-encryption-key'))";
+    service.db.all(TOKEN, params![ANI]).await.unwrap();
+    let account = service.send(Method::GET, "/github/status", "ani", Value::Null).await.1;
+    assert_eq!((&account["data"]["connected"], &account["data"]["githubUsername"]), (&json!(true), &json!("ani-gh")));
+    let repositories = service.send(Method::GET, "/github/repos", "ani", Value::Null).await.1;
+    assert_eq!((&repositories["data"][0]["fullName"], &repositories["data"][0]["secret"]), (&json!("ani-gh/a"), &Value::Null));
+    let from = json!({ "repoOwner": "ani-gh", "repoName": "shop" });
+    assert_eq!(call("import", from.clone()).await.0, 500, "it has files");
+    fs::remove_dir_all(&folder).unwrap();
+    let missing = json!({ "repoOwner": "ani-gh", "repoName": "shop", "branch": "none" });
+    assert_eq!(call("import", missing).await.0, 500);
+    let (code, body) = call("import", from).await;
+    assert_eq!((code, &body["supabaseSetupRequired"]), (201, &json!(true)), "{body}");
+    assert_eq!(body["data"]["filesChanged"], git(other.path(), &["ls-files"]).lines().count());
+    let persona = "SELECT system_prompt_override AS text FROM project_ai_settings WHERE project_id = $1::text::uuid";
+    assert_eq!(service.db.one(persona, params![PROJECT]).await.unwrap().unwrap()["text"], "You are Ember.");
+    service.stop().await;
+}

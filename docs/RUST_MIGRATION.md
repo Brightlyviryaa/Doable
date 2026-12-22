@@ -12,7 +12,7 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `doable-cli` | – | Was already Rust |
 | `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. The originals stay until the API that imports them is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the API routes that use them |
-| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email (458 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
+| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub (483 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
 | `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
@@ -172,6 +172,13 @@ Differences from the original:
   also records it when an admin reads a conversation of someone who is gone. A conversation shows its last 5,000
   messages.
 - Viewers cannot restart the server of a project, or change which hosts it may reach.
+- GitHub: viewers can no longer push, pull or connect. A repository that is not empty is not replaced
+  when a project is connected to it; that takes a push with `force`. A pull with conflicts says which files
+  and changes nothing, where the original left the project half merged; so `abort-merge` is gone. `resolve`
+  works in the folder of the project, not in any that the request names. The token is in no file of a
+  project, and settings of git that start programs are dropped from projects. A webhook only makes the
+  server look at GitHub. Someone who did not connect the project uses their own GitHub account. An import
+  uses the usual branch of the repository. The routes are only below `/projects/{id}/github`.
 - Without systemd, the list of running projects says what the database knows.
 - A folder cannot be moved into one of its own subfolders.
 - Bodies are limited to 1 MB on ported routes, and to 8 MB for skills and their files. Malformed JSON always gets a JSON answer.

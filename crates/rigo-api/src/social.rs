@@ -37,7 +37,7 @@ pub struct Returns {
 }
 
 pub struct Social {
-    client: Client,
+    pub client: Client,
     pub hosts: Hosts,
     pub returns: Returns,
     /// Id and secret. They may also be in the database, from the setup.
@@ -116,7 +116,7 @@ async fn google_keys(app: &App) -> Result<(String, String), Failure> {
     keys(app, &app.auth.social.google, "google").await
 }
 
-async fn github_keys(app: &App) -> Result<(String, String), Failure> {
+pub async fn github_keys(app: &App) -> Result<(String, String), Failure> {
     keys(app, &app.auth.social.github, "github").await
 }
 

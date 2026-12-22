@@ -16,7 +16,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 // ─── Hook ───────────────────────────────────────────────────
 
 export function useGitHub(opts: UseGitHubOpts): UseGitHubReturn {
-  const { projectId, projectPath, accessToken, apiBase = API_URL } = opts;
+  const { projectId, accessToken, apiBase = API_URL } = opts;
 
   const [status, setStatus] = useState<SyncStatus | null>(null);
   const [repos, setRepos] = useState<GitHubRepo[]>([]);
@@ -89,7 +89,7 @@ export function useGitHub(opts: UseGitHubOpts): UseGitHubReturn {
   const refreshStatus = useCallback(async () => {
     try {
       const data = await fetchJson<SyncStatus>(
-        `/${projectId}/github/status`
+        `/projects/${projectId}/github/status`
       );
       setStatus(data);
       setError(null);
@@ -142,13 +142,12 @@ export function useGitHub(opts: UseGitHubOpts): UseGitHubReturn {
       setError(null);
 
       try {
-        await fetchJson(`/${projectId}/github/connect`, {
+        await fetchJson(`/projects/${projectId}/github/connect`, {
           method: "POST",
           body: JSON.stringify({
             repoOwner: connectOpts.repoOwner,
             repoName: connectOpts.repoName,
             branch: connectOpts.branch,
-            projectPath,
             createNew: connectOpts.createNew,
             isPrivate: connectOpts.isPrivate,
             description: connectOpts.description,
@@ -158,13 +157,14 @@ export function useGitHub(opts: UseGitHubOpts): UseGitHubReturn {
         await refreshStatus();
       } catch (err) {
         const message = err instanceof Error ? err.message : "Connection failed";
+        await refreshStatus();
         setError(message);
         throw err;
       } finally {
         setConnecting(false);
       }
     },
-    [fetchJson, projectId, projectPath, refreshStatus]
+    [fetchJson, projectId, refreshStatus]
   );
 
   // ─── Push ────────────────────────────────────────────────
@@ -176,10 +176,10 @@ export function useGitHub(opts: UseGitHubOpts): UseGitHubReturn {
 
       try {
         const result = await fetchJson<SyncResult>(
-          `/${projectId}/github/push`,
+          `/projects/${projectId}/github/push`,
           {
             method: "POST",
-            body: JSON.stringify({ message, projectPath, force }),
+            body: JSON.stringify({ message, force }),
           }
         );
 
@@ -187,13 +187,14 @@ export function useGitHub(opts: UseGitHubOpts): UseGitHubReturn {
         return result;
       } catch (err) {
         const errMessage = err instanceof Error ? err.message : "Push failed";
+        await refreshStatus();
         setError(errMessage);
         throw err;
       } finally {
         setPushing(false);
       }
     },
-    [fetchJson, projectId, projectPath, refreshStatus]
+    [fetchJson, projectId, refreshStatus]
   );
 
   // ─── Pull ────────────────────────────────────────────────
@@ -204,10 +205,9 @@ export function useGitHub(opts: UseGitHubOpts): UseGitHubReturn {
 
     try {
       const result = await fetchJson<SyncResult>(
-        `/${projectId}/github/pull`,
+        `/projects/${projectId}/github/pull`,
         {
           method: "POST",
-          body: JSON.stringify({ projectPath }),
         }
       );
 
@@ -215,12 +215,13 @@ export function useGitHub(opts: UseGitHubOpts): UseGitHubReturn {
       return result;
     } catch (err) {
       const errMessage = err instanceof Error ? err.message : "Pull failed";
+      await refreshStatus();
       setError(errMessage);
       throw err;
     } finally {
       setPulling(false);
     }
-  }, [fetchJson, projectId, projectPath, refreshStatus]);
+  }, [fetchJson, projectId, refreshStatus]);
 
   // ─── Load commit history ─────────────────────────────────
 
@@ -230,7 +231,7 @@ export function useGitHub(opts: UseGitHubOpts): UseGitHubReturn {
       const data = await fetchJson<{
         commits: CommitEntry[];
         total: number;
-      }>(`/${projectId}/github/commits`);
+      }>(`/projects/${projectId}/github/commits`);
       setCommits(data.commits);
     } catch {
       // Silently fail
@@ -243,7 +244,7 @@ export function useGitHub(opts: UseGitHubOpts): UseGitHubReturn {
 
   const disconnect = useCallback(async () => {
     try {
-      await fetchJson(`/${projectId}/github/connect`, {
+      await fetchJson(`/projects/${projectId}/github/connect`, {
         method: "DELETE",
       });
       setStatus(null);

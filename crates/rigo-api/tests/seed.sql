@@ -258,3 +258,9 @@ INSERT INTO mfa_recovery_codes (user_id, code_hash) VALUES
 INSERT INTO plans (id, project_id, summary, complexity, original_prompt, clarification_answers, created_at) VALUES
   ('plan-1', '20000000-0000-4000-8000-000000000001', 'A shop', 'simple', 'Make a shop', '{"colour":"red"}', '2026-01-02 03:04:05+00');
 INSERT INTO plan_steps (id, plan_id, "order", title, description) VALUES ('s1', 'plan-1', 1, 'Begin', 'Do it');
+DELETE FROM github_user_tokens;
+INSERT INTO github_connections (id, project_id, repo_owner, repo_name, default_branch, sync_status, last_synced_at, created_by, access_token_encrypted) VALUES
+  ('f8000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 'ani', 'shop', 'main', 'synced', '2026-01-02+00', '00000000-0000-4000-8000-00000000000a', pgp_sym_encrypt('gho_ani', 'doable-dev-encryption-key'));
+INSERT INTO github_commits (id, connection_id, sha, message, author, branch, direction, created_at)
+  SELECT ('f8000000-0000-4000-8000-0000000001' || lpad(n::text, 2, '0'))::uuid, 'f8000000-0000-4000-8000-000000000001', repeat(n::text, 7), 'Commit ' || n, 'Doable', 'main',
+    CASE WHEN n = 2 THEN 'pull' ELSE 'push' END, '2026-01-02+00'::timestamptz + n * interval '1 hour' FROM generate_series(1, 3) n;

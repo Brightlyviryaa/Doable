@@ -43,7 +43,7 @@ export async function apiImportGitHubRepo(
   // Supabase connection exists yet → the UI should prompt the user to connect.
   supabaseSetupRequired?: boolean;
 }> {
-  return apiFetch(`/${projectId}/github/import`, {
+  return apiFetch(`/projects/${projectId}/github/import`, {
     method: "POST",
     body: JSON.stringify({ repoOwner, repoName, branch }),
   });

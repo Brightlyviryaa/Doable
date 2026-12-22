@@ -2,7 +2,6 @@ export * from "./types.js";
 export * from "./queries/users.js";
 export * from "./queries/projects.js";
 export * from "./queries/workspaces.js";
-export * from "./queries/github.js";
 export * from "./queries/deployments.js";
 export * from "./queries/chat.js";
 export * from "./queries/ai-messages-encryption.js";

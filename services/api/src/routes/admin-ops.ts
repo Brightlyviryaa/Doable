@@ -12,18 +12,6 @@ export const adminOpsRoutes = new Hono<AuthEnv>({ strict: false });
 adminOpsRoutes.use("*", authMiddleware);
 adminOpsRoutes.use("*", platformAdminMiddleware);
 
-// ─── Git Migration ─────────────────────────────────────────
-adminOpsRoutes.post("/migrate-to-git", async (c) => {
-  try {
-    const { migrateAllProjects } = await import("../git/migrate.js");
-    const result = await migrateAllProjects();
-    return c.json({ data: result });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    return c.json({ error: "Migration failed", message }, 500);
-  }
-});
-
 // ─── Thumbnail Management ─────────────────────────────────
 
 adminOpsRoutes.post("/thumbnails/generate-missing", async (c) => {

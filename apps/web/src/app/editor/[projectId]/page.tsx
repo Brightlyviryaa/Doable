@@ -2036,7 +2036,6 @@ function EditorPageInner() {
   // GitHub integration
   const github = useGitHub({
     projectId: resolvedProjectId,
-    projectPath: resolvedProjectId, // Backend resolves the actual path from projectId
     accessToken: getStoredTokens().accessToken ?? "",
   });
 

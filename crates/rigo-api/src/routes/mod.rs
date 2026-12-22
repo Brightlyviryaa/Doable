@@ -16,7 +16,7 @@ use crate::{
     auth::Which,
     gateway,
     http::{self, Failure, fail},
-    limits::{MAX_BODY, MAX_BUNDLE},
+    limits::{MAX_BODY, MAX_BUNDLE, MAX_PUSH_EVENT},
     params,
     zod,
 };
@@ -47,6 +47,7 @@ mod features;
 mod folders;
 mod frameworks;
 mod inspectors;
+mod github;
 mod log_filters;
 mod marketplace;
 mod moderation;
@@ -146,6 +147,18 @@ pub fn router(app: Shared) -> Router {
         "/workspaces/{workspace}/env-vars/{id}",
         put(env_vars::update_workspace).delete(env_vars::remove_workspace),
     );
+    route("/github/status", get(github::account));
+    route("/github/disconnect", delete(github::forget_account));
+    route("/github/repos", get(github::repositories));
+    route("/github/webhook", post(github::webhook).layer(DefaultBodyLimit::max(MAX_PUSH_EVENT)));
+    route("/projects/{project}/github/status", get(github::status));
+    route("/projects/{project}/github/commits", get(github::commits));
+    route("/projects/{project}/github/connect", post(github::connect).delete(github::disconnect));
+    route("/projects/{project}/github/push", post(github::push));
+    route("/projects/{project}/github/pull", post(github::pull));
+    route("/projects/{project}/github/resolve", post(github::resolve));
+    route("/projects/{project}/github/import", post(github::import));
+    route("/admin/migrate-to-git", post(github::begin_all));
     route("/admin/audit/conversations", get(audit::conversations));
     route("/admin/audit/conversations/{session}", get(audit::conversation));
     route("/admin/audit/messages", get(audit::messages));

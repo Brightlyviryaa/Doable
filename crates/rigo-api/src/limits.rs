@@ -75,6 +75,20 @@ pub const DELETE_TIMEOUT: Duration = Duration::from_secs(60);
 
 /// What another program may say, such as git.
 pub const MAX_OUTPUT: usize = 10 * 1024 * 1024;
+/// For moving commits from or to GitHub.
+pub const REMOTE_TIMEOUT: Duration = Duration::from_secs(120);
+/// Projects that move commits from or to GitHub at the same time.
+pub const MAX_REMOTES: usize = 8;
+/// Of a repository that is imported, in KiB, as GitHub counts.
+pub const MAX_GITHUB_REPOSITORY: i64 = 1024 * 1024;
+pub const MAX_GITHUB_ANSWER: usize = 4 * 1024 * 1024;
+/// What GitHub tells about a push.
+pub const MAX_PUSH_EVENT: usize = 5 * 1024 * 1024;
+/// Projects that are connected to one repository, which learn of a push.
+pub const MAX_CONNECTED: i64 = 20;
+/// Of an imported project, that are searched for what it uses, and of one of them.
+pub const MAX_SEARCHED_FILES: usize = 5000;
+pub const MAX_SEARCHED: u64 = 512 * 1024;
 pub const GIT_TIMEOUT: Duration = Duration::from_secs(30);
 /// The contents that are shown with a comparison, and of how many files.
 pub const MAX_COMPARED: usize = 8 * 1024 * 1024;

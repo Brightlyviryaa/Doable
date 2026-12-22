@@ -3,7 +3,6 @@ import { healthRoutes } from "./routes/health.js";
 import { projectRoutes } from "./routes/projects/speed-audit.js";
 import { chatRoutes } from "./routes/chat/index.js";
 import { deployRoutes } from "./routes/deploy.js";
-import { githubRoutes, githubProjectRoutes } from "./routes/github.js";
 import { projectFileRoutes } from "./routes/project-files.js";
 import { previewRoutes } from "./routes/preview-proxy.js";
 import { connectorProxyRoutes } from "./routes/connector-proxy.js";
@@ -101,14 +100,6 @@ if (DOABLE_APP_AI_ENABLED) {
 app.route("/projects", projectRoutes);
 app.route("/workspaces", workspaceSandboxRoutes);
 app.route("/deploy", deployRoutes);
-// BUG-GH-003 / TC-GH-COMMITS-001: clients (and the spec under
-// testcases/15-github) expect project-scoped GitHub routes at
-// `/projects/:id/github/*`, but historically they were mounted at the bare
-// `/:id/github/*` prefix. Keep the legacy mount for backwards compatibility
-// AND mount the project sub-router under `/projects` so both shapes work.
-// User-account routes (no :projectId) stay on the root mount only.
-app.route("/", githubRoutes);
-app.route("/projects", githubProjectRoutes);
 app.route("/thumbnails", thumbnailRoutes);
 app.route("/admin", adminRoutes);
 app.route("/admin/tracing", tracingControlRouter);

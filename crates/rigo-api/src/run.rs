@@ -24,6 +24,17 @@ const ENVIRONMENT: [&str; 11] = [
 ];
 
 pub async fn run(folder: &Path, program: &str, args: &[&str], limit: Duration) -> Result<Output, String> {
+    run_with(folder, program, args, &[], limit).await
+}
+
+/// `secrets` are in the environment, as everybody can see the arguments.
+pub async fn run_with(
+    folder: &Path,
+    program: &str,
+    args: &[&str],
+    secrets: &[(&str, &str)],
+    limit: Duration,
+) -> Result<Output, String> {
     let work = async {
         let mut child = Command::new(program)
             .args(args)
@@ -31,6 +42,7 @@ pub async fn run(folder: &Path, program: &str, args: &[&str], limit: Duration) -
             .env_clear()
             .envs(ENVIRONMENT.iter().filter_map(|name| Some((name, var_os(name)?))))
             .env("GIT_TERMINAL_PROMPT", "0")
+            .envs(secrets.iter().copied())
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())

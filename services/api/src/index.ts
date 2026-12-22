@@ -517,7 +517,13 @@ await watchEnabledFrameworks();
 
 // rigo-api says when somebody changed what the AI is told about a project.
 import { evictProjectSessions } from "./routes/chat/session-state.js";
-sql.listen("project_context", (project) => { evictProjectSessions(project); }).catch((err: unknown) => {
+import { getProjectPath } from "./projects/file-manager.js";
+import { invalidateTanStackStartCache } from "./projects/detect-tanstack-start.js";
+sql.listen("project_context", (project) => {
+  evictProjectSessions(project);
+  // It may come from GitHub, with other files.
+  invalidateTanStackStartCache(getProjectPath(project));
+}).catch((err: unknown) => {
   console.warn("[startup] cannot listen for changes to context:", err);
 });
 // It also removes the files of a deleted project.
@@ -526,6 +532,7 @@ import { stopDevServer } from "./projects/dev-server.js";
 import { getThumbnailPath } from "./thumbnails/capture.js";
 sql.listen("project_deleted", async (project) => {
   evictProjectSessions(project);
+  invalidateTanStackStartCache(getProjectPath(project));
   await stopDevServer(project).catch(() => {});
   await rm(getThumbnailPath(project), { force: true }).catch(() => {});
 }).catch((err: unknown) => {

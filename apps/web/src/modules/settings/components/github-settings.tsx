@@ -70,7 +70,7 @@ export function GitHubSettings({
   const loadStatus = useCallback(async () => {
     try {
       const data = await fetchJson<SyncStatus>(
-        `/${projectId}/github/status`
+        `/projects/${projectId}/github/status`
       );
       setStatus(data);
     } catch {
@@ -88,7 +88,7 @@ export function GitHubSettings({
       const data = await fetchJson<{
         commits: CommitEntry[];
         total: number;
-      }>(`/${projectId}/github/commits`);
+      }>(`/projects/${projectId}/github/commits`);
       setCommits(data.commits);
     } catch {
       // Silently fail
@@ -111,12 +111,11 @@ export function GitHubSettings({
 
     try {
       const result = await fetchJson<{ filesChanged: number; commitSha: string }>(
-        `/${projectId}/github/push`,
+        `/projects/${projectId}/github/push`,
         {
           method: "POST",
           body: JSON.stringify({
             message: commitMessage,
-            projectPath: `/projects/${projectId}/files`,
             force,
           }),
         }
@@ -131,6 +130,7 @@ export function GitHubSettings({
     } catch (err) {
       const message = err instanceof Error ? err.message : "Push failed";
       setError(message);
+      await loadStatus();
     } finally {
       setPushing(false);
     }
@@ -145,12 +145,9 @@ export function GitHubSettings({
 
     try {
       const result = await fetchJson<{ filesChanged: number }>(
-        `/${projectId}/github/pull`,
+        `/projects/${projectId}/github/pull`,
         {
           method: "POST",
-          body: JSON.stringify({
-            projectPath: `/projects/${projectId}/files`,
-          }),
         }
       );
 
@@ -159,6 +156,7 @@ export function GitHubSettings({
       await loadCommits();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Pull failed");
+      await loadStatus();
     } finally {
       setPulling(false);
     }
@@ -169,7 +167,7 @@ export function GitHubSettings({
   const handleDisconnect = useCallback(async () => {
     setError(null);
     try {
-      await fetchJson(`/${projectId}/github/connect`, {
+      await fetchJson(`/projects/${projectId}/github/connect`, {
         method: "DELETE",
       });
       setStatus(null);
