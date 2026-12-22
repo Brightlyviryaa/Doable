@@ -1298,8 +1298,8 @@ if ! command -v cargo >/dev/null 2>&1; then
   command -v cc >/dev/null 2>&1 || apt-get install -y build-essential
   curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
 fi
-(cd "${INSTALL_DIR}" && cargo build --release --locked -p rigo-ws -p rigo-mcp) \
-  || err "Could not build the Rust services (crates/rigo-ws, crates/rigo-mcp)"
+(cd "${INSTALL_DIR}" && cargo build --release --locked -p rigo-ws -p rigo-mcp -p rigo-api) \
+  || err "Could not build the Rust services (crates/rigo-ws, crates/rigo-mcp, crates/rigo-api)"
 pnpm --filter=docore run build || warn "docore build emitted errors — API may fail to start"
 pnpm --filter=dovault run build || warn "dovault build emitted errors — sandbox features may degrade"
 
@@ -2812,7 +2812,7 @@ stat -c '%a %U:%G %n' "${INSTALL_DIR}/.env" 2>/dev/null || \
   echo "  (${INSTALL_DIR}/.env not found)"
 echo ""
 echo "  ── Runtime process users ──"
-ps -eo user,cmd 2>/dev/null | grep -E '(tsx|next-server|node).*(services/(api|web))|rigo-ws' | \
+ps -eo user,cmd 2>/dev/null | grep -E '(tsx|next-server|node).*(services/(api|web))|rigo-(ws|api)' | \
   grep -v grep | head -5 || echo "  (services not started yet)"
 echo ""
 echo "  ── Summary ──"

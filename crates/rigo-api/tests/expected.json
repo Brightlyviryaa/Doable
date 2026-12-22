@@ -1,0 +1,4961 @@
+{
+  "folders": [
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Token expired"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid token"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid token payload"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid token payload"
+      }
+    },
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "workspaceId query parameter is required"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "workspaceId query parameter is required"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "30000000-0000-4000-8000-000000000002",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "name": "Drafts",
+            "parent_id": null,
+            "position": 1,
+            "created_at": "2026-01-02T03:04:05.000Z"
+          },
+          {
+            "id": "30000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "name": "Work",
+            "parent_id": null,
+            "position": 1,
+            "created_at": "2026-01-02T03:04:05.678Z"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "30000000-0000-4000-8000-000000000002",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "name": "Drafts",
+            "parent_id": null,
+            "position": 1,
+            "created_at": "2026-01-02T03:04:05.000Z"
+          },
+          {
+            "id": "30000000-0000-4000-8000-000000000001",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "name": "Work",
+            "parent_id": null,
+            "position": 1,
+            "created_at": "2026-01-02T03:04:05.678Z"
+          }
+        ]
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid JSON in request body"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid JSON in request body"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "workspaceId": [
+            "Required"
+          ],
+          "name": [
+            "Required"
+          ]
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {}
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "workspaceId": [
+            "Invalid uuid"
+          ],
+          "name": [
+            "String must contain at least 1 character(s)"
+          ],
+          "parentId": [
+            "Expected string, received number"
+          ],
+          "position": [
+            "Expected integer, received float",
+            "Number must be greater than or equal to 0"
+          ]
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "name": [
+            "Name cannot be empty after sanitization"
+          ]
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "name": [
+            "String must contain at most 100 character(s)"
+          ],
+          "position": [
+            "Expected number, received string"
+          ]
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "name": [
+            "Expected string, received null"
+          ],
+          "parentId": [
+            "Expected string, received null"
+          ],
+          "position": [
+            "Expected number, received null"
+          ]
+        }
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "parentId must belong to the same workspace"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "parentId must belong to the same workspace"
+      }
+    },
+    {
+      "status": 201,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "<id 1>",
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "name": "Résumé 😀 & \"co\"",
+          "parent_id": null,
+          "position": 3,
+          "created_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 201,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "<id 2>",
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "name": "Child",
+          "parent_id": "30000000-0000-4000-8000-000000000001",
+          "position": 0,
+          "created_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 201,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "<id 3>",
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "name": "No type",
+          "parent_id": null,
+          "position": 2,
+          "created_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "30000000-0000-4000-8000-000000000001",
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "name": "Work",
+          "parent_id": null,
+          "position": 1,
+          "created_at": "2026-01-02T03:04:05.678Z",
+          "children": [
+            {
+              "id": "<id 2>",
+              "workspace_id": "10000000-0000-4000-8000-000000000001",
+              "name": "Child",
+              "parent_id": "30000000-0000-4000-8000-000000000001",
+              "position": 0,
+              "created_at": "<now>"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "30000000-0000-4000-8000-000000000001",
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "name": "Work",
+          "parent_id": null,
+          "position": 1,
+          "created_at": "2026-01-02T03:04:05.678Z",
+          "children": [
+            {
+              "id": "<id 2>",
+              "workspace_id": "10000000-0000-4000-8000-000000000001",
+              "name": "Child",
+              "parent_id": "30000000-0000-4000-8000-000000000001",
+              "position": 0,
+              "created_at": "<now>"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Folder not found"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Folder not found"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Folder not found"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "30000000-0000-4000-8000-000000000001",
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "name": "Work",
+          "parent_id": null,
+          "position": 1,
+          "created_at": "2026-01-02T03:04:05.678Z"
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "30000000-0000-4000-8000-000000000001",
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "name": "Renamed x",
+          "parent_id": null,
+          "position": 7,
+          "created_at": "2026-01-02T03:04:05.678Z"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "A folder cannot be its own parent"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "parentId must belong to the same workspace"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "30000000-0000-4000-8000-000000000002",
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "name": "Drafts",
+          "parent_id": "30000000-0000-4000-8000-000000000001",
+          "position": 1,
+          "created_at": "2026-01-02T03:04:05.000Z"
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "30000000-0000-4000-8000-000000000002",
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "name": "Drafts",
+          "parent_id": null,
+          "position": 1,
+          "created_at": "2026-01-02T03:04:05.000Z"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "name": [
+            "String must contain at least 1 character(s)"
+          ],
+          "parentId": [
+            "Invalid uuid"
+          ],
+          "position": [
+            "Expected integer, received float"
+          ]
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Validation failed",
+        "details": {
+          "name": [
+            "String must contain at least 1 character(s)"
+          ]
+        }
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Folder not found"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid JSON in request body"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Folder not found"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "30000000-0000-4000-8000-000000000001",
+          "deleted": true
+        }
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Folder not found"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Folder not found"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "30000000-0000-4000-8000-000000000002",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "name": "Drafts",
+            "parent_id": null,
+            "position": 1,
+            "created_at": "2026-01-02T03:04:05.000Z"
+          },
+          {
+            "id": "<id 3>",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "name": "No type",
+            "parent_id": null,
+            "position": 2,
+            "created_at": "<now>"
+          },
+          {
+            "id": "<id 1>",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "name": "Résumé 😀 & \"co\"",
+            "parent_id": null,
+            "position": 3,
+            "created_at": "<now>"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "access-control-allow-origin": "http://localhost:3000",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "30000000-0000-4000-8000-000000000002",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "name": "Drafts",
+            "parent_id": null,
+            "position": 1,
+            "created_at": "2026-01-02T03:04:05.000Z"
+          },
+          {
+            "id": "<id 3>",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "name": "No type",
+            "parent_id": null,
+            "position": 2,
+            "created_at": "<now>"
+          },
+          {
+            "id": "<id 1>",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "name": "Résumé 😀 & \"co\"",
+            "parent_id": null,
+            "position": 3,
+            "created_at": "<now>"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "abc",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "30000000-0000-4000-8000-000000000002",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "name": "Drafts",
+            "parent_id": null,
+            "position": 1,
+            "created_at": "2026-01-02T03:04:05.000Z"
+          },
+          {
+            "id": "<id 3>",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "name": "No type",
+            "parent_id": null,
+            "position": 2,
+            "created_at": "<now>"
+          },
+          {
+            "id": "<id 1>",
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "name": "Résumé 😀 & \"co\"",
+            "parent_id": null,
+            "position": 3,
+            "created_at": "<now>"
+          }
+        ]
+      }
+    }
+  ],
+  "notifications": [
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "workspaceId query parameter is required"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "workspaceId must be a valid UUID"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "40000000-0000-4000-8000-000000000001",
+            "kind": "mention",
+            "title": "New",
+            "body": "Hi",
+            "link": "/x",
+            "isRead": false,
+            "createdAt": "2026-01-03T00:00:00.000Z"
+          },
+          {
+            "id": "40000000-0000-4000-8000-000000000002",
+            "kind": "system",
+            "title": "Old",
+            "body": null,
+            "link": null,
+            "isRead": true,
+            "createdAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "40000000-0000-4000-8000-000000000001",
+            "kind": "mention",
+            "title": "New",
+            "body": "Hi",
+            "link": "/x",
+            "isRead": false,
+            "createdAt": "2026-01-03T00:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "40000000-0000-4000-8000-000000000001",
+            "kind": "mention",
+            "title": "New",
+            "body": "Hi",
+            "link": "/x",
+            "isRead": false,
+            "createdAt": "2026-01-03T00:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "40000000-0000-4000-8000-000000000001",
+            "kind": "mention",
+            "title": "New",
+            "body": "Hi",
+            "link": "/x",
+            "isRead": false,
+            "createdAt": "2026-01-03T00:00:00.000Z"
+          },
+          {
+            "id": "40000000-0000-4000-8000-000000000002",
+            "kind": "system",
+            "title": "Old",
+            "body": null,
+            "link": null,
+            "isRead": true,
+            "createdAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "40000000-0000-4000-8000-000000000001",
+            "kind": "mention",
+            "title": "New",
+            "body": "Hi",
+            "link": "/x",
+            "isRead": false,
+            "createdAt": "2026-01-03T00:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "40000000-0000-4000-8000-000000000001",
+            "kind": "mention",
+            "title": "New",
+            "body": "Hi",
+            "link": "/x",
+            "isRead": false,
+            "createdAt": "2026-01-03T00:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "40000000-0000-4000-8000-000000000001",
+            "kind": "mention",
+            "title": "New",
+            "body": "Hi",
+            "link": "/x",
+            "isRead": false,
+            "createdAt": "2026-01-03T00:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "40000000-0000-4000-8000-000000000001",
+            "kind": "mention",
+            "title": "New",
+            "body": "Hi",
+            "link": "/x",
+            "isRead": false,
+            "createdAt": "2026-01-03T00:00:00.000Z"
+          },
+          {
+            "id": "40000000-0000-4000-8000-000000000002",
+            "kind": "system",
+            "title": "Old",
+            "body": null,
+            "link": null,
+            "isRead": true,
+            "createdAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "workspaceId query parameter is required"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "count": 1
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "count": 1
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "id must be a valid UUID"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Notification not found"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Notification not found"
+      }
+    },
+    {
+      "status": 204,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "x-xss-protection": "0",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>"
+      },
+      "body": ""
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "count": 0
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "workspaceId query parameter is required"
+      }
+    },
+    {
+      "status": 204,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "x-xss-protection": "0",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>"
+      },
+      "body": ""
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "40000000-0000-4000-8000-000000000001",
+            "kind": "mention",
+            "title": "New",
+            "body": "Hi",
+            "link": "/x",
+            "isRead": true,
+            "createdAt": "2026-01-03T00:00:00.000Z"
+          },
+          {
+            "id": "40000000-0000-4000-8000-000000000002",
+            "kind": "system",
+            "title": "Old",
+            "body": null,
+            "link": null,
+            "isRead": true,
+            "createdAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "count": 1
+      }
+    }
+  ],
+  "log-filters": [
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": []
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 201,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "id": 1,
+          "filter_id": "deny-pattern",
+          "config": {
+            "token": "<x>",
+            "pattern": "a+"
+          },
+          "enabled": true,
+          "created_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 201,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "id": 2,
+          "filter_id": "drop-pattern",
+          "config": {
+            "pattern": "^debug"
+          },
+          "enabled": true,
+          "created_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "code": "invalid_union_discriminator",
+              "options": [
+                "deny-pattern",
+                "drop-pattern"
+              ],
+              "path": [
+                "filter_id"
+              ],
+              "message": "Invalid discriminator value. Expected 'deny-pattern' | 'drop-pattern'"
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "code": "invalid_union_discriminator",
+              "options": [
+                "deny-pattern",
+                "drop-pattern"
+              ],
+              "path": [
+                "filter_id"
+              ],
+              "message": "Invalid discriminator value. Expected 'deny-pattern' | 'drop-pattern'"
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [
+                "config"
+              ],
+              "message": "Required"
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "code": "too_small",
+              "minimum": 1,
+              "type": "string",
+              "inclusive": true,
+              "exact": false,
+              "message": "String must contain at least 1 character(s)",
+              "path": [
+                "config",
+                "pattern"
+              ]
+            },
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "number",
+              "path": [
+                "config",
+                "token"
+              ],
+              "message": "Expected string, received number"
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "code": "invalid_union_discriminator",
+              "options": [
+                "deny-pattern",
+                "drop-pattern"
+              ],
+              "path": [
+                "filter_id"
+              ],
+              "message": "Invalid discriminator value. Expected 'deny-pattern' | 'drop-pattern'"
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 201,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "id": 3,
+          "filter_id": "deny-pattern",
+          "config": {
+            "token": "<x>",
+            "pattern": "a+"
+          },
+          "enabled": true,
+          "created_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "id": 1,
+          "filter_id": "deny-pattern",
+          "config": {
+            "token": "<x>",
+            "pattern": "a+"
+          },
+          "enabled": false,
+          "created_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "boolean",
+              "received": "string",
+              "path": [
+                "enabled"
+              ],
+              "message": "Expected boolean, received string"
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid config",
+        "issues": [
+          {
+            "code": "too_small",
+            "minimum": 1,
+            "type": "string",
+            "inclusive": true,
+            "exact": false,
+            "message": "String must contain at least 1 character(s)",
+            "path": [
+              "pattern"
+            ]
+          },
+          {
+            "code": "invalid_type",
+            "expected": "string",
+            "received": "undefined",
+            "path": [
+              "token"
+            ],
+            "message": "Required"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "id": 1,
+          "filter_id": "deny-pattern",
+          "config": {
+            "token": "c",
+            "pattern": "b"
+          },
+          "enabled": false,
+          "created_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "id": 2,
+          "filter_id": "drop-pattern",
+          "config": {
+            "pattern": "b"
+          },
+          "enabled": true,
+          "created_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid config",
+        "issues": [
+          {
+            "code": "invalid_type",
+            "expected": "object",
+            "received": "null",
+            "path": [],
+            "message": "Expected object, received null"
+          }
+        ]
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "boolean",
+              "received": "null",
+              "path": [
+                "enabled"
+              ],
+              "message": "Expected boolean, received null"
+            }
+          ],
+          "name": "ZodError"
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid id"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not found"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "workspace_id": "10000000-0000-4000-8000-000000000001",
+          "id": 1,
+          "filter_id": "deny-pattern",
+          "config": {
+            "token": "c",
+            "pattern": "b"
+          },
+          "enabled": false,
+          "created_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "id": 1,
+            "filter_id": "deny-pattern",
+            "config": {
+              "token": "c",
+              "pattern": "b"
+            },
+            "enabled": false,
+            "created_at": "<now>"
+          },
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "id": 2,
+            "filter_id": "drop-pattern",
+            "config": {
+              "pattern": "b"
+            },
+            "enabled": true,
+            "created_at": "<now>"
+          },
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "id": 3,
+            "filter_id": "deny-pattern",
+            "config": {
+              "token": "<x>",
+              "pattern": "a+"
+            },
+            "enabled": true,
+            "created_at": "<now>"
+          }
+        ]
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid id"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not a member of this workspace"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "ok": true
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Not found"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "id": 2,
+            "filter_id": "drop-pattern",
+            "config": {
+              "pattern": "b"
+            },
+            "enabled": true,
+            "created_at": "<now>"
+          },
+          {
+            "workspace_id": "10000000-0000-4000-8000-000000000001",
+            "id": 3,
+            "filter_id": "deny-pattern",
+            "config": {
+              "token": "<x>",
+              "pattern": "a+"
+            },
+            "enabled": true,
+            "created_at": "<now>"
+          }
+        ]
+      }
+    }
+  ],
+  "team-chat": [
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid project id"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid project id"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Project not found"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": []
+      }
+    },
+    {
+      "status": 201,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "<id 1>",
+          "project_id": "20000000-0000-4000-8000-000000000001",
+          "user_id": "00000000-0000-4000-8000-00000000000a",
+          "display_name": "Ani",
+          "content": "Halo 😀",
+          "message_type": "user",
+          "mentions": [],
+          "parent_id": null,
+          "edited_at": null,
+          "deleted_at": null,
+          "created_at": "<now>"
+        }
+      },
+      "message": {
+        "projectId": "20000000-0000-4000-8000-000000000001",
+        "message": {
+          "type": "chat:message",
+          "message": {
+            "id": "<id 1>",
+            "projectId": "20000000-0000-4000-8000-000000000001",
+            "userId": "00000000-0000-4000-8000-00000000000a",
+            "displayName": "Ani",
+            "avatarUrl": null,
+            "content": "Halo 😀",
+            "messageType": "user",
+            "mentions": [],
+            "parentId": null,
+            "createdAt": "<now>"
+          }
+        }
+      }
+    },
+    {
+      "status": 201,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "<id 2>",
+          "project_id": "20000000-0000-4000-8000-000000000001",
+          "user_id": "00000000-0000-4000-8000-00000000000a",
+          "display_name": null,
+          "content": "",
+          "message_type": "ai",
+          "mentions": [],
+          "parent_id": null,
+          "edited_at": null,
+          "deleted_at": null,
+          "created_at": "<now>"
+        }
+      },
+      "message": {
+        "projectId": "20000000-0000-4000-8000-000000000001",
+        "message": {
+          "type": "chat:message",
+          "message": {
+            "id": "<id 2>",
+            "projectId": "20000000-0000-4000-8000-000000000001",
+            "userId": "00000000-0000-4000-8000-00000000000a",
+            "displayName": null,
+            "avatarUrl": null,
+            "content": "",
+            "messageType": "ai",
+            "mentions": [],
+            "parentId": null,
+            "createdAt": "<now>"
+          }
+        }
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid project id"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Project not found"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid JSON in request body"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "<id 1>",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "display_name": "Ani",
+            "content": "Halo 😀",
+            "message_type": "user",
+            "mentions": [],
+            "parent_id": null,
+            "edited_at": null,
+            "deleted_at": null,
+            "created_at": "<now>"
+          },
+          {
+            "id": "<id 2>",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "display_name": null,
+            "content": "",
+            "message_type": "ai",
+            "mentions": [],
+            "parent_id": null,
+            "edited_at": null,
+            "deleted_at": null,
+            "created_at": "<now>"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "<id 2>",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "display_name": null,
+            "content": "",
+            "message_type": "ai",
+            "mentions": [],
+            "parent_id": null,
+            "edited_at": null,
+            "deleted_at": null,
+            "created_at": "<now>"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "<id 2>",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "display_name": null,
+            "content": "",
+            "message_type": "ai",
+            "mentions": [],
+            "parent_id": null,
+            "edited_at": null,
+            "deleted_at": null,
+            "created_at": "<now>"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "<id 1>",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "display_name": "Ani",
+            "content": "Halo 😀",
+            "message_type": "user",
+            "mentions": [],
+            "parent_id": null,
+            "edited_at": null,
+            "deleted_at": null,
+            "created_at": "<now>"
+          },
+          {
+            "id": "<id 2>",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "display_name": null,
+            "content": "",
+            "message_type": "ai",
+            "mentions": [],
+            "parent_id": null,
+            "edited_at": null,
+            "deleted_at": null,
+            "created_at": "<now>"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "<id 1>",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "display_name": "Ani",
+            "content": "Halo 😀",
+            "message_type": "user",
+            "mentions": [],
+            "parent_id": null,
+            "edited_at": null,
+            "deleted_at": null,
+            "created_at": "<now>"
+          },
+          {
+            "id": "<id 2>",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "display_name": null,
+            "content": "",
+            "message_type": "ai",
+            "mentions": [],
+            "parent_id": null,
+            "edited_at": null,
+            "deleted_at": null,
+            "created_at": "<now>"
+          }
+        ]
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Forbidden"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Forbidden"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "<id 1>",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "display_name": "Ani",
+            "content": "Halo 😀",
+            "message_type": "user",
+            "mentions": [],
+            "parent_id": null,
+            "edited_at": null,
+            "deleted_at": null,
+            "created_at": "<now>"
+          },
+          {
+            "id": "<id 2>",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "display_name": null,
+            "content": "",
+            "message_type": "ai",
+            "mentions": [],
+            "parent_id": null,
+            "edited_at": null,
+            "deleted_at": null,
+            "created_at": "<now>"
+          }
+        ]
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid project id"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "50000000-0000-4000-8000-000000000001",
+          "project_id": "20000000-0000-4000-8000-000000000001",
+          "user_id": "00000000-0000-4000-8000-00000000000a",
+          "display_name": null,
+          "content": "dari ws",
+          "message_type": "user",
+          "mentions": [],
+          "parent_id": null,
+          "edited_at": null,
+          "deleted_at": null,
+          "created_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "<id 3>",
+          "project_id": "20000000-0000-4000-8000-000000000001",
+          "user_id": "00000000-0000-4000-8000-00000000000a",
+          "display_name": "A",
+          "content": "balas",
+          "message_type": "user",
+          "mentions": [],
+          "parent_id": "50000000-0000-4000-8000-000000000001",
+          "edited_at": null,
+          "deleted_at": null,
+          "created_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Forbidden"
+      }
+    }
+  ],
+  "design-comments": [
+    {
+      "status": 401,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Missing or invalid Authorization header"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid project id"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Project not found"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": []
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid input",
+        "issues": [
+          {
+            "code": "invalid_type",
+            "expected": "number",
+            "received": "undefined",
+            "path": [
+              "xPercent"
+            ],
+            "message": "Required"
+          },
+          {
+            "code": "invalid_type",
+            "expected": "number",
+            "received": "undefined",
+            "path": [
+              "yPercent"
+            ],
+            "message": "Required"
+          },
+          {
+            "code": "invalid_type",
+            "expected": "string",
+            "received": "undefined",
+            "path": [
+              "content"
+            ],
+            "message": "Required"
+          }
+        ]
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid input",
+        "issues": [
+          {
+            "code": "invalid_type",
+            "expected": "object",
+            "received": "array",
+            "path": [],
+            "message": "Expected object, received array"
+          }
+        ]
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid input",
+        "issues": [
+          {
+            "code": "too_big",
+            "maximum": 1,
+            "type": "number",
+            "inclusive": true,
+            "exact": false,
+            "message": "Number must be less than or equal to 1",
+            "path": [
+              "xPercent"
+            ]
+          },
+          {
+            "code": "too_small",
+            "minimum": 0,
+            "type": "number",
+            "inclusive": true,
+            "exact": false,
+            "message": "Number must be greater than or equal to 0",
+            "path": [
+              "yPercent"
+            ]
+          },
+          {
+            "code": "too_small",
+            "minimum": 1,
+            "type": "string",
+            "inclusive": true,
+            "exact": false,
+            "message": "String must contain at least 1 character(s)",
+            "path": [
+              "content"
+            ]
+          },
+          {
+            "code": "invalid_type",
+            "expected": "string",
+            "received": "number",
+            "path": [
+              "pagePath"
+            ],
+            "message": "Expected string, received number"
+          },
+          {
+            "code": "invalid_type",
+            "expected": "string",
+            "received": "number",
+            "path": [
+              "selector"
+            ],
+            "message": "Expected string, received number"
+          },
+          {
+            "validation": "uuid",
+            "code": "invalid_string",
+            "message": "Invalid uuid",
+            "path": [
+              "parentId"
+            ]
+          },
+          {
+            "code": "too_big",
+            "maximum": 120,
+            "type": "string",
+            "inclusive": true,
+            "exact": false,
+            "message": "String must contain at most 120 character(s)",
+            "path": [
+              "displayName"
+            ]
+          },
+          {
+            "validation": "regex",
+            "code": "invalid_string",
+            "message": "Invalid",
+            "path": [
+              "userColor"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid input",
+        "issues": [
+          {
+            "code": "invalid_type",
+            "expected": "number",
+            "received": "string",
+            "path": [
+              "xPercent"
+            ],
+            "message": "Expected number, received string"
+          },
+          {
+            "code": "invalid_type",
+            "expected": "number",
+            "received": "null",
+            "path": [
+              "yPercent"
+            ],
+            "message": "Expected number, received null"
+          },
+          {
+            "code": "too_big",
+            "maximum": 4096,
+            "type": "string",
+            "inclusive": true,
+            "exact": false,
+            "message": "String must contain at most 4096 character(s)",
+            "path": [
+              "content"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid JSON body"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid project id"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid input",
+        "issues": [
+          {
+            "code": "invalid_type",
+            "expected": "number",
+            "received": "undefined",
+            "path": [
+              "xPercent"
+            ],
+            "message": "Required"
+          },
+          {
+            "code": "invalid_type",
+            "expected": "number",
+            "received": "undefined",
+            "path": [
+              "yPercent"
+            ],
+            "message": "Required"
+          },
+          {
+            "code": "invalid_type",
+            "expected": "string",
+            "received": "undefined",
+            "path": [
+              "content"
+            ],
+            "message": "Required"
+          }
+        ]
+      }
+    },
+    {
+      "status": 201,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "<id 1>",
+          "project_id": "20000000-0000-4000-8000-000000000001",
+          "user_id": "00000000-0000-4000-8000-00000000000a",
+          "display_name": null,
+          "user_color": null,
+          "x_percent": 0.12345679,
+          "y_percent": 0,
+          "selector": null,
+          "page_path": "index.html",
+          "content": "Geser ini",
+          "parent_id": null,
+          "resolved": false,
+          "resolved_by": null,
+          "resolved_at": null,
+          "created_at": "<now>",
+          "updated_at": "<now>"
+        }
+      },
+      "message": {
+        "projectId": "20000000-0000-4000-8000-000000000001",
+        "message": {
+          "type": "design-comment:added",
+          "comment": {
+            "id": "<id 1>",
+            "projectId": "20000000-0000-4000-8000-000000000001",
+            "userId": "00000000-0000-4000-8000-00000000000a",
+            "displayName": null,
+            "userColor": null,
+            "xPercent": 0.12345679,
+            "yPercent": 0,
+            "selector": null,
+            "pagePath": "index.html",
+            "content": "Geser ini",
+            "parentId": null,
+            "resolved": false,
+            "createdAt": "<now>"
+          }
+        }
+      }
+    },
+    {
+      "status": 500,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Failed to persist comment"
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Forbidden"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid input",
+        "issues": [
+          {
+            "code": "invalid_type",
+            "expected": "number",
+            "received": "undefined",
+            "path": [
+              "xPercent"
+            ],
+            "message": "Required"
+          },
+          {
+            "code": "invalid_type",
+            "expected": "number",
+            "received": "undefined",
+            "path": [
+              "yPercent"
+            ],
+            "message": "Required"
+          },
+          {
+            "code": "too_small",
+            "minimum": 1,
+            "type": "string",
+            "inclusive": true,
+            "exact": false,
+            "message": "String must contain at least 1 character(s)",
+            "path": [
+              "content"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "userId is required"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "60000000-0000-4000-8000-000000000001",
+          "project_id": "20000000-0000-4000-8000-000000000001",
+          "user_id": "00000000-0000-4000-8000-00000000000a",
+          "display_name": "A",
+          "user_color": "#A1b2C3",
+          "x_percent": 0.3,
+          "y_percent": 1,
+          "selector": "div > p",
+          "page_path": "about.html",
+          "content": "hi",
+          "parent_id": null,
+          "resolved": false,
+          "resolved_by": null,
+          "resolved_at": null,
+          "created_at": "<now>",
+          "updated_at": "<now>"
+        }
+      }
+    },
+    {
+      "status": 500,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Failed to persist comment"
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Invalid JSON body"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "<id 1>",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "display_name": null,
+            "user_color": null,
+            "x_percent": 0.12345679,
+            "y_percent": 0,
+            "selector": null,
+            "page_path": "index.html",
+            "content": "Geser ini",
+            "parent_id": null,
+            "resolved": false,
+            "resolved_by": null,
+            "resolved_at": null,
+            "created_at": "<now>",
+            "updated_at": "<now>"
+          },
+          {
+            "id": "60000000-0000-4000-8000-000000000001",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "display_name": "A",
+            "user_color": "#A1b2C3",
+            "x_percent": 0.3,
+            "y_percent": 1,
+            "selector": "div > p",
+            "page_path": "about.html",
+            "content": "hi",
+            "parent_id": null,
+            "resolved": false,
+            "resolved_by": null,
+            "resolved_at": null,
+            "created_at": "<now>",
+            "updated_at": "<now>"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "60000000-0000-4000-8000-000000000001",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "display_name": "A",
+            "user_color": "#A1b2C3",
+            "x_percent": 0.3,
+            "y_percent": 1,
+            "selector": "div > p",
+            "page_path": "about.html",
+            "content": "hi",
+            "parent_id": null,
+            "resolved": false,
+            "resolved_by": null,
+            "resolved_at": null,
+            "created_at": "<now>",
+            "updated_at": "<now>"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "<id 1>",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "display_name": null,
+            "user_color": null,
+            "x_percent": 0.12345679,
+            "y_percent": 0,
+            "selector": null,
+            "page_path": "index.html",
+            "content": "Geser ini",
+            "parent_id": null,
+            "resolved": false,
+            "resolved_by": null,
+            "resolved_at": null,
+            "created_at": "<now>",
+            "updated_at": "<now>"
+          },
+          {
+            "id": "60000000-0000-4000-8000-000000000001",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "display_name": "A",
+            "user_color": "#A1b2C3",
+            "x_percent": 0.3,
+            "y_percent": 1,
+            "selector": "div > p",
+            "page_path": "about.html",
+            "content": "hi",
+            "parent_id": null,
+            "resolved": false,
+            "resolved_by": null,
+            "resolved_at": null,
+            "created_at": "<now>",
+            "updated_at": "<now>"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": []
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "60000000-0000-4000-8000-000000000001",
+          "project_id": "20000000-0000-4000-8000-000000000001",
+          "user_id": "00000000-0000-4000-8000-00000000000a",
+          "display_name": "A",
+          "user_color": "#A1b2C3",
+          "x_percent": 0.3,
+          "y_percent": 1,
+          "selector": "div > p",
+          "page_path": "about.html",
+          "content": "hi",
+          "parent_id": null,
+          "resolved": true,
+          "resolved_by": "00000000-0000-4000-8000-00000000000a",
+          "resolved_at": "<now>",
+          "created_at": "<now>",
+          "updated_at": "<now>"
+        }
+      },
+      "message": {
+        "projectId": "20000000-0000-4000-8000-000000000001",
+        "message": {
+          "type": "design-comment:resolved",
+          "commentId": "60000000-0000-4000-8000-000000000001",
+          "resolvedBy": "00000000-0000-4000-8000-00000000000a"
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": {
+          "id": "60000000-0000-4000-8000-000000000001",
+          "project_id": "20000000-0000-4000-8000-000000000001",
+          "user_id": "00000000-0000-4000-8000-00000000000a",
+          "display_name": "A",
+          "user_color": "#A1b2C3",
+          "x_percent": 0.3,
+          "y_percent": 1,
+          "selector": "div > p",
+          "page_path": "about.html",
+          "content": "hi",
+          "parent_id": null,
+          "resolved": false,
+          "resolved_by": null,
+          "resolved_at": null,
+          "created_at": "<now>",
+          "updated_at": "<now>"
+        }
+      },
+      "message": {
+        "projectId": "20000000-0000-4000-8000-000000000001",
+        "message": {
+          "type": "design-comment:unresolved",
+          "commentId": "60000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Comment not found"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Comment not found"
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Comment not found"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "success": true
+      },
+      "message": {
+        "projectId": "20000000-0000-4000-8000-000000000001",
+        "message": {
+          "type": "design-comment:deleted",
+          "commentId": "60000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "error": "Comment not found"
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=15552000; includeSubDomains",
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-request-id": "<new>",
+        "x-xss-protection": "0"
+      },
+      "body": {
+        "data": [
+          {
+            "id": "<id 1>",
+            "project_id": "20000000-0000-4000-8000-000000000001",
+            "user_id": "00000000-0000-4000-8000-00000000000a",
+            "display_name": null,
+            "user_color": null,
+            "x_percent": 0.12345679,
+            "y_percent": 0,
+            "selector": null,
+            "page_path": "index.html",
+            "content": "Geser ini",
+            "parent_id": null,
+            "resolved": false,
+            "resolved_by": null,
+            "resolved_at": null,
+            "created_at": "<now>",
+            "updated_at": "<now>"
+          }
+        ]
+      }
+    }
+  ]
+}

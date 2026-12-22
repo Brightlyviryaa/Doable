@@ -16,18 +16,14 @@ chrono = { version = "0.4.46", features = ["serde"] }
 deadpool-postgres = "0.15.0"
 dotenvy = "0.15.7"
 futures-util = "0.3.34"
+reqwest = { version = "0.13.5", features = ["json"] }
 getrandom = "0.4.4"
 hex = "0.4.3"
-jsonwebtoken = { version = "12.0.0", features = ["rust_crypto"] }
-reqwest = { version = "0.13.5", features = ["json"] }
-rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "ring", "std", "tls12"] }
-rustls-native-certs = "0.8.5"
+rigo-common = { path = "../rigo-common" }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
-subtle = "2.6.1"
 tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "net", "time", "sync", "signal", "fs"] }
 tokio-postgres = { version = "0.7.19", features = ["with-uuid-1", "with-serde_json-1", "with-chrono-0_4"] }
-tokio-postgres-rustls = "0.14.0"
 tokio-util = { version = "0.7.20", features = ["rt"] }
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }

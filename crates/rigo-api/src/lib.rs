@@ -1,0 +1,31 @@
+//! The API. Routes that are ported are answered here; every other request is
+//! passed on to the Node API, which this program starts and stops.
+//!
+//! Ported from `services/api` in Doable (MIT, (c) 2026 Doable Works LLC).
+//! Bounds on memory are listed in [`limits`].
+
+pub mod db;
+pub mod gateway;
+pub mod http;
+pub mod limits;
+pub mod live;
+pub mod migrate;
+pub mod node;
+pub mod rate;
+pub mod routes;
+pub mod zod;
+
+use std::sync::Arc;
+
+pub struct App {
+    pub db: db::Db,
+    pub tokens: rigo_common::auth::Tokens,
+    pub internal_secret: String,
+    pub live: live::Live,
+    pub gateway: gateway::Gateway,
+    pub cors: http::Cors,
+    pub limiter: Option<rate::Limiter>,
+    pub production: bool,
+}
+
+pub type Shared = Arc<App>;

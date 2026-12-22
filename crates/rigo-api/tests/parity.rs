@@ -1,0 +1,113 @@
+//! Every ported route must answer like the original. `cases.json` has the
+//! requests and `expected.json` what the original answered. Needs a Postgres
+//! server where it may create databases:
+//!
+//!     TEST_DATABASE_URL=postgres://user@localhost/postgres cargo test -p rigo-api
+//!
+//! The original's internal routes also asked for a user's token, which the
+//! WebSocket server does not have, so those requests have one here.
+//!
+//! To record the answers of a running API instead, which sends its messages to
+//! port 4998, set `RECORD_URL` to its address and `TEST_DATABASE_URL` to its
+//! database, whose contents are deleted.
+
+mod common;
+
+use std::{collections::HashMap, time::Duration};
+
+use common::{Service, token};
+use regex::{Captures, Regex};
+use reqwest::Method;
+use serde_json::{Map, Value, json};
+
+const FILE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/expected.json");
+
+/// Headers that are part of the answer. The others say when, or are of the
+/// connection.
+fn headers(response: &reqwest::Response) -> Value {
+    let ignored = ["date", "connection", "keep-alive", "content-length", "transfer-encoding", "server-timing"];
+    let mut headers = Map::new();
+    for name in response.headers().keys().filter(|name| !ignored.contains(&name.as_str())) {
+        let values: Vec<_> = response.headers().get_all(name).iter().filter_map(|value| value.to_str().ok()).collect();
+        headers.insert(name.to_string(), values.join(", ").into());
+    }
+    headers.sort_keys();
+    if headers["x-request-id"].as_str().is_some_and(|id| id.starts_with("req_") && id.len() == 20) {
+        headers["x-request-id"] = "<new>".into();
+    }
+    headers.into()
+}
+
+/// Ids and times made while running differ each time. Ids become `<id 1>` and
+/// so on, so that it still shows where the same one comes back.
+fn settle(value: &Value, ids: &mut HashMap<String, usize>) -> Value {
+    let id = Regex::new("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}").unwrap();
+    let text = value.to_string();
+    let text = id.replace_all(&text, |found: &Captures| {
+        if found[0].contains("-0000-4000-8000-") {
+            return found[0].to_owned();
+        }
+        let next = ids.len() + 1;
+        format!("<id {}>", ids.entry(found[0].to_owned()).or_insert(next))
+    });
+    let now = Regex::new(&format!(r#""{}-\d\dT\d\d:\d\d:\d\d\.\d{{3}}Z""#, chrono::Utc::now().format("%Y-%m"))).unwrap();
+    serde_json::from_str(&now.replace_all(&text, "\"<now>\"")).unwrap()
+}
+
+#[tokio::test]
+async fn answers_like_the_original() {
+    let Some(mut service) = Service::start().await else { return };
+    let cases: Value = serde_json::from_str(include_str!("cases.json")).unwrap();
+    let mut found = Map::new();
+    for (group, cases) in cases.as_object().unwrap() {
+        service.seed().await;
+        let mut ids = HashMap::new();
+        let mut answers = Vec::new();
+        for case in cases.as_array().unwrap() {
+            let method: Method = case["method"].as_str().unwrap().parse().unwrap();
+            let mut request = service.request(method, case["path"].as_str().unwrap());
+            if let Some(user) = case["user"].as_str() {
+                request = request.bearer_auth(token(user));
+            }
+            for (name, value) in case["headers"].as_object().into_iter().flatten() {
+                request = request.header(name, value.as_str().unwrap());
+            }
+            if let Some(body) = case["raw"].as_str() {
+                request = request.header("content-type", case["type"].as_str().unwrap()).body(body.to_owned());
+            } else if let Some(body) = case.get("body") {
+                request = request.json(body);
+            }
+            let response = request.send().await.unwrap();
+            let mut answer = json!({ "status": response.status().as_u16(), "headers": headers(&response) });
+            let body = response.text().await.unwrap();
+            if body.is_empty() {
+                answer["headers"].as_object_mut().unwrap().remove("content-type");
+            }
+            answer["body"] = serde_json::from_str(&body).unwrap_or(Value::from(body));
+            if let Ok(Some(message)) = tokio::time::timeout(Duration::from_millis(60), service.messages.recv()).await {
+                answer["message"] = message;
+            }
+            answers.push(settle(&answer, &mut ids));
+        }
+        found.insert(group.clone(), answers.into());
+    }
+
+    let recording = service.recording();
+    service.stop().await;
+    if recording {
+        std::fs::write(FILE, serde_json::to_string_pretty(&found).unwrap() + "\n").unwrap();
+        return;
+    }
+    let expected: Value = serde_json::from_str(&std::fs::read_to_string(FILE).unwrap()).unwrap();
+    let mut wrong = 0;
+    for (group, answers) in &found {
+        for (index, answer) in answers.as_array().unwrap().iter().enumerate() {
+            let old = &expected[group][index];
+            if old != answer {
+                wrong += 1;
+                println!("{}\n  was {old}\n  now {answer}", cases[group][index]);
+            }
+        }
+    }
+    assert_eq!(wrong, 0, "answers differ from the original");
+}

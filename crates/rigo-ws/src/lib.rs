@@ -5,9 +5,7 @@
 //! Bounds on memory are listed in [`limits`].
 
 pub mod api;
-pub mod auth;
 pub mod connection;
-pub mod db;
 pub mod document;
 pub mod http;
 pub mod limits;
@@ -15,9 +13,10 @@ pub mod outbound;
 pub mod protocol;
 pub mod registry;
 pub mod room;
-pub mod secrets;
 pub mod spans;
 pub mod storage;
+
+pub use rigo_common::{auth, db, secrets};
 
 use std::sync::Arc;
 

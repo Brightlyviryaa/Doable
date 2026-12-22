@@ -1,0 +1,294 @@
+//! Checks input the way zod 3 does, with the same messages, which clients
+//! show. Only what the routes use.
+
+use std::{borrow::Cow, sync::OnceLock};
+
+use regex::Regex;
+use serde_json::{Map, Value, json};
+
+use crate::db::plain;
+
+pub enum Schema {
+    Any,
+    Bool,
+    Text(Vec<Rule>),
+    Number { whole: bool, min: Option<f64>, max: Option<f64> },
+    Object(Vec<(&'static str, Schema)>),
+    Optional(Box<Schema>),
+    Nullable(Box<Schema>),
+    /// The object whose field has this value.
+    Tagged(&'static str, Vec<(&'static str, Schema)>),
+    /// The first, then a change to the text, then the second.
+    Then(Box<Schema>, fn(&str) -> String, Box<Schema>),
+}
+
+pub enum Rule {
+    Trim,
+    Min(usize, Option<&'static str>),
+    Max(usize),
+    Uuid,
+    /// `#` and six hexadecimal digits.
+    Color,
+}
+
+pub use Schema::{Any, Bool};
+
+pub fn text() -> Schema {
+    Schema::Text(Vec::new())
+}
+
+pub fn uuid() -> Schema {
+    text().rule(Rule::Uuid)
+}
+
+pub fn object<const N: usize>(fields: [(&'static str, Schema); N]) -> Schema {
+    Schema::Object(fields.into())
+}
+
+/// A whole number that is not negative.
+pub fn count() -> Schema {
+    Schema::Number { whole: true, min: Some(0.0), max: None }
+}
+
+impl Schema {
+    pub fn rule(self, rule: Rule) -> Self {
+        let Self::Text(mut rules) = self else { return self };
+        rules.push(rule);
+        Self::Text(rules)
+    }
+
+    pub fn min(self, least: usize) -> Self {
+        self.rule(Rule::Min(least, None))
+    }
+
+    pub fn max(self, most: usize) -> Self {
+        self.rule(Rule::Max(most))
+    }
+
+    pub fn trim(self) -> Self {
+        self.rule(Rule::Trim)
+    }
+
+    pub fn optional(self) -> Self {
+        Self::Optional(self.into())
+    }
+
+    pub fn nullable(self) -> Self {
+        Self::Nullable(self.into())
+    }
+
+    pub fn nullish(self) -> Self {
+        self.nullable().optional()
+    }
+
+    /// The input without unknown fields, or what is wrong with it.
+    pub fn parse(&self, value: &Value) -> Result<Value, Vec<Value>> {
+        self.given(Some(value))
+    }
+
+    fn given(&self, value: Option<&Value>) -> Result<Value, Vec<Value>> {
+        let mut issues = Vec::new();
+        let parsed = self.check(value, &mut Vec::new(), &mut issues);
+        if issues.is_empty() { Ok(parsed.unwrap_or_default()) } else { Err(issues) }
+    }
+
+    /// `None` when the value is missing or of the wrong type.
+    fn check(&self, value: Option<&Value>, path: &mut Vec<Value>, issues: &mut Vec<Value>) -> Option<Value> {
+        let mut wrong = |expected: &str| {
+            issues.push(invalid_type(expected, value, path));
+            None
+        };
+        match self {
+            Any => value.cloned().map(plain),
+            Bool => match value {
+                Some(Value::Bool(_)) => value.cloned(),
+                _ => wrong("boolean"),
+            },
+            Self::Text(rules) => match value {
+                Some(Value::String(text)) => Some(check_text(text, rules, path, issues).into()),
+                _ => wrong("string"),
+            },
+            Self::Number { whole, min, max } => {
+                let Some(number) = value.and_then(Value::as_f64) else { return wrong("number") };
+                if *whole && number.fract() != 0.0 {
+                    issues.push(json!({
+                        "code": "invalid_type", "expected": "integer", "received": "float",
+                        "message": "Expected integer, received float", "path": path,
+                    }));
+                }
+                let mut bound = |code: &str, name: &str, limit: f64, words: &str| {
+                    let limit = plain(limit.into());
+                    let message = format!("Number must be {words} than or equal to {limit}");
+                    issues.push(json!({
+                        "code": code, name: limit, "type": "number", "inclusive": true, "exact": false,
+                        "message": message, "path": path,
+                    }));
+                };
+                if let Some(min) = min.filter(|min| number < *min) {
+                    bound("too_small", "minimum", min, "greater");
+                }
+                if let Some(max) = max.filter(|max| number > *max) {
+                    bound("too_big", "maximum", max, "less");
+                }
+                value.cloned().map(plain)
+            }
+            Self::Object(fields) => {
+                let Some(Value::Object(given)) = value else { return wrong("object") };
+                let mut parsed = Map::new();
+                for (name, schema) in fields {
+                    path.push((*name).into());
+                    if let Some(field) = schema.check(given.get(*name), path, issues) {
+                        parsed.insert((*name).into(), field);
+                    }
+                    path.pop();
+                }
+                Some(parsed.into())
+            }
+            Self::Optional(schema) => value.and_then(|value| schema.check(Some(value), path, issues)),
+            Self::Nullable(schema) => match value {
+                Some(Value::Null) => Some(Value::Null),
+                _ => schema.check(value, path, issues),
+            },
+            Self::Tagged(tag, options) => {
+                let Some(Value::Object(given)) = value else { return wrong("object") };
+                let chosen = given.get(*tag).and_then(Value::as_str);
+                if let Some((name, schema)) = options.iter().find(|(name, _)| Some(*name) == chosen) {
+                    let mut parsed = schema.check(value, path, issues)?;
+                    parsed[*tag] = (*name).into();
+                    return Some(parsed);
+                }
+                let names: Vec<_> = options.iter().map(|(name, _)| *name).collect();
+                path.push((*tag).into());
+                issues.push(json!({
+                    "code": "invalid_union_discriminator", "options": names, "path": path,
+                    "message": format!("Invalid discriminator value. Expected '{}'", names.join("' | '")),
+                }));
+                path.pop();
+                None
+            }
+            Self::Then(first, change, second) => {
+                let before = issues.len();
+                let parsed = first.check(value, path, issues)?;
+                if issues.len() > before {
+                    return None;
+                }
+                second.check(Some(&change(parsed.as_str()?).into()), path, issues)
+            }
+        }
+    }
+}
+
+fn invalid_type(expected: &str, value: Option<&Value>, path: &[Value]) -> Value {
+    let received = match value {
+        None => "undefined",
+        Some(Value::Null) => "null",
+        Some(Value::Bool(_)) => "boolean",
+        Some(Value::Number(_)) => "number",
+        Some(Value::String(_)) => "string",
+        Some(Value::Array(_)) => "array",
+        Some(Value::Object(_)) => "object",
+    };
+    let message = match value {
+        None => "Required".into(),
+        Some(_) => format!("Expected {expected}, received {received}"),
+    };
+    json!({ "code": "invalid_type", "expected": expected, "received": received, "path": path, "message": message })
+}
+
+fn check_text(text: &str, rules: &[Rule], path: &[Value], issues: &mut Vec<Value>) -> String {
+    let mut text = Cow::from(text);
+    for rule in rules {
+        // JavaScript counts UTF-16 units.
+        let length = text.encode_utf16().count();
+        let size = |code: &str, name: &str, limit: usize, message: String| {
+            json!({
+                "code": code, name: limit, "type": "string", "inclusive": true, "exact": false,
+                "message": message, "path": path,
+            })
+        };
+        match rule {
+            Rule::Trim => text = trim(&text).to_owned().into(),
+            Rule::Min(least, message) if length < *least => {
+                let message = message.map_or_else(
+                    || format!("String must contain at least {least} character(s)"),
+                    str::to_owned,
+                );
+                issues.push(size("too_small", "minimum", *least, message));
+            }
+            Rule::Max(most) if length > *most => {
+                let message = format!("String must contain at most {most} character(s)");
+                issues.push(size("too_big", "maximum", *most, message));
+            }
+            Rule::Uuid if !is_uuid(&text) => issues.push(json!({
+                "validation": "uuid", "code": "invalid_string", "message": "Invalid uuid", "path": path,
+            })),
+            Rule::Color if !is_color(&text) => issues.push(json!({
+                "validation": "regex", "code": "invalid_string", "message": "Invalid", "path": path,
+            })),
+            _ => {}
+        }
+    }
+    text.into_owned()
+}
+
+/// What `String.trim()` removes.
+pub fn trim(text: &str) -> &str {
+    text.trim_matches(|c: char| (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}')
+}
+
+pub fn is_uuid(text: &str) -> bool {
+    text.len() == 36
+        && text.bytes().enumerate().all(|(index, byte)| match index {
+            8 | 13 | 18 | 23 => byte == b'-',
+            _ => byte.is_ascii_hexdigit(),
+        })
+}
+
+fn is_color(text: &str) -> bool {
+    text.len() == 7 && text.starts_with('#') && text[1..].bytes().all(|byte| byte.is_ascii_hexdigit())
+}
+
+/// Text without anything that looks like a tag.
+pub fn without_tags(text: &str) -> String {
+    static TAG: OnceLock<Regex> = OnceLock::new();
+    let tag = TAG.get_or_init(|| Regex::new("<[^>]*>").expect("a valid pattern"));
+    trim(&tag.replace_all(text, "")).to_owned()
+}
+
+/// `error.flatten().fieldErrors`: the messages for each field.
+pub fn by_field(issues: &[Value]) -> Value {
+    let mut fields = Map::new();
+    for issue in issues {
+        let Some(field) = issue["path"][0].as_str() else { continue };
+        let messages = fields.entry(field).or_insert_with(|| json!([]));
+        if let Value::Array(messages) = messages {
+            messages.push(issue["message"].clone());
+        }
+    }
+    fields.into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn whitespace_and_tags() {
+        assert_eq!(trim("\u{feff}\u{a0} a b\n"), "a b");
+        assert_eq!(without_tags(" <b>Hi</b> <script>x "), "Hi x");
+        assert_eq!(without_tags("<img src=x>"), "");
+    }
+
+    #[test]
+    fn lengths_are_those_of_javascript() {
+        // Two units each.
+        assert!(text().max(2).parse(&"😀".into()).is_ok());
+        assert!(text().max(3).parse(&"😀😀".into()).is_err());
+    }
+
+    #[test]
+    fn unknown_fields_are_dropped_and_missing_ones_stay_missing() {
+        let schema = object([("a", Bool.optional()), ("b", text().nullish())]);
+        assert_eq!(schema.parse(&json!({ "b": null, "c": 1 })).unwrap(), json!({ "b": null }));
+    }
+}

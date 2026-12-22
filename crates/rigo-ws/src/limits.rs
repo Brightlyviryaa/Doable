@@ -57,7 +57,6 @@ pub const API_TIMEOUT: Duration = Duration::from_secs(10);
 pub const MAX_API_RESPONSE: usize = 4 * MIB;
 
 pub const DB_CONNECTIONS: usize = 4;
-pub const DB_TIMEOUT: Duration = Duration::from_secs(5);
 
 pub const MAX_QUEUED_SPANS: usize = 2048;
 pub const SPAN_BATCH: usize = 256;

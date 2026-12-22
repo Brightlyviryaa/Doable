@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
-use rigo_ws::limits::{DEFAULT_MAX_CONNECTIONS, PERSIST_INTERVAL, ROOM_GRACE, SWEEP_INTERVAL};
+use rigo_ws::limits::{DB_CONNECTIONS, DEFAULT_MAX_CONNECTIONS, PERSIST_INTERVAL, ROOM_GRACE, SWEEP_INTERVAL};
 use rigo_ws::{App, api, auth, db, http, registry, secrets, spans};
 use tokio::net::TcpListener;
 use tokio::signal::unix::{SignalKind, signal};
@@ -41,7 +41,7 @@ async fn serve() -> Result<(), Box<dyn Error>> {
     let production = var("NODE_ENV").is_ok_and(|v| v == "production");
     let internal_secret = secrets::resolve("INTERNAL_SECRET", production)?;
     let db = match var("DATABASE_URL") {
-        Ok(url) => Some(db::pool(&url).map_err(|e| format!("DATABASE_URL: {e}"))?),
+        Ok(url) => Some(db::pool(&url, DB_CONNECTIONS).map_err(|e| format!("DATABASE_URL: {e}"))?),
         Err(_) => {
             tracing::warn!("DATABASE_URL is not set; nobody will be able to join a room");
             None

@@ -1,10 +1,13 @@
-//! The few database queries this service makes.
+//! Connections to Postgres, and who may open a project.
+
+use std::time::Duration;
 
 use deadpool_postgres::{Manager, ManagerConfig, Pool, RecyclingMethod, Runtime, Timeouts};
 use tokio_postgres_rustls::MakeRustlsConnect;
 use uuid::Uuid;
 
-use crate::limits::{DB_CONNECTIONS, DB_TIMEOUT};
+/// For connecting, waiting for a free connection, and small queries.
+pub const DB_TIMEOUT: Duration = Duration::from_secs(5);
 
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
 
@@ -27,7 +30,7 @@ fn tls() -> Result<MakeRustlsConnect, Error> {
     Ok(MakeRustlsConnect::new(config))
 }
 
-pub fn pool(url: &str) -> Result<Pool, Error> {
+pub fn pool(url: &str, connections: usize) -> Result<Pool, Error> {
     // The driver has no names for these; checking the certificate covers both.
     let url = url
         .replace("sslmode=verify-full", "sslmode=require")
@@ -42,7 +45,7 @@ pub fn pool(url: &str) -> Result<Pool, Error> {
         },
     );
     Ok(Pool::builder(manager)
-        .max_size(DB_CONNECTIONS)
+        .max_size(connections)
         .runtime(Runtime::Tokio1)
         .timeouts(Timeouts {
             wait: Some(DB_TIMEOUT),

@@ -3,7 +3,6 @@ import { healthRoutes } from "./routes/health.js";
 import { authRoutes } from "./routes/auth.js";
 import { projectRoutes } from "./routes/projects.js";
 import { workspaceRoutes } from "./routes/workspaces.js";
-import { folderRoutes } from "./routes/folders.js";
 import { editorRoutes } from "./routes/editor.js";
 import { chatRoutes } from "./routes/chat/index.js";
 import { billingRoutes } from "./routes/billing.js";
@@ -40,13 +39,9 @@ import { supabaseProvisionRoutes } from "./routes/integrations/supabase/provisio
 import { skillsRoutes } from "./routes/skills.js";
 import { environmentRoutes } from "./routes/environments.js";
 import { wsEnvVarRoutes, projEnvVarRoutes, envVarUtilRoutes } from "./routes/env-vars.js";
-import { workspaceLogFilterRoutes } from "./routes/workspace-log-filters.js";
 import { marketplaceRoutes } from "./routes/marketplace.js";
 import { marketplaceModerationRoutes } from "./routes/marketplace-moderation.js";
-import { teamChatRoutes } from "./routes/team-chat.js";
-import { designCommentRoutes } from "./routes/design-comments.js";
 import { internalRoutes } from "./routes/internal.js";
-import { notificationRoutes } from "./routes/notifications.js";
 import { notebooklmRoutes } from "./routes/notebooklm.js";
 import { planRoutes } from "./routes/plan.js";
 import { directSaveRoutes } from "./direct-save/index.js";
@@ -67,6 +62,7 @@ import { workspaceAiExtrasRoutes } from "./routes/workspaces/ai-extras.js";
 import { DOABLE_APP_AI_ENABLED } from "./ai/runtime-config.js";
 import { geminiProxyRoutes } from "./routes/gemini-proxy.js";
 
+// Routes that are ported to Rust are not here: see crates/rigo-api/src/routes.
 export function mountRoutes(app: Hono): void {
 // Gemini OpenAI-compat proxy — strips unsupported params from copilot SDK
 // requests. Must be early (no auth) since the CLI sends Gemini's API key directly.
@@ -153,7 +149,6 @@ app.route("/workspaces", workspaceSandboxRoutes);
 app.route("/ai", providerCatalogRoutes);
 app.route("/workspaces", providerBridgeRoutes);
 app.route("/workspaces", usageRoutes);
-app.route("/folders", folderRoutes);
 app.route("/billing", billingRoutes);
 app.route("/deploy", deployRoutes);
 app.route("/domains", customDomainRoutes);
@@ -208,16 +203,12 @@ app.route("/", supabaseProvisionRoutes);
 app.route("/workspaces", skillsRoutes);
 app.route("/workspaces", environmentRoutes);
 app.route("/workspaces", wsEnvVarRoutes);
-app.route("/workspaces", workspaceLogFilterRoutes);
 app.route("/projects", projEnvVarRoutes);
 app.route("/env-vars", envVarUtilRoutes);
 app.route("/", marketplaceRoutes);
 app.route("/workspaces", marketplaceRoutes);
 app.route("/", marketplaceModerationRoutes);
 app.route("/workspaces/:wid/context", workspaceContextRoutes);
-app.route("/team-chat", teamChatRoutes);
-app.route("/design-comments", designCommentRoutes);
-app.route("/", notificationRoutes);
 app.route("/", publicFrameworkRoutes);
 
 }

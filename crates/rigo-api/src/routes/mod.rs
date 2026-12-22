@@ -1,0 +1,106 @@
+//! The ported routes. A path or method that is not here goes to Node.
+
+use axum::{
+    Router,
+    middleware::from_fn_with_state,
+    routing::{MethodRouter, delete, get, patch, post},
+};
+
+use rigo_common::db::{Access, project_access};
+use serde_json::Value;
+use uuid::Uuid;
+
+use crate::{
+    Shared, gateway,
+    http::{self, Failure, fail},
+    zod,
+};
+
+mod design_comments;
+mod folders;
+mod log_filters;
+mod notifications;
+mod team_chat;
+
+pub fn router(app: Shared) -> Router {
+    let mut router = Router::new();
+    let mut route = |path: &str, methods: MethodRouter<Shared>| {
+        let methods = methods.layer(from_fn_with_state(app.clone(), http::shared)).fallback(gateway::pass);
+        // A slash at the end makes no difference.
+        router = std::mem::take(&mut router).route(path, methods.clone()).route(&format!("{path}/"), methods);
+    };
+
+    route("/folders", get(folders::list).post(folders::create));
+    route("/folders/{id}", get(folders::read).patch(folders::update).delete(folders::remove));
+
+    route("/notifications", get(notifications::list));
+    route("/notifications/unread-count", get(notifications::unread));
+    route("/notifications/read-all", post(notifications::read_all));
+    route("/notifications/{id}/read", post(notifications::read));
+
+    route("/workspaces/{workspace}/log-filters", get(log_filters::list).post(log_filters::create));
+    route("/workspaces/{workspace}/log-filters/{id}", patch(log_filters::update).delete(log_filters::remove));
+
+    route("/team-chat/{project}", get(team_chat::list).post(team_chat::create));
+    route("/team-chat/{project}/internal", get(team_chat::list_internal).post(team_chat::create_internal));
+
+    route("/design-comments/{project}", get(design_comments::list).post(design_comments::create));
+    route("/design-comments/{project}/internal", post(design_comments::create_internal));
+    route("/design-comments/{project}/{comment}", delete(design_comments::remove));
+    route("/design-comments/{project}/{comment}/resolve", patch(design_comments::resolve));
+    route("/design-comments/{project}/{comment}/unresolve", patch(design_comments::unresolve));
+
+    router.fallback(gateway::pass).with_state(app)
+}
+
+/// `Number.parseInt(text, 10)`: the number it starts with.
+fn whole_number(text: &str) -> Option<i64> {
+    let text = zod::trim(text);
+    let (sign, digits) = match text.strip_prefix('-') {
+        Some(digits) => (-1, digits),
+        None => (1, text.strip_prefix('+').unwrap_or(text)),
+    };
+    let end = digits.find(|c: char| !c.is_ascii_digit()).unwrap_or(digits.len());
+    if end == 0 {
+        return None;
+    }
+    Some(sign * digits[..end].parse().unwrap_or(i64::MAX))
+}
+
+/// Refuses what is not an id, which Postgres would call an error.
+fn check_project(id: &str) -> Result<Uuid, Failure> {
+    match id.parse::<Uuid>() {
+        Ok(project) if zod::is_uuid(id) && !project.is_nil() => Ok(project),
+        _ => fail(400, "Invalid project id"),
+    }
+}
+
+/// Checks that the user may see a project. One they may not see looks like one
+/// that does not exist.
+async fn open_project(app: &Shared, id: &str, user: Uuid) -> Result<Access, Failure> {
+    let project = check_project(id)?;
+    match project_access(app.db.pool(), project, user).await? {
+        Access::None => fail(404, "Project not found"),
+        access => Ok(access),
+    }
+}
+
+/// A name without tags, or nothing.
+fn clean_name(name: &Value) -> Option<String> {
+    name.as_str().map(zod::without_tags).filter(|name| !name.is_empty())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::whole_number;
+
+    #[test]
+    fn numbers_are_read_like_parse_int() {
+        for (text, number) in
+            [("12", Some(12)), (" -3x", Some(-3)), ("+4.9", Some(4)), ("x", None), ("", None), ("-", None)]
+        {
+            assert_eq!(whole_number(text), number, "{text}");
+        }
+        assert_eq!(whole_number("99999999999999999999"), Some(i64::MAX));
+    }
+}

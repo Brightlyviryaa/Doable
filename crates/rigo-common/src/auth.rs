@@ -1,5 +1,6 @@
 //! Access tokens, origins and the internal secret.
 
+use jsonwebtoken::errors::ErrorKind;
 use jsonwebtoken::{Algorithm, DecodingKey, Validation, decode};
 use serde::Deserialize;
 use subtle::ConstantTimeEq;
@@ -10,6 +11,15 @@ struct Claims {
     email: String,
     display_name: Option<String>,
     purpose: Option<String>,
+}
+
+/// Why a token was refused.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Refused {
+    Expired,
+    /// Signed by us, but not an access token.
+    Payload,
+    Invalid,
 }
 
 pub struct Identity {
@@ -36,18 +46,26 @@ impl Tokens {
     }
 
     pub fn verify(&self, token: &str) -> Option<Identity> {
+        self.check(token).ok()
+    }
+
+    pub fn check(&self, token: &str) -> Result<Identity, Refused> {
         let claims = decode::<Claims>(token, &self.key, &self.validation)
-            .ok()?
+            .map_err(|error| match error.kind() {
+                ErrorKind::ExpiredSignature => Refused::Expired,
+                ErrorKind::Json(_) => Refused::Payload,
+                _ => Refused::Invalid,
+            })?
             .claims;
         // Single-purpose tokens, such as the one issued before the MFA step,
         // share the key and issuer but are not access tokens.
         if claims.purpose.is_some() || claims.sub.is_empty() || claims.email.is_empty() {
-            return None;
+            return Err(Refused::Payload);
         }
         let name = claims
             .display_name
             .or_else(|| claims.email.split('@').next().map(str::to_owned));
-        Some(Identity {
+        Ok(Identity {
             user_id: claims.sub,
             name,
         })
@@ -120,6 +138,11 @@ mod tests {
         assert!(!ok(&sign(Algorithm::HS256, "k", json!({ "iss": "x" }))));
         assert!(!ok(&sign(Algorithm::HS256, "k", json!({ "exp": 1 }))));
         assert!(!ok("nonsense"));
+        let refused = |extra| tokens.check(&sign(Algorithm::HS256, "k", extra)).err();
+        assert_eq!(refused(json!({ "exp": 1 })), Some(Refused::Expired));
+        // Refresh tokens have no email.
+        assert_eq!(refused(json!({ "email": null })), Some(Refused::Payload));
+        assert_eq!(tokens.check("nonsense").err(), Some(Refused::Invalid));
     }
 
     #[test]

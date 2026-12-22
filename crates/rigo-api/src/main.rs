@@ -1,0 +1,131 @@
+//! `rigo-api -- <command>`: serves the API, with the Node API started by the
+//! command. `rigo-api migrate [folder...]` updates the database.
+
+use std::{
+    env::{args_os, var},
+    error::Error,
+    ffi::OsString,
+    net::SocketAddr,
+    path::PathBuf,
+    process::ExitCode,
+    sync::Arc,
+};
+
+use rigo_api::{
+    App,
+    db::Db,
+    gateway::Gateway,
+    http::Cors,
+    limits::STOP_TIMEOUT,
+    live::Live,
+    migrate,
+    node::Node,
+    rate::Limiter,
+    routes,
+};
+use rigo_common::{auth::Tokens, db, secrets};
+use tokio::{
+    net::TcpListener,
+    signal::unix::{SignalKind, signal},
+    sync::watch,
+    time::timeout,
+};
+use tracing_subscriber::EnvFilter;
+
+type Outcome = Result<ExitCode, Box<dyn Error + Send + Sync>>;
+
+fn or(name: &str, default: &str) -> String {
+    var(name).ok().filter(|value| !value.is_empty()).unwrap_or_else(|| default.to_owned())
+}
+
+fn main() -> Outcome {
+    // Before any thread starts: this changes the process environment.
+    let _ = dotenvy::from_path(secrets::repo_root().join(".env"));
+    tracing_subscriber::fmt()
+        .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
+        .init();
+    let args: Vec<_> = args_os().skip(1).collect();
+    let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
+    match args.first().and_then(|arg| arg.to_str()) {
+        Some("migrate") => runtime.block_on(update(&args[1..])),
+        Some("--") if args.len() > 1 => runtime.block_on(serve(&args[1..])),
+        _ => {
+            eprintln!("usage: rigo-api -- <command that starts the Node API>\n       rigo-api migrate [folder...]");
+            Ok(ExitCode::from(2))
+        }
+    }
+}
+
+async fn update(folders: &[OsString]) -> Outcome {
+    let url = var("DATABASE_URL").map_err(|_| "DATABASE_URL is required")?;
+    let mut folders: Vec<PathBuf> = folders.iter().map(PathBuf::from).collect();
+    if folders.is_empty() {
+        let root = secrets::repo_root();
+        folders = ["packages/db/migrations", "services/api/src/db/migrations"].map(|path| root.join(path)).into();
+    }
+    let folders: Vec<_> = folders.iter().map(PathBuf::as_path).collect();
+    let mut client = db::pool(&url, 1)?.get().await?;
+    match migrate::run(&mut client, &folders).await? {
+        0 => println!("Database is up to date."),
+        count => println!("Applied {count} migration(s)."),
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+async fn serve(command: &[OsString]) -> Outcome {
+    let production = var("NODE_ENV").is_ok_and(|value| value == "production");
+    let number = |name: &str, default: &str| {
+        or(name, default).parse::<u16>().map_err(|error| format!("{name}: {error}"))
+    };
+    let port = number("API_PORT", "4000")?;
+    let node_port = number("API_NODE_PORT", &port.checked_add(10_000).unwrap_or(4001).to_string())?;
+    let url = var("DATABASE_URL").map_err(|_| "DATABASE_URL is required")?;
+    let connections = number("DATABASE_POOL_SIZE", "20")?.max(1);
+    let internal_secret = secrets::resolve("INTERNAL_SECRET", production)?;
+    let app = Arc::new(App {
+        db: Db::new(db::pool(&url, connections.into()).map_err(|error| format!("DATABASE_URL: {error}"))?),
+        tokens: Tokens::new(&secrets::resolve("JWT_SECRET", production)?, &or("JWT_ISSUER", "doable"))?,
+        live: Live::new(&or("WS_INTERNAL_URL", "http://localhost:4001"), &internal_secret)?,
+        internal_secret,
+        gateway: Gateway::new(format!("127.0.0.1:{node_port}")),
+        cors: Cors::from_env(production),
+        limiter: Limiter::from_env(),
+        production,
+    });
+
+    let listener = TcpListener::bind((or("API_HOST", "127.0.0.1"), port)).await?;
+    tracing::info!("listening on {}, Node on port {node_port}", listener.local_addr()?);
+    let mut node = Node::start(command, node_port)?;
+
+    let (stop, mut stopping) = watch::channel(false);
+    let router = routes::router(app).into_make_service_with_connect_info::<SocketAddr>();
+    let mut server = tokio::spawn(
+        axum::serve(listener, router)
+            .with_graceful_shutdown(async move {
+                let _ = stopping.wait_for(|stop| *stop).await;
+            })
+            .into_future(),
+    );
+
+    let mut terminate = signal(SignalKind::terminate())?;
+    let code = tokio::select! {
+        _ = terminate.recv() => ExitCode::SUCCESS,
+        _ = tokio::signal::ctrl_c() => ExitCode::SUCCESS,
+        // Whoever started this program restarts both.
+        reason = node.ended() => {
+            tracing::error!("the Node API stopped: {reason}");
+            ExitCode::FAILURE
+        }
+        result = &mut server => {
+            tracing::error!("stopped serving: {result:?}");
+            ExitCode::FAILURE
+        }
+    };
+    stop.send_replace(true);
+    node.stop().await;
+    if !server.is_finished() {
+        let _ = timeout(STOP_TIMEOUT, server).await;
+    }
+    tracing::info!("stopped");
+    Ok(code)
+}

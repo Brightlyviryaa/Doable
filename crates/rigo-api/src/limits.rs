@@ -1,0 +1,22 @@
+//! Every bound on what this service holds in memory.
+
+use std::time::Duration;
+
+/// A request body that is read here. Bodies for Node are streamed.
+pub const MAX_BODY: usize = 1024 * 1024;
+/// For a query, including the wait for a connection.
+pub const QUERY_TIMEOUT: Duration = Duration::from_secs(30);
+
+pub const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
+/// Node closes idle connections after 5 seconds; stop using them before that.
+pub const NODE_IDLE: Duration = Duration::from_secs(4);
+pub const NODE_IDLE_CONNECTIONS: usize = 64;
+/// How long Node and open requests get to finish.
+pub const STOP_TIMEOUT: Duration = Duration::from_secs(10);
+
+/// Messages on their way to the WebSocket server. Later ones are dropped.
+pub const MAX_BROADCASTS: usize = 64;
+pub const BROADCAST_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Clients the rate limiter remembers at once.
+pub const MAX_RATE_KEYS: usize = 50_000;

@@ -99,6 +99,7 @@ refactor: simplify OAuth token refresh logic
 doable/
 ├── apps/web/           # Next.js frontend
 ├── services/api/       # Hono REST API
+├── crates/rigo-api/    # API: ported routes, gateway to services/api (Rust)
 ├── crates/rigo-ws/     # WebSocket server (Yjs CRDT, Rust)
 ├── crates/rigo-mcp/    # Builtin MCP Apps: slides, documents, PDFs (Rust)
 ├── packages/db/        # Database schema & migrations

@@ -4,14 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --ignore=./projects --ignore=./node_modules --env-file=../../.env src/index.ts",
+    "dev": "cargo run -p rigo-api -- -- pnpm dev:node",
+    "dev:node": "tsx watch --ignore=./projects --ignore=./node_modules --env-file=../../.env src/index.ts",
     "predev": "node scripts/check-integration-pieces.mjs",
     "build": "tsc && tsc-alias",
     "prebuild": "node scripts/check-integration-pieces.mjs --check-resolve",
-    "start": "node --env-file=../../.env dist/index.js",
+    "start": "../../target/release/rigo-api -- node --env-file=../../.env dist/index.js",
     "type-check": "tsc --noEmit",
     "check:pieces": "node scripts/check-integration-pieces.mjs --check-resolve",
-    "db:migrate": "tsx --env-file=../../.env src/db/migrate.ts",
+    "db:migrate": "cargo run -p rigo-api -- migrate",
     "clean": "rm -rf dist .turbo node_modules"
   },
   "dependencies": {

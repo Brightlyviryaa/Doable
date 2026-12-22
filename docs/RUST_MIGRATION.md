@@ -11,8 +11,8 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `services/ws`, real-time collaboration | 2,100 | **Replaced** by `crates/rigo-ws`; the original is gone. |
 | `doable-cli` | – | Was already Rust |
 | `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. The originals stay until the API that imports them is ported. |
-| `packages/shared`, `packages/db` | 12,400 | With the first API module that needs them |
-| `services/api` | 107,200 | Module by module, behind the same routes |
+| `packages/shared`, `packages/db` | 12,400 | With the API routes that use them |
+| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers folders, notifications, log filters, team chat and design comments (23 of 619 routes), runs migrations, and passes the rest on to Node. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
 | `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
@@ -61,6 +61,29 @@ Differences from the originals:
 - PowerPoint files are compressed, about a sixth of the size, and accept colors such as `#fff`.
 - `image` has the Gemini and Imagen models only. The code for Replicate and OpenAI was not in use.
 
+## `rigo-api`
+
+Stands in front of the Node API, see [its README](../crates/rigo-api/README.md) for how to run it and
+how to move the next route. The Node API no longer starts on its own.
+
+Differences from the original:
+
+- The token issued before the MFA step no longer opens anything, here or in Node. It was accepted as
+  an access token, so a password alone was enough for five minutes.
+- Team chat and design comments need access to the project. Anyone signed in could read, write and
+  delete them in every project.
+- The internal routes with which the WebSocket server saves chat and comments work. Another router
+  asked them for a user's token, so nothing was saved.
+- A folder cannot be moved into one of its own subfolders.
+- Bodies are limited to 1 MB on ported routes. Malformed JSON always gets a JSON answer.
+- With `RATE_LIMIT_MAX` set, ported routes are counted apart from those in Node, in memory, also when
+  `REDIS_URL` is set.
+
+The Railway, Render, Fly and Kubernetes templates use the images of upstream Doable, and their
+commands with them. With images built from this repository, migrate with
+`rigo-api migrate /app/packages/db/migrations /app/services/api/src/db/migrations` and leave the
+image's own start command.
+
 ## `rigo-ws`
 
 ```bash
@@ -95,7 +118,7 @@ directory. New, optional: `WS_MAX_CONNECTIONS` (10000), `WS_ROOM_GRACE_SECS` (30
 ### Tests
 
 ```bash
-cargo test
+TEST_DATABASE_URL=postgres://user@localhost/postgres cargo test   # with pgvector, for rigo-api
 ```
 
 Published images named `ghcr.io/doable-me/doable-ws` are the project this one was forked from, and

@@ -53,13 +53,15 @@ if [ -f "$SCRIPT_DIR/.env" ]; then
 fi
 
 # Before the session exists: a half-started one would block the next attempt.
-[ -x "$SCRIPT_DIR/target/release/rigo-ws" ] || {
-  echo "[start.sh] ERROR: target/release/rigo-ws missing — run 'cargo build --release --locked -p rigo-ws -p rigo-mcp' in $SCRIPT_DIR" >&2
-  exit 1
-}
+for service in rigo-ws rigo-api; do
+  [ -x "$SCRIPT_DIR/target/release/$service" ] || {
+    echo "[start.sh] ERROR: target/release/$service missing — run 'cargo build --release --locked -p rigo-ws -p rigo-mcp -p rigo-api' in $SCRIPT_DIR" >&2
+    exit 1
+  }
+done
 
 tmux new-session -d -s "$SESSION" -n api -x 200 -y 50
-tmux send-keys -t "${SESSION}:api" "bash run-service.sh api http://127.0.0.1:4000/health 'pnpm --filter @doable/api dev'" C-m
+tmux send-keys -t "${SESSION}:api" "bash run-service.sh api http://127.0.0.1:4000/health 'cd services/api && ../../target/release/rigo-api -- pnpm dev:node'" C-m
 
 tmux new-window -t "$SESSION" -n web
 # Use the Next.js standalone production server, not `next dev --turbopack`.

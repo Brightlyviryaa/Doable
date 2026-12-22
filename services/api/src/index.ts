@@ -478,8 +478,26 @@ app.onError((err, c) => {
 });
 
 // ─── Start Server ───────────────────────────────────────────
-const port = parseInt(process.env.API_PORT ?? "4000", 10);
-const host = process.env.API_HOST ?? "127.0.0.1";
+// rigo-api (crates/rigo-api) listens on API_PORT, answers the routes that are
+// ported to Rust and passes the others on to this server.
+const port = parseInt(process.env.API_NODE_PORT ?? "", 10);
+const host = "127.0.0.1";
+if (!Number.isInteger(port)) {
+  console.error("[api] FATAL: API_NODE_PORT is not set. Start the API with rigo-api, e.g. `pnpm dev:api`.");
+  process.exit(1);
+}
+// It stops this process group when it stops. If it was killed, do that here,
+// or this server would keep running with nobody asking it anything.
+const gateway = parseInt(process.env.API_GATEWAY_PID ?? "", 10);
+if (Number.isInteger(gateway)) {
+  setInterval(() => {
+    try {
+      process.kill(gateway, 0);
+    } catch {
+      process.kill(0, "SIGTERM");
+    }
+  }, 1000).unref();
+}
 
 console.log(`Doable API starting on ${host}:${port}`);
 console.log(`[Integrations] OAuth callback URI: ${getOAuthRedirectUri()} — add this to your OAuth providers' allowed redirect URIs`);

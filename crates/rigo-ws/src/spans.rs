@@ -12,8 +12,8 @@ use serde_json::{Map, Value, json};
 use tokio::sync::mpsc;
 use uuid::Uuid;
 
-use crate::db::Error;
-use crate::limits::{DB_TIMEOUT, MAX_QUEUED_SPANS, SPAN_BATCH, SPAN_FLUSH_INTERVAL};
+use crate::db::{DB_TIMEOUT, Error};
+use crate::limits::{MAX_QUEUED_SPANS, SPAN_BATCH, SPAN_FLUSH_INTERVAL};
 
 const SERVICE: &str = "doable-ws";
 

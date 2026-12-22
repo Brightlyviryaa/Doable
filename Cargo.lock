@@ -2186,6 +2186,56 @@ dependencies = [
 ]
 
 [[package]]
+name = "rigo-api"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "bytes",
+ "chrono",
+ "deadpool-postgres",
+ "dotenvy",
+ "futures-util",
+ "getrandom 0.4.4",
+ "hex",
+ "hyper",
+ "hyper-util",
+ "jsonwebtoken",
+ "parking_lot",
+ "regex",
+ "reqwest",
+ "rigo-common",
+ "rustix",
+ "serde_json",
+ "tokio",
+ "tokio-postgres",
+ "tokio-tungstenite 0.30.0",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
+]
+
+[[package]]
+name = "rigo-common"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "deadpool-postgres",
+ "getrandom 0.4.4",
+ "hex",
+ "jsonwebtoken",
+ "rustls",
+ "rustls-native-certs",
+ "serde",
+ "serde_json",
+ "subtle",
+ "tokio",
+ "tokio-postgres",
+ "tokio-postgres-rustls",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
 name = "rigo-mcp"
 version = "0.1.0"
 dependencies = [
@@ -2234,16 +2284,12 @@ dependencies = [
  "futures-util",
  "getrandom 0.4.4",
  "hex",
- "jsonwebtoken",
  "reqwest",
- "rustls",
- "rustls-native-certs",
+ "rigo-common",
  "serde",
  "serde_json",
- "subtle",
  "tokio",
  "tokio-postgres",
- "tokio-postgres-rustls",
  "tokio-tungstenite 0.30.0",
  "tokio-util",
  "tracing",

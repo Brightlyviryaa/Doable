@@ -10,7 +10,7 @@
 FROM node:22-slim AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-# `curl` is shared by all final images (api/ws/web/migrate inherit from base).
+# `curl` is shared by the final images that inherit from base (api/web).
 # It backs the prod compose healthchecks and is the go-to for in-container
 # debugging; node:22-slim ships without it.
 RUN corepack enable pnpm && apt-get update && apt-get install -y --no-install-recommends tmux curl && rm -rf /var/lib/apt/lists/*
@@ -131,7 +131,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=build --chown=node:node /app .
 # The builtin MCP Apps, started by the api over stdio.
-COPY --from=rust /out/rigo-mcp /usr/local/bin/rigo-mcp
+COPY --from=rust /out/rigo-mcp /out/rigo-api /usr/local/bin/
 
 # BUG-R26-013: Create the volume mount points + symlink BEFORE the volume mount
 # happens at runtime. Without these explicit mkdirs the directories don't exist
@@ -178,7 +178,8 @@ RUN mkdir -p "$PUPPETEER_CACHE_DIR" \
 
 EXPOSE 4000
 ENTRYPOINT ["tmux-entrypoint"]
-CMD ["api", "npx", "tsx", "services/api/src/index.ts"]
+# rigo-api serves port 4000 and runs the Node API behind it.
+CMD ["api", "rigo-api", "--", "npx", "tsx", "services/api/src/index.ts"]
 
 # --- Rust services ---
 FROM rust:1.97-slim-bookworm AS rust
@@ -187,8 +188,8 @@ COPY Cargo.toml Cargo.lock clippy.toml ./
 COPY crates crates
 RUN --mount=type=cache,id=cargo,target=/usr/local/cargo/registry \
     --mount=type=cache,id=cargo-target,target=/src/target \
-  cargo build --release --locked -p rigo-ws -p rigo-mcp \
-  && install -D -t /out target/release/rigo-ws target/release/rigo-mcp
+  cargo build --release --locked -p rigo-ws -p rigo-mcp -p rigo-api \
+  && install -D -t /out target/release/rigo-ws target/release/rigo-mcp target/release/rigo-api
 
 # --- WebSocket service ---
 FROM debian:bookworm-slim AS ws
@@ -224,8 +225,11 @@ ENTRYPOINT ["web-runtime-entrypoint"]
 CMD ["tmux-entrypoint", "web", "node", "apps/web/server.js"]
 
 # --- Migration runner ---
-FROM base AS migrate
+FROM debian:bookworm-slim AS migrate
+RUN useradd --uid 1000 --create-home doable
+COPY --from=rust /out/rigo-api /usr/local/bin/rigo-api
 WORKDIR /app
-COPY --from=build --chown=node:node /app .
-USER node
-CMD ["npx", "tsx", "services/api/src/db/migrate.ts"]
+COPY packages/db/migrations migrations/shared
+COPY services/api/src/db/migrations migrations/api
+USER doable
+CMD ["rigo-api", "migrate", "migrations/shared", "migrations/api"]

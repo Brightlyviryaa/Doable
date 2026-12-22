@@ -62,6 +62,9 @@ export async function verifyAccessToken(
     issuer: JWT_ISSUER,
     algorithms: ["HS256"],
   });
+  // The token issued before the MFA step has the same key and issuer. It must
+  // not open anything, or a password alone would be enough.
+  if (payload.purpose !== undefined) throw new Error("Not an access token");
   return payload as unknown as AccessTokenPayload;
 }
 

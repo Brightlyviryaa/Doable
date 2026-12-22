@@ -1,0 +1,155 @@
+//! A running API with a database of its own.
+
+#![allow(dead_code)]
+
+use std::{
+    env::var,
+    net::SocketAddr,
+    path::Path,
+    sync::Arc,
+    time::{Duration, SystemTime, UNIX_EPOCH},
+};
+
+use axum::{Json, Router, extract::State, http::HeaderMap, routing::post};
+use jsonwebtoken::{EncodingKey, Header, encode};
+use reqwest::{Client, Method, RequestBuilder};
+use rigo_api::{App, db::Db, gateway::Gateway, http::Cors, live::Live, migrate, rate::Limiter, routes};
+use rigo_common::{auth::Tokens, db};
+use serde_json::{Value, json};
+use tokio::{net::TcpListener, sync::mpsc};
+
+const JWT_SECRET: &str = "0123456789abcdef0123456789abcdef0123";
+const INTERNAL_SECRET: &str = "internal-test-secret";
+
+/// A token for one of the people in `seed.sql`, or one that must not work.
+pub fn token(user: &str) -> String {
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
+    let id = |last: char| format!("00000000-0000-4000-8000-00000000000{last}");
+    let first = user.chars().next().unwrap();
+    let mut claims = json!({
+        "sub": id(first), "email": format!("{user}@example.com"), "iss": "doable", "iat": now, "exp": now + 900,
+    });
+    let mut secret = JWT_SECRET;
+    match user {
+        "ani" | "budi" | "cici" => {}
+        "expired" => claims["exp"] = 1000.into(),
+        "forged" => secret = "another secret",
+        "refresh" => {
+            claims.as_object_mut().unwrap().remove("email");
+        }
+        "notuuid" => claims["sub"] = "someone".into(),
+        "mfa" => {
+            claims["sub"] = id('a').into();
+            claims["purpose"] = "mfa_challenge".into();
+        }
+        _ => panic!("nobody is called {user}"),
+    }
+    encode(&Header::default(), &claims, &EncodingKey::from_secret(secret.as_bytes()).unwrap()).unwrap()
+}
+
+pub struct Service {
+    client: Client,
+    url: String,
+    pub db: Db,
+    /// The server's address and the database to remove, unless it was given.
+    own: Option<(String, String)>,
+    /// What the WebSocket server was told.
+    pub messages: mpsc::Receiver<Value>,
+}
+
+async fn listen(address: &str, router: Router) -> SocketAddr {
+    let listener = TcpListener::bind(address).await.unwrap();
+    let address = listener.local_addr().unwrap();
+    let router = router.into_make_service_with_connect_info::<SocketAddr>();
+    tokio::spawn(axum::serve(listener, router).into_future());
+    address
+}
+
+async fn receive(State(sender): State<mpsc::Sender<Value>>, headers: HeaderMap, Json(message): Json<Value>) {
+    assert_eq!(headers["x-internal-secret"], INTERNAL_SECRET);
+    sender.send(message).await.unwrap();
+}
+
+impl Service {
+    pub async fn start() -> Option<Self> {
+        Self::with(None, Router::new()).await
+    }
+
+    /// With a stand-in for Node. `None` when there is no database to use.
+    pub async fn with(limiter: Option<Limiter>, node: Router) -> Option<Self> {
+        let Ok(server) = var("TEST_DATABASE_URL") else {
+            assert!(var("CI").is_err(), "TEST_DATABASE_URL is not set");
+            eprintln!("skipped: TEST_DATABASE_URL is not set");
+            return None;
+        };
+        let (sender, messages) = mpsc::channel(64);
+        let ws = Router::new().route("/internal/broadcast", post(receive)).with_state(sender);
+        let client = Client::builder().no_proxy().timeout(Duration::from_secs(20)).build().unwrap();
+        if let Ok(url) = var("RECORD_URL") {
+            listen("127.0.0.1:4998", ws).await;
+            let db = Db::new(db::pool(&server, 2).unwrap());
+            return Some(Self { client, url, db, own: None, messages });
+        }
+
+        let name = format!("rigo_test_{}", uuid::Uuid::new_v4().simple());
+        let admin = db::pool(&server, 1).unwrap().get().await.expect("cannot reach the test database");
+        admin.batch_execute(&format!("CREATE DATABASE {name}")).await.unwrap();
+        let (base, _) = server.rsplit_once('/').unwrap();
+        let pool = db::pool(&format!("{base}/{name}"), 10).unwrap();
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let folders = ["packages/db/migrations", "services/api/src/db/migrations"].map(|path| root.join(path));
+        let folders: Vec<_> = folders.iter().map(|path| path.as_path()).collect();
+        let mut connection = pool.get().await.unwrap();
+        connection.batch_execute(&std::fs::read_to_string(root.join("deployment/docker/init.sql")).unwrap()).await.unwrap();
+        assert!(migrate::run(&mut connection, &folders).await.unwrap() > 100);
+        assert_eq!(migrate::run(&mut connection, &folders).await.unwrap(), 0);
+        drop(connection);
+
+        let ws = listen("127.0.0.1:0", ws).await;
+        let node = listen("127.0.0.1:0", node).await;
+        let db = Db::new(pool);
+        let app = App {
+            db: db.clone(),
+            tokens: Tokens::new(JWT_SECRET, "doable").unwrap(),
+            internal_secret: INTERNAL_SECRET.into(),
+            live: Live::new(&format!("http://{ws}"), INTERNAL_SECRET).unwrap(),
+            gateway: Gateway::new(node.to_string()),
+            cors: Cors::new("", false),
+            limiter,
+            production: false,
+        };
+        let api = listen("127.0.0.1:0", routes::router(Arc::new(app))).await;
+        Some(Self { client, url: format!("http://{api}"), db, own: Some((server, name)), messages })
+    }
+
+    pub fn recording(&self) -> bool {
+        self.own.is_none()
+    }
+
+    pub fn address(&self) -> &str {
+        self.url.trim_start_matches("http://")
+    }
+
+    /// Puts back the data the tests start with.
+    pub async fn seed(&self) {
+        self.db.pool().get().await.unwrap().batch_execute(include_str!("../seed.sql")).await.unwrap();
+    }
+
+    pub fn request(&self, method: Method, path: &str) -> RequestBuilder {
+        self.client.request(method, format!("{}{path}", self.url))
+    }
+
+    pub async fn send(&self, method: Method, path: &str, user: &str, body: Value) -> (u16, Value) {
+        let response = self.request(method, path).bearer_auth(token(user)).json(&body).send().await.unwrap();
+        let status = response.status().as_u16();
+        (status, response.json().await.unwrap_or_default())
+    }
+
+    pub async fn stop(self) {
+        self.db.pool().close();
+        if let Some((server, name)) = &self.own {
+            let admin = db::pool(server, 1).unwrap().get().await.unwrap();
+            admin.batch_execute(&format!("DROP DATABASE {name} WITH (FORCE)")).await.unwrap();
+        }
+    }
+}
