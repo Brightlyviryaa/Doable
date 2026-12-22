@@ -15,7 +15,8 @@ use crate::{
 };
 
 static CREATE: LazyLock<Schema> = LazyLock::new(|| {
-    let percent = || Schema::Number { whole: false, min: Some(0.0), max: Some(1.0) };
+    // The original refused more than 1, while the editor sends up to 100.
+    let percent = || Schema::Number { whole: false, min: Some(0.0), max: Some(100.0) };
     object([
         ("xPercent", percent()),
         ("yPercent", percent()),

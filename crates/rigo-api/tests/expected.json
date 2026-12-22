@@ -4012,11 +4012,11 @@
         "issues": [
           {
             "code": "too_big",
-            "maximum": 1,
+            "maximum": 100,
             "type": "number",
             "inclusive": true,
             "exact": false,
-            "message": "Number must be less than or equal to 1",
+            "message": "Number must be less than or equal to 100",
             "path": [
               "xPercent"
             ]

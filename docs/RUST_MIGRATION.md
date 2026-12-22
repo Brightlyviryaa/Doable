@@ -72,6 +72,8 @@ Differences from the original:
   an access token, so a password alone was enough for five minutes.
 - Team chat and design comments need access to the project. Anyone signed in could read, write and
   delete them in every project.
+- The position of a design comment is a percentage up to 100, as the editor sends it. The original
+  refused more than 1, so that nearly all comments were lost.
 - The internal routes with which the WebSocket server saves chat and comments work. Another router
   asked them for a user's token, so nothing was saved.
 - Environment variables, rules and environments can only be changed through the workspace or project
@@ -138,5 +140,7 @@ The live tests need `npm install` in `crates/rigo-ws/tests/live`, a Postgres wit
 - `node crates/rigo-ws/tests/live/parity.mjs` runs one scenario and compares every message with
   what the TypeScript server answered, recorded in `expected.json`.
 - `node crates/rigo-ws/tests/live/access.mjs` checks what viewers and members can do.
+- `node crates/rigo-ws/tests/live/together.mjs` runs the WebSocket server with the API, and checks that
+  chat and comments are saved. It needs a database made by `rigo-api migrate` instead, and empties it.
 - `node crates/rigo-ws/tests/live/leak.mjs` checks memory over 3,200 sessions, a stalled client, a
   vanished one, and shutdown.
