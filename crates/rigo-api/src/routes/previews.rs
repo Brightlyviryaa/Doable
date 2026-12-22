@@ -1,0 +1,201 @@
+//! The servers that show projects while they are edited. They run in Node; this
+//! says who may start and stop them, and takes pictures of what they show.
+
+use std::collections::HashSet;
+
+use axum::extract::{Path, State};
+use serde_json::{Value, json};
+use tokio::{fs, sync::Mutex, time::timeout};
+use uuid::Uuid;
+
+use super::{check_project, projects::{Found, find}};
+use crate::{
+    Shared,
+    db::array,
+    http::{Answer, Failure, PlatformAdmin, User, answer, data, fail},
+    limits::RESTART_TIMEOUT,
+    params, zod,
+};
+
+type One = Path<String>;
+
+async fn node(app: &Shared, body: Value) -> Result<Value, String> {
+    app.gateway.ask("/internal/preview", &app.internal_secret, &body).await
+}
+
+/// Where this program reaches the server of a project, if it runs.
+pub(super) async fn address(app: &Shared, project: Uuid) -> Result<Option<String>, Failure> {
+    let found = node(app, json!({ "do": "find", "project": project.to_string() })).await?;
+    Ok(found["port"].as_u64().map(|port| format!("http://127.0.0.1:{port}")))
+}
+
+async fn edit(app: &Shared, id: &str, user: Uuid) -> Result<Found, Failure> {
+    let found = find(app, id, user).await?;
+    if found.can_edit() { Ok(found) } else { fail(403, "You can only view this project") }
+}
+
+/// Starts it if it does not run: to see a project is enough for that.
+pub async fn url(State(app): State<Shared>, User(user): User, Path(id): One) -> Answer {
+    find(&app, &id, user).await?;
+    let start = json!({ "do": "start", "project": check_project(&id)?.to_string(), "user": user.to_string() });
+    match node(&app, start).await {
+        Ok(server) => data(json!({ "url": server["url"], "running": !server["url"].is_null() })),
+        Err(why) => answer(500, json!({
+            "error": format!("Failed to start dev server: {why}"), "data": { "url": null, "running": false },
+        })),
+    }
+}
+
+pub async fn stop(State(app): State<Shared>, User(user): User, Path(id): One) -> Answer {
+    edit(&app, &id, user).await?;
+    node(&app, json!({ "do": "stop", "project": check_project(&id)?.to_string() })).await?;
+    data(json!({ "stopped": true }))
+}
+
+pub async fn restart(State(app): State<Shared>, User(user): User, Path(id): One) -> Answer {
+    edit(&app, &id, user).await?;
+    let again = json!({ "do": "restart", "project": check_project(&id)?.to_string(), "user": user.to_string() });
+    let server = timeout(RESTART_TIMEOUT, node(&app, again)).await;
+    match server.unwrap_or_else(|_| Err("Dev server start timed out (60s)".into())) {
+        Ok(server) if server["url"].is_null() => fail(400, "Project not scaffolded"),
+        Ok(server) => data(json!({ "url": server["url"], "port": server["port"], "running": true })),
+        Err(why) => fail(500, &format!("Failed to restart dev server: {why}")),
+    }
+}
+
+/// Takes a picture of a project. Whether there is one now.
+async fn picture(app: &Shared, project: &str, more: Value) -> Result<bool, Failure> {
+    let mut body = json!({ "do": "picture", "project": project });
+    if let (Some(body), Value::Object(more)) = (body.as_object_mut(), more) {
+        body.extend(more);
+    }
+    if node(app, body).await?["taken"] != true {
+        return Ok(false);
+    }
+    const QUERY: &str = "UPDATE projects SET thumbnail_url = $2, updated_at = now() WHERE id = $1";
+    app.db.all(QUERY, params![project, format!("/thumbnails/{project}.png")]).await?;
+    Ok(true)
+}
+
+pub async fn new_picture(State(app): State<Shared>, User(user): User, Path(id): One) -> Answer {
+    edit(&app, &id, user).await?;
+    let project = check_project(&id)?;
+    let Some(address) = address(&app, project).await? else { return fail(400, "Project dev server is not running") };
+    let project = project.to_string();
+    let how = json!({
+        "url": format!("{address}/preview/{project}/"), "retries": 2, "retryDelayMs": 3000, "triggeredBy": "regenerate",
+    });
+    if !picture(&app, &project, how).await? {
+        return fail(500, "Failed to capture thumbnail — preview may have errors");
+    }
+    data(json!({ "success": true, "url": format!("/thumbnails/{project}.png") }))
+}
+
+/// Held while pictures of all projects are made.
+static PICTURES: Mutex<()> = Mutex::const_new(());
+
+/// Makes the pictures that are missing, one after the other.
+pub async fn missing_pictures(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin) -> Answer {
+    let Ok(busy) = PICTURES.try_lock() else { return fail(409, "Thumbnails are already being generated") };
+    let projects = app.db.all("SELECT id FROM projects WHERE deleted_at IS NULL ORDER BY updated_at DESC", &[]).await?;
+    let total = projects.len();
+    let mut missing = Vec::new();
+    for mut project in projects {
+        let Value::String(id) = project["id"].take() else { continue };
+        if !fs::try_exists(app.thumbnails.join(format!("{id}.png"))).await.unwrap_or(false) {
+            missing.push(id);
+        }
+    }
+    let count = missing.len();
+    if count == 0 {
+        let message = "All projects already have thumbnails";
+        return data(json!({ "total": total, "missing": 0, "queued": 0, "message": message }));
+    }
+    tokio::spawn(async move {
+        let _busy = busy;
+        for project in &missing {
+            let how = json!({ "retries": 3, "retryDelayMs": 5000, "triggeredBy": "admin" });
+            if let Err(error) = picture(&app, project, how).await {
+                tracing::warn!("cannot make a picture of project {project}: {error:?}");
+            }
+        }
+    });
+    let message = format!("Generating {count} missing thumbnails in background");
+    data(json!({ "total": total, "missing": count, "queued": count, "message": message }))
+}
+
+/// The bytes of memory that a process holds.
+async fn memory(process: &Value) -> Option<i64> {
+    let text = fs::read_to_string(format!("/proc/{}/status", process.as_u64()?)).await.ok()?;
+    let line = text.lines().find_map(|line| line.strip_prefix("VmRSS:"))?;
+    Some(line.trim().strip_suffix("kB")?.trim().parse::<i64>().ok()? * 1024)
+}
+
+pub async fn servers(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin) -> Answer {
+    let Value::Array(mut servers) = node(&app, json!({ "do": "list" })).await? else { return Err("no list".into()) };
+    if servers.is_empty() {
+        return data(json!({ "servers": [], "summary": { "total": 0, "alive": 0, "ready": 0 } }));
+    }
+    let ids: Vec<_> = servers.iter().filter_map(|server| server["projectId"].as_str().map(str::to_owned)).collect();
+    const QUERY: &str = r#"
+        SELECT p.id, p.name AS "projectName", p.slug AS "projectSlug", w.name AS "workspaceName",
+          u.email AS "ownerEmail", p.framework_id AS "frameworkId"
+        FROM projects p JOIN workspaces w ON w.id = p.workspace_id LEFT JOIN users u ON u.id = w.owner_id
+        WHERE p.id = ANY($1::text[]::uuid[])"#;
+    let projects = app.db.all(QUERY, params![array(&ids)]).await?;
+    let mut total = 0;
+    for server in &mut servers {
+        let project = projects.iter().find(|project| project["id"] == server["projectId"]).unwrap_or(&Value::Null);
+        let or = |name: &str, or: &str| project[name].as_str().unwrap_or(or).to_owned();
+        let used = memory(&server["pid"]).await;
+        total += used.unwrap_or(0);
+        server["listenAddr"] = format!("127.0.0.1:{}", server["port"]).into();
+        server["memoryBytes"] = used.into();
+        server["projectName"] = or("projectName", "(unknown — project deleted?)").into();
+        server["projectSlug"] = or("projectSlug", "—").into();
+        server["workspaceName"] = or("workspaceName", "—").into();
+        server["ownerEmail"] = project["ownerEmail"].clone();
+        server["frameworkId"] = or("frameworkId", "—").into();
+    }
+    let count = |name: &str| servers.iter().filter(|server| server[name] == true).count();
+    let summary = json!({
+        "total": servers.len(), "alive": count("alive"), "ready": count("ready"), "totalMemoryBytes": total,
+    });
+    data(json!({ "servers": servers, "summary": summary }))
+}
+
+pub async fn kill(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin, Path(id): One) -> Answer {
+    match node(&app, json!({ "do": "stop", "project": check_project(&id)?.to_string() })).await {
+        Ok(_) => answer(200, json!({ "ok": true, "projectId": id })),
+        Err(reason) => answer(500, json!({ "ok": false, "reason": reason })),
+    }
+}
+
+/// The programs that think for projects, which Node keeps.
+pub async fn engines(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin) -> Answer {
+    let mut found = node(&app, json!({ "do": "engines" })).await?;
+    let Value::Array(chats) = found["chats"].take() else { return Err("no chats".into()) };
+    if let Some(found) = found.as_object_mut() {
+        found.shift_remove("chats");
+    }
+    let engines = found["engines"].as_array_mut().ok_or("no engines")?;
+    // Some are not of a project.
+    let ids: HashSet<_> = engines.iter().filter_map(|one| one["projectId"].as_str()).filter(|id| zod::is_uuid(id)).collect();
+    let ids: Vec<_> = ids.into_iter().map(str::to_owned).collect();
+    let names = app.db.all("SELECT id, name FROM projects WHERE id = ANY($1::text[]::uuid[])", params![array(&ids)]).await?;
+    for engine in engines {
+        let name = names.iter().find(|project| project["id"] == engine["projectId"]).map(|project| &project["name"]);
+        engine["projectName"] = name.cloned().unwrap_or_default();
+        engine["chatSessions"] = chats.iter().filter(|chat| chat["projectId"] == engine["projectId"]).cloned().collect();
+    }
+    data(found)
+}
+
+pub async fn stop_engine(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin, Path(id): One) -> Answer {
+    node(&app, json!({ "do": "stop-engine", "project": id })).await?;
+    data(json!({ "projectId": id, "terminated": true }))
+}
+
+pub async fn stop_engines(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin) -> Answer {
+    data(json!({ "terminated": node(&app, json!({ "do": "stop-engines" })).await?["stopped"] }))
+}

@@ -12,6 +12,7 @@ import type { WorkerRequest } from "../data-worker/types.js";
 import { runPipeline, type PipelineInput } from "../deploy/pipeline.js";
 import { getConnectorManager } from "../mcp/connector-manager.js";
 import type { RunActionParams } from "../integrations/types.js";
+import { internalPreviewRoutes } from "./internal-preview.js";
 
 export const internalRoutes = new Hono({ strict: false });
 
@@ -38,6 +39,8 @@ internalRoutes.post("/actions", async (c) => {
     })),
   );
 });
+
+internalRoutes.route("/preview", internalPreviewRoutes);
 
 internalRoutes.post("/database", async (c) => {
   const { project, request } = await c.req.json<{ project: string; request: Omit<WorkerRequest, "id"> }>();

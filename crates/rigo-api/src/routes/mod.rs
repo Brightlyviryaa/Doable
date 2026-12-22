@@ -62,6 +62,7 @@ mod mfa;
 mod notebooks;
 mod notifications;
 mod plans;
+mod previews;
 mod project_ai;
 mod project_files;
 mod projects;
@@ -72,6 +73,7 @@ mod setup;
 mod signups;
 mod skills;
 mod social;
+mod speed;
 mod team_chat;
 mod templates;
 mod thumbnails;
@@ -608,6 +610,17 @@ pub fn router(app: Shared) -> Router {
     route("/deploy/{project}/deployments", get(deploy::history));
     route("/deploy/{project}/deployments/{id}", get(deploy::one));
     route("/deploy/{project}/rollback/{id}", post(deploy::roll_back));
+
+    route("/projects/{id}/preview-url", get(previews::url));
+    route("/projects/{id}/dev-server/stop", post(previews::stop));
+    route("/projects/{id}/dev-server/restart", post(previews::restart));
+    route("/projects/{id}/speed-audit", get(speed::audit));
+    route("/thumbnails/{name}/regenerate", post(previews::new_picture));
+    route("/admin/thumbnails/generate-missing", post(previews::missing_pictures));
+    route("/admin/dev-servers", get(previews::servers));
+    route("/admin/dev-servers/{id}", delete(previews::kill));
+    route("/admin/copilot-sessions", get(previews::engines).delete(previews::stop_engines));
+    route("/admin/copilot-sessions/{id}", delete(previews::stop_engine));
 
     router.fallback(gateway::pass).with_state(app)
 }

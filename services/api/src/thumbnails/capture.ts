@@ -180,6 +180,7 @@ async function isPreviewHealthy(page: import("puppeteer").Page): Promise<boolean
       if (bodyText.includes("Dream it. Build it.") && bodyText.includes("Doable")) return true;
       // Check for "Starting dev server" or loading states
       if (bodyText.includes("Starting dev server")) return true;
+      if (bodyText.includes("Starting preview")) return true;
       if (bodyText.includes("Loading...")) return true;
       return false;
     });

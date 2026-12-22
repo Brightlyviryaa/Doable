@@ -1,14 +1,11 @@
 import type { Hono } from "hono";
 import { healthRoutes } from "./routes/health.js";
-import { projectRoutes } from "./routes/projects/speed-audit.js";
 import { chatRoutes } from "./routes/chat/index.js";
 import { projectFileRoutes } from "./routes/project-files.js";
 import { previewRoutes } from "./routes/preview-proxy.js";
 import { internalRoutes } from "./routes/internal.js";
 import { buildStreamRoutes } from "./routes/build-stream.js";
-import { thumbnailRoutes } from "./routes/thumbnails.js";
 import { workspaceSandboxRoutes } from "./routes/workspaces/sandbox.js";
-import { adminRoutes } from "./routes/admin.js";
 import { tracingControlRouter } from "./admin/tracing-control.js";
 import { integrationRoutes } from "./routes/integrations.js";
 import { directSaveRoutes } from "./direct-save/index.js";
@@ -36,10 +33,7 @@ app.route("/", projectFileRoutes);
 app.route("/", directSaveRoutes);
 // Chat routes BEFORE project routes (projectRoutes has wildcard auth middleware)
 app.route("/", chatRoutes);
-app.route("/projects", projectRoutes);
 app.route("/workspaces", workspaceSandboxRoutes);
-app.route("/thumbnails", thumbnailRoutes);
-app.route("/admin", adminRoutes);
 app.route("/admin/tracing", tracingControlRouter);
 app.route("/", integrationRoutes);
 

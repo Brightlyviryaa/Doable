@@ -2434,3 +2434,64 @@ async fn projects_are_published_one_at_a_time() {
     assert!(!std::path::Path::new(&format!("{sites}/t-shop")).exists());
     service.stop().await;
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn previews_are_started_and_measured() {
+    use axum::{Json, Router, response::Redirect, routing::{get, post}};
+    // The server of a preview: a page, a script, and a way out that must not be taken.
+    let secret = Router::new().route("/", get(async || "secret".repeat(1000)));
+    let other = common::listen("127.0.0.1:0", secret).await;
+    let page = r#"<script src="/a.js"></script><link rel="stylesheet" href="/away.css"><img src="/none.png">"#;
+    let preview = Router::new()
+        .route("/", get(async || Redirect::to("/preview/")))
+        .route("/preview/", get(async move || page))
+        .route("/a.js", get(async || "x".repeat(300 * 1024)))
+        .route("/away.css", get(async move || Redirect::to(&format!("http://{other}/"))));
+    let port = common::listen("127.0.0.1:0", preview).await.port();
+    let answer = async move |Json(asked): Json<Value>| {
+        Json(match asked["do"].as_str().unwrap() {
+            "find" => json!({ "port": port }),
+            "start" | "restart" => json!({ "url": format!("/preview/{PROJECT}/"), "port": port }),
+            "picture" => json!({ "taken": true }),
+            "list" => json!([{
+                "projectId": PROJECT, "port": port, "pid": std::process::id(), "alive": true, "ready": false,
+            }]),
+            "engines" => json!({
+                "engines": [{ "projectId": PROJECT }, { "projectId": "setup" }], "poolSize": 2,
+                "chats": [{ "projectId": PROJECT, "sessionId": "a" }],
+            }),
+            _ => json!({}),
+        })
+    };
+    let Some(service) = Service::with(None, Router::new().route("/internal/preview", post(answer))).await else { return };
+    service.seed().await;
+    let project = |end: &str| format!("/projects/{PROJECT}{end}");
+    let send = async |method: Method, path: &str, user: &str| service.send(method, path, user, Value::Null).await;
+
+    let (status, report) = send(Method::GET, &project("/speed-audit"), "cici").await;
+    assert_eq!(status, 200);
+    let report = &report["data"];
+    assert_eq!((&report["bundle"]["js"], &report["bundle"]["css"], &report["bundle"]["total"]), (&json!(300), &json!(0), &json!(300)));
+    assert_eq!(report["webVitals"][2]["value"], 4);
+    assert_eq!(report["recommendations"][0]["id"], "large-js");
+
+    assert_eq!(send(Method::GET, &project("/preview-url"), "cici").await.1["data"]["running"], true);
+    assert_eq!(send(Method::POST, &project("/dev-server/restart"), "cici").await.0, 403);
+    assert_eq!(send(Method::POST, &project("/dev-server/restart"), "ani").await.1["data"]["port"], port);
+    let picture = format!("/thumbnails/{PROJECT}/regenerate");
+    assert_eq!(send(Method::POST, &picture, "budi").await.0, 404);
+    assert_eq!(send(Method::POST, &picture, "ani").await.0, 200);
+    let row = service.db.one("SELECT thumbnail_url AS url FROM projects WHERE id = $1", rigo_api::params![PROJECT]).await;
+    assert_eq!(row.unwrap().unwrap()["url"], format!("/thumbnails/{PROJECT}.png"));
+
+    let (_, servers) = send(Method::GET, "/admin/dev-servers", "dodi").await;
+    let server = &servers["data"]["servers"][0];
+    assert_eq!(server["projectName"], "Shop");
+    assert!(server["memoryBytes"].as_i64().unwrap() > 1 << 20, "{server}");
+    assert_eq!((&servers["data"]["summary"]["alive"], &servers["data"]["summary"]["ready"]), (&json!(1), &json!(0)));
+    let (_, engines) = send(Method::GET, "/admin/copilot-sessions", "dodi").await;
+    let engines = &engines["data"]["engines"];
+    assert_eq!((&engines[0]["projectName"], &engines[0]["chatSessions"][0]["sessionId"]), (&json!("Shop"), &json!("a")));
+    assert_eq!((&engines[1]["projectName"], &engines[1]["chatSessions"]), (&Value::Null, &json!([])));
+    service.stop().await;
+}

@@ -183,3 +183,11 @@ pub const LISTENER_TIMEOUT: Duration = Duration::from_secs(20);
 pub const CADDY_TIMEOUT: Duration = Duration::from_secs(10);
 /// The file in which a server says how it runs.
 pub const MAX_STATE: u64 = 4096;
+
+/// For the server of a preview to start.
+pub const RESTART_TIMEOUT: Duration = Duration::from_secs(60);
+/// What is loaded to see how fast a page is.
+pub const SPEED_TIMEOUT: Duration = Duration::from_secs(8);
+pub const MAX_ASSETS: usize = 40;
+pub const MAX_ASSET: usize = 10_000_000;
+pub const SPEED_AT_ONCE: usize = 8;

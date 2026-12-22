@@ -79,8 +79,7 @@ async fn tools_stay_in_the_project() {
     let (model, dir) = (FakeModel::start().await, Dir::new("tools"));
     let engine = dir.engine().await;
     let log = Arc::new(Log::default());
-    let mut policy = Policy::default();
-    policy.custom_tools_enabled = true;
+    let policy = Policy { custom_tools_enabled: true, ..Policy::default() };
     let config = SessionConfig {
         directory: Some(dir.project()),
         sandbox: Some(sandbox(&dir.project(), policy)),
@@ -119,11 +118,11 @@ async fn tools_stay_in_the_project() {
         "view", "web_fetch", "write_agent",
     ];
     assert_eq!(model.tools(), expected);
+    engine.stop().await;
     let log = log.0.lock();
     let path = dir.path("project/src/a.txt");
     assert_eq!(log[0], format!("start create {}", json!({ "path": path, "file_text": "hi" })));
     assert_eq!(log[1], "end create success");
-    engine.stop().await;
 }
 
 #[tokio::test(flavor = "multi_thread")]
