@@ -1,9 +1,13 @@
-//! The database that each app has. It runs in Node, in a program of its own, that
-//! this one asks.
+//! The database that each app has.
+
+mod pool;
+mod statements;
 
 use aws_lc_rs::digest::{SHA256, digest};
 use serde_json::{Value, json};
 use uuid::Uuid;
+
+pub use pool::Databases;
 
 use crate::App;
 
@@ -21,6 +25,12 @@ pub fn number(name: &str, usual: u64) -> u64 {
     std::env::var(name).ok().and_then(|value| value.trim().parse().ok()).unwrap_or(usual)
 }
 
+/// Names that the environment may set.
+fn list(name: &str, usual: &str) -> Vec<String> {
+    let names = std::env::var(name).unwrap_or_else(|_| usual.into());
+    names.split(',').map(|name| name.trim().to_lowercase()).filter(|name| !name.is_empty()).collect()
+}
+
 /// A name in a query, whatever is in it.
 pub fn quoted(name: &str) -> String {
     format!("\"{}\"", name.replace('"', "\"\""))
@@ -29,8 +39,7 @@ pub fn quoted(name: &str) -> String {
 impl Database<'_> {
     /// What it answered, which can be that something is wrong with the query.
     pub async fn ask(&self, request: Value) -> Result<Value, String> {
-        let body = json!({ "project": self.project.to_string(), "request": request });
-        self.app.gateway.ask("/internal/database", &self.app.internal_secret, &body).await
+        self.app.databases.ask(self.project, &request).await
     }
 
     /// Runs statements as the owner of the database, whom its rules do not stop.

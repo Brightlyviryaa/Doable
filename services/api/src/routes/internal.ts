@@ -1,11 +1,9 @@
-// What rigo-api cannot do itself: run the code of the services, and the
-// database that an app has. Only for it, by the secret that both know.
+// What rigo-api cannot do itself: run the code of the services. Only for it, by
+// the secret that both know.
 import { createHash, timingSafeEqual } from "node:crypto";
 import { Hono } from "hono";
 import { INTERNAL_SECRET } from "../lib/secrets.js";
 import { getIntegrationActions, runAction } from "../integrations/runner.js";
-import { runOnProject } from "../data-worker/pool.js";
-import type { WorkerRequest } from "../data-worker/types.js";
 import type { RunActionParams } from "../integrations/types.js";
 import { internalStateRoutes } from "./internal-state.js";
 
@@ -37,8 +35,3 @@ internalRoutes.post("/actions", async (c) => {
 });
 
 internalRoutes.route("/", internalStateRoutes);
-
-internalRoutes.post("/database", async (c) => {
-  const { project, request } = await c.req.json<{ project: string; request: Omit<WorkerRequest, "id"> }>();
-  return c.json(await runOnProject(project, request));
-});

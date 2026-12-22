@@ -1978,10 +1978,7 @@ async fn apps_use_what_is_connected() {
                 _ => json!({ "success": true, "output": asked }),
             })
         }))
-        .route("/internal/actions", post(|| async { Json(json!([{ "name": "ask", "displayName": "Ask", "description": "" }])) }))
-        .route("/internal/database", post(|Json(asked): Json<Value>| async move {
-            Json(json!({ "ok": true, "rows": [asked["request"]["sql"]], "rowCount": 1 }))
-        }));
+        .route("/internal/actions", post(|| async { Json(json!([{ "name": "ask", "displayName": "Ask", "description": "" }])) }));
     let Some(service) = Service::with(None, node).await else { return };
     service.seed().await;
     let root = service.write(PROJECT, &[("package.json", b"{}")]);
@@ -2018,8 +2015,8 @@ async fn apps_use_what_is_connected() {
     assert_eq!((code, &body["error"]["loginUrl"]), (200, &json!("https://sign.example/in")), "{body}");
     assert_eq!(ask("mcp/mcp_lost_send", &app, "", json!({})).await.1["error"]["code"], "AUTH_REQUIRED");
     assert_eq!(ask("mcp/mcp_of_cici_too_send", &app, "", json!({})).await.0, 404, "it is only for cici");
-    let (_, body, _) = ask("mcp/mcp_doable_per_app_database_data_query", &app, "", json!({ "sql": "SELECT 1" })).await;
-    assert_eq!(body["data"]["rows"], json!(["SELECT 1"]), "{body}");
+    let (_, body, _) = ask("mcp/mcp_doable_per_app_database_data_query", &app, "", json!({ "sql": "SELECT 1 AS one" })).await;
+    assert_eq!(body["data"]["rows"], json!([{ "one": 1 }]), "{body}");
 
     let (code, body, _) = ask("openai/ask", &app, "", json!({ "b": 2 })).await;
     let given = &body["data"];
@@ -2288,60 +2285,91 @@ async fn apps_have_accounts_of_their_own() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn apps_reach_their_database_through_node() {
-    use axum::{Json, Router, routing::post};
+async fn apps_have_a_database() {
     use rigo_api::params;
-    // Runs the database of an app: says what it was asked, or what is wrong with it.
-    let node = Router::new().route("/internal/database", post(|Json(asked): Json<Value>| async move {
-        assert_eq!(asked["project"], PROJECT);
-        let request = asked["request"].clone();
-        let query = request["sql"].as_str().unwrap().to_owned();
-        let refused = |code: &str| Json(json!({ "ok": false, "error": { "code": code, "message": "no" } }));
-        match &*query {
-            "slow" => refused("TIMEOUT"),
-            "others" => refused("RLS_VIOLATION"),
-            "typo" => refused("SYNTAX"),
-            "crash" => refused("WORKER_CRASHED"),
-            _ if query.contains("applied_at DESC") => {
-                Json(json!({ "ok": false, "error": { "code": "SYNTAX", "message": "relation does not exist" } }))
-            }
-            _ if query.contains("FROM pg_tables") => Json(json!({ "ok": true, "rows": [{ "tablename": "a\"b" }] })),
-            _ => Json(json!({ "ok": true, "rows": [request], "rowCount": 1 })),
-        }
-    }));
-    let Some(service) = Service::with(None, node).await else { return };
+    let Some(service) = Service::start().await else { return };
     service.seed().await;
+    let root = service.write(PROJECT, &[("package.json", b"{}")]);
     let key = "dpk_s_test";
     const KEY: &str = "
         INSERT INTO project_api_keys (project_id, key_hash, key_prefix, tier, created_by, allowed_tools)
         VALUES ($1, $2, 'dpk_s_test', 'server', '00000000-0000-4000-8000-00000000000a', '{data.query,data.exec}')";
     service.db.all(KEY, params![PROJECT, rigo_api::database::hash(key)]).await.unwrap();
-    let ask = async |op: &str, token: &str, name: &str, value: &str, body: Value| {
+    let ask = async |op: &str, token: &str, user: &str, body: Value| {
         let request = service.request(Method::POST, &format!("/__doable/data/{op}")).bearer_auth(token);
-        let answer = request.header("x-doable-data-api", "1").header(name, value).json(&body).send().await.unwrap();
+        let answer = request.header("x-doable-data-api", "1").header("x-doable-app-user", user).json(&body).send().await.unwrap();
         (answer.status().as_u16(), answer.json::<Value>().await.unwrap())
     };
+    const TABLES: &str = "
+        CREATE TABLE notes (id serial, owner_id text DEFAULT current_setting('app.user_id', true), body text, cost numeric);
+        ALTER TABLE notes ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE notes FORCE ROW LEVEL SECURITY;
+        CREATE POLICY own ON notes USING (owner_id = current_setting('app.user_id', true));";
+    let (code, made) = ask("exec", key, "", json!({ "sql": TABLES })).await;
+    assert_eq!(code, 200, "{made}");
     let app = common::token("app");
-    for (query, status) in [("slow", 408), ("others", 403), ("typo", 400), ("crash", 503)] {
-        assert_eq!(ask("query", &app, "x-a", "", json!({ "sql": query })).await.0, status, "{query}");
-    }
-    // Only a server can say who its visitor is, and nobody asks for more than there may be.
-    let more = json!({ "sql": "SELECT", "row_cap": 1e12, "timeout_ms": 1e12, "elevated": true, "app_user_id": "eve" });
-    for (token, who) in [(&*app, "00000000-0000-4000-8000-00000000000a"), (key, "eve")] {
-        let (_, answer) = ask("query", token, "x-doable-app-user", "eve", more.clone()).await;
-        let asked = &answer["rows"][0];
-        assert_eq!((asked["app_user_id"].as_str(), &asked["elevated"]), (Some(who), &json!(false)));
-        assert_eq!((&asked["row_cap"], &asked["timeout_ms"]), (&json!(10_000), &json!(30_000)));
-    }
-    assert_eq!(ask("exec", key, "x-a", "", json!({ "sql": "CREATE" })).await.0, 200);
-    assert_eq!(ask("schema", key, "x-a", "", json!({})).await.1["error"]["code"], "TOOL_NOT_ALLOWED");
-    assert_eq!(ask("exec", &app, "x-a", "", json!({ "sql": "CREATE" })).await.1["error"]["code"], "TIER_INSUFFICIENT");
+    let add = async |user: &str, body: &str| {
+        let asked = json!({ "sql": "INSERT INTO notes (body, cost) VALUES ($1, 1.50)", "params": [body] });
+        assert_eq!(ask("query", key, user, asked).await.1["rowCount"], 1);
+    };
+    add("ani", "one").await;
+    add("ani", "two").await;
+    add("budi", "three").await;
 
-    let noted = "SELECT count(*)::int AS count FROM connector_audit WHERE integration = 'doable.data'";
-    assert_eq!(service.db.one(noted, &[]).await.unwrap().unwrap()["count"], 7);
+    // Everybody sees their own rows. Only a server can say who its visitor is.
+    let all = json!({ "sql": "SELECT body, cost, id::bigint AS id FROM notes ORDER BY id; -- all" });
+    let (_, answer) = ask("query", key, "ani", all.clone()).await;
+    assert_eq!(answer["rows"], json!([{ "body": "one", "cost": 1.5, "id": 1 }, { "body": "two", "cost": 1.5, "id": 2 }]), "{answer}");
+    assert_eq!(ask("query", &app, "budi", all.clone()).await.1["rows"], json!([]));
+    let claim = json!({ "sql": "SELECT body FROM notes", "elevated": true, "app_user_id": "ani" });
+    assert_eq!(ask("query", &app, "", claim).await.1["rows"], json!([]));
+    // Nor can a query say so, or stop the rules.
+    for trick in [
+        "SELECT set_config('app.user_id', 'ani', true), query_to_xml('SELECT * FROM notes', true, false, '')",
+        "SELECT set_config('role', 'none', true), query_to_xml('SELECT * FROM notes', true, false, '')",
+        "UPDATE pg_settings SET setting = 'ani' WHERE name = 'app.user_id'",
+    ] {
+        let (code, answer) = ask("query", key, "budi", json!({ "sql": trick })).await;
+        assert_eq!((code, &answer["error"]["code"]), (403, &json!("RLS_VIOLATION")), "{trick}: {answer}");
+    }
+    let one = json!({ "sql": "SELECT body FROM notes", "row_cap": 1 });
+    let (_, answer) = ask("query", key, "ani", one).await;
+    assert_eq!((&answer["rowCount"], &answer["truncated"]), (&json!(1), &json!(true)));
+    let wrong = [
+        ("SELECT nope", 400), ("DROP TABLE notes", 400), ("SELECT 1; SELECT 2", 400), ("SELECT repeat('a', 9000000)", 503),
+        ("INSERT INTO notes (owner_id) VALUES ('ani')", 403),
+    ];
+    for (query, status) in wrong {
+        let (code, answer) = ask("query", key, "budi", json!({ "sql": query })).await;
+        assert_eq!(code, status, "{query}: {answer}");
+    }
+    assert_eq!(ask("schema", key, "", json!({})).await.1["error"]["code"], "TOOL_NOT_ALLOWED");
+    assert_eq!(ask("exec", &app, "", json!({ "sql": "SELECT 1" })).await.1["error"]["code"], "TIER_INSUFFICIENT");
+
+    // One that takes too long is stopped, and the next one is answered.
+    let slow = json!({ "sql": "SELECT count(*) FROM generate_series(1, 1000000000)", "timeout_ms": 500 });
+    let (code, answer) = ask("query", key, "ani", slow).await;
+    assert_eq!((code, &answer["error"]["code"]), (408, &json!("TIMEOUT")), "{answer}");
+    let (_, answer) = ask("query", key, "ani", all.clone()).await;
+    assert_eq!(answer["rowCount"], 2, "what was written is still there: {answer}");
+
+    let noted = "SELECT count(*)::int AS count FROM connector_audit WHERE integration = 'doable.data' AND status = 'error'";
+    assert_eq!(service.db.one(noted, &[]).await.unwrap().unwrap()["count"], 9);
     let path = format!("/projects/{PROJECT}/data");
     assert_eq!(service.send(Method::GET, &format!("{path}/migrations"), "ani", json!({})).await.1, json!({ "migrations": [] }));
+    let databases = &service.app.as_ref().unwrap().databases;
+    databases.stop(PROJECT.parse().unwrap()).await;
+    assert_eq!(databases.count(), 0);
     assert_eq!(service.send(Method::POST, &format!("{path}/reset"), "ani", json!({})).await.1["dropped"], 1);
+    let (_, answer) = ask("query", key, "ani", all).await;
+    assert_eq!(answer["error"]["code"], "SYNTAX", "there is no such table any more: {answer}");
+    // Nothing is made where a link leads to.
+    databases.stop(PROJECT.parse().unwrap()).await;
+    let elsewhere = tempfile::tempdir().unwrap();
+    std::fs::rename(root.join(".doable"), elsewhere.path().join("data")).unwrap();
+    std::os::unix::fs::symlink(elsewhere.path(), root.join(".doable")).unwrap();
+    assert_eq!(ask("query", key, "ani", json!({ "sql": "SELECT 1" })).await.0, 503);
+    assert!(!elsewhere.path().join("app.db").exists());
     service.stop().await;
 }
 

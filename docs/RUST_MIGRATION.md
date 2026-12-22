@@ -12,7 +12,7 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `doable-cli` | – | Was already Rust |
 | `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. `docore` is gone; `dovault` stays until the API code that imports it is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the API routes that use them |
-| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, connects services such as Slack and Supabase, finds, tests and signs in to MCP servers, gives the apps that users make connected services, an AI, a database and accounts of their own, builds and publishes projects, runs the servers of those that need one, starts and measures their previews, writes what the visual editor changes, runs the turns of the AI with all of its tools, looks whether the preview works, keeps conversations and suggests what to say next, shows admins what Node does, sends email and runs migrations. These are all public routes. Node still runs the code of services and the databases of apps; only `rigo-api` can ask it. |
+| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, connects services such as Slack and Supabase, finds, tests and signs in to MCP servers, gives the apps that users make connected services, an AI, a database and accounts of their own, builds and publishes projects, runs the servers of those that need one, starts and measures their previews, writes what the visual editor changes, runs the turns of the AI with all of its tools, looks whether the preview works, keeps conversations and suggests what to say next, shows admins what Node does, sends email and runs migrations. These are all public routes. Node still runs the code of services; only `rigo-api` can ask it. The databases of apps are PGlite, which `rigo-api` starts in Node, one for each app that uses its own. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
 | `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
@@ -219,9 +219,14 @@ Differences from the original:
   OpenAI without a key; now it says that there is none. Errors 429 of Gemini are passed on at once.
 - Of two people who sign up to an app first and at the same time, one owns it. Signing in to an app can be
   tried 10 times in 15 minutes for an account and an address. Accounts are deleted with their project.
-- The database of an app still runs in Node, in a program of its own for each project; `rigo-api` asks it. Rows
+- The database of an app is still PGlite, in a program of its own for each project, which `rigo-api` starts and checks
+  the queries of (`crates/rigo-api/src/database`). It runs as the user of the project, may only open its own files and
+  starts no other programs. Rows
   with numbers above 2^53 have them as text, where the original waited until it gave up. An app cannot ask for
   more rows or more time than the settings of the server allow.
+- Visitors of an app cannot get around the rules of its tables. In the original, one query could turn the rules off or
+  ask as somebody else, with `set_config` and `query_to_xml`, and so read the rows of everybody.
+- A query that takes too long is stopped by starting the database again. It blocked the others until it ended.
 - Only those who can change a project can publish it or take it down, and only its members see its deployments
   and their logs; in the original, anyone signed in could do all of that to any project. Two people cannot
   publish at the same moment, also not with the stream.
@@ -291,8 +296,8 @@ Differences from the original:
   without the secrets in the environment of the server, and at most 30 packages at once.
 - The AI may not write `.npmrc`, and all variants of the settings of Vite, PostCSS, Tailwind and Next.js are locked in
   every project.
-- The AI's tools are in Rust. Only the code of services and the databases of apps still run in Node
-  (`/internal/action`, `/internal/database`). The same rules hold for the MCP servers that it
+- The AI's tools are in Rust. Only the code of services still runs in Node
+  (`/internal/action`). The same rules hold for the MCP servers that it
   uses as for trying them out, also about private networks. A server is asked for its tools at most every ten
   minutes, or when it was changed, and only connected to when a tool of it is used; one call to it runs at a time.
 - Commands of the AI run in the sandbox of `rigo-vault`. What such a program starts ends with it. The audit says which
@@ -314,8 +319,7 @@ Differences from the original:
   the server. Both happened outside of any sandbox.
 - A new project does not get the npm package `path` any more. It was installed because `vite.config.ts` uses the
   module of Node with that name.
-- The user of a stopped project is not given to another one while files belong to it. Databases take users
-  from the end of the range.
+- The user of a stopped project is not given to another one while files belong to it.
 - When the server runs as root, commands of the AI run as the user of the project, who owns the files since the first
   preview.
 - `/preview/<id>` without a slash at the end leads to the page of a Vite project. Vite answered with an explanation.

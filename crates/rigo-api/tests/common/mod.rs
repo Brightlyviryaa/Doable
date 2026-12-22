@@ -168,6 +168,8 @@ impl Service {
         };
         let hosts = Hosts { resend: github.into(), token: format!("{github}/token"), gmail: github.into() };
         let texts = ["Doable <noreply@example.com>", "http://api.example", "http://localhost:3000"].map(str::to_owned);
+        let previews = std::sync::Arc::new(rigo_api::preview::Previews::new(4000, next_ports()));
+        let pglite = concat!(env!("CARGO_MANIFEST_DIR"), "/../../services/api/node_modules/@electric-sql/pglite");
         let app = App {
             db: db.clone(),
             tokens: Tokens::new(JWT_SECRET, "doable").unwrap(),
@@ -217,7 +219,9 @@ impl Service {
             ai: Ai::new(github, Engines::new(engine), "doable-dev-encryption-key".into()).unwrap(),
             gemini: Gemini::start("http://127.0.0.1:9").await.unwrap(),
             turns: Turns::new(false, true),
-            previews: rigo_api::preview::Previews::new(4000, next_ports()),
+            // Installed with `pnpm install`.
+            databases: rigo_api::database::Databases::new(previews.clone(), projects.clone(), pglite.into()),
+            previews,
             pictures: Default::default(),
             auth: {
                 let one = |host: &str| format!("{github}{host}");
@@ -300,6 +304,7 @@ impl Service {
     pub async fn stop(self) {
         if let Some(app) = &self.app {
             app.previews.stop_all().await;
+            app.databases.stop_all().await;
             app.pictures.stop().await;
         }
         self.db.pool().close();

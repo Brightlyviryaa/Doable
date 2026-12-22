@@ -84,6 +84,8 @@ pub struct WrappedCommand {
 pub enum StdioMode {
     #[default]
     Pipe,
+    /// Also its input, which is closed otherwise.
+    Both,
     Inherit,
     Ignore,
 }

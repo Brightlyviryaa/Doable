@@ -15,6 +15,7 @@ use rigo_api::{
     App, apart, apps,
     auth::Auth,
     cloudflare::Cloudflare,
+    database::Databases,
     db::Db,
     deploy::{self, Publishing},
     gateway::Gateway,
@@ -160,6 +161,7 @@ async fn serve(command: &[OsString]) -> Outcome {
     };
     let internal_secret = secrets::resolve("INTERNAL_SECRET", production)?;
     let (jwt_secret, issuer) = (secrets::resolve("JWT_SECRET", production)?, or("JWT_ISSUER", "doable"));
+    let previews = Arc::new(Previews::new(port, 3100));
     let app = Arc::new(App {
         db: Db::new(db::pool(&url, connections.into()).map_err(|error| format!("DATABASE_URL: {error}"))?),
         tokens: Tokens::new(&jwt_secret, &issuer)?,
@@ -213,7 +215,8 @@ async fn serve(command: &[OsString]) -> Outcome {
         ai: Ai::new("https://api.github.com", Engines::new(EngineConfig::from_env()?), secrets::resolve("ENCRYPTION_KEY", production)?)?,
         gemini: Gemini::start("https://generativelanguage.googleapis.com").await?,
         turns: Turns::from_env(),
-        previews: Previews::new(port, 3100),
+        databases: Databases::new(previews.clone(), projects.clone(), secrets::repo_root().join("services/api/node_modules/@electric-sql/pglite")),
+        previews,
         pictures: Pictures::default(),
         mail: mail(&internal_secret)?,
         auth: Auth::from_env(production)?,
@@ -264,6 +267,7 @@ async fn serve(command: &[OsString]) -> Outcome {
     // They need Node, and browsers wait for their end.
     app.turns.stop_all().await;
     app.previews.stop_all().await;
+    app.databases.stop_all().await;
     app.pictures.stop().await;
     node.stop().await;
     if !server.is_finished() {

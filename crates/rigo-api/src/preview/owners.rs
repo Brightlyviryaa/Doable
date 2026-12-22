@@ -38,6 +38,8 @@ pub enum Part {
     Build,
     /// The server of a published project.
     Site,
+    /// The database of the app.
+    Data,
 }
 
 #[derive(Default)]
@@ -53,7 +55,8 @@ const NODE: &str = "/usr/bin/node";
 /// a file that is gone as soon as it was read.
 const WITH_ENVIRONMENT: &str = "const f=process.argv.splice(1,1)[0],s=require('fs');\
     Object.assign(process.env,JSON.parse(s.readFileSync(f,'utf8')));s.rmSync(f);\
-    process.execArgv.length=0;import(require('url').pathToFileURL(process.argv[1]))";
+    process.execArgv.length=0;\
+    if(process.argv[1]==='-e')eval(process.argv.splice(1,2)[1]);else import(require('url').pathToFileURL(process.argv[1]))";
 
 async fn way() -> Way {
     if var("DOABLE_DEV_UID_DISABLED").is_ok_and(|value| value == "1") {
@@ -155,6 +158,21 @@ impl Owners {
             if let Err(error) = result {
                 tracing::warn!("{} stays with another user: {error}", folder.display());
             }
+            self.keep_data(folder).await;
+        }
+    }
+
+    /// The database goes on, with its files.
+    async fn keep_data(&self, folder: &Path) {
+        let project = folder.file_name().and_then(|name| name.to_str()?.parse().ok());
+        let owner = project.and_then(|project| {
+            let used = self.used.lock();
+            used.get(&project).filter(|(_, parts)| parts.contains(&Part::Data)).map(|(owner, _)| *owner)
+        });
+        let Some(owner) = owner else { return };
+        let _ = std::fs::set_permissions(folder, Permissions::from_mode(0o2771));
+        if let Err(error) = self.give(&folder.join(".doable"), owner).await {
+            tracing::warn!("the database in {} cannot go on: {error}", folder.display());
         }
     }
 
@@ -195,6 +213,7 @@ impl Owners {
             Part::Preview => "preview",
             Part::Build => "build",
             Part::Site => "site",
+            Part::Data => "data",
         };
         let file = folder.join(format!(".env.{name}.json"));
         let text = serde_json::to_vec(env).map_err(|error| error.to_string())?;

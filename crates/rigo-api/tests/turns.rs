@@ -39,14 +39,9 @@ fn node(state: Arc<Node>) -> Router {
             json!({ "success": true, "output": { "answer": 42 } })
         })
     };
-    let database = async |State(node): State<Arc<Node>>, Json(asked): Json<Value>| {
-        node.called.lock().push(asked);
-        Json(json!({ "ok": true, "rows": [{ "one": 1 }], "rowCount": 1, "fields": [], "truncated": false }))
-    };
     Router::new()
         .route("/internal/actions", post(actions))
         .route("/internal/action", post(action))
-        .route("/internal/database", post(database))
         .with_state(state)
 }
 
@@ -516,10 +511,11 @@ async fn it_uses_what_is_connected() {
     chat.say(json!({ "content": "call mcp_my_files_list_rows {}" })).await;
     assert!(chat.answered().contains("rows"));
 
-    chat.say(json!({ "content": r#"call mcp_doable_per_app_database_data_query {"sql":"SELECT 1 AS one"}"# })).await;
-    assert!(chat.answered().contains("one"), "{}", chat.answered());
-    let asked = chat.node.called.lock().last().unwrap()["request"].clone();
-    assert_eq!((&asked["op"], &asked["app_user_id"]), (&json!("query"), &json!("00000000-0000-4000-8000-00000000000a")));
+    // It asks the database for whoever chats.
+    let query = "SELECT current_setting('app.user_id') AS one";
+    chat.say(json!({ "content": format!("call mcp_doable_per_app_database_data_query {}", json!({ "sql": query })) })).await;
+    let last = chat.answered();
+    assert!(last.contains("one") && last.contains("00000000-0000-4000-8000-00000000000a"), "{last}");
     let count = "SELECT count(*)::int AS count FROM mcp_connectors c JOIN mcp_tool_overrides o ON o.connector_id = c.id
         WHERE server_command = 'builtin:data' AND c.project_id = $1";
     assert_eq!(run(db, count, params![PROJECT]).await[0]["count"], 5);

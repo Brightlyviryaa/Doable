@@ -433,6 +433,7 @@ pub async fn delete(State(app): State<Shared>, User(user): User, Path(id): One) 
     let site = Site::find(&app, project).await?;
     turn::forget(&app, project).await;
     app.previews.forget(project).await;
+    app.databases.stop(project).await;
     pictures::forget(&app, project).await;
     let work = async {
         let mut client = app.db.pool().get().await?;

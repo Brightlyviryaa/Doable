@@ -14,7 +14,7 @@ use std::{
 use indexmap::IndexMap;
 use tokio::{
     io::{AsyncRead, AsyncReadExt},
-    process::{Child, ChildStderr, ChildStdout, Command},
+    process::{Child, ChildStderr, ChildStdin, ChildStdout, Command},
     sync::Notify,
     time::{sleep, timeout},
 };
@@ -42,7 +42,7 @@ impl JailedProcess {
         files: Option<SynthDir>,
     ) -> io::Result<Self> {
         let output = || match stdio {
-            StdioMode::Pipe => Stdio::piped(),
+            StdioMode::Pipe | StdioMode::Both => Stdio::piped(),
             StdioMode::Inherit => Stdio::inherit(),
             StdioMode::Ignore => Stdio::null(),
         };
@@ -54,10 +54,10 @@ impl JailedProcess {
             .env_clear()
             .envs(env)
             // Dev servers quit when a piped stdin turns out to be empty.
-            .stdin(if stdio == StdioMode::Inherit {
-                Stdio::inherit()
-            } else {
-                Stdio::null()
+            .stdin(match stdio {
+                StdioMode::Inherit => Stdio::inherit(),
+                StdioMode::Both => Stdio::piped(),
+                StdioMode::Pipe | StdioMode::Ignore => Stdio::null(),
             })
             .stdout(output())
             .stderr(output())
@@ -75,6 +75,10 @@ impl JailedProcess {
     /// `None` once the process has been waited for.
     pub fn pid(&self) -> Option<u32> {
         self.child.id()
+    }
+
+    pub fn take_stdin(&mut self) -> Option<ChildStdin> {
+        self.child.stdin.take()
     }
 
     pub fn take_stdout(&mut self) -> Option<ChildStdout> {

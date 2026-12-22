@@ -339,6 +339,10 @@ pub const MAX_SEARCHED_PAGE: usize = 64 * 1024;
 /// Of an answer that says what is wrong with the code of a project.
 pub const MAX_WRONG: usize = 1024 * 1024;
 
+/// For the database of an app to open, which is made the first time, and to close.
+pub const DATABASE_START: Duration = Duration::from_secs(30);
+pub const DATABASE_STOP: Duration = Duration::from_secs(5);
+
 /// Projects whose last events are kept, how many, and how many someone who
 /// follows them may be behind.
 pub const MAX_EVENT_PROJECTS: usize = 200;

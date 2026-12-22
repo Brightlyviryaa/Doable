@@ -7,7 +7,7 @@ use indexmap::IndexMap;
 use rigo_vault::{Host, JailedProcess, ResourceLimits, SpawnOptions, StdioMode, Vault, VaultOptions, sandbox::SpawnPlan};
 use uuid::Uuid;
 
-use super::owners::Part;
+use super::{Previews, owners::Part};
 use crate::{Shared, sandbox::About};
 
 /// What a program said, the start and the end of it.
@@ -86,6 +86,9 @@ impl Program<'_> {
         } else {
             (["BUILD_MEMORY_MAX", "BUILD_CPU_QUOTA", "BUILD_TASKS_MAX"], ["1G", "100%", "512"])
         };
+        if self.part == Part::Data {
+            return ResourceLimits { memory_max: "1G".into(), cpu_quota: "100%".into(), tasks_max: 64 };
+        }
         let limit = |at: usize| var(names[at]).ok().filter(|value| !value.is_empty()).unwrap_or_else(|| usual[at].into());
         ResourceLimits { memory_max: limit(0), cpu_quota: limit(1), tasks_max: limit(2).parse().unwrap_or(512) }
     }
@@ -110,12 +113,20 @@ impl Program<'_> {
         if on(switch, "1") {
             return self.start_inside(app, profile).await;
         }
+        self.start_here(&app.previews).await
+    }
+
+    /// As the user of the project, with limits.
+    pub async fn start_here(self, previews: &Previews) -> Result<JailedProcess, String> {
+        let on = |name: &str, value: &str| var(name).is_ok_and(|is| is == value);
+        let is_data = self.part == Part::Data;
+        let stdio = if is_data { StdioMode::Both } else { StdioMode::Pipe };
         let limits = self.limits();
         let env = environment(self.env);
         let (mut program, mut args) = ("node".to_owned(), self.args);
         if let Some(owner) = self.owner {
             let place = (self.project, self.folder, self.part);
-            (program, args) = app.previews.owners.command(owner, place, &args, &env).await?;
+            (program, args) = previews.owners.command(owner, place, &args, &env).await?;
         }
         if self.part == Part::Preview && on("DOABLE_DEV_SECCOMP", "on") {
             let limits = [
@@ -125,14 +136,16 @@ impl Program<'_> {
             args = limits.iter().map(|limit| (*limit).to_owned()).chain(args).collect();
             program = "systemd-run".into();
         }
-        let bare = |env| SpawnPlan::unconfined(&program, &args, env).start(self.folder, StdioMode::Pipe).map_err(|error| error.to_string());
+        let bare = |env| SpawnPlan::unconfined(&program, &args, env).start(self.folder, stdio).map_err(|error| error.to_string());
         if on("DOABLE_HARDENING", "off") {
             return bare(env);
         }
-        let vault = app.previews.vault.get_or_init(|| Vault::new(Host::current(), VaultOptions::default())).await;
+        let vault = previews.vault.get_or_init(|| Vault::new(Host::current(), VaultOptions::default())).await;
         let mut options = SpawnOptions::new(self.folder);
-        options.jail = Some(self.folder.into());
-        (options.lock_configs, options.block_child_process, options.block_outbound_net) = (false, false, false);
+        // The database says itself what it may open.
+        options.jail = (!is_data).then(|| self.folder.into());
+        (options.lock_configs, options.block_child_process, options.block_outbound_net) = (false, false, is_data);
+        options.stdio = stdio;
         options.env = env.clone();
         options.resource_limits = Some(limits);
         match vault.spawn(&program, &args, &options).await {

@@ -30,11 +30,6 @@ if (process.env.NODE_ENV !== "test") {
   }
 }
 
-import { startDataPoolSweeper } from "./data-worker/pool.js";
-import { DOABLE_APP_DB_ENABLED } from "./data-worker/config.js";
-// Per-app DB worker pool idle reaper (PRD per-app-db 07). No-op unless enabled.
-if (DOABLE_APP_DB_ENABLED) startDataPoolSweeper();
-
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { seedAiProviderFromEnv } from "./lib/seedAiProviderFromEnv.js";
@@ -138,17 +133,5 @@ startTracingRetention();
 
 serve({ fetch: app.fetch, port, hostname: host });
 
-// ─── Graceful Shutdown ──────────────────────────────────────
-async function gracefulShutdown(signal: string): Promise<void> {
-  console.log(`[Server] ${signal} received, shutting down...`);
-  try {
-    const { shutdownDataPool } = await import("./data-worker/pool.js");
-    await shutdownDataPool();
-  } catch (err) {
-    console.error("[Server] Error during shutdown:", err);
-  }
-  process.exit(0);
-}
-
-process.on("SIGTERM", () => { void gracefulShutdown("SIGTERM"); });
-process.on("SIGINT", () => { void gracefulShutdown("SIGINT"); });
+process.on("SIGTERM", () => process.exit(0));
+process.on("SIGINT", () => process.exit(0));
