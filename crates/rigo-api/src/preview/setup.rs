@@ -16,7 +16,6 @@ const PLUGIN: &str = include_str!("assets/source-annotations.js");
 const LOCAL: &str = include_str!("assets/vite-local.mjs");
 const PUBLIC: &str = include_str!("assets/vite-public.mjs");
 const NEXT: &str = include_str!("assets/next.config.ts");
-const NEXT_PLUGIN: &str = include_str!("assets/nextjs-source-annotations.cjs");
 /// Requests of a server that nobody answers end after a while.
 const FETCH_LIMIT: &str = include_str!("assets/nextjs-fetch-timeout.cjs");
 pub const FETCH_LIMIT_FILE: &str = ".doable/nextjs-fetch-timeout.cjs";
@@ -74,13 +73,6 @@ pub fn next(folder: &Path) -> Result<(), String> {
         return Ok(());
     }
     put(folder, "next.config.ts", NEXT)
-}
-
-/// The files of the plugin for Next.js, for a new project.
-pub fn next_annotations() -> [(String, String); 2] {
-    let settings = json!({ "presets": ["next/babel"], "plugins": ["./.doable/babel-plugin-source-annotations.cjs"] });
-    [(".babelrc.json", format!("{settings:#}")), (".doable/babel-plugin-source-annotations.cjs", NEXT_PLUGIN.into())]
-        .map(|(name, text)| (name.to_owned(), text))
 }
 
 /// Copies the packages that apps use to reach the platform.

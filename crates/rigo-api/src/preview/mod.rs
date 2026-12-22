@@ -35,7 +35,6 @@ use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 
 pub use proxy::routes;
-pub(crate) use setup::next_annotations;
 
 use crate::{
     Shared,

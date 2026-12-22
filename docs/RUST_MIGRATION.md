@@ -299,8 +299,10 @@ Differences from the original:
   from the end of the range.
 - When the server runs as root, commands of the AI run as the user of the project, who owns the files since the first
   preview.
-- `/preview/<id>` without a slash at the end leads to the page. Vite answered with an explanation.
+- `/preview/<id>` without a slash at the end leads to the page of a Vite project. Vite answered with an explanation.
 - Failed starts of previews are in the log and in the events of the project, not in a trace.
+- Projects with Next.js no longer get the Babel plugin for the visual editor: with it, Next.js 15 answers every page
+  with an error. Click-to-edit does not work in them, as before.
 - Pictures of previews are taken by `crates/rigo-chrome`, which also prints the PDFs of `rigo-mcp`. At most two
   browsers run at once, and they end after three minutes without work. It finds Chrome through
   `PUPPETEER_EXECUTABLE_PATH`, `PUPPETEER_CACHE_DIR` or the system. `pnpm install` no longer downloads one: without any,

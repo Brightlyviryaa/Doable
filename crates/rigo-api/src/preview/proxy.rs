@@ -81,8 +81,13 @@ fn visitor(app: &Shared, headers: &HeaderMap) -> Option<Uuid> {
     id(&app.tokens.check(&given).ok()?.user_id)
 }
 
-async fn slash(Path(project): Path<String>) -> Redirect {
-    Redirect::to(&format!("/preview/{project}/"))
+/// Vite only knows the address with a slash at the end, Next.js that without.
+async fn slash(state: State<Shared>, Path(project): Path<String>, request: Request) -> Response {
+    let answered = pass(state, request).await;
+    if answered.status() == StatusCode::NOT_FOUND && id(&project).is_some() {
+        return Redirect::to(&format!("/preview/{project}/")).into_response();
+    }
+    answered
 }
 
 /// A token with which an app reaches the platform, for 15 minutes.

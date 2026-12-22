@@ -87,11 +87,6 @@ export const nextjsAppAdapter: FrameworkAdapter = {
     "supports-base-path",
     "html-injection-supported",
     "requires-long-lived-process",
-    // Visual-edit is enabled via a Babel plugin that rigo-api adds.
-    // Trade-off: adding .babelrc.json switches Next.js from SWC (Rust-native,
-    // fast) to Babel (JS-native, slower) for the project. Users may delete
-    // .babelrc.json to revert to SWC at the cost of losing click-to-edit.
-    "visual-edit-supported",
   ]),
 
   defaults: {

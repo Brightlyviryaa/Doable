@@ -78,11 +78,6 @@ pub(crate) async fn fill(app: &Shared, project: Uuid) -> Result<Option<(Vec<Stri
         let blank = if row["framework_id"] == "nextjs-app" { "nextjs-blank" } else { "blank" };
         files = templates::files_for(templates::find(blank)?, None);
     }
-    if row["framework_id"] == "nextjs-app" {
-        // With them the visual editor knows where in the source something is.
-        // Who deletes them has a faster compiler, and no such editor.
-        files.extend(preview::next_annotations());
-    }
     files.extend(own);
     let names = files.keys().cloned().collect();
     let into = folder.clone();
