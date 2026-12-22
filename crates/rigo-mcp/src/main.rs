@@ -1,15 +1,19 @@
-//! The MCP Apps every workspace gets: `rigo-mcp <markdown|spreadsheet|pdf|image>`
+//! The MCP Apps every workspace gets: `rigo-mcp <presentation|markdown|spreadsheet|pdf|image>`
 //! serves one of them over standard input and output.
 //!
 //! Ported from `mcp-servers` in Doable (MIT, (c) 2026 Doable Works LLC).
 
 mod chrome;
+mod deck;
 mod image;
 mod js;
 mod limits;
 mod markdown;
+mod palette;
 mod pdf;
+mod pptx;
 mod server;
+mod slides;
 mod spreadsheet;
 mod ui;
 
@@ -33,6 +37,7 @@ async fn run(app: Arc<impl App>) -> std::io::Result<()> {
 
 async fn start(name: &str) -> std::io::Result<()> {
     match name {
+        "presentation" => run(Arc::new(deck::Deck)).await,
         "markdown" => run(Arc::new(markdown::Markdown)).await,
         "spreadsheet" => run(Arc::new(spreadsheet::Spreadsheet)).await,
         "image" => run(Arc::new(image::Image::from_env())).await,
@@ -42,7 +47,7 @@ async fn start(name: &str) -> std::io::Result<()> {
             pdf.stop().await;
             served
         }
-        _ => Err(std::io::Error::other("usage: rigo-mcp <markdown|spreadsheet|pdf|image>")),
+        _ => Err(std::io::Error::other("usage: rigo-mcp <presentation|markdown|spreadsheet|pdf|image>")),
     }
 }
 

@@ -1,0 +1,344 @@
+[
+  {
+    "name": "create_presentation",
+    "description": "Kick off a creative presentation build. REQUIRED for any request involving slides, a deck, a pitch, a presentation, a slideshow, or a visual report. Returns a small 'building…' card that immediately injects a BUILD_DECK prompt back into the chat, which instructs you (the AI) to narrate your design process transparently and then make ONE build_deck call producing both a live HTML preview and a downloadable PPTX. After calling this, reply with ONE short sentence ('Designing your deck…') and stop; the injected prompt will arrive as the next user turn.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "topic": {
+          "type": "string",
+          "description": "Subject of the presentation (required)."
+        },
+        "slideCount": {
+          "type": "number",
+          "description": "Total number of slides including cover and closing (3–12, default 7)."
+        },
+        "audience": {
+          "type": "string",
+          "description": "Target audience — executives, students, clients."
+        },
+        "tone": {
+          "type": "string",
+          "description": "formal | casual | inspirational | technical | storytelling"
+        }
+      },
+      "required": [
+        "topic"
+      ]
+    }
+  },
+  {
+    "name": "build_deck",
+    "description": "★ PRIMARY creative-deck renderer. Call this ONCE with both a fully-freeform HTML document (max creativity — any layout/CSS/JS) and a compact JSON spec describing the same deck. Returns a unified UI card with live HTML preview, Fullscreen, Open, Download .html, and Download .pptx (rendered deterministically from the spec in <1s). Use this in response to a BUILD_DECK prompt. Do NOT also call render_web_slides / render_deck.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "topic": {
+          "type": "string",
+          "description": "Deck topic (used for file names and captions)."
+        },
+        "html": {
+          "type": "string",
+          "description": "Complete single-file HTML document for the deck (doctype + <html>…). Fully freeform — any CSS/JS/layout you invent. Used for live preview + .html download."
+        },
+        "spec": {
+          "type": "object",
+          "description": "OPTIONAL compact deck spec for PPTX rendering. Same palette + content as the HTML, mapped to a constrained layout vocabulary the engine can render. OMIT this entirely if you cannot produce it compactly/reliably (e.g. many slides) — the deck still works as a previewable, downloadable HTML file; only the .pptx download is skipped. Keep it small (<= 14 slides) when you do include it.",
+          "properties": {
+            "palette": {
+              "type": "object",
+              "description": "Bespoke palette + fonts. Keep identical to the HTML.",
+              "properties": {
+                "vars": {
+                  "type": "object",
+                  "description": "Hex colors (with '#'). Keys: bg, panel, accent, accent2, accent3, text, sub. Optional: card, border (may be rgba() for translucency)."
+                },
+                "fonts": {
+                  "type": "object",
+                  "description": "{ display: \"'Family', genericFallback\", body: \"'Family', genericFallback\" }"
+                },
+                "fontsUrl": {
+                  "type": "string",
+                  "description": "Google Fonts CSS URL."
+                }
+              },
+              "required": [
+                "vars",
+                "fonts"
+              ]
+            },
+            "slides": {
+              "type": "array",
+              "maxItems": 14,
+              "description": "Ordered slide list (max 14). ALWAYS start with `cover` and end with `closing`.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "layout": {
+                    "type": "string",
+                    "enum": [
+                      "cover",
+                      "twoCol",
+                      "stat",
+                      "cards",
+                      "timeline",
+                      "quote",
+                      "compare",
+                      "takeaways",
+                      "closing"
+                    ],
+                    "description": "One of cover | twoCol | stat | cards | timeline | quote | compare | takeaways | closing."
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "subtitle": {
+                    "type": "string"
+                  },
+                  "bullets": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "layout",
+                  "title"
+                ]
+              }
+            }
+          },
+          "required": [
+            "palette",
+            "slides"
+          ]
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Optional base name (without extension) for the downloads."
+        }
+      },
+      "required": [
+        "topic",
+        "html"
+      ]
+    }
+  },
+  {
+    "name": "render_web_slides",
+    "description": "[LEGACY] Render only an AI-generated single-file HTML deck (no PPTX). Prefer build_deck.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "html": {
+          "type": "string",
+          "description": "Complete single-file HTML document for the deck."
+        },
+        "topic": {
+          "type": "string",
+          "description": "Topic of the deck (used for the file name)."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Optional override for the download file name."
+        }
+      },
+      "required": [
+        "html"
+      ]
+    }
+  },
+  {
+    "name": "render_deck",
+    "description": "Render a PowerPoint deck from a compact JSON spec. PREFERRED path for AI-driven presentations — fast (<1s render), no syntax errors, gorgeous defaults. The deterministic engine handles all visuals (palette, decorative orbs, typography, footer); you only supply slide content + layout choices. Call AFTER receiving the BUILD_PPTX_DECK prompt from the picker. See the prompt for the spec shape.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": [
+            "pptx"
+          ],
+          "description": "Currently only 'pptx' is supported."
+        },
+        "topic": {
+          "type": "string",
+          "description": "Subject of the deck (used for the file name and stored as deck title)."
+        },
+        "palette": {
+          "type": "object",
+          "description": "BESPOKE palette you design for this specific topic. PREFER this over paletteId so fonts and colors match the subject (e.g. Claude AI → warm orange/cream + humanist serif; ocean research → teal/navy + clean sans). Hex colors WITH '#'.",
+          "properties": {
+            "vars": {
+              "type": "object",
+              "properties": {
+                "bg": {
+                  "type": "string",
+                  "description": "Main background (usually dark or soft light, e.g. '#0f172a' or '#faf7f2')."
+                },
+                "panel": {
+                  "type": "string",
+                  "description": "Slightly offset panel/card background."
+                },
+                "accent": {
+                  "type": "string",
+                  "description": "Primary accent (titles, icons, highlights)."
+                },
+                "accent2": {
+                  "type": "string",
+                  "description": "Secondary accent (metrics, alt emphasis)."
+                },
+                "accent3": {
+                  "type": "string",
+                  "description": "Tertiary accent (rare highlight / third category)."
+                },
+                "text": {
+                  "type": "string",
+                  "description": "Primary text color, strong contrast against bg."
+                },
+                "sub": {
+                  "type": "string",
+                  "description": "Secondary/muted text."
+                },
+                "card": {
+                  "type": "string",
+                  "description": "Card fill, often a translucent rgba()."
+                },
+                "border": {
+                  "type": "string",
+                  "description": "Card/divider border, often translucent rgba()."
+                }
+              },
+              "required": [
+                "bg",
+                "panel",
+                "accent",
+                "accent2",
+                "accent3",
+                "text",
+                "sub"
+              ]
+            },
+            "fonts": {
+              "type": "object",
+              "description": "CSS font-family strings. The engine extracts the first family name for PPTX.",
+              "properties": {
+                "display": {
+                  "type": "string",
+                  "description": "Headline font, e.g. \"'Fraunces', serif\"."
+                },
+                "body": {
+                  "type": "string",
+                  "description": "Body font, e.g. \"'Inter', sans-serif\"."
+                }
+              },
+              "required": [
+                "display",
+                "body"
+              ]
+            }
+          },
+          "required": [
+            "vars",
+            "fonts"
+          ]
+        },
+        "paletteId": {
+          "type": "string",
+          "description": "Optional preset id (legacy shortcut). Only used when `palette` is not supplied. Available ids: \"neural-dark\", \"gold-standard\", \"terra-viva\", \"vital-soft\", \"scholar-crimson\", \"brutalist-pop\", \"venture-pulse\", \"kinetic-edge\""
+        },
+        "slides": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 14,
+          "description": "Ordered slides. ALWAYS start with a 'cover' and end with a 'closing'.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "layout": {
+                "type": "string",
+                "enum": [
+                  "cover",
+                  "twoCol",
+                  "stat",
+                  "cards",
+                  "timeline",
+                  "quote",
+                  "compare",
+                  "takeaways",
+                  "closing"
+                ],
+                "description": "Visual layout for this slide."
+              },
+              "title": {
+                "type": "string",
+                "description": "On-slide headline (mandatory)."
+              },
+              "subtitle": {
+                "type": "string",
+                "description": "Optional secondary line (used by cover & closing)."
+              },
+              "bullets": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Slide content points; meaning depends on layout (see prompt)."
+              }
+            },
+            "required": [
+              "layout",
+              "title"
+            ]
+          }
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Optional override for the download file name."
+        }
+      },
+      "required": [
+        "topic",
+        "slides"
+      ]
+    }
+  },
+  {
+    "name": "build_presentation",
+    "description": "Deterministic fallback presentation generator. Uses an in-process palette + layout engine — fast (~1s) but produces generic content per topic. Prefer the LLM-driven build_deck flow for impressive, topic-bespoke decks. The picker calls this when the user clicks a Quick link.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "topic": {
+          "type": "string",
+          "description": "Subject of the presentation (required)."
+        },
+        "slideCount": {
+          "type": "number",
+          "description": "Total number of slides including cover and closing (3–12, default 7)."
+        },
+        "audience": {
+          "type": "string",
+          "description": "Target audience — executives, students, clients."
+        },
+        "tone": {
+          "type": "string",
+          "description": "formal | casual | inspirational | technical | storytelling"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "pptx",
+            "html"
+          ],
+          "description": "pptx | html"
+        }
+      },
+      "required": [
+        "topic",
+        "format"
+      ]
+    }
+  }
+]

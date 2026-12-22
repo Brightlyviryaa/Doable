@@ -866,5 +866,468 @@
     "arguments": {}
    }
   ]
+ ],
+ "presentation": [
+  [
+   "initialize",
+   {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "t",
+     "version": "1"
+    }
+   }
+  ],
+  [
+   "tools/list",
+   {}
+  ],
+  [
+   "tools/call",
+   {
+    "name": "missing",
+    "arguments": {}
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_presentation",
+    "arguments": {
+     "topic": "Kopi \"Gayo\" & <Flores>'s — 😀"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_presentation",
+    "arguments": {
+     "topic": "a",
+     "slideCount": 5,
+     "audience": "x\"y",
+     "tone": "formal"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_presentation",
+    "arguments": {
+     "topic": " "
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_deck",
+    "arguments": {
+     "topic": "Kopi \"Gayo\" & <Flores>'s — 😀",
+     "html": "<!DOCTYPE html><html><body><h1>A & \"b\"</h1><script>1<2</script></body></html>",
+     "spec": {
+      "slides": [
+       {
+        "layout": "cover",
+        "title": "Judul cover & <x>",
+        "subtitle": "Sub",
+        "bullets": [
+         "Naik 87% di <b> & \"x\"",
+         "Dua — é 😀",
+         "Tiga's",
+         "Empat",
+         "Lima"
+        ]
+       },
+       {
+        "layout": "twoCol",
+        "title": "Judul twoCol & <x>",
+        "subtitle": "Sub",
+        "bullets": [
+         "Naik 87% di <b> & \"x\"",
+         "Dua — é 😀",
+         "Tiga's",
+         "Empat",
+         "Lima"
+        ]
+       },
+       {
+        "layout": "stat",
+        "title": "Judul stat & <x>",
+        "subtitle": "Sub",
+        "bullets": [
+         "Naik 87% di <b> & \"x\"",
+         "Dua — é 😀",
+         "Tiga's",
+         "Empat",
+         "Lima"
+        ]
+       },
+       {
+        "layout": "cards",
+        "title": "Judul cards & <x>",
+        "subtitle": "Sub",
+        "bullets": [
+         "Naik 87% di <b> & \"x\"",
+         "Dua — é 😀",
+         "Tiga's",
+         "Empat",
+         "Lima"
+        ]
+       },
+       {
+        "layout": "timeline",
+        "title": "Judul timeline & <x>",
+        "subtitle": "Sub",
+        "bullets": [
+         "Naik 87% di <b> & \"x\"",
+         "Dua — é 😀",
+         "Tiga's",
+         "Empat",
+         "Lima"
+        ]
+       },
+       {
+        "layout": "quote",
+        "title": "Judul quote & <x>",
+        "subtitle": "Sub",
+        "bullets": [
+         "Naik 87% di <b> & \"x\"",
+         "Dua — é 😀",
+         "Tiga's",
+         "Empat",
+         "Lima"
+        ]
+       },
+       {
+        "layout": "compare",
+        "title": "Judul compare & <x>",
+        "subtitle": "Sub",
+        "bullets": [
+         "Naik 87% di <b> & \"x\"",
+         "Dua — é 😀",
+         "Tiga's",
+         "Empat",
+         "Lima"
+        ]
+       },
+       {
+        "layout": "takeaways",
+        "title": "Judul takeaways & <x>",
+        "subtitle": "Sub",
+        "bullets": [
+         "Naik 87% di <b> & \"x\"",
+         "Dua — é 😀",
+         "Tiga's",
+         "Empat",
+         "Lima"
+        ]
+       },
+       {
+        "layout": "closing",
+        "title": "Judul closing & <x>",
+        "subtitle": "Sub",
+        "bullets": [
+         "Naik 87% di <b> & \"x\"",
+         "Dua — é 😀",
+         "Tiga's",
+         "Empat",
+         "Lima"
+        ]
+       }
+      ]
+     }
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_deck",
+    "arguments": {
+     "topic": "a",
+     "html": "<!DOCTYPE html><html><body><h1>A & \"b\"</h1><script>1<2</script></body></html>"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_deck",
+    "arguments": {
+     "topic": "a"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_deck",
+    "arguments": {
+     "topic": "a",
+     "html": "<p>"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_deck",
+    "arguments": {
+     "topic": "",
+     "html": "<!DOCTYPE html><html><body><h1>A & \"b\"</h1><script>1<2</script></body></html>",
+     "spec": {
+      "slides": []
+     },
+     "fileName": "nama"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "render_web_slides",
+    "arguments": {
+     "html": "<!DOCTYPE html><html><body><h1>A & \"b\"</h1><script>1<2</script></body></html>",
+     "topic": "Kopi \"Gayo\" & <Flores>'s — 😀"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "render_web_slides",
+    "arguments": {}
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "render_web_slides",
+    "arguments": {
+     "html": "x"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "render_deck",
+    "arguments": {
+     "topic": "Ocean & forest",
+     "palette": {
+      "vars": {
+       "bg": "#faf7f2",
+       "panel": "#eeeeee",
+       "accent": "#cc785c",
+       "accent2": "#141413",
+       "accent3": "rgba(1,2,3,.5)",
+       "text": "#141413",
+       "sub": "#666666"
+      },
+      "fonts": {
+       "display": "'Fraunces', serif",
+       "body": "Inter, sans-serif"
+      }
+     },
+     "slides": [
+      {
+       "title": "Satu"
+      },
+      {
+       "title": "",
+       "bullets": []
+      },
+      {
+       "layout": "lain",
+       "title": "baris\ndua",
+       "bullets": [
+        "a\nb",
+        "",
+        5
+       ]
+      },
+      {
+       "layout": "stat",
+       "title": "T",
+       "bullets": [
+        "Pendapatan mencapai $1.25M di 2026"
+       ]
+      },
+      {
+       "layout": "quote",
+       "title": "Q"
+      },
+      {
+       "layout": "compare",
+       "title": "C",
+       "bullets": [
+        "a"
+       ]
+      },
+      {
+       "layout": "cards",
+       "title": "K",
+       "bullets": [
+        "satu"
+       ]
+      },
+      {
+       "layout": "timeline",
+       "title": "W",
+       "bullets": []
+      },
+      {
+       "layout": "stat",
+       "title": "Tanpa angka",
+       "bullets": [
+        "Insight #3 saja",
+        "b"
+       ]
+      },
+      {
+       "title": "Akhir"
+      }
+     ],
+     "fileName": "dek.pptx"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "render_deck",
+    "arguments": {
+     "topic": "x",
+     "paletteId": "brutalist-pop",
+     "slides": [
+      {
+       "layout": "cover",
+       "title": "a"
+      },
+      {
+       "layout": "takeaways",
+       "title": "b",
+       "bullets": [
+        "c"
+       ]
+      },
+      {
+       "layout": "closing",
+       "title": "c"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "render_deck",
+    "arguments": {
+     "topic": "x",
+     "palette": {
+      "bg": "#123456",
+      "displayFont": "'A B'",
+      "bodyFont": "'C'"
+     },
+     "slides": [
+      {
+       "layout": "cover",
+       "title": "a"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "render_deck",
+    "arguments": {
+     "topic": "x"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "render_deck",
+    "arguments": {
+     "topic": "x",
+     "format": "html",
+     "slides": [
+      {}
+     ]
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_presentation",
+    "arguments": {
+     "topic": "Kopi \"Gayo\" & <Flores>'s — 😀",
+     "format": "pptx",
+     "slideCount": 12,
+     "audience": "a & b",
+     "tone": "santai"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_presentation",
+    "arguments": {
+     "topic": "cloud data",
+     "format": "html"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_presentation",
+    "arguments": {
+     "topic": "Kopi \"Gayo\" & <Flores>'s — 😀",
+     "format": "html",
+     "slideCount": 99,
+     "audience": "a <b>",
+     "tone": "x"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_presentation",
+    "arguments": {
+     "topic": "yoga",
+     "slideCount": 1.5
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_presentation",
+    "arguments": {
+     "topic": "a",
+     "format": "pdf"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_presentation",
+    "arguments": {
+     "format": "pptx"
+    }
+   }
+  ]
  ]
 }

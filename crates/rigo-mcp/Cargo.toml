@@ -1,6 +1,6 @@
 [package]
 name = "rigo-mcp"
-description = "Built-in MCP Apps: Markdown, spreadsheet, PDF and image builders"
+description = "Built-in MCP Apps: presentations, documents, spreadsheets, PDFs and images"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -23,5 +23,6 @@ ryu-js = "1.0.4"
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 tempfile = "3"
 tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "io-std", "io-util", "net", "process", "signal", "sync", "time"] }
+zip = { version = "9.10.0", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]

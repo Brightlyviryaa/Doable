@@ -108,6 +108,15 @@ fn spreadsheets_leave_no_memory_behind() {
     stays_flat("spreadsheet", "build_spreadsheet", &json!({ "topic": "t", "sheets": sheets }));
 }
 
+#[test]
+fn presentations_leave_no_memory_behind() {
+    let bullets = ["87% of teams", "Two", "Three", "Four"];
+    let layouts = ["cover", "twoCol", "stat", "cards", "timeline", "quote", "compare", "takeaways", "closing"];
+    let slides = layouts.map(|layout| json!({ "layout": layout, "title": "Title", "bullets": bullets }));
+    let html = format!("<!doctype html><html>{}</html>", "<p>Text</p>".repeat(20_000));
+    stays_flat("presentation", "build_deck", &json!({ "topic": "t", "html": html, "spec": { "slides": slides } }));
+}
+
 /// Needs Chrome, like the ones below.
 fn chrome_goes(end: &str) {
     let html = "<!doctype html><html><body><p>Hello</p></body></html>";

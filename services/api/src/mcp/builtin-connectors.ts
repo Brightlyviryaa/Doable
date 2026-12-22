@@ -24,7 +24,7 @@ const REPO_ROOT = path.resolve(__dirname, "..", "..", "..", "..");
 const MCP_SERVERS_DIR = process.env.DOABLE_MCP_SERVERS_DIR
   ?? path.join(REPO_ROOT, "mcp-servers");
 
-/** The Rust server (crates/rigo-mcp) that has most of the builtin apps. */
+/** The Rust server (crates/rigo-mcp) that has the builtin apps except NotebookLM. */
 const RIGO_MCP = [
   process.env.RIGO_MCP_BIN,
   path.join(REPO_ROOT, "target", "release", "rigo-mcp"),
@@ -76,8 +76,8 @@ export const BUILTIN_MCP_APPS: BuiltinMcpApp[] = [
     description:
       "Built-in MCP App. Creates editable PowerPoint (.pptx) decks from a topic via an "
       + "interactive picker. Standards-compliant MCP App (mcpui.dev) — see "
-      + "mcp-servers/presentation-builder for the source as a developer reference.",
-    ...nodeApp(path.join(MCP_SERVERS_DIR, "presentation-builder", "index.mjs")),
+      + "crates/rigo-mcp.",
+    ...rigoApp("presentation"),
   },
   {
     id: "spreadsheet-builder@1",
@@ -245,6 +245,7 @@ export async function ensureBuiltinConnectorsForWorkspace(
 export async function moveConnectorsToRust(): Promise<void> {
   if (!existsSync(RIGO_MCP)) return;
   for (const [app, folder] of [
+    ["presentation", "presentation-builder"],
     ["markdown", "markdown-builder"],
     ["spreadsheet", "spreadsheet-builder"],
     ["pdf", "pdf-builder"],

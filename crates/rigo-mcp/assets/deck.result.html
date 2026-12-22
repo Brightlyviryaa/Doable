@@ -1,0 +1,73 @@
+<!doctype html>
+<html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  *, html { box-sizing: border-box; }
+  html { background: transparent; }
+  body { margin: 0; font: 13px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; padding: 12px 0; background: transparent; }
+  .wrap { color: #0f172a; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+  .bar { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; flex-wrap: wrap; }
+  .bar .meta { flex: 1; min-width: 180px; }
+  .bar .ttl { font-weight: 600; color: #0f172a; word-break: break-word; }
+  .bar .sub { font-size: 11px; color: #475569; }
+  .bar .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .bar a, .bar button, .bar span.dl { all: unset; cursor: pointer; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 12px; transition: background .15s; display: inline-block; }
+  .bar a.dl.html { background: #0284c7; color: #ffffff; }
+  .bar a.dl.html:hover { background: #0369a1; }
+  .bar a.dl.pptx { background: #d97706; color: #ffffff; }
+  .bar a.dl.pptx:hover { background: #b45309; }
+  .bar span.dl-disabled { background: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
+  .bar a.open, .bar button.fs { background: #e2e8f0; color: #0f172a; }
+  .bar a.open:hover, .bar button.fs:hover { background: #cbd5e1; }
+  .stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #0f172a; }
+  .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .hint { padding: 8px 14px; font-size: 11px; color: #64748b; border-top: 1px solid #e2e8f0; background: #f8fafc; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .hint .left { opacity: .85; }
+  .hint .right { opacity: .7; font-variant-numeric: tabular-nums; }
+
+  /* Dark mode — matches Doable's dark theme */
+  html[data-theme="dark"] .wrap { background: #0f0f12; border-color: #27272a; color: #f2f2f2; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  html[data-theme="dark"] .bar { background: #18181b; border-bottom-color: #27272a; }
+  html[data-theme="dark"] .bar .ttl { color: #f2f2f2; }
+  html[data-theme="dark"] .bar .sub { color: #a1a1aa; }
+  html[data-theme="dark"] .bar a.open, html[data-theme="dark"] .bar button.fs { background: #27272a; color: #f2f2f2; }
+  html[data-theme="dark"] .bar a.open:hover, html[data-theme="dark"] .bar button.fs:hover { background: #3f3f46; }
+  html[data-theme="dark"] .bar span.dl-disabled { background: #27272a; color: #52525b; }
+  html[data-theme="dark"] .hint { color: #71717a; border-top-color: #27272a; background: #18181b; }
+</style></head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="meta">
+      <div class="ttl">{{summary}}</div>
+      <div class="sub">{{slides}} slides · HTML preview is live · both downloads ready</div>
+    </div>
+    <div class="btns">
+      <button class="fs" id="fs" type="button">⛶ Fullscreen</button>
+      <a class="open" target="_blank" rel="noopener" href="{{html_url}}">Open ↗</a>
+      <a class="dl html" download="{{html_name}}" href="{{html_url}}" title="{{html_size}} KB">🌐 Download .html</a>
+      {{pptx_button}}
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <iframe id="deck" title="Deck preview" sandbox="allow-scripts allow-same-origin" allow="fullscreen" srcdoc="{{page}}"></iframe>
+  </div>
+  <div class="hint">
+    <span class="left">Use ← → / Space to navigate · F for fullscreen inside the deck</span>
+    <span class="right">.html {{html_size}} KB{{pptx_note}}</span>
+  </div>
+</div>
+<script>
+  document.getElementById('fs').addEventListener('click', () => {
+    const stage = document.getElementById('stage');
+    if (document.fullscreenElement) document.exitFullscreen();
+    else stage.requestFullscreen();
+  });
+  function reportSize() {
+    const h = document.documentElement.scrollHeight;
+    window.parent.postMessage({ type: 'size', payload: { height: h } }, '*');
+  }
+  new ResizeObserver(reportSize).observe(document.body);
+  window.addEventListener('load', reportSize);
+  reportSize();
+</script>
+</body></html>

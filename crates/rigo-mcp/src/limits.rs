@@ -8,6 +8,8 @@ pub const MAX_REQUEST: usize = 32 * 1024 * 1024;
 pub const MAX_CALLS: usize = 4;
 /// Data rows over all sheets of a workbook.
 pub const MAX_ROWS: usize = 200_000;
+/// Slides in a presentation.
+pub const MAX_SLIDES: usize = 200;
 /// An answer from the image service.
 pub const MAX_IMAGE: usize = 32 * 1024 * 1024;
 pub const IMAGE_TIMEOUT: Duration = Duration::from_secs(110);

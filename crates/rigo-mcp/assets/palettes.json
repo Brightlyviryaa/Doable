@@ -1,0 +1,270 @@
+[
+ {
+  "id": "neural-dark",
+  "keywords": [
+   "ai",
+   "code",
+   "tech",
+   "software",
+   "machine learning",
+   "neural",
+   "data",
+   "developer",
+   "coding",
+   "algorithm",
+   "api",
+   "cloud"
+  ],
+  "fonts": {
+   "display": "'Syne', sans-serif",
+   "body": "'Space Mono', monospace"
+  },
+  "fontsUrl": "https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap",
+  "vars": {
+   "bg": "#050d1a",
+   "panel": "#0a1628",
+   "accent": "#00f5c4",
+   "accent2": "#3d8ef8",
+   "accent3": "#b44aff",
+   "text": "#e8f4ff",
+   "sub": "#5a7a9a",
+   "card": "rgba(255,255,255,0.04)",
+   "border": "rgba(0,245,196,0.18)"
+  }
+ },
+ {
+  "id": "gold-standard",
+  "keywords": [
+   "business",
+   "finance",
+   "investing",
+   "investment",
+   "money",
+   "wealth",
+   "banking",
+   "venture",
+   "stock",
+   "market",
+   "revenue",
+   "profit",
+   "ipo"
+  ],
+  "fonts": {
+   "display": "'Cormorant Garamond', serif",
+   "body": "'DM Sans', sans-serif"
+  },
+  "fontsUrl": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap",
+  "vars": {
+   "bg": "#0c0c0c",
+   "panel": "#161616",
+   "accent": "#c9a84c",
+   "accent2": "#e8d5a3",
+   "accent3": "#ff6b35",
+   "text": "#f5f0e8",
+   "sub": "#888070",
+   "card": "rgba(201,168,76,0.06)",
+   "border": "rgba(201,168,76,0.2)"
+  }
+ },
+ {
+  "id": "terra-viva",
+  "keywords": [
+   "nature",
+   "environment",
+   "climate",
+   "forest",
+   "ocean",
+   "earth",
+   "wildlife",
+   "hiking",
+   "camping",
+   "mountain",
+   "river",
+   "sustainable",
+   "eco",
+   "green"
+  ],
+  "fonts": {
+   "display": "'Playfair Display', serif",
+   "body": "'Jost', sans-serif"
+  },
+  "fontsUrl": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Jost:wght@300;400;500&display=swap",
+  "vars": {
+   "bg": "#1a2a1c",
+   "panel": "#243326",
+   "accent": "#7ec850",
+   "accent2": "#f4a435",
+   "accent3": "#e85d3a",
+   "text": "#f0ede4",
+   "sub": "#8aaa7a",
+   "card": "rgba(126,200,80,0.08)",
+   "border": "rgba(126,200,80,0.2)"
+  }
+ },
+ {
+  "id": "vital-soft",
+  "keywords": [
+   "health",
+   "wellness",
+   "fitness",
+   "yoga",
+   "meditation",
+   "nutrition",
+   "diet",
+   "medical",
+   "doctor",
+   "hospital",
+   "wellbeing",
+   "mindfulness"
+  ],
+  "fonts": {
+   "display": "'Libre Baskerville', serif",
+   "body": "'Nunito', sans-serif"
+  },
+  "fontsUrl": "https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;700&family=Libre+Baskerville:wght@400;700&display=swap",
+  "vars": {
+   "bg": "#fafaf8",
+   "panel": "#f0f5f2",
+   "accent": "#3dbf8c",
+   "accent2": "#ff7e67",
+   "accent3": "#6b9fe4",
+   "text": "#1a2a22",
+   "sub": "#5a7a6a",
+   "card": "rgba(61,191,140,0.08)",
+   "border": "rgba(61,191,140,0.2)"
+  }
+ },
+ {
+  "id": "scholar-crimson",
+  "keywords": [
+   "history",
+   "education",
+   "school",
+   "teaching",
+   "learning",
+   "academic",
+   "research",
+   "university",
+   "literature",
+   "philosophy",
+   "ancient",
+   "scholar"
+  ],
+  "fonts": {
+   "display": "'EB Garamond', serif",
+   "body": "'Source Sans 3', sans-serif"
+  },
+  "fontsUrl": "https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;600;800&family=Source+Sans+3:wght@300;400;600&display=swap",
+  "vars": {
+   "bg": "#1c0e0e",
+   "panel": "#2a1515",
+   "accent": "#c94040",
+   "accent2": "#e8c87a",
+   "accent3": "#8facd4",
+   "text": "#f5efe0",
+   "sub": "#9a7a6a",
+   "card": "rgba(201,64,64,0.08)",
+   "border": "rgba(232,200,122,0.2)"
+  }
+ },
+ {
+  "id": "brutalist-pop",
+  "keywords": [
+   "art",
+   "design",
+   "creative",
+   "music",
+   "fashion",
+   "photography",
+   "film",
+   "painting",
+   "gallery",
+   "studio",
+   "brand",
+   "marketing"
+  ],
+  "fonts": {
+   "display": "'Bebas Neue', sans-serif",
+   "body": "'IBM Plex Mono', monospace"
+  },
+  "fontsUrl": "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;700&display=swap",
+  "vars": {
+   "bg": "#f5f500",
+   "panel": "#e8e800",
+   "accent": "#0a0a0a",
+   "accent2": "#ff2d55",
+   "accent3": "#0055ff",
+   "text": "#0a0a0a",
+   "sub": "#444400",
+   "card": "rgba(0,0,0,0.06)",
+   "border": "rgba(0,0,0,0.3)"
+  }
+ },
+ {
+  "id": "venture-pulse",
+  "keywords": [
+   "startup",
+   "pitch",
+   "founder",
+   "saas",
+   "growth",
+   "scale",
+   "vc",
+   "seed",
+   "series",
+   "product",
+   "launch",
+   "mvp"
+  ],
+  "fonts": {
+   "display": "'Plus Jakarta Sans', sans-serif",
+   "body": "'Plus Jakarta Sans', sans-serif"
+  },
+  "fontsUrl": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;500;800&display=swap",
+  "vars": {
+   "bg": "#0f0720",
+   "panel": "#1a0f35",
+   "accent": "#8b5cf6",
+   "accent2": "#f59e0b",
+   "accent3": "#10b981",
+   "text": "#f8fafc",
+   "sub": "#94a3b8",
+   "card": "rgba(139,92,246,0.1)",
+   "border": "rgba(139,92,246,0.25)"
+  }
+ },
+ {
+  "id": "kinetic-edge",
+  "keywords": [
+   "sport",
+   "sports",
+   "adventure",
+   "racing",
+   "gym",
+   "athletic",
+   "soccer",
+   "football",
+   "basketball",
+   "diving",
+   "surfing",
+   "extreme",
+   "competition"
+  ],
+  "fonts": {
+   "display": "'Barlow Condensed', sans-serif",
+   "body": "'Barlow', sans-serif"
+  },
+  "fontsUrl": "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Barlow:wght@300;400&display=swap",
+  "vars": {
+   "bg": "#0d0d0d",
+   "panel": "#1a1a1a",
+   "accent": "#ff1a1a",
+   "accent2": "#ffd700",
+   "accent3": "#f5f5f5",
+   "text": "#ffffff",
+   "sub": "#888888",
+   "card": "rgba(255,26,26,0.08)",
+   "border": "rgba(255,215,0,0.3)"
+  }
+ }
+]

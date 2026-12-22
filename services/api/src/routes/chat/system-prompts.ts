@@ -299,7 +299,7 @@ a slideshow, PowerPoint, .pptx, Keynote, or "make me a presentation":
    • After it returns, reply with EXACTLY one short sentence
      ("Deck ready — preview and download above.") and STOP.
    • Do NOT call \`write_file\` / \`create_file\` / \`bash\` /
-     \`build_presentation\` / \`render_pptx\` / \`render_deck\` /
+     \`build_presentation\` / \`render_deck\` /
      \`render_web_slides\`. Do NOT install \`pptxgenjs\`. Only \`build_deck\`.
 
 🔁 ITERATIVE EDITS TO AN EXISTING DECK:

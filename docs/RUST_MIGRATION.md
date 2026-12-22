@@ -13,8 +13,8 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. The originals stay until the API that imports them is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the first API module that needs them |
 | `services/api` | 107,200 | Module by module, behind the same routes |
-| `mcp-servers/{markdown,spreadsheet,pdf}-builder`, `image-generator` | 2,900 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
-| `mcp-servers/{presentation-builder,notebooklm}` | 6,700 | Not yet |
+| `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
+| `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
 
 ### Parts with no Rust equivalent
@@ -55,6 +55,10 @@ Differences from the originals:
 - Text inside a card's script can no longer end that script (`</script>` in a topic did).
 - Requests, rows, Chrome's messages and waiting times are limited. Nothing was before.
 - Chrome is driven over pipes, not a network port, stops when idle, and leaves no files behind.
+- `render_pptx`, marked legacy, is gone. It ran JavaScript written by the AI. `render_deck` and
+  `build_deck` take a description instead.
+- A "stat" slide shows the number in its first point. The original showed a random percentage.
+- PowerPoint files are compressed, about a sixth of the size, and accept colors such as `#fff`.
 - `image` has the Gemini and Imagen models only. The code for Replicate and OpenAI was not in use.
 
 ## `rigo-ws`

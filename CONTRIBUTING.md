@@ -100,7 +100,7 @@ doable/
 ├── apps/web/           # Next.js frontend
 ├── services/api/       # Hono REST API
 ├── crates/rigo-ws/     # WebSocket server (Yjs CRDT, Rust)
-├── crates/rigo-mcp/    # Builtin MCP Apps: documents, sheets, PDFs (Rust)
+├── crates/rigo-mcp/    # Builtin MCP Apps: slides, documents, PDFs (Rust)
 ├── packages/db/        # Database schema & migrations
 ├── packages/shared/    # Shared utilities
 ├── packages/docore/    # Agent engine (Copilot SDK wrapper)

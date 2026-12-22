@@ -158,10 +158,8 @@ impl Pdf {
         if html.trim().is_empty() {
             return Err("Error: `html` is required (the complete print-ready HTML document).".into());
         }
-        let lower = html.to_ascii_lowercase();
-        let has_root = lower.split("<html").skip(1).any(|rest| rest.starts_with(|c: char| c == '>' || c.is_whitespace()));
-        if !has_root && !lower.contains("<!doctype") {
-            return Err("Error: `html` does not look like a complete HTML document. Include `<!doctype html>` and `<html>`.".into());
+        if !ui::is_page(&html) {
+            return Err(ui::NOT_A_PAGE.into());
         }
         let base = match &args["fileName"] {
             Value::Null => ui::slug(&topic),

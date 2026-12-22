@@ -47,17 +47,36 @@ pub fn escape(text: &str) -> String {
 }
 
 /// A string for use inside a `<script>`, which it cannot end.
-fn script_string(text: &str) -> String {
+pub fn script_string(text: &str) -> String {
     Value::from(text).to_string().replace('<', "\\u003c")
 }
 
 /// A name for a file: lowercase letters, digits and dashes.
 pub fn slug(text: &str) -> String {
+    slug_or(text, "document")
+}
+
+pub fn slug_or(text: &str, empty: &str) -> String {
     let text = text.to_lowercase();
     let words = text.split(|c: char| !c.is_ascii_lowercase() && !c.is_ascii_digit());
     let mut slug = words.filter(|word| !word.is_empty()).collect::<Vec<_>>().join("-");
     slug.truncate(50);
-    if slug.is_empty() { "document".into() } else { slug }
+    if slug.is_empty() { empty.into() } else { slug }
+}
+
+/// Whether this looks like a complete HTML document.
+pub fn is_page(html: &str) -> bool {
+    let lower = html.to_ascii_lowercase();
+    let mut tags = lower.split("<html").skip(1);
+    lower.contains("<!doctype") || tags.any(|rest| rest.starts_with(|c: char| c == '>' || c.is_whitespace()))
+}
+
+pub const NOT_A_PAGE: &str =
+    "Error: `html` does not look like a complete HTML document. Include `<!doctype html>` and `<html>`.";
+
+/// A document as the value of `srcdoc`.
+pub fn srcdoc(html: &str) -> String {
+    html.replace('&', "&amp;").replace('"', "&quot;")
 }
 
 /// Shown while the AI works. It sends `prompt` back as the next message.
@@ -114,7 +133,7 @@ impl Card<'_> {
             Preview::Page(html) => (
                 format!(
                     r#"<div class="stage iframe-stage"><iframe class="preview" title="preview" sandbox="allow-scripts" srcdoc="{}"></iframe><div class="fade-overlay"></div></div>"#,
-                    html.replace('&', "&amp;").replace('"', "&quot;")
+                    srcdoc(html)
                 ),
                 r#"<button class="fs" id="fs" type="button">⛶ Fullscreen</button>"#,
             ),

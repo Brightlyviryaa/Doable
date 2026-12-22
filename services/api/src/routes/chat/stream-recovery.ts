@@ -49,7 +49,6 @@ const PRODUCTIVE_TOOL_SUFFIXES = [
   // presentation-builder
   "build_deck",
   "render_deck",
-  "render_pptx",
   "render_web_slides",
   "build_presentation",
   // markdown-builder
