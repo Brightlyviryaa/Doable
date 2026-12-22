@@ -271,3 +271,23 @@ async fn project_keys_are_kept_as_a_hash_and_not_made_by_viewers() {
     assert_eq!(found["key_prefix"], key[..8]);
     service.stop().await;
 }
+
+#[tokio::test]
+async fn the_sandbox_answers_what_the_original_failed_at() {
+    let Some(service) = seeded().await else { return };
+    let base = "/workspaces/10000000-0000-4000-8000-000000000001/sandbox";
+    let send = async |method, path: &str, body| service.send(method, &format!("{base}{path}"), "ani", body).await;
+    assert_eq!(send(Method::GET, "/audit?since=yesterday", Value::Null).await.0, 400);
+    assert_eq!(send(Method::GET, "/audit?limit=-1", Value::Null).await.0, 200);
+    for path in ["/rules/x", "/rules/99999999-0000-4000-8000-000000000000"] {
+        assert_eq!(send(Method::PATCH, path, json!({})).await.0, 404);
+        assert_eq!(send(Method::DELETE, path, Value::Null).await.0, 404);
+    }
+    // Made the same as another one.
+    let rule = json!({ "rule_type": "tool", "pattern": "ls", "action": "deny" });
+    let (status, made) = send(Method::POST, "/rules", rule).await;
+    assert_eq!(status, 201);
+    let path = format!("/rules/{}", made["data"]["id"].as_str().unwrap());
+    assert_eq!(send(Method::PATCH, &path, json!({ "pattern": "bash" })).await.0, 409);
+    service.stop().await;
+}

@@ -33,7 +33,7 @@ pub fn token(user: &str) -> String {
     });
     let mut secret = JWT_SECRET;
     match user {
-        "ani" | "budi" | "cici" => {}
+        "ani" | "budi" | "cici" | "dodi" => {}
         "expired" => claims["exp"] = 1000.into(),
         "forged" => secret = "another secret",
         "refresh" => {

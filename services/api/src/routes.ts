@@ -20,11 +20,9 @@ import { buildStreamRoutes } from "./routes/build-stream.js";
 import { thumbnailRoutes } from "./routes/thumbnails.js";
 import { analyticsRoutes } from "./routes/analytics.js";
 import { aiSettingsRoutes } from "./routes/ai-settings.js";
-import { sandboxRoutes } from "./routes/sandbox-rules.js";
 import { workspaceSandboxRoutes } from "./routes/workspaces/sandbox.js";
 import { providerCatalogRoutes } from "./routes/provider-catalog.js";
 import { providerBridgeRoutes } from "./routes/provider-bridge.js";
-import { usageRoutes } from "./routes/usage.js";
 import { adminRoutes } from "./routes/admin.js";
 import { adminTraceRoutes } from "./admin/trace-routes.js";
 import { adminAuditRoutes } from "./admin/audit-routes.js";
@@ -55,7 +53,6 @@ import { DOABLE_APP_DB_ENABLED } from "./data-worker/config.js";
 import { aiProxyRoutes } from "./routes/ai-proxy.js";
 import { aiSettingsRoutes as projectAiSettingsRoutes } from "./routes/projects/ai-settings.js";
 import { embeddingsRoutes as projectEmbeddingsRoutes } from "./routes/projects/embeddings.js";
-import { workspaceAiExtrasRoutes } from "./routes/workspaces/ai-extras.js";
 import { DOABLE_APP_AI_ENABLED } from "./ai/runtime-config.js";
 import { geminiProxyRoutes } from "./routes/gemini-proxy.js";
 
@@ -136,16 +133,13 @@ if (DOABLE_APP_DB_ENABLED) {
 if (DOABLE_APP_AI_ENABLED) {
   app.route("/projects", projectAiSettingsRoutes);
   app.route("/projects", projectEmbeddingsRoutes);
-  app.route("/workspaces", workspaceAiExtrasRoutes);
 }
 app.route("/projects", projectRoutes);
 app.route("/workspaces", workspaceRoutes);
 app.route("/workspaces", aiSettingsRoutes);
-app.route("/workspaces", sandboxRoutes);
 app.route("/workspaces", workspaceSandboxRoutes);
 app.route("/ai", providerCatalogRoutes);
 app.route("/workspaces", providerBridgeRoutes);
-app.route("/workspaces", usageRoutes);
 app.route("/billing", billingRoutes);
 app.route("/deploy", deployRoutes);
 app.route("/domains", customDomainRoutes);

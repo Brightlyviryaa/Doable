@@ -17,6 +17,7 @@ use crate::{
     zod,
 };
 
+mod ai_extras;
 mod api_keys;
 mod design_comments;
 mod env_vars;
@@ -24,8 +25,10 @@ mod environments;
 mod folders;
 mod log_filters;
 mod notifications;
+mod sandbox;
 mod skills;
 mod team_chat;
+mod usage;
 
 pub fn router(app: Shared) -> Router {
     let mut router = Router::new();
@@ -105,6 +108,35 @@ pub fn router(app: Shared) -> Router {
     route("/projects/{project}/api-keys", get(api_keys::list).post(api_keys::create));
     route("/projects/{project}/api-keys/{key}", patch(api_keys::update).delete(api_keys::revoke));
 
+    let mut workspace = |path: &str, methods| route(&format!("/workspaces/{{workspace}}{path}"), methods);
+    // Without AI in projects, Node answers that there is no such route.
+    if !std::env::var("DOABLE_APP_AI_ENABLED").is_ok_and(|enabled| enabled == "0") {
+        workspace("/ai-extras", get(ai_extras::read).put(ai_extras::update));
+        workspace("/personal-ai-extras", get(ai_extras::read_mine).put(ai_extras::update_mine));
+        workspace("/ai-usage", get(usage::by_mode));
+    }
+    workspace("/sandbox/settings", get(sandbox::settings).put(sandbox::update_settings));
+    workspace("/sandbox/rules", get(sandbox::rules).post(sandbox::add_rule));
+    workspace("/sandbox/rules/{rule}", patch(sandbox::update_rule).delete(sandbox::remove_rule));
+    workspace("/sandbox/audit", get(sandbox::audit));
+    workspace("/usage", get(usage::workspace));
+    workspace("/usage/me", get(usage::mine));
+    workspace("/usage/me/history", get(usage::history));
+    workspace("/usage/me/hourly", get(usage::hourly));
+    workspace("/usage/me/tokens", get(usage::token_split));
+    workspace("/usage/me/credits", get(usage::credits));
+    workspace("/usage/me/breakdown", get(usage::breakdown));
+    workspace("/usage/members", get(usage::members));
+    workspace("/usage/members/models", get(usage::member_models));
+    workspace("/usage/providers", get(usage::providers));
+    workspace("/usage/copilot-accounts", get(usage::copilot_accounts));
+    workspace("/usage/top-consumers", get(usage::top_consumers));
+    route("/workspaces/platform/usage", get(usage::platform));
+    route("/workspaces/platform/usage/users", get(usage::platform_users));
+    route("/workspaces/platform/usage/models", get(usage::platform_models));
+    route("/workspaces/platform/usage/copilot-accounts", get(usage::platform_copilot_accounts));
+    route("/workspaces/platform/usage/custom-providers", get(usage::platform_providers));
+
     router.fallback(gateway::pass).with_state(app)
 }
 
@@ -127,6 +159,17 @@ async fn check_member(app: &Shared, workspace: &str, user: Uuid) -> Result<(), F
         return Ok(());
     }
     fail(403, "Not a member of this workspace")
+}
+
+async fn check_admin(app: &Shared, workspace: &str, user: Uuid) -> Result<(), Failure> {
+    check_member(app, workspace, user).await?;
+    const QUERY: &str = "
+        SELECT role FROM workspace_members
+        WHERE workspace_id = $1 AND user_id = $2 AND role IN ('owner', 'admin')";
+    if app.db.one(QUERY, params![workspace, user]).await?.is_none() {
+        return fail(403, "Requires admin or owner role");
+    }
+    Ok(())
 }
 
 /// The workspace of a project.

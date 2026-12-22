@@ -12,7 +12,7 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `doable-cli` | – | Was already Rust |
 | `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. The originals stay until the API that imports them is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the API routes that use them |
-| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments and the API keys of projects (74 of 619 routes), runs migrations, and passes the rest on to Node. |
+| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences and sandbox rules (103 of 619 routes), runs migrations, and passes the rest on to Node. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
 | `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
@@ -81,6 +81,9 @@ Differences from the original:
   their id. Environments can be read by the workspaces that apply them, and by all when published as a
   template; a copy of one leaves out connectors of other workspaces, which hold credentials.
 - Environments no longer list the encrypted credentials of their connectors.
+- The default actions of the sandbox of a workspace can be saved. The original always answered 500.
+- Statistics of AI usage are added up by Postgres. The original read every request of a user into
+  memory for the summary.
 - Viewers get a 403 when they try to make or change an API key, where the database refused with a 500.
 - A folder cannot be moved into one of its own subfolders.
 - Bodies are limited to 1 MB on ported routes, and to 8 MB for skills and their files. Malformed JSON always gets a JSON answer.
