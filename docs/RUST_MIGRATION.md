@@ -10,9 +10,9 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 |---|---:|---|
 | `services/ws`, real-time collaboration | 2,100 | **Replaced** by `crates/rigo-ws`; the original is gone. |
 | `doable-cli` | – | Was already Rust |
-| `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. The originals stay until the API that imports them is ported. |
+| `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. `docore` is gone; `dovault` stays until the API code that imports it is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the API routes that use them |
-| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, connects services such as Slack and Supabase, finds, tests and signs in to MCP servers, gives the apps that users make connected services, an AI, a database and accounts of their own, publishes projects, starts and measures their previews, writes what the visual editor changes, keeps conversations and suggests what to say next, shows admins what Node does (604 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
+| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, connects services such as Slack and Supabase, finds, tests and signs in to MCP servers, gives the apps that users make connected services, an AI, a database and accounts of their own, publishes projects, starts and measures their previews, writes what the visual editor changes, runs the turns of the AI, keeps conversations and suggests what to say next, shows admins what Node does (613 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
 | `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
@@ -23,7 +23,7 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
   need a small Node process beside the Rust API, or each one rewritten.
 - **Generated apps.** Previews run Vite, npm and Node, because the apps users build are JavaScript.
   Rust can supervise those processes but not replace them.
-- **Copilot SDK, PGlite, Puppeteer.** The first needs its protocol ported or a sidecar. PGlite is
+- **PGlite, Puppeteer.** PGlite is
   WebAssembly and can run under a Wasm runtime. Chromium can be driven from Rust.
 - **Web UI.** React 19, Next.js and Monaco. A Rust UI (Leptos, Dioxus) would be a rewrite, and
   Monaco stays JavaScript either way.
@@ -251,6 +251,19 @@ Differences from the original:
   A cleared conversation is not taken up again after a restart. `chat/history?all=true` has the last 2000 messages.
 - Suggestions come from what the workspace uses when it chose nothing else, also from its own provider, and the
   sessions that made them are deleted. `ai/models` shows the models of an account only to those who may use it.
+- A turn of the AI runs in Rust. What the AI is told about a project and its tools still come from Node, which
+  opens them for one turn (`/internal/turn/open`) and forgets them when that ends. Browsers only follow a turn: they
+  can leave and come back (`chat/stream-resume`), and it is stopped by `chat/abort`, after two hours, or when the
+  server stops. What a turn shows is kept for a minute after it, at most 8 MB.
+- One turn runs in a project at a time; another message gets a 409 instead of running over it. 64 run at once.
+- Messages, stopping, answers to questions, live traces and following a turn need access to the project; viewers can
+  only follow. Providers and accounts named in a message must be ones that the user may use, and an address of a
+  server in it is ignored.
+- Each tool call is shown once, and as failed when it failed; the original showed most calls two or three times, and
+  "Done" for errors. Usage counts each call once, and also counts repairs.
+- A visual edit can be the first message of a project. The conversation with the AI is deleted from disk when the
+  chat is cleared or the project deleted, and files attached to a message when its turn ends.
+- A widget is shown only in the chat whose turn made it.
 - Without systemd, the list of running projects says what the database knows.
 - A folder cannot be moved into one of its own subfolders.
 - Bodies are limited to 1 MB on ported routes, and to 8 MB for skills and their files. Malformed JSON always gets a JSON answer.

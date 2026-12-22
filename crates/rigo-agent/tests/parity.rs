@@ -1,5 +1,5 @@
-//! Compares this crate with what the TypeScript code decided. See
-//! `generate-expected.mjs`.
+//! Compares this crate with what the TypeScript code decided, recorded in
+//! `expected.json` before that code was removed.
 
 use std::{path::Path, sync::Arc};
 

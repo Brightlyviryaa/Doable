@@ -1,0 +1,333 @@
+//! Turns of the AI, with its real runtime, and stand-ins for the model and Node.
+
+mod common;
+#[path = "../../rigo-agent/tests/support/mod.rs"]
+mod support;
+
+use std::{sync::Arc, time::Duration};
+
+use axum::{Json, Router, body::Body, extract::State, routing::post};
+use common::{Service, token};
+use futures_util::StreamExt;
+use parking_lot::Mutex;
+use reqwest::Method;
+use rigo_api::{db::Db, params};
+use serde_json::{Value, json};
+use support::{Dir, FakeModel, within};
+
+const PROJECT: &str = "20000000-0000-4000-8000-000000000001";
+const PROVIDER: &str = "e2000000-0000-4000-8000-000000000001";
+
+#[derive(Default)]
+struct Node {
+    opened: Mutex<Vec<Value>>,
+    called: Mutex<Vec<Value>>,
+    /// Errors that the preview shows, one for each time that it is looked at.
+    broken: Mutex<Vec<&'static str>>,
+    folder: Mutex<std::path::PathBuf>,
+}
+
+fn node(state: Arc<Node>) -> Router {
+    let open = async |State(node): State<Arc<Node>>, Json(asked): Json<Value>| {
+        let tool = |name: &str| json!({
+            "name": name, "description": "A tool", "parameters": { "type": "object", "properties": {} },
+        });
+        let tools = ["create_file", "read_file", "make_page", "request_integration", "create_plan", "ask"].map(tool);
+        let ready = json!({
+            "turn": "t1", "prompt": asked["content"], "rules": "Be brief.", "files": [], "skills": [], "all": 9, "tools": tools,
+        });
+        node.opened.lock().push(asked);
+        let question = json!({ "question": { "requestId": "q1", "prompt": "Which?" } });
+        let lines = [ready, question].map(|line| Ok::<_, std::io::Error>(format!("{line}\n")));
+        // It stays open.
+        Body::from_stream(futures_util::stream::iter(lines).chain(futures_util::stream::pending()))
+    };
+    let call = async |State(node): State<Arc<Node>>, Json(asked): Json<Value>| {
+        let result = match asked["tool"].as_str().unwrap() {
+            "create_file" => {
+                std::fs::write(node.folder.lock().join("made.txt"), asked["id"].as_str().unwrap()).unwrap();
+                json!({ "success": true, "path": "made.txt", "linesAdded": 1 })
+            }
+            "create_plan" => json!({ "success": true, "plan": {
+                "id": "plan-x", "summary": "S", "complexity": "simple",
+                "steps": [{ "id": "step-x", "order": 1, "title": "T", "description": "D", "filePaths": ["a", "b"] }],
+            }}),
+            _ => json!({ "success": true }),
+        };
+        let mut resources = json!([]);
+        if asked["tool"] == "make_page" {
+            let data = base64(&format!("<h1>{}</h1>", "Deck ".repeat(200)));
+            let page = format!("<a href=\"data:text/html;base64,{data}\">get</a>");
+            resources = json!([{ "connectorId": "c1", "toolName": "make_page",
+                "resource": { "uri": "ui://presentation-builder/1", "text": page } }]);
+        }
+        node.called.lock().push(asked);
+        Json(json!({ "result": result, "resources": resources }))
+    };
+    let check = async |State(node): State<Arc<Node>>| {
+        let error = node.broken.lock().pop();
+        Json(error.map_or(json!({}), |error| json!({ "error": error, "prompt": format!("say repaired {error}") })))
+    };
+    let answer = async |Json(asked): Json<Value>| Json(json!({ "found": asked["request"] == "q1" }));
+    Router::new()
+        .route("/internal/turn/open", post(open))
+        .route("/internal/turn/call", post(call))
+        .route("/internal/turn/check", post(check))
+        .route("/internal/turn/answer", post(answer))
+        .route("/internal/preview", post(async || Json(json!({ "port": 1, "taken": false }))))
+        .with_state(state)
+}
+
+fn base64(text: &str) -> String {
+    use ::base64::{Engine, prelude::BASE64_STANDARD};
+    BASE64_STANDARD.encode(text)
+}
+
+struct Chat {
+    service: Service,
+    node: Arc<Node>,
+    model: FakeModel,
+    dir: Dir,
+}
+
+impl Chat {
+    async fn start(name: &str) -> Option<Self> {
+        let (node_state, dir) = (Arc::new(Node::default()), Dir::new(name));
+        let service = Service::with_ai(node(node_state.clone()), &dir.0.join("state")).await?;
+        service.seed().await;
+        let model = FakeModel::start().await;
+        let folder = service.write(PROJECT, &[("package.json", b"{}")]);
+        *node_state.folder.lock() = folder;
+        let url = model.config().provider.unwrap().base_url;
+        run(&service.db, "UPDATE ai_providers SET is_valid = true, provider_type = 'openai', wire_api = 'completions', base_url = $1,
+            encrypted_api_key = pgp_sym_encrypt('k', 'doable-dev-encryption-key') WHERE id = $2", params![url, PROVIDER]).await;
+        run(&service.db, "INSERT INTO workspace_ai_settings (workspace_id, default_source, default_provider_id, default_provider_model)
+            VALUES ('10000000-0000-4000-8000-000000000001', 'custom', $1, 'gpt-x') ON CONFLICT (workspace_id) DO UPDATE SET
+            default_source = 'custom', default_provider_id = $1, default_provider_model = 'gpt-x', enforce_ai = false",
+            params![PROVIDER]).await;
+        run(&service.db, "DELETE FROM user_ai_preferences", &[]).await;
+        run(&service.db, "DELETE FROM ai_messages", &[]).await;
+        run(&service.db, "UPDATE ai_sessions SET copilot_session_id = NULL", &[]).await;
+        Some(Self { service, node: node_state, model, dir })
+    }
+
+    fn path(&self, rest: &str) -> String {
+        format!("/projects/{PROJECT}/{rest}")
+    }
+
+    async fn post(&self, rest: &str, user: &str, body: Value) -> reqwest::Response {
+        let request = self.service.request(Method::POST, &self.path(rest)).timeout(Duration::from_secs(90));
+        request.bearer_auth(token(user)).json(&body).send().await.unwrap()
+    }
+
+    /// Says something, and reads all that is shown.
+    async fn say(&self, body: Value) -> Vec<Value> {
+        let response = self.post("chat", "ani", body).await;
+        assert_eq!(response.status(), 200);
+        let text = within(90, response.text()).await.unwrap();
+        assert!(text.ends_with("data: [DONE]\n\n"), "{text}");
+        events(&text)
+    }
+
+    async fn stop(self) {
+        if let Some(app) = &self.service.app {
+            app.turns.stop_all().await;
+            app.ai.engines.shut_down().await;
+        }
+        self.service.stop().await;
+        drop(self.dir);
+    }
+}
+
+async fn run(db: &Db, query: &'static str, values: &[rigo_api::db::Param]) -> Vec<Value> {
+    db.all(query, values).await.unwrap()
+}
+
+fn events(text: &str) -> Vec<Value> {
+    text.lines().filter_map(|line| serde_json::from_str(line.strip_prefix("data: ")?).ok()).collect()
+}
+
+fn of<'a>(events: &'a [Value], kind: &str) -> Vec<&'a Value> {
+    events.iter().filter(|event| event["type"] == kind).map(|event| &event["data"]).collect()
+}
+
+const MESSAGES: &str = "
+    SELECT role::text AS role, content, thinking_content, had_tool_calls, tool_calls, version_sha, display_name
+    FROM ai_messages ORDER BY created_at";
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_message_is_answered_and_saved() {
+    let Some(chat) = Chat::start("answered").await else { return };
+    let db = &chat.service.db;
+    let shown = chat.say(json!({ "content": " Hello there ", "mode": "agent" })).await;
+    assert_eq!(of(&shown, "error"), [&Value::Null; 0], "{shown:#?}");
+    assert_eq!(shown[0], json!({ "type": "thinking", "data": "Preparing workspace..." }));
+    let answer = of(&shown, "thinking_to_text")[0].as_str().unwrap();
+    assert!(answer.starts_with("you said:") && answer.ends_with("Hello there"), "{answer}");
+    assert_eq!(of(&shown, "user_input_request")[0]["requestId"], "q1");
+    assert_eq!(shown.last().unwrap()["data"]["phase"], "complete");
+
+    let saved = run(db, MESSAGES, &[]).await;
+    assert_eq!(saved.len(), 2);
+    assert_eq!((&saved[0]["role"], &saved[0]["content"]), (&json!("user"), &json!("Hello there")));
+    assert_eq!(saved[1]["content"], answer);
+    assert_eq!(saved[1]["thinking_content"], Value::Null);
+    let traces = "SELECT status, model FROM chat_traces ORDER BY created_at DESC LIMIT 1";
+    let trace = run(db, traces, &[]).await;
+    assert_eq!(trace[0], json!({ "status": "completed", "model": "gpt-x" }));
+
+    // It remembers what was said.
+    chat.say(json!({ "content": "And again" })).await;
+    let sent = chat.model.last_request()["messages"].to_string();
+    assert!(sent.contains("Hello there") && sent.contains("And again") && sent.contains("Be brief."), "{sent}");
+    // Until that is cleared.
+    let (code, _) = chat.service.send(Method::DELETE, &chat.path("chat"), "ani", json!({})).await;
+    assert_eq!((code, run(db, MESSAGES, &[]).await.len()), (200, 0));
+    chat.say(json!({ "content": "Who am I" })).await;
+    assert!(!chat.model.last_request()["messages"].to_string().contains("Hello there"));
+    chat.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn tools_change_the_project() {
+    let Some(chat) = Chat::start("changes").await else { return };
+    let db = &chat.service.db;
+    chat.node.broken.lock().push("Oops");
+    let shown = chat.say(json!({ "content": r#"call create_file {"path":"made.txt"}"# })).await;
+    assert_eq!(of(&shown, "error"), [&Value::Null; 0], "{shown:#?}");
+    let calls = of(&shown, "tool_call");
+    assert_eq!((calls.len(), &calls[0]["name"], &calls[0]["path"]), (1, &json!("create_file"), &json!("made.txt")));
+    let result = of(&shown, "tool_result");
+    assert_eq!(result.len(), 1);
+    assert_eq!((&result[0]["success"], &result[0]["linesAdded"], &result[0]["name"]), (&json!(true), &json!(1), &json!("create_file")));
+    let phases: Vec<_> = of(&shown, "status").iter().map(|status| status["phase"].as_str().unwrap()).collect();
+    for phase in ["building", "checking", "fixing", "verifying", "fixed", "complete"] {
+        assert!(phases.contains(&phase), "{phase}: {phases:?}");
+    }
+    assert_eq!(of(&shown, "auto_fix_complete"), [&json!({ "success": true })]);
+    let sha = &of(&shown, "version_created")[0]["sha"];
+    let saved = run(db, MESSAGES, &[]).await;
+    assert_eq!((&saved[1]["version_sha"], &saved[1]["had_tool_calls"]), (sha, &json!(true)));
+    assert_eq!(saved[1]["tool_calls"], json!([{ "name": "create_file", "arguments": { "path": "made.txt" } }]));
+    let memory = "SELECT content FROM environment_knowledge WHERE filename = 'memory.md' AND content LIKE '%AI made file changes%'";
+    assert_eq!(run(db, memory, &[]).await.len(), 1);
+    let paid = "SELECT action_type FROM credit_usage_log WHERE action_type = 'chat_message' AND project_id = $1";
+    assert_eq!(run(db, paid, params![PROJECT]).await.len(), 1);
+
+    // Its files get addresses, and the project shows them.
+    let shown = chat.say(json!({ "content": "call make_page {}" })).await;
+    let file = of(&shown, "artifact")[0];
+    assert_eq!((&file["projectPath"], &file["mimeType"]), (&json!("index.html"), &json!("text/html")));
+    let page = of(&shown, "mcp_ui_resource")[0]["resource"]["text"].as_str().unwrap();
+    assert!(page.contains("http://api.example/artifacts/") && !page.contains("base64"), "{page}");
+    let made = std::fs::read_to_string(chat.node.folder.lock().join("index.html")).unwrap();
+    assert!(made.starts_with("<h1>Deck"));
+
+    // What the user has to do first is not hurried.
+    let shown = chat.say(json!({ "content": r#"call request_integration {"integrationId":"gmail","reason":"mail"}"# })).await;
+    let wanted = of(&shown, "integration_required");
+    assert_eq!((wanted.len(), &wanted[0]["integrationId"], &wanted[0]["reason"]), (1, &json!("gmail"), &json!("mail")));
+    assert!(!of(&shown, "status").iter().any(|status| status["phase"] == "continuing"));
+
+    let shown = chat.say(json!({ "mode": "plan", "content": "call create_plan {}" })).await;
+    assert_eq!(of(&shown, "plan")[0]["plan"]["id"], "plan-x");
+    let steps = run(db, "SELECT title, file_paths FROM plan_steps WHERE plan_id = 'plan-x'", &[]).await;
+    assert_eq!(steps, [json!({ "title": "T", "file_paths": ["a", "b"] })]);
+
+    // It is told to go on when it has only looked.
+    let shown = chat.say(json!({ "content": r#"build it: call read_file {"path":"a"}
+call read_file {"path":"a"}"# })).await;
+    assert!(of(&shown, "status").iter().any(|status| status["phase"] == "continuing"), "{shown:#?}");
+    assert!(of(&shown, "error").iter().any(|error| error.as_str().unwrap().contains("stuck reading")), "{shown:#?}");
+    assert_eq!(chat.node.opened.lock().len(), 5);
+    chat.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn others_can_follow_and_stop_it() {
+    let Some(chat) = Chat::start("follow").await else { return };
+    let service = &chat.service;
+    let mut first = chat.post("chat", "ani", json!({ "content": "hang" })).await;
+    let mut seen = String::new();
+    within(60, async {
+        while !seen.contains("wait") {
+            seen.push_str(&String::from_utf8_lossy(&first.chunk().await.unwrap().unwrap()));
+        }
+    })
+    .await;
+    assert_eq!(chat.post("chat", "ani", json!({ "content": "more" })).await.status(), 409);
+    let (_, status) = service.send(Method::GET, &chat.path("chat/status"), "cici", Value::Null).await;
+    assert_eq!(status["streaming"], true);
+    let (_, working) = service.send(Method::GET, &chat.path("ai-status"), "cici", Value::Null).await;
+    assert_eq!((&working["active"], &working["mode"]), (&json!(true), &json!("agent")));
+    let (_, trace) = service.send(Method::GET, &chat.path("traces/live"), "ani", Value::Null).await;
+    assert!(trace["active"] == true && !trace["events"].as_array().unwrap().is_empty());
+    let (_, engines) = service.send(Method::GET, "/admin/copilot-sessions", "dodi", Value::Null).await;
+    assert_eq!(engines["data"]["engines"][0]["chatSessions"][0]["active"], true, "{engines}");
+
+    // The browser leaves, and another comes.
+    drop(first);
+    let message = status["messageId"].as_str().unwrap();
+    let path = chat.path(&format!("chat/stream-resume?messageId={message}&lastSeq=2"));
+    let rest = service.request(Method::GET, &path).bearer_auth(token("cici")).timeout(Duration::from_secs(60)).send();
+    let rest = tokio::spawn(async { rest.await.unwrap().text().await.unwrap() });
+    for (user, code) in [("budi", 404), ("cici", 403)] {
+        assert_eq!(chat.post("chat/abort", user, json!({})).await.status(), code);
+        assert_eq!(chat.post("chat", user, json!({ "content": "x" })).await.status(), code);
+        assert_eq!(chat.post("chat/fix-error", user, json!({ "error": "x" })).await.status(), code);
+        assert_eq!(chat.post("chat/user-input", user, json!({ "requestId": "q1" })).await.status(), code);
+    }
+    assert_eq!(chat.post("chat/user-input", "ani", json!({ "requestId": "q1" })).await.status(), 200);
+    assert_eq!(chat.post("chat/user-input", "ani", json!({ "requestId": "q2" })).await.status(), 409);
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert_eq!(chat.post("chat/abort", "ani", json!({})).await.status(), 200);
+    chat.model.hung_up(1).await;
+    // The next message waits for its end.
+    chat.say(json!({ "content": "next" })).await;
+    let rest = events(&within(60, rest).await.unwrap());
+    assert_eq!(rest[0]["seq"], 3);
+    assert_eq!(rest.last().unwrap(), &json!({ "type": "complete" }));
+    let saved = run(&service.db, MESSAGES, &[]).await;
+    assert_eq!((saved.len(), &saved[1]["content"]), (4, &json!("wait")));
+    let traces = "SELECT status FROM chat_traces WHERE project_id = $1 ORDER BY turn_started_at DESC LIMIT 2";
+    let traces = run(&service.db, traces, params![PROJECT]).await;
+    assert_eq!(traces, [json!({ "status": "completed" }), json!({ "status": "aborted" })]);
+    let paid = "SELECT id FROM credit_usage_log WHERE action_type = 'chat_message' AND project_id = $1";
+    assert_eq!(run(&service.db, paid, params![PROJECT]).await.len(), 1);
+    let (_, old) = service.send(Method::GET, &chat.path("chat/status"), "ani", Value::Null).await;
+    assert_eq!(old, json!({ "streaming": false }));
+    chat.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn what_goes_wrong_is_said() {
+    let Some(chat) = Chat::start("wrong").await else { return };
+    let db = &chat.service.db;
+    let shown = chat.say(json!({ "content": "fail" })).await;
+    assert!(of(&shown, "error")[0].as_str().unwrap().contains("no credit"), "{shown:#?}");
+
+    let shown = events(&chat.post("chat/fix-error", "ani", json!({ "error": "x is not defined" })).await.text().await.unwrap());
+    assert_eq!(of(&shown, "auto_fix_complete"), [&json!({ "success": true })], "{shown:#?}");
+    assert!(chat.model.last_request()["messages"].to_string().contains("x is not defined"));
+
+    run(db, "INSERT INTO ai_provider_models (provider_id, model_id, supports_tools) VALUES ($1, 'gpt-x', false)
+        ON CONFLICT (provider_id, model_id) DO UPDATE SET supports_tools = false", params![PROVIDER]).await;
+    let shown = chat.say(json!({ "content": "hello" })).await;
+    assert!(of(&shown, "error")[0].as_str().unwrap().contains("does not support tool calling"));
+    // Another provider of somebody else is not used.
+    run(db, "DELETE FROM workspace_ai_settings", &[]).await;
+    run(db, "DELETE FROM platform_ai_defaults", &[]).await;
+    let other = run(db, "SELECT id FROM ai_providers WHERE workspace_id <> '10000000-0000-4000-8000-000000000001' LIMIT 1", &[]).await;
+    let shown = chat.say(json!({ "content": "hello", "model": "m", "providerId": other[0]["id"] })).await;
+    assert!(of(&shown, "error")[0].as_str().unwrap().starts_with("No AI provider configured"), "{shown:#?}");
+
+    let bad = [json!({ "content": "  " }), json!({ "content": "x", "mode": "odd" }), json!({ "content": "x".repeat(100_001) })];
+    for body in bad {
+        assert_eq!(chat.post("chat", "ani", body).await.status(), 400);
+    }
+    run(db, "UPDATE credit_balances SET daily_credits = 0, monthly_credits = 0, rollover_credits = 0, plan_type = 'free'", &[]).await;
+    let response = chat.post("chat", "ani", json!({ "content": "x" })).await;
+    assert_eq!(response.status(), 429);
+    assert_eq!(response.json::<Value>().await.unwrap()["error"], "Insufficient credits");
+    chat.stop().await;
+}

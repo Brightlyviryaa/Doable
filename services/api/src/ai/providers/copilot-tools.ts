@@ -6,7 +6,7 @@
  * dovault ConfigGuard blocks writes to server-side config files.
  */
 
-import { defineTool, type Tool } from "@github/copilot-sdk";
+import { defineTool, type Tool } from "../tools/define.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import {

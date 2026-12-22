@@ -213,7 +213,7 @@ Doable is the only AI app builder you can actually **own**. Run one deployment, 
 |---|---|
 | **Multi-tenant workspaces** | Each team or client gets its own workspace with members, projects, integrations, and AI configuration, isolated at the database layer via row-level security |
 | **Role-based access control** | Owner / admin / member / viewer roles per workspace, plus a platform-admin tier for the operator running the deployment |
-| **Sandboxed code execution** | AI-generated code runs in per-project Linux UIDs with systemd hardening, seccomp filtering, and an egress firewall, on by default. Powered by [`dovault`](packages/dovault) (bubblewrap runtime jail) and [`docore`](packages/docore) (process isolation, policy store, worker pool) |
+| **Sandboxed code execution** | AI-generated code runs in per-project Linux UIDs with systemd hardening, seccomp filtering, and an egress firewall, on by default. Powered by [`dovault`](packages/dovault) (bubblewrap runtime jail) and [`rigo-agent`](crates/rigo-agent) (process isolation, policy store, worker pool) |
 | **Audit logs** | Every privileged action (admin views, MFA resets, member changes) is recorded with actor, IP, and user agent |
 | **MFA** | TOTP-based two-factor with encrypted secrets and recovery codes; platform admins can force-reset for compromised accounts |
 | **Per-workspace plans & quotas** | Free / Pro / Business / Enterprise tiers with configurable project, member, credit, and file-size limits, overridable per workspace |
@@ -376,7 +376,7 @@ Doable runs untrusted AI-generated code safely on shared infrastructure. The san
 - **Egress firewall + Squid proxy**: kernel `nft` rules drop outbound from sandbox UIDs; npm/PyPI traffic gates through an operator allow-list on `127.0.0.1:3128`.
 - **systemd hardening**: `DynamicUser`, `PrivateUsers`, `ProtectKernel*`, `SystemCallFilter`, `RestrictAddressFamilies`; optional seccomp deny-list for dev.
 - **127.0.0.1-only binding** with no public ports (external access via Cloudflare Tunnel) and credentials encrypted at rest with `ENCRYPTION_KEY`.
-- Purpose-built packages: [`dovault`](packages/dovault) (bubblewrap runtime jail, config guard, process jail, resource limiter) and [`docore`](packages/docore) (engine, pool, sandbox, isolation backends, policy store).
+- Purpose-built packages: [`dovault`](packages/dovault) (bubblewrap runtime jail, config guard, process jail, resource limiter) and [`rigo-agent`](crates/rigo-agent) (engine, pool, sandbox, isolation backends, policy store).
 
 **Identity & access:**
 

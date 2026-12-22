@@ -31,7 +31,6 @@ COPY apps/web/package.json apps/web/
 COPY services/api/package.json services/api/
 COPY packages/db/package.json packages/db/
 COPY packages/shared/package.json packages/shared/
-COPY packages/docore/package.json packages/docore/
 COPY packages/dovault/package.json packages/dovault/
 COPY packages/doable-sdk/package.json packages/doable-sdk/
 # notebooklm/server is a workspace member (pnpm-workspace.yaml). Without
@@ -81,8 +80,7 @@ ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
 
 COPY . .
 
-# Build packages that compile cleanly (docore, dovault, web)
-RUN pnpm --filter=docore run build || true
+# Build packages that compile cleanly (dovault, web)
 RUN pnpm --filter=dovault run build || true
 RUN pnpm --filter=@doable/web run build
 

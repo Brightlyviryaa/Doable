@@ -52,7 +52,6 @@ const _healthLoop = startHealthCheckLoop();
 const _idleDetector = startIdleDetection();
 
 import { serve } from "@hono/node-server";
-import { initDocore, shutdownDocore } from "./ai/docore-bridge.js";
 import { seedAiProviderFromEnv } from "./lib/seedAiProviderFromEnv.js";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
@@ -65,7 +64,6 @@ import { handleWebSocketUpgrade } from "./routes/preview-proxy/ws-proxy.js";
 import { handleLovableChatBridge } from "./routes/preview-proxy/proxy-handler.js";
 import { rateLimiter, getTrustedClientIp } from "./middleware/rate-limit.js";
 import { getConnectorManager } from "./mcp/connector-manager.js";
-import { getCopilotManager } from "./ai/providers/copilot-manager.js";
 import { mountRoutes } from "./routes.js";
 import { tracingMiddleware } from "./tracing/middleware.js";
 import { startTracingRetention } from "./tracing/retention.js";
@@ -498,28 +496,18 @@ await ensureProjectFilesTableExists().catch((err) => {
   console.warn("[startup] ensure project_files table failed:", err);
 });
 
-// Initialize docore (AI sandbox + policy engine). Safe to await
-// synchronously here — docore engines are created lazily on first
-// user acquire, so this only logs configuration.
-await initDocore().catch((err) => {
-  console.error("[docore] init failed:", err);
-});
-
 // Refresh framework cache from platform_config (admin-configurable).
 // Falls back to DOABLE_ENABLED_FRAMEWORKS env var if table doesn't exist yet.
 import { watchEnabledFrameworks } from "./frameworks/enabled.js";
 await watchEnabledFrameworks();
 
-// rigo-api says when somebody changed what the AI is told about a project.
-import { evictProjectSessions } from "./routes/chat/session-state.js";
+// rigo-api says when a project got other files, for example from GitHub.
 import { getProjectPath } from "./projects/file-manager.js";
 import { invalidateTanStackStartCache } from "./projects/detect-tanstack-start.js";
 sql.listen("project_context", (project) => {
-  evictProjectSessions(project);
-  // It may come from GitHub, with other files.
   invalidateTanStackStartCache(getProjectPath(project));
 }).catch((err: unknown) => {
-  console.warn("[startup] cannot listen for changes to context:", err);
+  console.warn("[startup] cannot listen for changed projects:", err);
 });
 // It also removes the files of a deleted project.
 import { rm } from "node:fs/promises";
@@ -527,7 +515,6 @@ import { isRunning, restartDevServer, stopDevServer } from "./projects/dev-serve
 import { clearBuffer } from "./build-events/index.js";
 import { getThumbnailPath } from "./thumbnails/capture.js";
 sql.listen("project_deleted", async (project) => {
-  evictProjectSessions(project);
   invalidateTanStackStartCache(getProjectPath(project));
   await stopDevServer(project).catch(() => {});
   clearBuffer(project);
@@ -536,11 +523,9 @@ sql.listen("project_deleted", async (project) => {
   console.warn("[startup] cannot listen for deleted projects:", err);
 });
 
-// It connected a service to a project, or removed one: the AI and the preview
-// have to know.
+// It connected a service to a project, or removed one: the preview has to know.
 sql.listen("project_environment", async (change) => {
   const [project = "", userId] = change.split(" ");
-  evictProjectSessions(project);
   if (isRunning(project)) {
     await restartDevServer(project, { userId }).catch((err: unknown) => {
       console.warn(`[startup] cannot restart the preview of ${project}:`, err);
@@ -578,42 +563,6 @@ const server = serve({
   hostname: host,
 });
 
-// ─── Startup sweep: clear orphaned ai_active_streams rows ───
-// Rows older than 10 minutes at boot time are from a prior run's crash
-// (a healthy request finishes cleanup within minutes via success/catch
-// paths in chat.ts). Without this sweep, a SIGKILL/OOM mid-stream leaves
-// a row permanently flagged as "streaming", which can trip concurrency
-// gates or stale the /chat/status 5-minute reaper on first read.
-sql`DELETE FROM ai_active_streams WHERE started_at < now() - interval '10 minutes'`
-  .then((result) => {
-    if (result.count > 0) {
-      console.log(
-        `[startup] cleared ${result.count} orphaned ai_active_streams row(s) from prior run`
-      );
-    }
-  })
-  .catch((err: unknown) =>
-    console.warn("[startup] ai_active_streams sweep failed:", err)
-  );
-
-// ─── Startup sweep: mark stale chat_traces as aborted ───
-// Traces stuck in "streaming" from a prior crash will never finalize.
-sql`UPDATE chat_traces
-    SET status = 'aborted', turn_ended_at = now(),
-        error_message = 'Interrupted by API restart'
-    WHERE status = 'streaming'
-      AND turn_started_at < now() - interval '5 minutes'`
-  .then((result) => {
-    if (result.count > 0) {
-      console.log(
-        `[startup] marked ${result.count} stale chat_traces as aborted from prior run`
-      );
-    }
-  })
-  .catch((err: unknown) =>
-    console.warn("[startup] chat_traces sweep failed:", err)
-  );
-
 // ─── WebSocket Proxy for Preview HMR ──────────────────────────
 // Proxies WebSocket upgrade requests on /preview/:projectId/...
 // to the project's dev server so HMR works through any reverse
@@ -636,8 +585,6 @@ async function gracefulShutdown(signal: string): Promise<void> {
     const { shutdownDataPool } = await import("./data-worker/pool.js");
     await Promise.all([
       getConnectorManager().shutdown(),
-      getCopilotManager().stopAll(),
-      shutdownDocore(),
       shutdownDataPool(),
     ]);
   } catch (err) {

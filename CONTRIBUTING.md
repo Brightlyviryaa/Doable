@@ -104,7 +104,7 @@ doable/
 ├── crates/rigo-mcp/    # Builtin MCP Apps: slides, documents, PDFs (Rust)
 ├── packages/db/        # Database schema & migrations
 ├── packages/shared/    # Shared utilities
-├── packages/docore/    # Agent engine (Copilot SDK wrapper)
+├── crates/rigo-agent/  # Agent engine (Copilot runtime)
 ├── packages/dovault/   # Runtime sandbox
 ├── mcp-servers/        # MCP server implementations
 ├── deployment/        # Docker, Fly, K8s, server setup

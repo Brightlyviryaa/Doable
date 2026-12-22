@@ -1,4 +1,4 @@
-import { getActiveTrace } from "../ai/trace-collector.js";
+import { getActiveTrace } from "../ai/trace-infra.js";
 import type {
   CallKind,
   XrayPhase,

@@ -2456,10 +2456,6 @@ async fn previews_are_started_and_measured() {
             "list" => json!([{
                 "projectId": PROJECT, "port": port, "pid": std::process::id(), "alive": true, "ready": false,
             }]),
-            "engines" => json!({
-                "engines": [{ "projectId": PROJECT }, { "projectId": "setup" }], "poolSize": 2,
-                "chats": [{ "projectId": PROJECT, "sessionId": "a" }],
-            }),
             _ => json!({}),
         })
     };
@@ -2490,9 +2486,8 @@ async fn previews_are_started_and_measured() {
     assert!(server["memoryBytes"].as_i64().unwrap() > 1 << 20, "{server}");
     assert_eq!((&servers["data"]["summary"]["alive"], &servers["data"]["summary"]["ready"]), (&json!(1), &json!(0)));
     let (_, engines) = send(Method::GET, "/admin/copilot-sessions", "dodi").await;
-    let engines = &engines["data"]["engines"];
-    assert_eq!((&engines[0]["projectName"], &engines[0]["chatSessions"][0]["sessionId"]), (&json!("Shop"), &json!("a")));
-    assert_eq!((&engines[1]["projectName"], &engines[1]["chatSessions"]), (&Value::Null, &json!([])));
+    assert_eq!((&engines["data"]["engines"], &engines["data"]["maxEngines"]), (&json!([]), &json!(20)));
+    assert!(engines["data"]["processMemory"]["rss"].as_u64().unwrap() > 1 << 20);
     service.stop().await;
 }
 
@@ -2687,14 +2682,6 @@ async fn conversations_are_read_in_pages() {
         before = format!("&before={}", messages[0]["id"].as_str().unwrap());
     }
     assert_eq!(seen.len(), 27);
-
-    const STREAM: &str = "INSERT INTO ai_active_streams (project_id, message_id, started_at) VALUES ($1, 'm', now() - $2::text::interval)
-        ON CONFLICT (project_id) DO UPDATE SET started_at = excluded.started_at";
-    for (age, streams) in [("1 minute", true), ("6 minutes", false)] {
-        service.db.all(STREAM, rigo_api::params![PROJECT, age]).await.unwrap();
-        let status = service.send(Method::GET, &format!("{chat}/status"), "ani", json!({})).await.1;
-        assert_eq!(status["streaming"], json!(streams), "{status}");
-    }
 
     let queue = format!("{chat}/queue");
     for _ in 0..rigo_api::limits::MAX_QUEUE {

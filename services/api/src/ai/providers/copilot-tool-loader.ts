@@ -9,7 +9,7 @@
  * are withheld from the initial context to save tokens.
  */
 
-import { defineTool, type Tool } from "@github/copilot-sdk";
+import { defineTool, type Tool } from "../tools/define.js";
 import { createDoableTools } from "./copilot-tools.js";
 import { getConnectorManager } from "../../mcp/connector-manager.js";
 import { createMcpTools } from "../../mcp/tool-bridge.js";

@@ -1,6 +1,6 @@
 [package]
 name = "rigo-agent"
-description = "AI sessions on the Copilot runtime (port of packages/docore and the API's Copilot engine)"
+description = "AI sessions on the Copilot runtime (port of the former packages/docore and the API's Copilot engine)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -58,7 +58,7 @@ pub struct Mail {
     /// The id and the secret of this installation at Google.
     google: Option<(String, String)>,
     /// Addresses of the API and of the website.
-    api: String,
+    pub api: String,
     pub site: String,
     secret: Vec<u8>,
     new: Notify,

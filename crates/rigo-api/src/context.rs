@@ -169,16 +169,3 @@ impl Owner {
         self.files(app).await
     }
 }
-
-/// Lets the AI begin anew in a project, so that it is told what has changed.
-/// Node hears of it.
-pub async fn changed(app: &App, project: Uuid) -> Result<(), Failure> {
-    const QUERY: &str = "
-        WITH forgotten AS (
-          UPDATE ai_sessions SET copilot_session_id = NULL, updated_at = now()
-          WHERE project_id = $1 AND copilot_session_id IS NOT NULL
-        )
-        SELECT pg_notify('project_context', $1::uuid::text)::text AS told";
-    app.db.all(QUERY, params![project]).await?;
-    Ok(())
-}

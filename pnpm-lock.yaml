@@ -273,22 +273,6 @@ importers:
         specifier: ^5.7.3
         version: 5.9.3
 
-  packages/docore:
-    dependencies:
-      '@github/copilot-sdk':
-        specifier: ^0.2.0
-        version: 0.2.0
-    devDependencies:
-      '@types/node':
-        specifier: ^22.10.0
-        version: 22.19.15
-      tsx:
-        specifier: ^4.20.6
-        version: 4.21.0
-      typescript:
-        specifier: ^5.7.3
-        version: 5.9.3
-
   packages/dovault:
     dependencies:
       zod:
@@ -1912,12 +1896,6 @@ importers:
       '@electric-sql/pglite':
         specifier: 0.4.5
         version: 0.4.5
-      '@github/copilot':
-        specifier: ^1.0.16
-        version: 1.0.16
-      '@github/copilot-sdk':
-        specifier: ^0.2.0
-        version: 0.2.0
       '@hono/node-server':
         specifier: ^1.13.7
         version: 1.19.11(hono@4.12.8)
@@ -1951,9 +1929,6 @@ importers:
       '@opentelemetry/semantic-conventions':
         specifier: ^1.28.0
         version: 1.40.0
-      docore:
-        specifier: workspace:*
-        version: link:../../packages/docore
       dovault:
         specifier: workspace:*
         version: link:../../packages/dovault
@@ -5604,51 +5579,6 @@ packages:
   '@fastify/busboy@2.1.1':
     resolution: {integrity: sha512-vBZP4NlzfOlerQTnba4aqZoMhE/a9HY7HRqoOPaETQcSQuWEIyZMHGfVu6w9wGtGK5fED5qRs2DteVCjOH60sA==}
     engines: {node: '>=14'}
-
-  '@github/copilot-darwin-arm64@1.0.16':
-    resolution: {integrity: sha512-Yxu8+Sau1X7Ah9lHeC/pHms40/6Dw2Ry/97BaKijZSTAbyhkfjy8UjAmROoihqmoW89kOaCi4JnT+1XvP/bYZw==}
-    cpu: [arm64]
-    os: [darwin]
-    hasBin: true
-
-  '@github/copilot-darwin-x64@1.0.16':
-    resolution: {integrity: sha512-EptQqgQ0GGdji0LQ09Q1BRB5TRpxkb4DK5bKGLbhE9chHsByv6ppukT8qLFZXktAB1DU5J5k0VZ77IhBuvF6Fw==}
-    cpu: [x64]
-    os: [darwin]
-    hasBin: true
-
-  '@github/copilot-linux-arm64@1.0.16':
-    resolution: {integrity: sha512-OlG/WeJlnr/42w5w1mI3aKA2zpmSjCJKSSL0TM9chYW3J2vEPcghYHKGRRijRPHpyB4/+WGGE5UrcHc9DaL2FA==}
-    cpu: [arm64]
-    os: [linux]
-    hasBin: true
-
-  '@github/copilot-linux-x64@1.0.16':
-    resolution: {integrity: sha512-zbZCkU3FqqQEPIF1Qf/Eq6DzTclyGhU09JM6UciOfPUA3yC2uFQHYkUyK0xYNSNzJaD2TdOGtmi1/O5sDyqQ9A==}
-    cpu: [x64]
-    os: [linux]
-    hasBin: true
-
-  '@github/copilot-sdk@0.2.0':
-    resolution: {integrity: sha512-fCEpD9W9xqcaCAJmatyNQ1PkET9P9liK2P4Vk0raDFoMXcvpIdqewa5JQeKtWCBUsN/HCz7ExkkFP8peQuo+DA==}
-    engines: {node: '>=20.0.0'}
-    deprecated: 'Deprecated: migrate to @microsoft/copilot-sdk. Migration docs: https://github.com/microsoft/copilot-sdk/blob/main/docs/v2-breaking-changes.md'
-
-  '@github/copilot-win32-arm64@1.0.16':
-    resolution: {integrity: sha512-QgSBkcNwi7r5SbPiq8/0RYyQqdN4qfspliiuzlwjL0Ib7iG0zSCWJyQ5IRoUNPYfDbkgnpNZDp91aONhrhX4LQ==}
-    cpu: [arm64]
-    os: [win32]
-    hasBin: true
-
-  '@github/copilot-win32-x64@1.0.16':
-    resolution: {integrity: sha512-t+w/dENE8AR/Bm7vtHMzQBPFHZWN/2vsXXNJewYUNZGkV3mIthl+fUOiY9Ni7oVuEfDsnfrz2LFvJ2CGxs8lHA==}
-    cpu: [x64]
-    os: [win32]
-    hasBin: true
-
-  '@github/copilot@1.0.16':
-    resolution: {integrity: sha512-ecLG87eEBVUfF49n1CDKddbm027Eg7noa7ccSHNtmgbteJ40k1sbMY3OJJ3JHhYgEqwt2OOJo7gEX17rp/8cVg==}
-    hasBin: true
 
   '@google-cloud/paginator@5.0.2':
     resolution: {integrity: sha512-DJS3s0OVH4zFDB1PzjxAsHqJT6sKVbRwwML0ZBP9PbU7Yebtu/7SWMRzvO2J3nUi9pRNITCfu4LJeooM2w4pjg==}
@@ -11670,10 +11600,6 @@ packages:
         optional: true
       yaml:
         optional: true
-
-  vscode-jsonrpc@8.2.1:
-    resolution: {integrity: sha512-kdjOSJ2lLIn7r1rtrMbbNCHjyMPfRnowdKjBQ+mGq6NAW5QY2bEZC/khaC5OR8svbbjvLEaIXkOq45e2X9BIbQ==}
-    engines: {node: '>=14.0.0'}
 
   w3c-keyname@2.2.8:
     resolution: {integrity: sha512-dpojBhNsCNN7T82Tm7k26A6G9ML3NkhDsnw9n/eoxSRlVBB4CEtIQ/KTCLI2Fwf3ataSXRhYFkQi3SlnFwPvPQ==}
@@ -27485,39 +27411,6 @@ snapshots:
 
   '@fastify/busboy@2.1.1': {}
 
-  '@github/copilot-darwin-arm64@1.0.16':
-    optional: true
-
-  '@github/copilot-darwin-x64@1.0.16':
-    optional: true
-
-  '@github/copilot-linux-arm64@1.0.16':
-    optional: true
-
-  '@github/copilot-linux-x64@1.0.16':
-    optional: true
-
-  '@github/copilot-sdk@0.2.0':
-    dependencies:
-      '@github/copilot': 1.0.16
-      vscode-jsonrpc: 8.2.1
-      zod: 4.3.6
-
-  '@github/copilot-win32-arm64@1.0.16':
-    optional: true
-
-  '@github/copilot-win32-x64@1.0.16':
-    optional: true
-
-  '@github/copilot@1.0.16':
-    optionalDependencies:
-      '@github/copilot-darwin-arm64': 1.0.16
-      '@github/copilot-darwin-x64': 1.0.16
-      '@github/copilot-linux-arm64': 1.0.16
-      '@github/copilot-linux-x64': 1.0.16
-      '@github/copilot-win32-arm64': 1.0.16
-      '@github/copilot-win32-x64': 1.0.16
-
   '@google-cloud/paginator@5.0.2':
     dependencies:
       arrify: 2.0.1
@@ -34601,8 +34494,6 @@ snapshots:
       terser: 5.16.9
       tsx: 4.21.0
       yaml: 2.8.2
-
-  vscode-jsonrpc@8.2.1: {}
 
   w3c-keyname@2.2.8: {}
 

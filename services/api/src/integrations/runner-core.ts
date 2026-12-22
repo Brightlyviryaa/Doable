@@ -2,7 +2,7 @@ import { REGISTRY, getIntegration } from "./registry/index.js";
 import { credentialVault } from "./credential-vault.js";
 import { buildActionContext } from "./context-builder.js";
 import type { RunActionParams, RunActionResult } from "./types.js";
-import { getActiveTrace } from "../ai/trace-collector.js";
+import { getActiveTrace } from "../ai/trace-infra.js";
 import { xray } from "./xray.js";
 import { fetchCtx, createTracedFetch, type HttpTraceEntry } from "./runner-fetch.js";
 import {

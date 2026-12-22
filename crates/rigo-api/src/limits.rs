@@ -206,3 +206,27 @@ pub const SUGGESTION_TIMEOUT: Duration = Duration::from_secs(15);
 /// Accounts whose models are remembered, and for how long.
 pub const MAX_LISTED_ACCOUNTS: usize = 200;
 pub const MODELS_AGE: Duration = Duration::from_secs(5 * 60);
+
+/// Projects in which the AI works at once.
+pub const MAX_TURNS: usize = 64;
+/// How long the AI may work on a message.
+pub const TURN_TIMEOUT: Duration = Duration::from_secs(2 * 60 * 60);
+/// For a turn that was stopped to end, before the next message is refused.
+pub const TURN_STOP: Duration = Duration::from_secs(10);
+/// What the AI may say in a turn.
+pub const MAX_TURN_SAID: usize = 2 * 1024 * 1024;
+/// What is kept of a turn for browsers that come back. The oldest goes first.
+pub const MAX_SHOWN: usize = 8 * 1024 * 1024;
+pub const MAX_SHOWN_EVENTS: usize = 50_000;
+/// How long after its end.
+pub const SHOWN_AGE: Duration = Duration::from_secs(60);
+/// For a tool, which may ask the user something.
+pub const TOOL_TIMEOUT: Duration = Duration::from_secs(20 * 60);
+/// What is written down about a turn.
+pub const MAX_TRACED: usize = 4 * 1024 * 1024;
+pub const MAX_TRACED_EVENTS: usize = 5000;
+/// Messages for the other people in a project that wait for the WebSocket server.
+pub const MAX_ROOM_WAITING: usize = 256;
+pub const MAX_ROOM_MESSAGE: usize = 256 * 1024;
+/// A message in the chat with its attachments.
+pub const MAX_CHAT_BODY: usize = 20 * 1024 * 1024;

@@ -441,11 +441,17 @@ impl<'a> Repository<'a> {
 
     /// Nothing if there was no change.
     pub async fn commit(&self, message: &str, kind: &str) -> Result<Option<Commit>> {
+        self.commit_for(message, kind, None).await
+    }
+
+    /// The same, for a message of the chat.
+    pub async fn commit_for(&self, message: &str, kind: &str, cause: Option<&str>) -> Result<Option<Commit>> {
         self.run(&["add", "-A"]).await?;
         if self.run(&["diff", "--cached", "--quiet", "--no-ext-diff"]).await.is_ok() {
             return Ok(None);
         }
-        self.run(&["commit", "-m", &format!("{message}\n\nDoable-Type: {kind}")]).await?;
+        let cause = cause.map(|cause| format!("\nDoable-Session: {cause}")).unwrap_or_default();
+        self.run(&["commit", "-m", &format!("{message}\n\nDoable-Type: {kind}{cause}")]).await?;
         self.find("HEAD").await
     }
 

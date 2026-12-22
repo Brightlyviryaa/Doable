@@ -17,6 +17,7 @@ use crate::{
     params,
     published::Site,
     plans::limits,
+    turn,
     zod::{self, Rule, Schema, object, one_of, text, uuid},
 };
 
@@ -429,6 +430,7 @@ pub async fn delete(State(app): State<Shared>, User(user): User, Path(id): One) 
         };
     }
     let site = Site::find(&app, project).await?;
+    turn::forget(&app, project).await;
     let work = async {
         let mut client = app.db.pool().get().await?;
         let work = client.transaction().await?;
@@ -445,6 +447,7 @@ pub async fn delete(State(app): State<Shared>, User(user): User, Path(id): One) 
 
     let folder = app.projects.join(project.to_string());
     tokio::spawn(async move {
+        app.ai.engines.evict(&project.to_string()).await;
         // Its server says in its folder which process it is.
         if let Some(site) = site {
             site.take_down(&app).await;

@@ -13,7 +13,9 @@ pub mod policy;
 pub mod sandbox;
 mod turn;
 
-pub use copilot_sdk::{Attachment, GetAuthStatusResponse, Model, Tool, ToolInvocation, ToolResult, tool};
+pub use copilot_sdk::{
+    Attachment, Error as SdkError, GetAuthStatusResponse, Model, Tool, ToolInvocation, ToolResult, ToolResultExpanded, tool,
+};
 pub use engine::{
     Engine, EngineConfig, Error, Mode, Provider, Session, SessionConfig, ToolProgress, Turn,
 };

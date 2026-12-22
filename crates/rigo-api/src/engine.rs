@@ -17,6 +17,8 @@ pub struct Engine {
     pub provider: Option<Value>,
     /// Of an account of GitHub Copilot, when that is used instead.
     pub token: Option<String>,
+    /// Which provider or account that is.
+    pub id: Option<String>,
 }
 
 impl Engine {
@@ -24,18 +26,22 @@ impl Engine {
         self.provider.is_none() && self.token.is_none()
     }
 
-    /// Asks it something in a conversation of its own.
-    pub async fn ask(&self, app: &Shared, rules: &str, question: &str, limit: Duration) -> Result<String, Error> {
-        let row = self.provider.as_ref();
-        let text = |name: &str| row.and_then(|row| row[name].as_str()).filter(|text| !text.is_empty()).map(str::to_owned);
-        let provider = row.map(|_| Provider {
+    pub fn provider(&self) -> Option<Provider> {
+        let row = self.provider.as_ref()?;
+        let text = |name: &str| row[name].as_str().filter(|text| !text.is_empty()).map(str::to_owned);
+        Some(Provider {
             kind: text("provider_type"),
             wire_api: text("wire_api"),
             base_url: text("base_url").unwrap_or_default(),
             api_key: text("key"),
             bearer_token: text("bearer"),
             azure: text("azure_api_version").map(|version| Azure { api_version: Some(version) }),
-        });
+        })
+    }
+
+    /// Asks it something in a conversation of its own.
+    pub async fn ask(&self, app: &Shared, rules: &str, question: &str, limit: Duration) -> Result<String, Error> {
+        let provider = self.provider().map(|provider| app.gemini.lead(provider, "ask"));
         // An engine works for one account at a time.
         let name = self.token.as_ref().map_or_else(|| "ask".into(), |token| format!("ask:{:x}", digest(token)));
         let engine = app.ai.engines.get(&name, self.token.as_deref()).await?;
@@ -135,7 +141,19 @@ fn choose(row: &Value) -> Choice<'_> {
     choice
 }
 
+/// What someone wants for one message, instead of what they usually have.
+#[derive(Clone, Copy, Default)]
+pub struct Wish<'a> {
+    pub provider: Option<&'a str>,
+    pub account: Option<&'a str>,
+    pub model: Option<&'a str>,
+}
+
 pub async fn engine(app: &Shared, workspace: Uuid, user: Option<Uuid>) -> Result<Engine, Failure> {
+    engine_for(app, workspace, user, Wish::default()).await
+}
+
+pub async fn engine_for(app: &Shared, workspace: Uuid, user: Option<Uuid>, wish: Wish<'_>) -> Result<Engine, Failure> {
     const QUERY: &str = "
         SELECT w.plan, w.owner_id, s.enforce_ai, s.enforced_provider_id, s.enforced_copilot_account_id, s.enforced_model,
           s.default_source, s.default_provider_id, s.default_provider_model, s.default_copilot_account_id,
@@ -149,6 +167,17 @@ pub async fn engine(app: &Shared, workspace: Uuid, user: Option<Uuid>) -> Result
         WHERE w.id = $1";
     let find = async || Ok::<_, Failure>(app.db.one(QUERY, params![workspace, user]).await?.unwrap_or_default());
     let mut row = find().await?;
+    // A key of the workspace, not one that another member has for themselves.
+    let mine = if row["enforce_ai"] != true && (wish.provider.is_some() || wish.account.is_some()) {
+        const MINE: &str = "
+            SELECT (SELECT id FROM ai_providers WHERE id::text = $1 AND workspace_id = $3
+                AND (scope = 'workspace' OR owner_user_id = $4)) AS provider,
+              (SELECT id FROM github_copilot_accounts WHERE id::text = $2 AND workspace_id = $3
+                AND (scope = 'workspace' OR owner_user_id = $4)) AS account";
+        app.db.one(MINE, params![wish.provider, wish.account, workspace, user]).await?.unwrap_or_default()
+    } else {
+        Value::Null
+    };
     // The setup may have a key that no workspace has yet.
     let unused = row["plan_source"] == "custom" && row["plan_provider_model"].is_string();
     if choose(&row).is_none() && unused {
@@ -158,7 +187,18 @@ pub async fn engine(app: &Shared, workspace: Uuid, user: Option<Uuid>) -> Result
             _ => row = find().await?,
         }
     }
-    let choice = choose(&row);
+    let mut choice = choose(&row);
+    if row["enforce_ai"] != true {
+        let wanted = Choice {
+            provider: mine["provider"].as_str(),
+            account: mine["account"].as_str().filter(|_| mine["provider"].is_null()),
+            ..Choice::default()
+        };
+        if !wanted.is_none() {
+            choice = wanted;
+        }
+        choice.model = wish.model.or(choice.model);
+    }
     look_up(app, &choice, workspace).await
 }
 
@@ -172,7 +212,8 @@ async fn look_up(app: &Shared, choice: &Choice<'_>, workspace: Uuid) -> Result<E
         Some(id) if provider.is_none() => sign_in(app, id, workspace).await?,
         _ => None,
     };
-    Ok(Engine { model: choice.model.map(str::to_owned), provider, token })
+    let id = choice.provider.filter(|_| provider.is_some()).or(choice.account.filter(|_| token.is_some()));
+    Ok(Engine { model: choice.model.map(str::to_owned), id: id.map(str::to_owned), provider, token })
 }
 
 /// What a workspace wants to have suggestions from, or what it uses anyway.

@@ -17,6 +17,7 @@ use rigo_api::{
     cloudflare::Cloudflare,
     db::Db,
     gateway::Gateway,
+    gemini::Gemini,
     http::Cors,
     integrations::Integrations,
     mcp::Mcp,
@@ -31,6 +32,7 @@ use rigo_api::{
     routes::{self, Notebooks},
     sites::{Caddy, Sites},
     stripe::Stripe,
+    turn::{self, Turns},
     vault::Vault,
 };
 use rigo_agent::{Engines, engine::EngineConfig};
@@ -186,6 +188,8 @@ async fn serve(command: &[OsString]) -> Outcome {
         )?,
         chats: rigo_api::routes::Chats::from_env(),
         ai: Ai::new("https://api.github.com", Engines::new(EngineConfig::from_env()?), secrets::resolve("ENCRYPTION_KEY", production)?)?,
+        gemini: Gemini::start("https://generativelanguage.googleapis.com").await?,
+        turns: Turns::from_env(),
         mail: mail(&internal_secret)?,
         auth: Auth::from_env(production)?,
         builtins: newcomers::builtins_from_env(),
@@ -197,6 +201,9 @@ async fn serve(command: &[OsString]) -> Outcome {
     tracing::info!("listening on {}, Node on port {node_port}", listener.local_addr()?);
     let mut node = Node::start(command, node_port, [&projects, &thumbnails, &data])?;
 
+    if let Err(error) = turn::clean_up(&app).await {
+        tracing::warn!("chats of the last time are still marked as running: {error:#}");
+    }
     tokio::spawn(newcomers::check_builtins(app.clone()));
     tokio::spawn(routes::artifacts::forget_old(app.artifacts.clone()));
     let letters = tokio::spawn(mail::work(app.clone()));
@@ -226,6 +233,8 @@ async fn serve(command: &[OsString]) -> Outcome {
         }
     };
     stop.send_replace(true);
+    // They need Node, and browsers wait for their end.
+    app.turns.stop_all().await;
     node.stop().await;
     if !server.is_finished() {
         let _ = timeout(STOP_TIMEOUT, server).await;

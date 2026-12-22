@@ -1280,16 +1280,15 @@ ok "Dependencies installed & database migrated"
 # a non-standard NODE_ENV — emits "non-standard NODE_ENV" warnings and
 # can crash /_global-error static generation. The runtime keeps using
 # the .env value once start.sh boots services.
-# Build workspace packages first — services/api imports `docore` (and other
-# packages import `dovault`) via `package.json#main` → `dist/index.js`.
+# Build workspace packages first — services/api imports `dovault` via `package.json#main` → `dist/index.js`.
 # Without these built artifacts, `tsx watch` in services/api dies at startup
-# with `ERR_MODULE_NOT_FOUND: …/services/api/node_modules/docore/dist/index.js`
-# (workspace symlink resolves to packages/docore/dist/ which doesn't exist
-# until build runs). Mirrors the Dockerfile's explicit docore + dovault build
+# with `ERR_MODULE_NOT_FOUND: …/services/api/node_modules/dovault/dist/index.js`
+# (workspace symlink resolves to packages/dovault/dist/ which doesn't exist
+# until build runs). Mirrors the Dockerfile's explicit dovault build
 # steps. `|| true` tolerates a missing build script the same way the docker
 # path does — `tsc` failures are surfaced via the API's start-up error if
 # the dist/ stays empty.
-info "Building workspace packages (docore, dovault)..."
+info "Building workspace packages (dovault)..."
 cd "$INSTALL_DIR"
 # The WebSocket server and the builtin MCP Apps are Rust. Distro toolchains are too old for it.
 export PATH="/root/.cargo/bin:${PATH}"
@@ -1301,7 +1300,6 @@ fi
 apt-get install -y pkg-config libssl-dev
 (cd "${INSTALL_DIR}" && cargo build --release --locked -p rigo-ws -p rigo-mcp -p rigo-api) \
   || err "Could not build the Rust services (crates/rigo-ws, crates/rigo-mcp, crates/rigo-api)"
-pnpm --filter=docore run build || warn "docore build emitted errors — API may fail to start"
 pnpm --filter=dovault run build || warn "dovault build emitted errors — sandbox features may degrade"
 
 # start.sh line 77 launches `node mcp-servers/notebooklm/server/dist/server.js`

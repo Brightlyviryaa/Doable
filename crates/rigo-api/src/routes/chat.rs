@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 use tokio::sync::OnceCell;
 use uuid::Uuid;
 
-use super::{edit_project, open_project, whole_number};
+use super::{check_project, edit_project, open_project, whole_number};
 use crate::{
     Shared,
     engine::suggester,
@@ -23,6 +23,7 @@ use crate::{
     params,
     rate::{Budget, Limiter, is_off},
     thinking::Thinking,
+    turn,
     zod::{Schema, is_uuid, object, text},
 };
 
@@ -31,19 +32,24 @@ type Listed = Arc<OnceCell<Vec<Value>>>;
 
 pub struct Chats {
     suggestions: Option<Limiter>,
+    pub(super) turns: Option<Limiter>,
     models: Mutex<HashMap<String, (Instant, Listed)>>,
 }
 
 impl Chats {
     pub fn from_env() -> Self {
-        let most = var("SUGGEST_RATE_LIMIT_PER_MIN").ok().and_then(|most| most.trim().parse().ok()).unwrap_or(10);
-        Self::new(if is_off() { 0 } else { most })
+        let most = |name: &str, usual| {
+            let given = var(name).ok().and_then(|most| most.trim().parse().ok()).unwrap_or(usual);
+            if is_off() { 0 } else { given }
+        };
+        Self::new(most("SUGGEST_RATE_LIMIT_PER_MIN", 10), most("CHAT_RATE_LIMIT_PER_MIN", 30))
     }
 
-    /// With how many suggestions someone can have in a minute; 0 is any number.
-    pub fn new(suggestions: u32) -> Self {
-        let suggestions = (suggestions > 0).then(|| Limiter::new(suggestions, Duration::from_secs(60)));
-        Self { suggestions, models: Mutex::default() }
+    /// With how many suggestions and messages someone can have in a minute; 0 is any
+    /// number.
+    pub fn new(suggestions: u32, turns: u32) -> Self {
+        let limiter = |most: u32| (most > 0).then(|| Limiter::new(most, Duration::from_secs(60)));
+        Self { suggestions: limiter(suggestions), turns: limiter(turns), models: Mutex::default() }
     }
 
     fn listed(&self, account: &str) -> Listed {
@@ -92,21 +98,16 @@ pub async fn history(
 /// Whether the AI is answering now, and which stream to follow.
 pub async fn status(State(app): State<Shared>, User(user): User, Path(project): Path<String>) -> Answer {
     open_project(&app, &project, user).await?;
-    const QUERY: &str = "
-        SELECT true AS streaming, message_id AS \"messageId\", started_at AS \"startedAt\" FROM ai_active_streams
-        WHERE project_id = $1 AND started_at > now() - interval '5 minutes'";
-    let found = app.db.one(QUERY, params![&project]).await?;
-    answer(200, found.unwrap_or_else(|| json!({ "streaming": false })))
+    answer(200, turn::status(app.turns.now(check_project(&project)?).as_ref()))
 }
 
 pub async fn clear(State(app): State<Shared>, User(user): User, Path(project): Path<String>) -> Answer {
     edit_project(&app, &project, user).await?;
-    // The AI would remember it, and take it up again after a restart.
+    // The AI would remember it.
+    turn::forget(&app, check_project(&project)?).await;
     const QUERY: &str = "
-        WITH session AS (SELECT id FROM ai_sessions WHERE project_id = $1 ORDER BY created_at DESC LIMIT 1),
-          gone AS (DELETE FROM ai_messages WHERE session_id = (SELECT id FROM session)),
-          forgotten AS (UPDATE ai_sessions SET copilot_session_id = NULL WHERE project_id = $1)
-        SELECT pg_notify('project_context', $1)::text";
+        DELETE FROM ai_messages
+        WHERE session_id = (SELECT id FROM ai_sessions WHERE project_id = $1 ORDER BY created_at DESC LIMIT 1)";
     app.db.all(QUERY, params![&project]).await?;
     data(json!({ "cleared": true }))
 }
@@ -306,7 +307,7 @@ mod tests {
 
     #[test]
     fn lists_of_models_are_not_kept_for_everyone() {
-        let chats = Chats::new(0);
+        let chats = Chats::new(0, 0);
         for account in 0..MAX_LISTED_ACCOUNTS * 2 {
             chats.listed(&account.to_string());
         }

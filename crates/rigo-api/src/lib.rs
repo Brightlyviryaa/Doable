@@ -17,6 +17,7 @@ pub mod db;
 pub mod engine;
 pub mod files;
 pub mod gateway;
+pub mod gemini;
 pub mod git;
 pub mod github;
 pub mod http;
@@ -45,6 +46,7 @@ pub mod tailwind;
 pub mod templates;
 pub mod thinking;
 pub mod totp;
+pub mod turn;
 pub mod vault;
 pub mod visual;
 pub mod zod;
@@ -79,6 +81,8 @@ pub struct App {
     pub mcp: mcp::Mcp,
     pub notebooks: routes::Notebooks,
     pub ai: providers::Ai,
+    pub gemini: gemini::Gemini,
+    pub turns: turn::Turns,
     pub chats: routes::Chats,
     pub mail: mail::Mail,
     pub auth: auth::Auth,

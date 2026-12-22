@@ -17,7 +17,7 @@ use uuid::Uuid;
 use crate::limits::QUERY_TIMEOUT;
 
 /// A parameter. Postgres knows the type from the query.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Param(Option<String>);
 
 impl From<&str> for Param {

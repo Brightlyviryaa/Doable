@@ -61,3 +61,27 @@ pub async fn balance(db: &Db, user: &str, workspace: &str) -> Result<Value, Erro
         "plan_type": row["plan_type"],
     }))
 }
+
+/// Takes some, first of the day, then of the month, then what was left over.
+/// Whether there were enough.
+pub async fn take(db: &Db, user: &str, workspace: &str, project: &str, count: i32, why: &str) -> Result<bool, Error> {
+    // This starts a new day or month.
+    balance(db, user, workspace).await?;
+    const QUERY: &str = "
+        WITH had AS (
+          SELECT user_id, workspace_id, greatest(daily_credits::int8 - daily_credits_used, 0) AS daily,
+            greatest(monthly_credits::int8 - monthly_credits_used, 0) AS monthly, rollover_credits::int8 AS rest
+          FROM credit_balances WHERE user_id = $1 AND workspace_id = $2 FOR UPDATE
+        ), taken AS (
+          UPDATE credit_balances now SET
+            daily_credits_used = daily_credits_used + least($4::int, daily),
+            monthly_credits_used = monthly_credits_used + least($4::int - least($4::int, daily), monthly),
+            rollover_credits = rollover_credits - greatest($4::int - daily - monthly, 0)
+          FROM had WHERE now.user_id = had.user_id AND now.workspace_id = had.workspace_id
+            AND daily + monthly + rest >= $4::int
+          RETURNING now.user_id
+        )
+        INSERT INTO credit_usage_log (user_id, workspace_id, project_id, credits_consumed, action_type)
+        SELECT $1, $2, $3, $4, $5 FROM taken RETURNING id";
+    Ok(db.one(QUERY, params![user, workspace, project, count, why]).await?.is_some())
+}

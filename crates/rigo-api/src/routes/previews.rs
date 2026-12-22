@@ -2,9 +2,10 @@
 //! says who may start and stop them, and takes pictures of what they show.
 
 use std::{
-    collections::{BTreeMap, HashMap, HashSet},
+    collections::{BTreeMap, HashMap},
     convert::Infallible,
-    time::Duration,
+    sync::LazyLock,
+    time::{Duration, Instant},
 };
 
 use axum::{
@@ -12,6 +13,7 @@ use axum::{
     response::{IntoResponse, Sse, sse::{Event, KeepAlive}},
 };
 use parking_lot::Mutex as Lock;
+use rigo_agent::limits::MAX_ENGINES;
 use serde_json::{Value, json};
 use tokio::{fs, sync::Mutex, task::spawn_blocking, time::{sleep, timeout}};
 use uuid::Uuid;
@@ -28,12 +30,12 @@ use crate::{
 
 type One = Path<String>;
 
-async fn node(app: &Shared, body: Value) -> Result<Value, String> {
+pub(crate) async fn node(app: &Shared, body: Value) -> Result<Value, String> {
     app.gateway.ask("/internal/preview", &app.internal_secret, &body).await
 }
 
 /// Where this program reaches the server of a project, if it runs.
-pub(super) async fn address(app: &Shared, project: Uuid) -> Result<Option<String>, Failure> {
+pub(crate) async fn address(app: &Shared, project: Uuid) -> Result<Option<String>, Failure> {
     let found = node(app, json!({ "do": "find", "project": project.to_string() })).await?;
     Ok(found["port"].as_u64().map(|port| format!("http://127.0.0.1:{port}")))
 }
@@ -60,7 +62,7 @@ static WRITING: Mutex<()> = Mutex::const_new(());
 
 /// Writes the files of a new project, if it has none yet. Their names, and
 /// whether they show more than an empty project does.
-async fn fill(app: &Shared, project: Uuid) -> Result<Option<(Vec<String>, bool)>, Failure> {
+pub(crate) async fn fill(app: &Shared, project: Uuid) -> Result<Option<(Vec<String>, bool)>, Failure> {
     let folder = app.projects.join(project.to_string());
     let _alone = WRITING.lock().await;
     if fs::try_exists(folder.join("package.json")).await? {
@@ -93,7 +95,7 @@ async fn fill(app: &Shared, project: Uuid) -> Result<Option<(Vec<String>, bool)>
 static WAITING: Lock<Vec<Uuid>> = Lock::new(Vec::new());
 
 /// Takes the first picture of a project, once its page had time to load.
-fn picture_later(app: Shared, project: Uuid, after: Duration) {
+pub(crate) fn picture_later(app: Shared, project: Uuid, after: Duration) {
     let mut waiting = WAITING.lock();
     if waiting.len() >= MAX_PICTURES || waiting.contains(&project) {
         return;
@@ -287,31 +289,47 @@ pub async fn kill(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin, Pa
     }
 }
 
-/// The programs that think for projects, which Node keeps.
+/// The programs that think for projects.
 pub async fn engines(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin) -> Answer {
-    let mut found = node(&app, json!({ "do": "engines" })).await?;
-    let Value::Array(chats) = found["chats"].take() else { return Err("no chats".into()) };
-    if let Some(found) = found.as_object_mut() {
-        found.shift_remove("chats");
-    }
-    let engines = found["engines"].as_array_mut().ok_or("no engines")?;
+    let running = app.ai.engines.status();
     // Some are not of a project.
-    let ids: HashSet<_> = engines.iter().filter_map(|one| one["projectId"].as_str()).filter(|id| zod::is_uuid(id)).collect();
-    let ids: Vec<_> = ids.into_iter().map(str::to_owned).collect();
+    let ids: Vec<_> = running.iter().map(|one| one.project_id.clone()).filter(|id| zod::is_uuid(id)).collect();
     let names = app.db.all("SELECT id, name FROM projects WHERE id = ANY($1::text[]::uuid[])", params![array(&ids)]).await?;
-    for engine in engines {
-        let name = names.iter().find(|project| project["id"] == engine["projectId"]).map(|project| &project["name"]);
-        engine["projectName"] = name.cloned().unwrap_or_default();
-        engine["chatSessions"] = chats.iter().filter(|chat| chat["projectId"] == engine["projectId"]).cloned().collect();
-    }
-    data(found)
+    let turns = app.turns.all();
+    let engines: Vec<_> = running.iter().map(|one| {
+        let mut shown = json!(one);
+        let name = names.iter().find(|project| project["id"] == *one.project_id).map(|project| &project["name"]);
+        shown["projectName"] = name.cloned().unwrap_or_default();
+        let turns = turns.iter().filter(|(project, _)| project.to_string() == one.project_id);
+        shown["chatSessions"] = turns.map(|(project, turn)| json!({
+            "sessionKey": project.to_string(), "projectId": project.to_string(), "sessionId": turn.id.to_string(), "isVisualEdit": turn.mode == "visual-edit",
+            "active": true, "mode": turn.mode, "startedAt": turn.trace.began().timestamp_millis(),
+        })).collect();
+        shown
+    }).collect();
+    // Memory of this program, in bytes; it has no heap of another kind.
+    let memory = fs::read_to_string("/proc/self/statm").await.unwrap_or_default();
+    let pages = |at| memory.split(' ').nth(at).and_then(|pages| pages.parse::<u64>().ok()).unwrap_or(0) * 4096;
+    data(json!({
+        "engines": engines, "poolSize": engines.len(), "maxEngines": MAX_ENGINES,
+        "processMemory": { "rss": pages(1), "heapUsed": pages(5), "heapTotal": pages(5), "external": 0 },
+        "uptime": START.elapsed().as_secs_f64(),
+    }))
 }
 
+static START: LazyLock<Instant> = LazyLock::new(Instant::now);
+
 pub async fn stop_engine(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin, Path(id): One) -> Answer {
-    node(&app, json!({ "do": "stop-engine", "project": id })).await?;
+    if let Ok(project) = check_project(&id) {
+        app.turns.stop(project).await;
+    }
+    app.ai.engines.evict(&id).await;
     data(json!({ "projectId": id, "terminated": true }))
 }
 
 pub async fn stop_engines(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin) -> Answer {
-    data(json!({ "terminated": node(&app, json!({ "do": "stop-engines" })).await?["stopped"] }))
+    let count = app.ai.engines.status().len();
+    app.turns.stop_all().await;
+    app.ai.engines.stop_all().await;
+    data(json!({ "terminated": count }))
 }

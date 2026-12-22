@@ -1,4 +1,4 @@
-import { defineTool, type Tool } from "@github/copilot-sdk";
+import { defineTool, type Tool } from "../ai/tools/define.js";
 import { getIntegration } from "./registry/index.js";
 import { credentialVault } from "./credential-vault.js";
 import { runAction, getIntegrationActions } from "./runner.js";

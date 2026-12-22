@@ -1,7 +1,7 @@
 //! Passes requests on to the Node API: bodies as streams in both directions,
 //! and upgrades, which previews use to reload.
 
-use std::net::SocketAddr;
+use std::{net::SocketAddr, time::Duration};
 
 use axum::{
     body::{Body, BodyDataStream, to_bytes},
@@ -137,6 +137,10 @@ impl Gateway {
 
     /// Has Node do something that only it can, or says why it could not.
     pub async fn ask(&self, path: &str, secret: &str, body: &Value) -> Result<Value, String> {
+        self.ask_for(path, secret, body, ACTION_TIMEOUT).await
+    }
+
+    pub async fn ask_for(&self, path: &str, secret: &str, body: &Value, limit: Duration) -> Result<Value, String> {
         let work = async {
             let response = self.send(path, secret, body).await?;
             let status = response.status();
@@ -148,7 +152,7 @@ impl Gateway {
             }
             Err(answer["error"].as_str().unwrap_or("Unknown error").to_owned())
         };
-        timeout(ACTION_TIMEOUT, work).await.map_err(|_| "It took too long".to_owned())?
+        timeout(limit, work).await.map_err(|_| "It took too long".to_owned())?
     }
 }
 

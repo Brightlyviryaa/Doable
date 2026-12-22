@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { getActiveTrace } from "../ai/trace-collector.js";
+import { getActiveTrace } from "../ai/trace-infra.js";
 import type { XrayCallHandle } from "./xray.js";
 
 // ─── Per-call fetch isolation via AsyncLocalStorage ─────

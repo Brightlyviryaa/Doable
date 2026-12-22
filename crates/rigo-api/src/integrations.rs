@@ -424,13 +424,9 @@ pub async fn change(app: &App, connection: &str, workspace: &str, credentials: &
     Ok(())
 }
 
-/// What is connected to a project changed: its server gets other variables, and
-/// the AI has to be told.
+/// What is connected to a project changed: its server gets other variables.
 pub async fn changed(app: &App, project: &str, user: Uuid) {
     const QUERY: &str = "
-        WITH old AS (
-          UPDATE ai_sessions SET copilot_session_id = NULL, updated_at = now()
-          WHERE project_id = $1 AND copilot_session_id IS NOT NULL)
         SELECT pg_notify('project_environment', $1::uuid::text || ' ' || $2::uuid::text)::text AS told";
     if let Err(error) = app.db.all(QUERY, params![project, user]).await {
         tracing::warn!("cannot tell that the services of {project} changed: {error:#}");

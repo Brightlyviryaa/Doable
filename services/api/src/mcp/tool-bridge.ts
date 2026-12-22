@@ -1,8 +1,9 @@
-import { defineTool, type Tool } from "@github/copilot-sdk";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { defineTool, type Tool } from "../ai/tools/define.js";
 import type { ResolvedMcpTool, McpContent } from "./types.js";
 import type { ConnectorManager } from "./connector-manager.js";
 import type { McpConnectorConfig } from "./types.js";
-import { getActiveTrace } from "../ai/trace-collector.js";
+import { getActiveTrace } from "../ai/trace-infra.js";
 import { persistInfographicAsset } from "./infographic-persist.js";
 import { xray } from "../integrations/xray.js";
 import { fetchCtx, createTracedFetch, type HttpTraceEntry } from "../integrations/runner.js";
@@ -86,12 +87,8 @@ function dlog(msg: string) {
 }
 
 /**
- * Side-channel queue for MCP-Apps UI resources.
- *
- * The Copilot SDK double-encodes tool return values into `textResultForLlm`,
- * so out-of-band signalling via JSON in the result string is unreliable. We
- * push UI resources here from the tool handler and drain them in
- * tool-callbacks.ts after each tool call finishes.
+ * MCP-Apps UI resources, which are for the browser and not for the AI. They are
+ * collected for one call of a tool, so that no chat gets those of another.
  *
  * A UI resource is the standards-compliant payload defined by the MCP Apps
  * spec (modelcontextprotocol.io/extensions/apps): a content item of
@@ -109,7 +106,13 @@ export interface PendingUiResource {
     [k: string]: unknown;
   };
 }
-export const pendingUiResources: PendingUiResource[] = [];
+const collecting = new AsyncLocalStorage<PendingUiResource[]>();
+
+/** What a call answers, and the UI resources that it made. */
+export async function collectUiResources<T>(call: () => Promise<T>): Promise<[T, PendingUiResource[]]> {
+  const made: PendingUiResource[] = [];
+  return [await collecting.run(made, call), made];
+}
 
 /**
  * Convert MCP tools to Copilot SDK Tool[] definitions.
@@ -342,12 +345,12 @@ export function createMcpTools(
             const r = (item as { resource?: { uri?: string } }).resource;
             console.log(`[MCP:${connectorName}] RESOURCE item found: uri=${r?.uri?.slice(0, 80) ?? "NONE"} startsWithUi=${r?.uri?.startsWith("ui://") ?? false}`);
             if (!r?.uri || !r.uri.startsWith("ui://")) continue;
-            pendingUiResources.push({
+            collecting.getStore()?.push({
               connectorId,
               toolName: tool.name,
               resource: r as PendingUiResource["resource"],
             });
-            console.log(`[MCP:${connectorName}] QUEUED UI resource uri=${r.uri} (queueLen=${pendingUiResources.length})`);
+            console.log(`[MCP:${connectorName}] UI resource uri=${r.uri}`);
           }
           return {
             success: true,

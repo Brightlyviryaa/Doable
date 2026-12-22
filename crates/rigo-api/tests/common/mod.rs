@@ -13,7 +13,7 @@ use std::{
 use axum::{Json, Router, extract::State, http::HeaderMap, routing::post};
 use jsonwebtoken::{EncodingKey, Header, encode};
 use reqwest::{Client, Method, RequestBuilder};
-use rigo_api::{App, Shared, auth::{Auth, Limits}, cloudflare::Cloudflare, db::Db, gateway::Gateway, http::Cors, integrations::Integrations, live::Live, mail::{Hosts, Mail}, mcp::Mcp, migrate, newcomers::builtins, providers::Ai, rate::Limiter, routes, sites::Sites, social, stripe::Stripe, vault::Vault};
+use rigo_api::{App, Shared, auth::{Auth, Limits}, cloudflare::Cloudflare, db::Db, gateway::Gateway, gemini::Gemini, http::Cors, integrations::Integrations, live::Live, mail::{Hosts, Mail}, mcp::Mcp, migrate, newcomers::builtins, providers::Ai, rate::Limiter, routes, sites::Sites, social, stripe::Stripe, turn::Turns, vault::Vault};
 use rigo_agent::{Engines, engine::EngineConfig};
 use rigo_common::{auth::Tokens, db};
 use serde_json::{Value, json};
@@ -94,26 +94,31 @@ impl Service {
 
     /// Writes secrets as `envelope_v1`.
     pub async fn with_envelopes() -> Option<Self> {
-        Self::build(None, Router::new(), true, None, "").await
+        Self::build(None, Router::new(), true, None, "", None).await
     }
 
     pub async fn with_stripe(stripe: Router) -> Option<Self> {
         let url = format!("http://{}", listen("127.0.0.1:0", stripe).await);
         let prices = vec![("pro", "monthly", "price_pro".into()), ("business", "yearly", "price_business".into())];
         let stripe = Stripe::new(&url, "sk_test".into(), STRIPE_SECRET.into(), prices).unwrap();
-        Self::build(None, Router::new(), false, Some(stripe), "").await
+        Self::build(None, Router::new(), false, Some(stripe), "", None).await
     }
 
     pub async fn with_github(url: &str) -> Option<Self> {
-        Self::build(None, Router::new(), false, None, url).await
+        Self::build(None, Router::new(), false, None, url, None).await
     }
 
     /// With a stand-in for Node. `None` when there is no database to use.
     pub async fn with(limiter: Option<Limiter>, node: Router) -> Option<Self> {
-        Self::build(limiter, node, false, None, "").await
+        Self::build(limiter, node, false, None, "", None).await
     }
 
-    async fn build(limiter: Option<Limiter>, node: Router, envelope: bool, stripe: Option<Stripe>, github: &str) -> Option<Self> {
+    /// With the real runtime for the AI, which keeps its conversations in a folder.
+    pub async fn with_ai(node: Router, state: &Path) -> Option<Self> {
+        Self::build(None, node, false, None, "", Some(state)).await
+    }
+
+    async fn build(limiter: Option<Limiter>, node: Router, envelope: bool, stripe: Option<Stripe>, github: &str, ai: Option<&Path>) -> Option<Self> {
         let Ok(server) = var("TEST_DATABASE_URL") else {
             assert!(var("CI").is_err(), "TEST_DATABASE_URL is not set");
             eprintln!("skipped: TEST_DATABASE_URL is not set");
@@ -149,11 +154,11 @@ impl Service {
         let projects = std::env::temp_dir().join(format!("{name}_projects"));
         // Nothing to start, so nobody has Copilot.
         let engine = EngineConfig {
-            program: Some("/nowhere".into()),
+            program: ai.is_none().then(|| "/nowhere".into()),
             server: None,
             model: None,
             github_token: None,
-            state_dir: std::env::temp_dir(),
+            state_dir: ai.map_or_else(std::env::temp_dir, Path::to_owned),
         };
         let hosts = Hosts { resend: github.into(), token: format!("{github}/token"), gmail: github.into() };
         let texts = ["Doable <noreply@example.com>", "http://api.example", "http://localhost:3000"].map(str::to_owned);
@@ -196,8 +201,10 @@ impl Service {
                 let texts = if github.is_empty() { [""; 4] } else { ["cf-token", "zone-1", "tunnel-1", "a.sites.example"] };
                 Cloudflare::new(github, texts.map(str::to_owned)).unwrap()
             },
-            chats: rigo_api::routes::Chats::new(0),
+            chats: rigo_api::routes::Chats::new(0, 0),
             ai: Ai::new(github, Engines::new(engine), "doable-dev-encryption-key".into()).unwrap(),
+            gemini: Gemini::start("http://127.0.0.1:9").await.unwrap(),
+            turns: Turns::new(false, true),
             auth: {
                 let one = |host: &str| format!("{github}{host}");
                 let hosts = social::Hosts {

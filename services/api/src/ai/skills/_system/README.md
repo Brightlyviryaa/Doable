@@ -77,14 +77,13 @@ Prefer to author it precisely? Create the folder yourself:
   **prepends** those dirs to the `skillDirectories` it returns, in both the
   no-DB-skills and with-DB-skills branches. So system skills are always present
   and always first, independent of the DB-backed `context_skills` skills.
-- The only two session entry points (`routes/chat/send-handler.ts`,
-  `routes/chat/fix-error.ts`) both go through the materializer, so every build
-  turn gets these dirs.
+- Every turn of the AI is opened through `routes/internal-turn.ts`, which goes through
+  the materializer, so every build turn gets these dirs.
 
 ## Does the Copilot SDK use them automatically?
 
 **Yes.** The dirs are passed to the Copilot SDK session as `skillDirectories`
-(see `ai/providers/copilot-engine.ts`). The SDK **auto-discovers** each skill by
+(see `crates/rigo-agent/src/engine.rs`). The SDK **auto-discovers** each skill by
 reading its `SKILL.md` frontmatter and surfaces it to the model natively — there
 is no manual `<skill>` injection. The model then **auto-invokes** the relevant
 skill based on the `description` matching the task. That makes the `description`

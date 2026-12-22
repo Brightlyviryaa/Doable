@@ -12,7 +12,7 @@
  * a second line of defense.
  */
 
-import { defineTool, type Tool } from "@github/copilot-sdk";
+import { defineTool, type Tool } from "./define.js";
 import { jailedSpawn, type SpawnContext } from "../../sandbox/orchestrator.js";
 import { acquireDevUid } from "../../runtime/dev-uid-allocator.js";
 

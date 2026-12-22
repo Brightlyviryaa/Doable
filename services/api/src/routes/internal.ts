@@ -14,6 +14,7 @@ import { getConnectorManager } from "../mcp/connector-manager.js";
 import type { RunActionParams } from "../integrations/types.js";
 import { internalPreviewRoutes } from "./internal-preview.js";
 import { internalStateRoutes } from "./internal-state.js";
+import { internalTurnRoutes } from "./internal-turn.js";
 
 export const internalRoutes = new Hono({ strict: false });
 
@@ -43,6 +44,7 @@ internalRoutes.post("/actions", async (c) => {
 });
 
 internalRoutes.route("/preview", internalPreviewRoutes);
+internalRoutes.route("/turn", internalTurnRoutes);
 internalRoutes.route("/", internalStateRoutes);
 
 internalRoutes.post("/database", async (c) => {

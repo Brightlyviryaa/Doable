@@ -9,7 +9,7 @@ use uuid::Uuid;
 use super::{check_project, edit_project, open_project};
 use crate::{
     Shared,
-    context::{Owner, changed, usual},
+    context::{Owner, usual},
     http::{Answer, Failure, Json, User, answer, data, fail, refuse},
     limits::MAX_CONTEXT,
     zod::{Rule, Schema, is_uuid, object, text},
@@ -96,7 +96,6 @@ pub async fn update(State(app): State<Shared>, User(user): User, Path((project, 
     edit_project(&app, &project, user).await?;
     let project = check_project(&project)?;
     let file = Owner::project(project).write(&app, &name, body["content"].as_str().unwrap_or_default()).await?;
-    changed(&app, project).await?;
     data(file)
 }
 
@@ -107,7 +106,6 @@ pub async fn create(State(app): State<Shared>, User(user): User, Path((project, 
     let project = check_project(&project)?;
     let file = Owner::project(project).create(&app, &name, body["content"].as_str().unwrap_or_default()).await?;
     let Some(file) = file else { return fail(409, "Context file already exists. Use PUT to update.") };
-    changed(&app, project).await?;
     answer(201, json!({ "data": file }))
 }
 
@@ -122,7 +120,6 @@ pub async fn remove(State(app): State<Shared>, User(user): User, Path((project, 
     } else if !owner.remove(&app, &name).await? {
         return fail(404, MISSING);
     }
-    changed(&app, project).await?;
     data(json!({ "deleted": true }))
 }
 

@@ -30,7 +30,7 @@ export interface AttachmentPromptAugmentation {
 }
 
 /** Raw attachment shape coming from the API request schema */
-interface RawAttachment {
+export interface RawAttachment {
   type: string;
   data: string;
   name: string;
