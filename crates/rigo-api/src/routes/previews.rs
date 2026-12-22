@@ -26,14 +26,12 @@ use crate::{
     git::Repository,
     http::{Answer, Failure, PlatformAdmin, User, answer, data, fail},
     limits::{MAX_PICTURES, RESTART_TIMEOUT},
-    params, preview, zod,
+    params,
+    pictures::{self, How},
+    preview, zod,
 };
 
 type One = Path<String>;
-
-pub(crate) async fn node(app: &Shared, body: Value) -> Result<Value, String> {
-    app.gateway.ask("/internal/preview", &app.internal_secret, &body).await
-}
 
 /// The page of a project at its own server, if that runs.
 fn page(app: &Shared, project: Uuid) -> Option<String> {
@@ -107,13 +105,12 @@ pub(crate) fn picture_later(app: Shared, project: Uuid, after: Duration) {
     waiting.push(project);
     tokio::spawn(async move {
         sleep(after).await;
-        let id = project.to_string();
         let taken = async {
             let Some(url) = page(&app, project) else { return Ok(false) };
-            picture(&app, &id, json!({ "url": url, "retries": 2, "retryDelayMs": 5000, "triggeredBy": "auto" })).await
+            picture(&app, project, &url, How { times: 3, pause: Duration::from_secs(5), by: "auto" }).await
         };
         if let Err(error) = taken.await {
-            tracing::warn!("cannot make a picture of project {id}: {error:?}");
+            tracing::warn!("cannot make a picture of project {project}: {error:?}");
         }
         WAITING.lock().retain(|waiting| *waiting != project);
     });
@@ -181,12 +178,8 @@ pub async fn restart(State(app): State<Shared>, User(user): User, Path(id): One)
 }
 
 /// Takes a picture of a project. Whether there is one now.
-async fn picture(app: &Shared, project: &str, more: Value) -> Result<bool, Failure> {
-    let mut body = json!({ "do": "picture", "project": project });
-    if let (Some(body), Value::Object(more)) = (body.as_object_mut(), more) {
-        body.extend(more);
-    }
-    if node(app, body).await?["taken"] != true {
+async fn picture(app: &Shared, project: Uuid, url: &str, how: How) -> Result<bool, Failure> {
+    if !pictures::take(app, project, url, how).await {
         return Ok(false);
     }
     const QUERY: &str = "UPDATE projects SET thumbnail_url = $2, updated_at = now() WHERE id = $1";
@@ -198,11 +191,7 @@ pub async fn new_picture(State(app): State<Shared>, User(user): User, Path(id): 
     edit(&app, &id, user).await?;
     let project = check_project(&id)?;
     let Some(url) = page(&app, project) else { return fail(400, "Project dev server is not running") };
-    let project = project.to_string();
-    let how = json!({
-        "url": url, "retries": 2, "retryDelayMs": 3000, "triggeredBy": "regenerate",
-    });
-    if !picture(&app, &project, how).await? {
+    if !picture(&app, project, &url, How { times: 3, pause: Duration::from_secs(3), by: "regenerate" }).await? {
         return fail(500, "Failed to capture thumbnail — preview may have errors");
     }
     data(json!({ "success": true, "url": format!("/thumbnails/{project}.png") }))
@@ -214,8 +203,7 @@ async fn missing_picture(app: &Shared, id: &str) -> Result<(), Failure> {
     let ran = app.previews.find(project).is_some();
     preview::show(app, project, None).await?;
     if let Some(url) = page(app, project) {
-        let how = json!({ "url": url, "retries": 3, "retryDelayMs": 5000, "triggeredBy": "admin" });
-        picture(app, id, how).await?;
+        picture(app, project, &url, How { times: 4, pause: Duration::from_secs(5), by: "admin" }).await?;
     }
     if !ran {
         app.previews.stop(project).await;

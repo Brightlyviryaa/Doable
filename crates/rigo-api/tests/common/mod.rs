@@ -215,6 +215,7 @@ impl Service {
             gemini: Gemini::start("http://127.0.0.1:9").await.unwrap(),
             turns: Turns::new(false, true),
             previews: rigo_api::preview::Previews::new(4000, next_ports()),
+            pictures: Default::default(),
             auth: {
                 let one = |host: &str| format!("{github}{host}");
                 let hosts = social::Hosts {
@@ -296,6 +297,7 @@ impl Service {
     pub async fn stop(self) {
         if let Some(app) = &self.app {
             app.previews.stop_all().await;
+            app.pictures.stop().await;
         }
         self.db.pool().close();
         if self.own.is_some() {

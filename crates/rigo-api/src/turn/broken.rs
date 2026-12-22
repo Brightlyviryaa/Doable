@@ -5,7 +5,6 @@ use std::sync::LazyLock;
 use futures_util::{StreamExt, stream};
 use regex::Regex;
 use reqwest::{Client, redirect::Policy};
-use serde_json::json;
 use tokio::task::spawn_blocking;
 use uuid::Uuid;
 
@@ -14,7 +13,8 @@ use crate::{
     Shared,
     http::Failure,
     limits::{MAX_PAGE, MAX_PROBED, MAX_PROBES, PROBE_TIMEOUT},
-    routes::{previews, project_files::shown},
+    pictures::Seen,
+    routes::project_files::shown,
 };
 
 macro_rules! regex {
@@ -174,13 +174,11 @@ pub async fn find(app: &Shared, project: Uuid) -> Result<Option<String>, Failure
         return Ok(None);
     }
     // Some errors are only seen when the page runs.
-    let asked = json!({ "do": "probe", "project": project.to_string(), "url": format!("{}/", preview.base) });
-    let found = previews::node(app, asked).await?;
-    let Some(error) = found["message"].as_str() else { return Ok(None) };
-    if preview.passes(error).await {
+    let Some(Seen { overlay, message }) = app.pictures.broken(&format!("{}/", preview.base)).await else { return Ok(None) };
+    if preview.passes(&message).await {
         return Ok(None);
     }
-    Ok(Some(if found["kind"] == "overlay" { format!("Preview page shows error overlay: {error}") } else { error.to_owned() }))
+    Ok(Some(if overlay { format!("Preview page shows error overlay: {message}") } else { message }))
 }
 
 /// What to tell the AI, with what it often does wrong about such an error.

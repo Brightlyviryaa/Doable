@@ -9,7 +9,7 @@ import { runOnProject } from "../data-worker/pool.js";
 import type { WorkerRequest } from "../data-worker/types.js";
 import { runPipeline, type PipelineInput } from "../deploy/pipeline.js";
 import type { RunActionParams } from "../integrations/types.js";
-import { internalPreviewRoutes } from "./internal-preview.js";
+import { internalEventsRoutes } from "./internal-events.js";
 import { internalStateRoutes } from "./internal-state.js";
 
 export const internalRoutes = new Hono({ strict: false });
@@ -39,7 +39,7 @@ internalRoutes.post("/actions", async (c) => {
   );
 });
 
-internalRoutes.route("/preview", internalPreviewRoutes);
+internalRoutes.route("/events", internalEventsRoutes);
 internalRoutes.route("/", internalStateRoutes);
 
 internalRoutes.post("/database", async (c) => {

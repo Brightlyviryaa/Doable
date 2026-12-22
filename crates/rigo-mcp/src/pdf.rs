@@ -1,29 +1,25 @@
-use std::sync::Arc;
 
-use base64::{Engine, engine::general_purpose::STANDARD};
 use regex::Regex;
+use rigo_chrome::{Browsers, Paper, TOO_LATE};
 use serde_json::Value;
-use tokio::{
-    sync::Mutex,
-    task::AbortHandle,
-    time::{sleep, timeout},
-};
 
 use crate::{
-    chrome::{Chrome, Page},
     js,
-    limits::{CHROME_IDLE, RENDER_TIMEOUT},
+    limits::RENDER_TIMEOUT,
     markdown::words,
     server::{App, Outcome, build_card, headline},
     ui::{self, Card, Download, Preview, fill},
 };
 
-/// Prints one document at a time. Chrome is kept for the next until it has
-/// been idle for a while.
-#[derive(Default)]
+/// Prints one document at a time.
 pub struct Pdf {
-    chrome: Arc<Mutex<Option<Chrome>>>,
-    idle: parking_lot::Mutex<Option<AbortHandle>>,
+    chrome: Browsers,
+}
+
+impl Default for Pdf {
+    fn default() -> Self {
+        Self { chrome: Browsers::new(1) }
+    }
 }
 
 impl App for Pdf {
@@ -107,48 +103,15 @@ fn create(args: &Value) -> Outcome {
 }
 
 impl Pdf {
-    async fn print(&self, html: &str, page: &Page) -> Result<Vec<u8>, String> {
-        let mut slot = self.chrome.lock().await;
-        // Taken out, so that a failed or cancelled one is not used again.
-        let mut chrome = match slot.take() {
-            Some(chrome) => chrome,
-            None => Chrome::start().await?,
-        };
-        let printed = timeout(RENDER_TIMEOUT, chrome.print(html, page)).await;
-        let printed = printed.unwrap_or_else(|_| {
-            Err(format!("PDF render timed out after {}ms", RENDER_TIMEOUT.as_millis()))
-        });
-        match printed {
-            Ok(pdf) => {
-                *slot = Some(chrome);
-                drop(slot);
-                self.stop_later();
-                STANDARD.decode(pdf).map_err(|error| error.to_string())
-            }
-            Err(error) => {
-                chrome.stop().await;
-                Err(error)
-            }
-        }
-    }
-
-    fn stop_later(&self) {
-        let chrome = self.chrome.clone();
-        let task = tokio::spawn(async move {
-            sleep(CHROME_IDLE).await;
-            if let Some(chrome) = chrome.lock().await.take() {
-                chrome.stop().await;
-            }
-        });
-        if let Some(earlier) = self.idle.lock().replace(task.abort_handle()) {
-            earlier.abort();
-        }
+    async fn print(&self, html: &str, page: &Paper) -> Result<Vec<u8>, String> {
+        // The documents are apart from the server already.
+        self.chrome.with(false, RENDER_TIMEOUT, async |chrome| chrome.print(html, page).await).await.map_err(|error| {
+            if error == TOO_LATE { format!("PDF render timed out after {}ms", RENDER_TIMEOUT.as_millis()) } else { error }
+        })
     }
 
     pub async fn stop(&self) {
-        if let Some(chrome) = self.chrome.lock().await.take() {
-            chrome.stop().await;
-        }
+        self.chrome.stop().await;
     }
 
     async fn build(&self, args: &Value) -> Outcome {
@@ -169,7 +132,7 @@ impl Pdf {
         let landscape = js::truthy(&args["landscape"]);
         let margins = &args["margins"];
         let failed = |error| format!("PDF render failed: {error}");
-        let page = Page {
+        let page = Paper {
             width,
             height,
             landscape,

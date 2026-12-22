@@ -32,6 +32,7 @@ pub mod migrate;
 pub mod newcomers;
 pub mod node;
 pub mod plans;
+pub mod pictures;
 pub mod preview;
 pub mod providers;
 pub mod published;
@@ -92,6 +93,7 @@ pub struct App {
     pub gemini: gemini::Gemini,
     pub turns: turn::Turns,
     pub previews: preview::Previews,
+    pub pictures: pictures::Pictures,
     pub chats: routes::Chats,
     pub mail: mail::Mail,
     pub auth: auth::Auth,

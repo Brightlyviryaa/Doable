@@ -12,7 +12,7 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `doable-cli` | – | Was already Rust |
 | `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. `docore` is gone; `dovault` stays until the API code that imports it is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the API routes that use them |
-| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, connects services such as Slack and Supabase, finds, tests and signs in to MCP servers, gives the apps that users make connected services, an AI, a database and accounts of their own, publishes projects, starts and measures their previews, writes what the visual editor changes, runs the turns of the AI with all of its tools, looks whether the preview works, keeps conversations and suggests what to say next, shows admins what Node does, sends email and runs migrations. These are all public routes. Node still runs the code of services, the databases of apps, the build of what is published, and the browser that takes pictures; only `rigo-api` can ask it. |
+| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, connects services such as Slack and Supabase, finds, tests and signs in to MCP servers, gives the apps that users make connected services, an AI, a database and accounts of their own, publishes projects, starts and measures their previews, writes what the visual editor changes, runs the turns of the AI with all of its tools, looks whether the preview works, keeps conversations and suggests what to say next, shows admins what Node does, sends email and runs migrations. These are all public routes. Node still runs the code of services, the databases of apps and the build of what is published; only `rigo-api` can ask it. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
 | `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
@@ -23,8 +23,7 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
   need a small Node process beside the Rust API, or each one rewritten.
 - **Generated apps.** Previews run Vite, npm and Node, because the apps users build are JavaScript.
   Rust can supervise those processes but not replace them.
-- **PGlite, Puppeteer.** PGlite is
-  WebAssembly and can run under a Wasm runtime. Chromium can be driven from Rust.
+- **PGlite** is WebAssembly and can run under a Wasm runtime.
 - **Web UI.** React 19, Next.js and Monaco. A Rust UI (Leptos, Dioxus) would be a rewrite, and
   Monaco stays JavaScript either way.
 
@@ -302,6 +301,10 @@ Differences from the original:
   preview.
 - `/preview/<id>` without a slash at the end leads to the page. Vite answered with an explanation.
 - Failed starts of previews are in the log and in the events of the project, not in a trace.
+- Pictures of previews are taken by `crates/rigo-chrome`, which also prints the PDFs of `rigo-mcp`. At most two
+  browsers run at once, and they end after three minutes without work. It finds Chrome through
+  `PUPPETEER_EXECUTABLE_PATH`, `PUPPETEER_CACHE_DIR` or the system. `pnpm install` no longer downloads one: without any,
+  run `npx @puppeteer/browsers install chrome@stable --path ~/.cache/puppeteer`.
 - `/internal/*` cannot be reached from outside. `/health` also says whether Node answers.
 
 The Railway, Render, Fly and Kubernetes templates use the images of upstream Doable, and their

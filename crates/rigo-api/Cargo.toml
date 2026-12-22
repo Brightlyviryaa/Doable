@@ -30,6 +30,7 @@ parking_lot = "0.12"
 regex = "1"
 reqwest = { version = "0.13.5", features = ["form", "json", "query"] }
 rigo-agent = { path = "../rigo-agent", features = ["bundled"] }
+rigo-chrome = { path = "../rigo-chrome" }
 rigo-common = { path = "../rigo-common" }
 rigo-vault = { path = "../rigo-vault" }
 rustix = { version = "1", features = ["process"] }

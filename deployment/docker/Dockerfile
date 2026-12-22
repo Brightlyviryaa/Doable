@@ -41,18 +41,7 @@ COPY packages/doable-sdk/package.json packages/doable-sdk/
 # succeed here; no build target for it below.
 COPY mcp-servers/notebooklm/server/package.json mcp-servers/notebooklm/server/
 
-# Skip Puppeteer's bundled Chromium during `pnpm install` — the api stage
-# installs Chrome (and uses apt-chromium as the runtime executable) later.
-# Both env vars are required because Puppeteer renamed the skip flag at
-# v22: the old name (PUPPETEER_SKIP_CHROMIUM_DOWNLOAD) was dropped for
-# v25, so we set the new name (PUPPETEER_SKIP_DOWNLOAD) AND keep the
-# legacy one so a future puppeteer downgrade doesn't silently regress.
-# Without the new var, postinstall fires `node install.mjs` → downloads
-# chrome-headless-shell → fails extracting because node:22-slim has no
-# `unzip` in PATH, breaking the entire build.
-ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
-ENV PUPPETEER_SKIP_DOWNLOAD=true
-# Same reasoning for Playwright — notebooklm-mcp-server's postinstall runs
+# notebooklm-mcp-server's postinstall runs
 # `playwright install chromium`, which would fetch ~180MB into the deps
 # layer for a service the Docker path never spawns. Skip it to keep the
 # image small; bare-metal server-setup.sh runs the postinstall unrestricted
@@ -88,24 +77,9 @@ RUN pnpm --filter=@doable/web run build
 FROM base AS api
 WORKDIR /app
 
-# Puppeteer Chrome (project-thumbnail capture) — without these shared
-# libs Chrome crashes at first thumbnail attempt with
-# `libnspr4.so: cannot open shared object file`. Same dep list as
-# deployment/server-setup.sh:298-322 so docker + bare-metal stay in
-# lockstep. The bundled Chromium itself downloads in the next layer
-# (PUPPETEER_SKIP_CHROMIUM_DOWNLOAD is intentionally unset for the api
-# stage).
-#
-# `chromium` is the distro-native browser we point Puppeteer at via
-# PUPPETEER_EXECUTABLE_PATH below. On Apple Silicon hosts running native
-# arm64 containers, puppeteer's @puppeteer/browsers bundled download still
-# fetches an x86_64 chrome (folder gets named `linux_arm-…` but the ELF
-# is EM_X86_64), which fails at runtime with
-#   "rosetta error: failed to open elf at /lib64/ld-linux-x86-64.so.2"
-# because node:22-slim has neither the x86_64 dynamic linker nor Rosetta.
-# Using the apt `chromium` package gives us a binary that always matches
-# the container's architecture (amd64 on Linux x86_64 hosts, arm64 on
-# Apple Silicon hosts under linux/arm64).
+# `chromium` takes the pictures of projects and makes PDFs. The one of the
+# distribution always matches the architecture of the container. The other
+# libraries are the same as in deployment/server-setup.sh.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     chromium \
     libatk1.0-0 libatk-bridge2.0-0 libcups2 libatspi2.0-0 \
@@ -149,29 +123,10 @@ RUN mkdir -p /app/services/api/projects /app/services/api/thumbnails /data/sites
   && ln -sf services/api/thumbnails /app/thumbnails \
   && chown -h node:node /app/projects /app/thumbnails
 
-# Download the puppeteer-bundled Chrome into the image so first-thumbnail
-# capture doesn't need network. Cached layer; runs once per build.
-#
-# R14 BUG-DOCKER-PUPPETEER: PUPPETEER_CACHE_DIR was previously /app/.puppeteer-cache
-# but the WORKDIR /app dir itself is owned by root (only the COPY'd contents
-# get chowned to node via --chown=node:node). USER node then hit EACCES on
-# mkdir of the cache dir and the build logged "Chrome install/smoke test
-# failed — thumbnails will be unavailable" on every clean build. Move the
-# cache to node's home (/home/node/.cache/puppeteer), which the node:22-slim
-# base image already creates and owns. Runtime container inherits the same
-# path because the api service also runs as USER node.
 USER node
-ENV PUPPETEER_CACHE_DIR=/home/node/.cache/puppeteer
-# Point Puppeteer at the apt-installed `chromium` so puppeteer.launch()
-# always uses a native-arch binary (see the chrome-arch comment above the
-# apt install block). The bundled `puppeteer browsers install chrome`
-# step below still runs as a fallback / cache-warmer — if PUPPETEER_EXECUTABLE_PATH
-# is ever unset at runtime, the bundled binary takes over.
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
-RUN mkdir -p "$PUPPETEER_CACHE_DIR" \
-  && cd services/api && pnpm exec puppeteer browsers install chrome \
-  && /usr/bin/chromium --headless=new --no-sandbox --disable-gpu --version \
-  || (echo "[api-image] Chromium smoke test failed — thumbnails will be unavailable" && true)
+RUN /usr/bin/chromium --headless=new --no-sandbox --disable-gpu --version \
+  || echo "[api-image] Chromium smoke test failed — thumbnails will be unavailable"
 
 EXPOSE 4000
 ENTRYPOINT ["tmux-entrypoint"]

@@ -114,8 +114,8 @@ impl Work {
         };
         // What Node says about the build, for those who have the project open.
         let told = async {
-            let ask = json!({ "do": "events", "project": self.project.to_string(), "after": null });
-            if let Ok(mut lines) = self.app.gateway.listen("/internal/preview", &self.app.internal_secret, &ask).await {
+            let ask = json!({ "project": self.project.to_string(), "after": null });
+            if let Ok(mut lines) = self.app.gateway.listen("/internal/events", &self.app.internal_secret, &ask).await {
                 while let Ok(Some(mut event)) = lines.next().await {
                     if let Some(kind) = event["type"].as_str().map(str::to_owned) {
                         self.app.previews.events.tell(self.project, &kind, event["data"].take());

@@ -30,7 +30,7 @@ async fn nothing_from_outside_reaches_node() {
         (Method::GET, "/nothing"),
         (Method::PUT, "/folders"),
         (Method::GET, "/folders/a/b"),
-        (Method::POST, "/internal/preview"),
+        (Method::POST, "/internal/events"),
         (Method::POST, "/internal/actions"),
     ] {
         let answer = service.request(method, path).header("x-internal-secret", "x").body("{}").send().await.unwrap();

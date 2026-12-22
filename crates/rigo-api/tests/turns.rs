@@ -20,20 +20,12 @@ const PROVIDER: &str = "e2000000-0000-4000-8000-000000000001";
 #[derive(Default)]
 struct Node {
     called: Mutex<Vec<Value>>,
-    /// Errors that the preview shows, one for each time that it is looked at.
-    broken: Mutex<Vec<&'static str>>,
     folder: Mutex<std::path::PathBuf>,
     /// How often a server of tools was connected to.
     greeted: AtomicUsize,
 }
 
 fn node(state: Arc<Node>) -> Router {
-    let preview = async |State(node): State<Arc<Node>>, Json(asked): Json<Value>| {
-        Json(match asked["do"].as_str() {
-            Some("probe") => node.broken.lock().pop().map_or(json!({}), |error| json!({ "kind": "blank-root", "message": error })),
-            _ => json!({ "taken": false }),
-        })
-    };
     let actions = async || Json(json!([
         { "name": "ask_chatgpt", "displayName": "Ask", "description": "", "props": { "prompt": { "type": "LONG_TEXT", "required": true } } },
         { "name": "lost", "displayName": "Lost", "description": "Fails", "props": {} },
@@ -55,7 +47,6 @@ fn node(state: Arc<Node>) -> Router {
         .route("/internal/actions", post(actions))
         .route("/internal/action", post(action))
         .route("/internal/database", post(database))
-        .route("/internal/preview", post(preview))
         .with_state(state)
 }
 
@@ -243,7 +234,11 @@ async fn a_message_is_answered_and_saved() {
 async fn tools_change_the_project() {
     let Some(chat) = Chat::start("changes").await else { return };
     let db = &chat.service.db;
-    chat.node.broken.lock().push("Oops");
+    if !rigo_chrome::is_installed() {
+        eprintln!("skipped: there is no Chrome");
+        return chat.stop().await;
+    }
+    std::fs::write(chat.service.projects.join(PROJECT).join("oops"), "").unwrap();
     let shown = chat.say(json!({ "content": r#"call create_file {"path":"/app/made.txt","content":"new"}"# })).await;
     assert_eq!(of(&shown, "error"), [&Value::Null; 0], "{shown:#?}");
     let calls = of(&shown, "tool_call");

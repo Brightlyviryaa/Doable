@@ -434,7 +434,7 @@ fi
 # libasound2 is a noble-vs-jammy split — handle both individually so
 # one missing package doesn't abort the rest.
 PUPPETEER_DEPS=(
-  # `unzip` is required by puppeteer's postinstall to extract chrome-headless-shell
+  # `unzip` is required to extract Chrome
   # (distributed as a .zip; tar can't open it). It is NOT preinstalled on fresh
   # Ubuntu 24.04 / Debian 12, and without it `pnpm install` aborts under
   # `set -euo pipefail`, breaking the whole bare-metal install. Keep it first.
@@ -1134,14 +1134,9 @@ DOABLE_HARDENING_LEVEL=prod
 DOABLE_SANDBOX_VITE=1
 
 # ─── Puppeteer Chrome cache (for project thumbnails) ────────
-# The thumbnails/capture.ts service uses puppeteer.launch() with no
-# explicit executablePath, so it falls back to puppeteer's per-user
-# cache lookup at $HOME/.cache/puppeteer. Our service runs as the
-# 'doable' user (HOME=/home/doable), so without this override puppeteer
-# looks in /home/doable/.cache/puppeteer and reports "Could not find
-# Chrome (ver ...)". Pin a shared, world-readable cache dir so a single
-# 'npx puppeteer browsers install chrome' run during setup-server.sh
-# is found by the runtime user.
+# rigo-api and rigo-mcp look for Chrome here, and in ~/.cache/puppeteer when
+# this is not set. A shared, world-readable folder lets the runtime user find
+# the one that setup-server.sh installs.
 PUPPETEER_CACHE_DIR=/var/cache/doable/puppeteer
 
 # ─── Build-time outbound proxy (Wave 29) ────────────────────
@@ -1234,12 +1229,6 @@ chown doable:doable "${INSTALL_DIR}/apps/web/.env.local" 2>/dev/null || true
 info "Step 9/13: Installing dependencies..."
 
 cd "$INSTALL_DIR"
-# Clear any stale/incomplete puppeteer browser cache from a prior failed run.
-# A half-extracted chrome-headless-shell dir (folder present, executable
-# missing) makes puppeteer's postinstall believe the browser is installed and
-# refuse to re-download — which then aborts `pnpm install` under pipefail.
-# Safe to wipe: the real runtime cache (PUPPETEER_CACHE_DIR) is populated later.
-rm -rf "${HOME}/.cache/puppeteer" 2>/dev/null || true
 pnpm install
 
 info "Running database migrations..."
@@ -2226,21 +2215,20 @@ mkdir -p /var/cache/doable/npm
 mkdir -p /var/cache/doable/puppeteer
 chown -R doable:doable /var/cache/doable
 
-# Install Chrome for puppeteer (thumbnails). Runs as the doable user
-# with PUPPETEER_CACHE_DIR set so the binary lands in the shared cache
-# and the runtime API process finds it via the .env override emitted
-# above. Uses the workspace's already-installed puppeteer (via pnpm
-# exec) instead of npx-fetching a pinned version — this avoids 150MB
-# of redundant download and keeps the chrome version in lockstep with
-# services/api/package.json. stderr tees to /var/log so a failed
-# install is debuggable instead of silent. A post-install smoke check
-# fails loudly if the chrome binary isn't where we expect it.
-if [ -d "${INSTALL_DIR}/services/api/node_modules/puppeteer" ]; then
-  info "Installing Chrome for puppeteer thumbnails..."
+# Install Chrome for pictures of previews and for PDFs. Runs as the doable
+# user, so the binary lands in the shared cache where rigo-api finds it (see
+# PUPPETEER_CACHE_DIR in the .env emitted above). The output goes to /var/log,
+# so a failed install is debuggable instead of silent. A post-install smoke
+# check fails loudly if the chrome binary isn't where we expect it.
+CHROME_VERSION=146.0.7680.76
+install_chrome() {
+  sudo -u doable HOME=/home/doable sh -c "cd /home/doable && npx -y @puppeteer/browsers@3.3.3 \
+    install chrome@${CHROME_VERSION} --path /var/cache/doable/puppeteer"
+}
+{
+  info "Installing Chrome for thumbnails..."
   PUPP_LOG=/var/log/doable-setup-puppeteer.log
-  if sudo -u doable HOME=/home/doable PUPPETEER_CACHE_DIR=/var/cache/doable/puppeteer \
-      sh -c "cd ${INSTALL_DIR}/services/api && pnpm exec puppeteer browsers install chrome" \
-      >"$PUPP_LOG" 2>&1; then
+  if install_chrome >"$PUPP_LOG" 2>&1; then
     # Verify the binary actually landed before declaring success.
     CHROME_BIN="$(find /var/cache/doable/puppeteer/chrome -name chrome -type f -executable 2>/dev/null | head -n1)"
     if [ -n "$CHROME_BIN" ]; then
@@ -2266,8 +2254,7 @@ if [ -d "${INSTALL_DIR}/services/api/node_modules/puppeteer" ]; then
       # When the kernel disables unprivileged user-namespaces (CIS-hardened
       # boxes, some Linode/DO security profiles, custom seccomp on the host)
       # Chrome falls back to this setuid helper — but only if it's owned by
-      # root with mode 4755. `pnpm exec puppeteer browsers install chrome`
-      # runs as the doable user, so the helper lands with the wrong owner
+      # root with mode 4755. install_chrome runs as the doable user, so the helper lands with the wrong owner
       # and Chrome silently disables the sandbox at runtime. Fix it here.
       # This is purely defense-in-depth: when unprivileged userns IS enabled
       # (the default on Ubuntu 22.04+ / Debian 12+) Chrome ignores the
@@ -2281,14 +2268,12 @@ if [ -d "${INSTALL_DIR}/services/api/node_modules/puppeteer" ]; then
         warn "chrome-sandbox helper not found under /var/cache/doable/puppeteer/chrome — Chrome sandbox falls back to userns only"
       fi
     else
-      warn "puppeteer reported success but chrome binary not found under /var/cache/doable/puppeteer/chrome — see $PUPP_LOG"
+      warn "the install reported success but chrome binary not found under /var/cache/doable/puppeteer/chrome — see $PUPP_LOG"
     fi
   else
-    warn "puppeteer chrome install failed — see $PUPP_LOG. Re-run manually: sudo -u doable PUPPETEER_CACHE_DIR=/var/cache/doable/puppeteer pnpm --filter @doable/api exec puppeteer browsers install chrome"
+    warn "Chrome install failed — see $PUPP_LOG. Thumbnails will be unavailable."
   fi
-else
-  warn "Skipping Chrome install — ${INSTALL_DIR}/services/api/node_modules/puppeteer not present (did pnpm install fail above?). Thumbnails will be unavailable."
-fi
+}
 
 cat > /etc/systemd/system/doable-app@.service << APPSVCEOF
 [Unit]
@@ -2466,8 +2451,8 @@ if [ "$CONTAINER_MODE" != "1" ]; then
 
   # Puppeteer Chrome userns profile: Ubuntu 24.04+ blocks unprivileged user
   # namespaces (kernel.apparmor_restrict_unprivileged_userns=1), so Chrome's
-  # sandbox can't start when puppeteer launches it as the doable user. This
-  # profile grants `userns` to ONLY the puppeteer-managed Chrome binary, so
+  # sandbox can't start when rigo-api launches it as the doable user. This
+  # profile grants `userns` to ONLY this Chrome binary, so
   # the global restriction still protects every other workload (including
   # user-supplied AI code in bubblewrap jails).
   if [ -f "${INSTALL_DIR}/deployment/apparmor/doable-puppeteer-chrome" ]; then

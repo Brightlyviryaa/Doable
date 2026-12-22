@@ -3005,6 +3005,7 @@ dependencies = [
  "regex",
  "reqwest",
  "rigo-agent",
+ "rigo-chrome",
  "rigo-common",
  "rigo-vault",
  "rustix",
@@ -3019,6 +3020,19 @@ dependencies = [
  "url",
  "uuid",
  "zip",
+]
+
+[[package]]
+name = "rigo-chrome"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "command-fds",
+ "parking_lot",
+ "rustix",
+ "serde_json",
+ "tempfile",
+ "tokio",
 ]
 
 [[package]]
@@ -3054,6 +3068,7 @@ dependencies = [
  "parking_lot",
  "regex",
  "reqwest",
+ "rigo-chrome",
  "rust_xlsxwriter",
  "ryu-js",
  "serde_json",

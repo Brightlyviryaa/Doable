@@ -1,8 +1,8 @@
 # rigo-api
 
 The API of RigoCode. It answers every request, and asks the Node program in `services/api`, which it
-starts and stops, for what is not in Rust yet: the code of services, the databases of apps, builds and
-pictures.
+starts and stops, for what is not in Rust yet: the code of services, the databases of apps
+and builds.
 
 ```bash
 pnpm dev:api                                  # this program with the Node API behind it

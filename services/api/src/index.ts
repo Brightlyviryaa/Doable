@@ -47,7 +47,6 @@ const _supervisor = startSupervisor();
 const _healthLoop = startHealthCheckLoop();
 const _idleDetector = startIdleDetection();
 
-import { rm } from "node:fs/promises";
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { seedAiProviderFromEnv } from "./lib/seedAiProviderFromEnv.js";
@@ -58,7 +57,6 @@ import { watchEnabledFrameworks } from "./frameworks/enabled.js";
 import { invalidateTanStackStartCache } from "./projects/detect-tanstack-start.js";
 import { internalRoutes } from "./routes/internal.js";
 import { sandboxBootProbe } from "./sandbox/boot-probe.js";
-import { getThumbnailPath } from "./thumbnails/capture.js";
 import { tracingMiddleware } from "./tracing/middleware.js";
 import { startTracingRetention } from "./tracing/retention.js";
 
@@ -174,10 +172,9 @@ sql.listen("project_context", (project) => {
   console.warn("[startup] cannot listen for changed projects:", err);
 });
 // It also removes the files of a deleted project.
-sql.listen("project_deleted", async (project) => {
+sql.listen("project_deleted", (project) => {
   invalidateTanStackStartCache(getProjectPath(project));
   clearBuffer(project);
-  await rm(getThumbnailPath(project), { force: true }).catch(() => {});
 }).catch((err: unknown) => {
   console.warn("[startup] cannot listen for deleted projects:", err);
 });

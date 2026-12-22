@@ -72,6 +72,10 @@ pub const REMIX_TIMEOUT: Duration = Duration::from_secs(120);
 
 /// Projects that wait for their first picture.
 pub const MAX_PICTURES: usize = 100;
+/// Browsers that look at previews at the same time. Each takes a few hundred MB.
+pub const MAX_BROWSERS: usize = 2;
+/// To open a page and look at it.
+pub const PICTURE_TIMEOUT: Duration = Duration::from_secs(30);
 /// How long files that the AI made can be downloaded.
 pub const ARTIFACT_AGE: Duration = Duration::from_secs(24 * 60 * 60);
 /// Changes of one element that the visual editor saves at once.

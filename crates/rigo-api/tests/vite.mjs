@@ -1,6 +1,6 @@
 // Stands in for Vite in the tests: a page, some code, and a WebSocket.
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
 
 const option = (name) => process.argv[process.argv.indexOf(name) + 1];
@@ -11,7 +11,7 @@ if (existsSync("broken")) {
 }
 let slow = 2;
 const page = `<!doctype html><html><head><title>Shop</title></head><body><p>hello</p>
-<script src="${base}a.js"></script><img src="${base}none.png"></body></html>`;
+<script src="${base}once.js"></script><script src="${base}a.js"></script><img src="${base}none.png"></body></html>`;
 
 const server = createServer((request, response) => {
   const say = (status, type, text) => response.writeHead(status, { "content-type": type, etag: "x" }).end(text);
@@ -19,6 +19,13 @@ const server = createServer((request, response) => {
   if (path === base) return say(200, "text/html", page);
   if (path === "/") return response.writeHead(302, { location: base }).end();
   if (path === `${base}a.js`) return say(200, "text/html", "x".repeat(300 * 1024));
+  if (path === `${base}once.js`) {
+    // An error that is gone the next time.
+    const wrong = existsSync("oops");
+    rmSync("oops", { force: true });
+    return say(200, "text/javascript", wrong ? `const o = document.createElement("vite-error-overlay");
+      o.attachShadow({ mode: "open" }).innerHTML = '<p class="message">Oops</p>'; document.body.append(o);` : "");
+  }
   if (path === `${base}slow.ts`) return slow-- > 0 ? say(504, "text/plain", "wait") : say(200, "text/plain", "done");
   if (path === `${base}env`) return say(200, "text/plain", JSON.stringify({ url: request.url, env: process.env, headers: request.headers }));
   if (path === "/src/x.ts") return say(200, "text/javascript", "by page");

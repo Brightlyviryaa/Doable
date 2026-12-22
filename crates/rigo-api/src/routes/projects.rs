@@ -14,6 +14,7 @@ use crate::{
     Shared, db,
     http::{Answer, Failure, Json, User, answer, data, fail, refuse},
     limits::{DELETE_TIMEOUT, REMIX_TIMEOUT},
+    pictures,
     params,
     published::Site,
     plans::limits,
@@ -432,6 +433,7 @@ pub async fn delete(State(app): State<Shared>, User(user): User, Path(id): One) 
     let site = Site::find(&app, project).await?;
     turn::forget(&app, project).await;
     app.previews.forget(project).await;
+    pictures::forget(&app, project).await;
     let work = async {
         let mut client = app.db.pool().get().await?;
         let work = client.transaction().await?;

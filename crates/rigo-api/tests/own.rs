@@ -2437,9 +2437,7 @@ async fn projects_are_published_one_at_a_time() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn previews_are_started_and_measured() {
-    use axum::{Json, Router, routing::post};
-    let answer = async |Json(asked): Json<Value>| Json(json!({ "taken": asked["url"].as_str().is_some_and(|url| url.ends_with('/')) }));
-    let Some(service) = Service::with(None, Router::new().route("/internal/preview", post(answer))).await else { return };
+    let Some(service) = Service::start().await else { return };
     service.seed().await;
     service.write_vite(PROJECT);
     let project = |end: &str| format!("/projects/{PROJECT}{end}");
@@ -2458,9 +2456,13 @@ async fn previews_are_started_and_measured() {
     assert_eq!(send(Method::POST, &project("/dev-server/restart"), "ani").await.1["data"]["running"], true);
     let picture = format!("/thumbnails/{PROJECT}/regenerate");
     assert_eq!(send(Method::POST, &picture, "budi").await.0, 404);
-    assert_eq!(send(Method::POST, &picture, "ani").await.0, 200);
-    let row = service.db.one("SELECT thumbnail_url AS url FROM projects WHERE id = $1", rigo_api::params![PROJECT]).await;
-    assert_eq!(row.unwrap().unwrap()["url"], format!("/thumbnails/{PROJECT}.png"));
+    if rigo_chrome::is_installed() {
+        assert_eq!(send(Method::POST, &picture, "ani").await.0, 200);
+        let row = service.db.one("SELECT thumbnail_url AS url FROM projects WHERE id = $1", rigo_api::params![PROJECT]).await;
+        assert_eq!(row.unwrap().unwrap()["url"], format!("/thumbnails/{PROJECT}.png"));
+        let saved = std::fs::read(service.app.as_ref().unwrap().thumbnails.join(format!("{PROJECT}.png"))).unwrap();
+        assert_eq!((&saved[1..4], &saved[16..24]), (&b"PNG"[..], &[0, 0, 5, 0, 0, 0, 2, 208][..]), "1280 x 720");
+    }
 
     let (_, servers) = send(Method::GET, "/admin/dev-servers", "dodi").await;
     let server = &servers["data"]["servers"][0];

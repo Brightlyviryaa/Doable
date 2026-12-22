@@ -3,7 +3,6 @@
 //!
 //! Ported from `mcp-servers` in Doable (MIT, (c) 2026 Doable Works LLC).
 
-mod chrome;
 mod deck;
 mod image;
 mod js;

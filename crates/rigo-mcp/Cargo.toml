@@ -17,6 +17,7 @@ comrak = { version = "1.4.0", default-features = false }
 getrandom = "0.4.4"
 parking_lot = "0.12"
 regex = "1"
+rigo-chrome = { path = "../rigo-chrome" }
 reqwest = { version = "0.13.5", features = ["json"] }
 rust_xlsxwriter = "0.107.0"
 ryu-js = "1.0.4"

@@ -45,7 +45,6 @@
       "bufferutil",
       "canvas",
       "esbuild",
-      "puppeteer",
       "secp256k1",
       "sharp",
       "utf-8-validate"

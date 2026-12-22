@@ -27,6 +27,7 @@ use rigo_api::{
     migrate,
     newcomers,
     node::Node,
+    pictures::Pictures,
     preview::Previews,
     providers::Ai,
     rate::Limiter,
@@ -182,7 +183,7 @@ async fn serve(command: &[OsString]) -> Outcome {
             _ => std::env::current_exe()?.to_string_lossy().into_owned(),
         },
         artifacts: data.join("artifacts"),
-        thumbnails: thumbnails.clone(),
+        thumbnails,
         sites: Sites {
             target: var("CLOUDFLARE_TUNNEL_ID").ok().filter(|id| !id.is_empty()).map(|id| format!("{id}.cfargotunnel.com")),
             folder: or("SITES_DIR", "/data/sites"),
@@ -209,6 +210,7 @@ async fn serve(command: &[OsString]) -> Outcome {
         gemini: Gemini::start("https://generativelanguage.googleapis.com").await?,
         turns: Turns::from_env(),
         previews: Previews::new(port, 3100),
+        pictures: Pictures::default(),
         mail: mail(&internal_secret)?,
         auth: Auth::from_env(production)?,
         builtins: newcomers::builtins_from_env(),
@@ -218,7 +220,7 @@ async fn serve(command: &[OsString]) -> Outcome {
 
     let listener = TcpListener::bind((or("API_HOST", "127.0.0.1"), port)).await?;
     tracing::info!("listening on {}, Node on port {node_port}", listener.local_addr()?);
-    let mut node = Node::start(command, node_port, [&projects, &thumbnails, &data])?;
+    let mut node = Node::start(command, node_port, [&projects, &data])?;
 
     app.sandbox.check(&app).await?;
     if let Err(error) = turn::clean_up(&app).await {
@@ -257,6 +259,7 @@ async fn serve(command: &[OsString]) -> Outcome {
     // They need Node, and browsers wait for their end.
     app.turns.stop_all().await;
     app.previews.stop_all().await;
+    app.pictures.stop().await;
     node.stop().await;
     if !server.is_finished() {
         let _ = timeout(STOP_TIMEOUT, server).await;
