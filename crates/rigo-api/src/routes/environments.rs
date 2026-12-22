@@ -12,7 +12,7 @@ use uuid::Uuid;
 
 use super::{check_member, check_project, edit_project, find_project, open_project};
 use crate::{
-    Shared,
+    App, Shared,
     http::{Answer, Failure, Json, User, answer, data, fail},
     params,
     zod::{Bool, Schema, object, text, uuid},
@@ -360,23 +360,25 @@ pub async fn clear_of_project(State(app): State<Shared>, User(user): User, Path(
     }
 }
 
-/// The environment a project works with: its own, that of the workspace, or
-/// none, which means everything in the workspace.
-pub async fn effective(State(app): State<Shared>, User(user): User, Path((workspace, project)): Two) -> Answer {
-    check_member(&app, &workspace, user).await?;
-    let project = check_project(&project)?;
+/// The environment a project works with, and whose it is: its own, that of the
+/// workspace, or none, which means everything in the workspace.
+pub(crate) async fn chosen(
+    app: &App, workspace: &str, project: Uuid,
+) -> Result<Option<(Value, &'static str)>, Failure> {
     const OWN: &str = "
         SELECT e.* FROM project_environments used
         JOIN projects p ON p.id = used.project_id JOIN environments e ON e.id = used.environment_id
         WHERE p.id = $1 AND p.workspace_id = $2";
-    let mut source = "project";
-    let mut environment = app.db.one(OWN, params![project, &workspace]).await?;
-    if environment.is_none() {
-        source = "workspace";
-        environment = app.db.one(CHOSEN, params![&workspace]).await?;
+    if let Some(own) = app.db.one(OWN, params![project, workspace]).await? {
+        return Ok(Some((own, "project")));
     }
-    match environment {
-        Some(environment) => {
+    Ok(app.db.one(CHOSEN, params![workspace]).await?.map(|environment| (environment, "workspace")))
+}
+
+pub async fn effective(State(app): State<Shared>, User(user): User, Path((workspace, project)): Two) -> Answer {
+    check_member(&app, &workspace, user).await?;
+    match chosen(&app, &workspace, check_project(&project)?).await? {
+        Some((environment, source)) => {
             data(json!({ "environment": complete(&app, environment).await?, "source": source }))
         }
         None => data(json!({ "environment": null, "source": "default" })),

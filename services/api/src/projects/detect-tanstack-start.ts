@@ -19,10 +19,9 @@
  * This module detects TanStack Start from disk — it deliberately does NOT
  * change `projects.framework_id`, so the proven vite runtime and the framework
  * registry are untouched (a `framework_id` the registry can't resolve would
- * make `defaultRegistry.getAdapter` throw and break the spawn entirely). Two
- * consumers key off it:
- *   - routes/chat/system-prompts.ts        → prompt guidance (prevention)
- *   - ai/project-files.ts:writeProjectFile → hard block (enforcement)
+ * make `defaultRegistry.getAdapter` throw and break the spawn entirely). 
+ * `ai/project-files.ts:writeProjectFile` uses it to refuse such writes.
+ * rigo-api tells the AI about it (crates/rigo-api/src/turn/told.rs).
  *
  * See ~/doableinfo/LOVABLE_IMPORT_FIX_PLAN.md (Stories 1 + 3) and
  * SESSION_LOG_LOVABLE_IMPORT.md §6 for the full root-cause analysis.

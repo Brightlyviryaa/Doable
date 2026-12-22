@@ -177,6 +177,8 @@ impl Service {
             production: false,
             projects: projects.clone(),
             made: projects.clone(),
+            skills: projects.join(".skills"),
+            program: env!("CARGO_BIN_EXE_rigo-api").into(),
             artifacts: projects.clone(),
             thumbnails: projects.clone(),
             sites: Sites {

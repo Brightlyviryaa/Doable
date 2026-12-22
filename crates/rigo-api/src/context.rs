@@ -16,13 +16,28 @@ use crate::{
 
 /// The files that every project has.
 static USUAL: LazyLock<Vec<Value>> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../../services/api/src/context/defaults.json")).expect("a list of files")
+    serde_json::from_str(include_str!("context.json")).expect("a list of files")
 });
 
 /// Names and contents of the files that every project has.
 pub fn usual() -> impl Iterator<Item = (&'static str, &'static str)> {
     let text = |file: &'static Value, field: &str| file[field].as_str().unwrap_or_default();
     USUAL.iter().map(move |file| (text(file, "filename"), text(file, "defaultContent")))
+}
+
+fn about(name: &str) -> Option<&'static Value> {
+    USUAL.iter().find(|file| file["filename"] == name)
+}
+
+/// What the usual files are called.
+pub fn label(name: &str) -> Option<&'static str> {
+    about(name)?["displayName"].as_str()
+}
+
+/// Whether the files with this name of the workspace, the project and the user
+/// all count, and not only the last of them.
+pub fn is_joined(name: &str) -> bool {
+    about(name).is_some_and(|file| file["mergeStrategy"] == "append")
 }
 
 /// Whose files they are.

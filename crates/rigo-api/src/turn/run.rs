@@ -18,9 +18,13 @@ use tokio::{
 use uuid::Uuid;
 
 use super::{
-    Running, Task, plan,
+    Running, Task,
+    attached::{Attached, attached},
+    plan,
     rules::{self, Next, Rounds},
+    skills::Skills,
     speech::{Pieces, Speech},
+    told::{self, About},
     tools::{self, Results},
     usage::{Payer, Usage},
     viewers,
@@ -114,6 +118,8 @@ struct Work<'a> {
     lines: Option<Lines>,
     prompt: String,
     files: Vec<Attachment>,
+    /// Kept for as long as the AI may look at its pictures.
+    attached: Attached,
     /// Whether the user has to do something first.
     waits: bool,
     /// What went wrong in this round.
@@ -142,10 +148,10 @@ fn patience(silent: Duration, deck: bool, doing: Option<&str>, busy: Option<&Bus
     let silent = silent.as_secs();
     if deck {
         return match silent {
-            ..15 => "Designing slide layouts…",
-            ..45 => "Crafting slide content and styling…",
-            ..120 => "Building detailed presentation — this may take a couple of minutes…",
-            ..240 => "Finishing up your presentation — creating interactive slides…",
+            0..15 => "Designing slide layouts…",
+            15..45 => "Crafting slide content and styling…",
+            45..120 => "Building detailed presentation — this may take a couple of minutes…",
+            120..240 => "Finishing up your presentation — creating interactive slides…",
             _ => "Almost done — finalizing your presentation deck…",
         }
         .into();
@@ -214,6 +220,7 @@ pub async fn run(app: &Shared, running: &Arc<Running>, task: Task) {
         lines: None,
         prompt: task.content.clone(),
         files: Vec::new(),
+        attached: Attached::default(),
         waits: false,
         error: None,
         told: false,
@@ -479,7 +486,6 @@ impl Work<'_> {
         }
         let asked = json!({
             "project": self.project, "workspace": self.task.workspace, "user": self.task.user.to_string(),
-            "mode": self.task.mode, "content": self.prompt, "attachments": self.task.attachments,
         });
         let node = async {
             let mut lines = app.gateway.listen("/internal/turn/open", &app.internal_secret, &asked).await?;
@@ -497,12 +503,25 @@ impl Work<'_> {
 
         let trace = &self.running.trace;
         trace.push("user_message", json!({ "prompt": self.prompt, "length": self.prompt.chars().count() }));
-        let names: Vec<_> = ready["tools"].as_array().into_iter().flatten().map(|tool| &tool["name"]).collect();
+        let tools = told::tools(app, &self.task.mode, &ready["tools"]).await?;
+        let names: Vec<_> = tools.iter().map(|tool| &tool["name"]).collect();
         trace.push("tool_manifest", json!({
-            "mode": self.task.mode, "totalToolCount": ready["all"], "filteredToolCount": names.len(), "tools": names,
+            "mode": self.task.mode, "totalToolCount": ready["tools"].as_array().map_or(0, Vec::len),
+            "filteredToolCount": names.len(), "tools": names,
         }));
-        let text = |value: &Value| value.as_str().map(str::to_owned);
-        self.prompt = text(&ready["prompt"]).unwrap_or_default();
+        // After `/open`, which asks new MCP servers what they can do.
+        let about = About {
+            mode: &self.task.mode, project: self.task.project, workspace: &self.task.workspace, user: self.task.user,
+        };
+        let runs = previews::address(app, self.task.project).await?.is_some();
+        self.config.system_prompt = Some(about.tell(app, &root, runs).await?);
+        let skills = Skills::find(app, &self.task.workspace, self.task.project, self.task.user).await?;
+        if self.task.error.is_none() {
+            let prompt = skills.asked(&self.prompt).unwrap_or_else(|| self.prompt.clone());
+            self.attached = attached(&app.program, &self.task.attachments, &prompt).await;
+            self.prompt = self.attached.prompt.clone();
+        }
+        self.config.skills = skills.folders;
         let file = |path: String, name: Option<String>| Attachment::File {
             path: path.into(), display_name: name, line_range: None,
         };
@@ -511,9 +530,7 @@ impl Work<'_> {
                 self.files.push(file(path.to_string_lossy().into_owned(), Some(name.clone())));
             }
         }
-        for one in ready["files"].as_array().into_iter().flatten() {
-            self.files.extend(text(&one["path"]).map(|path| file(path, text(&one["displayName"]))));
-        }
+        self.files.extend(self.attached.pictures.iter().map(|(path, name)| file(path.clone(), Some(name.clone()))));
         let running = Arc::downgrade(self.running);
         let audit = Arc::new(move |entry| {
             if let Some(running) = running.upgrade() {
@@ -521,11 +538,9 @@ impl Work<'_> {
             }
         });
         let user = self.task.user.to_string();
-        let turn = text(&ready["turn"]).unwrap_or_default();
+        let turn = ready["turn"].as_str().unwrap_or_default();
         let stop = self.running.stop.subscribe();
-        self.config.tools = tools::tools(app, &turn, &ready["tools"], &self.results, &stop);
-        self.config.system_prompt = text(&ready["rules"]);
-        self.config.skills = ready["skills"].as_array().into_iter().flatten().filter_map(text).map(Into::into).collect();
+        self.config.tools = tools::tools(app, turn, &tools, &self.results, &stop);
         self.config.sandbox = Some(Arc::new(Sandbox::new(user, &root, app.turns.policies.clone(), Some(audit))));
         self.config.directory = Some(root);
         self.config.app_db = app.turns.app_db;

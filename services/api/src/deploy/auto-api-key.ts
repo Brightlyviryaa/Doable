@@ -114,7 +114,7 @@ async function scanDirectory(dir: string, tools: Set<string>, depth = 0): Promis
         // Doable voice helpers: `doable.voice.speak(...)` wraps
         // elevenlabs-text-to-speech and `doable.voice.listen(...)` wraps
         // elevenlabs-speech-to-text (see packages/doable-sdk/src/index.ts
-        // voice.*). The codegen prompt (framework-prompts/vite-react.ts §0v)
+        // voice.*). The codegen prompt (vite-react.md §0v)
         // MANDATES the helpers over `integrations.run("elevenlabs", …)`, so
         // no literal "elevenlabs" string appears in generated src and the
         // integrations.run pattern above misses these actions. Without this

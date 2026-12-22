@@ -230,3 +230,19 @@ pub const MAX_ROOM_WAITING: usize = 256;
 pub const MAX_ROOM_MESSAGE: usize = 256 * 1024;
 /// A message in the chat with its attachments.
 pub const MAX_CHAT_BODY: usize = 20 * 1024 * 1024;
+
+/// Characters of one attached document that the AI gets.
+pub const MAX_ATTACHED: usize = 50_000;
+
+/// Documents that are read at once, each by a process of its own.
+pub const MAX_EXTRACTORS: usize = 2;
+
+/// What such a process may use.
+pub const MAX_READER_MEMORY: u64 = 1 << 30;
+pub const READER_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// A part of a document, unpacked.
+pub const MAX_UNPACKED: u64 = 64 << 20;
+
+/// Sets of skills on disk that no turn has used for so long are deleted.
+pub const SKILLS_AGE: Duration = Duration::from_secs(24 * 3600);

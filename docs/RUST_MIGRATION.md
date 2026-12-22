@@ -264,6 +264,14 @@ Differences from the original:
 - A visual edit can be the first message of a project. The conversation with the AI is deleted from disk when the
   chat is cleared or the project deleted, and files attached to a message when its turn ends.
 - A widget is shown only in the chat whose turn made it.
+- The AI is told only about MCP servers of the workspace, of the project and of the user who asks, and no longer about
+  personal ones of others and those of other projects.
+- Attached documents are read by a process of its own (`rigo-api read`) with at most 1 GB and 30 seconds, so a bad file
+  cannot stop the server. PowerPoint files are read too. Sheets become the same CSV, with dates as `2026-01-02`.
+- `/name` at the start of a message has the AI use that skill; before, the name was only removed. A message that begins
+  with something else after a slash stays as it is.
+- The skills of Doable are a part of `rigo-api` (`crates/rigo-api/skills`). Others can be put in `skills/own` in `DATA_DIR`,
+  and no longer in the source folder. `DOABLE_SKILLS_DIR` is still possible.
 - Without systemd, the list of running projects says what the database knows.
 - A folder cannot be moved into one of its own subfolders.
 - Bodies are limited to 1 MB on ported routes, and to 8 MB for skills and their files. Malformed JSON always gets a JSON answer.

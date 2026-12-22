@@ -30,7 +30,7 @@ use crate::{
     audit::{Client, Target, record},
     db::{iso, json as jsonb},
     http::{Answer, Failure, Json, PlatformAdmin, User, answer, data, fail, refuse},
-    integrations::{self as services, Access, CATEGORIES, Connection, Request, Way, all, find},
+    integrations::{self as services, Access, CATEGORIES, Connection, Request, Way, all, credentials, find},
     limits::MAX_PROVISIONS,
     params,
     social::encode,
@@ -1113,10 +1113,6 @@ async fn attempt(app: &Shared, id: &str, kind: &str, access: &Value) -> Result<(
 pub async fn test_connection(State(app): State<Shared>, User(user): User, Path(id): One) -> Answer {
     const QUERY: &str = "
         SELECT user_id, workspace_id, integration_id, scope::text AS scope FROM integration_connections WHERE id = $1";
-    const ACCESS: &str = "
-        SELECT CASE WHEN credentials_format = 'envelope_v1' THEN encode(credentials_encrypted, 'base64') END AS envelope,
-          CASE WHEN credentials_format <> 'envelope_v1' THEN pgp_sym_decrypt(credentials_encrypted, $2) END AS plain
-        FROM integration_connections WHERE id = $1";
     const STATUS: &str = "
         UPDATE integration_connections SET status = $2, error_message = $3, updated_at = now() WHERE id = $1";
     let found = if is_uuid(&id) { app.db.one(QUERY, params![&id]).await? } else { None };
@@ -1130,13 +1126,8 @@ pub async fn test_connection(State(app): State<Shared>, User(user): User, Path(i
     let integration = found["integration_id"].as_str().unwrap_or_default();
     let Some(one) = find(integration) else { return fail(404, "Integration definition not found") };
 
-    let access = async {
-        let row = app.db.one(ACCESS, params![&id, &app.vault.passphrase]).await?.unwrap_or_default();
-        let text = app.vault.read(&app.db, workspace, &row).await?.unwrap_or_default();
-        Ok::<Value, Failure>(serde_json::from_str(&text)?)
-    };
-    let (valid, message) = match access.await {
-        Ok(access) if !access.is_null() => {
+    let (valid, message) = match credentials(&app, &id, workspace).await {
+        Ok(Some(access)) => {
             let kind = one["authType"].as_str().unwrap_or_default();
             attempt(&app, integration, kind, &access).await.unwrap_or_else(|why| (false, why))
         }

@@ -2,8 +2,8 @@
  * Deterministic guard: block hand-rolled MCP tool-calling loops in generated apps.
  *
  * When a user builds an "AI assistant / chatbot over a connected MCP server",
- * the model is told (framework-prompts/vite-react.ts §0b + skills/vite-react/
- * mcp-tools.md) to use the platform helper `runMcpAgent` from `@doable/ai`,
+ * the model is told (crates/rigo-api/src/turn/told/vite-react.md
+ * §0b) to use the platform helper `runMcpAgent` from `@doable/ai`,
  * which runs a robust model↔tool ReAct loop and answers from REAL tool results.
  *
  * In practice the model often ACKNOWLEDGES runMcpAgent in its reasoning but then

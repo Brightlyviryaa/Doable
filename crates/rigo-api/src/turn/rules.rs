@@ -40,7 +40,7 @@ fn made_something(tool: &str) -> bool {
     let ends = |name: &&str| {
         tool.strip_suffix(*name).is_some_and(|start| start.is_empty() || start.ends_with(['_', '.']))
     };
-    WRITE.contains(&tool) || BUILD.iter().any(|name| ends(name))
+    WRITE.contains(&tool) || BUILD.iter().any(ends)
 }
 
 pub fn made_any(calls: &[(String, Value)]) -> bool {

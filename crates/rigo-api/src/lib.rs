@@ -71,6 +71,10 @@ pub struct App {
     pub projects: std::path::PathBuf,
     /// Files that services made, such as sounds.
     pub made: std::path::PathBuf,
+    /// Where skills are kept for the AI.
+    pub skills: std::path::PathBuf,
+    /// This program, which reads documents in a process of its own.
+    pub program: String,
     /// Files that the AI made in chats, for a day.
     pub artifacts: std::path::PathBuf,
     /// Where the pictures of projects are.

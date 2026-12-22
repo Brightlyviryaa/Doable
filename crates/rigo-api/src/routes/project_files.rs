@@ -44,7 +44,7 @@ fn is_hidden(name: &str) -> bool {
 }
 
 /// What the editor shows. This waits for the disk.
-fn shown(root: &Folder) -> impl Iterator<Item = files::File> {
+pub(crate) fn shown(root: &Folder) -> impl Iterator<Item = files::File> {
     Files::of(root, is_hidden).filter(|file| !file.name.rsplit('/').next().is_some_and(is_hidden)).take(MAX_LISTED)
 }
 

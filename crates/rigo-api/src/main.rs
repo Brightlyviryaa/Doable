@@ -52,12 +52,18 @@ fn or(name: &str, default: &str) -> String {
 }
 
 fn main() -> Outcome {
+    let args: Vec<_> = args_os().skip(1).collect();
+    if let [command, kind] = &args[..]
+        && command == "read"
+    {
+        turn::attached::read_here(&kind.to_string_lossy())?;
+        return Ok(ExitCode::SUCCESS);
+    }
     // Before any thread starts: this changes the process environment.
     let _ = dotenvy::from_path(secrets::repo_root().join(".env"));
     tracing_subscriber::fmt()
         .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
         .init();
-    let args: Vec<_> = args_os().skip(1).collect();
     let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
     match args.first().and_then(|arg| arg.to_str()) {
         Some("migrate") => runtime.block_on(update(&args[1..])),
@@ -163,6 +169,11 @@ async fn serve(command: &[OsString]) -> Outcome {
         production,
         projects: projects.clone(),
         made: data.join("integration-files"),
+        skills: match or("DOABLE_SKILLS_DIR", "") {
+            path if path.is_empty() => data.join("skills"),
+            path => std::path::absolute(path)?,
+        },
+        program: std::env::current_exe()?.to_string_lossy().into_owned(),
         artifacts: data.join("artifacts"),
         thumbnails: thumbnails.clone(),
         sites: Sites {

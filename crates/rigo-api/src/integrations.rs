@@ -171,6 +171,17 @@ pub async fn keys(app: &App, id: &str, workspace: &str, login: &str) -> Result<O
     Ok(app.integrations.from_environment(id, login).map(|(_, keys)| keys))
 }
 
+/// What a connection has to sign in with.
+pub async fn credentials(app: &App, connection: &str, workspace: &str) -> Result<Option<Value>, Failure> {
+    const QUERY: &str = "
+        SELECT CASE WHEN credentials_format = 'envelope_v1' THEN encode(credentials_encrypted, 'base64') END AS envelope,
+          CASE WHEN credentials_format <> 'envelope_v1' THEN pgp_sym_decrypt(credentials_encrypted, $2) END AS plain
+        FROM integration_connections WHERE id = $1";
+    let row = app.db.one(QUERY, params![connection, &app.vault.passphrase]).await?.unwrap_or_default();
+    let text = app.vault.read(&app.db, workspace, &row).await?.unwrap_or_default();
+    Ok(Some(serde_json::from_str::<Value>(&text)?).filter(|access| !access.is_null()))
+}
+
 /// How someone gives access: at an integration itself, or at an account where
 /// what to connect is then chosen.
 #[derive(Clone, Copy, PartialEq)]

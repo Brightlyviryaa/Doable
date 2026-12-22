@@ -18,56 +18,9 @@
 import type { McpConnectorConfig } from "../types.js";
 import type { DecryptedConnection } from "../../integrations/types.js";
 
-/**
- * Well-known tool names exported by `@supabase/mcp-server-supabase`.
- *
- * The prompt-manifest builder consumes these before the MCP server has been
- * spawned (tool discovery happens on the first chat turn, but the manifest
- * runs on every turn). They also double as the `mcp_supabase_*` names the AI
- * sees at runtime — the stdio server's tool list is stable across patches.
- *
- * Tools flagged `write: true` are only exposed when the connection opts in
- * via `metadata.mcp_writes_enabled`. Read tools run under `--read-only`.
- */
-export const SUPABASE_MCP_TOOLS: ReadonlyArray<{
-  name: string;
-  write: boolean;
-}> = [
-  // ── Read-only: schema + data inspection ───────────────
-  { name: "list_tables", write: false },
-  { name: "list_extensions", write: false },
-  { name: "list_migrations", write: false },
-  { name: "execute_sql", write: false },
-  { name: "get_logs", write: false },
-  { name: "get_advisors", write: false },
-  { name: "get_project_url", write: false },
-  { name: "get_anon_key", write: false },
-  { name: "generate_typescript_types", write: false },
-  { name: "list_edge_functions", write: false },
-  { name: "list_branches", write: false },
-  { name: "search_docs", write: false },
-  // ── Writes: only available when `mcp_writes_enabled === true` ──
-  { name: "apply_migration", write: true },
-  { name: "deploy_edge_function", write: true },
-  { name: "create_branch", write: true },
-  { name: "delete_branch", write: true },
-  { name: "merge_branch", write: true },
-  { name: "reset_branch", write: true },
-  { name: "rebase_branch", write: true },
-];
-
-/**
- * Copilot-SDK-facing tool names the AI will see at runtime, mirroring the
- * naming convention in `tool-bridge.ts:createMcpTools`. The connector name
- * we pass (`Supabase`) sanitizes to `supabase`, so the full names are
- * `mcp_supabase_<tool>`. Exposed so the prompt-manifest can list them.
- */
-export const SUPABASE_MCP_FULL_TOOL_NAMES = SUPABASE_MCP_TOOLS.map(
-  (t) => ({ ...t, fullName: `mcp_supabase_${t.name}` }),
-);
-
 /** Name used for the synthesized connector. Kept stable so the `mcp_supabase_*`
- *  tool names remain deterministic and match the prompt-manifest preview. */
+ *  tool names remain deterministic and match what rigo-api tells the AI
+ *  (crates/rigo-api/src/turn/told/supabase-tools.md). */
 const CONNECTOR_NAME = "Supabase";
 
 /**
@@ -212,8 +165,8 @@ export function buildSupabaseConnectorConfig(
     workspaceId: connection.workspace_id,
     projectId: connection.project_id,
     scope: connection.scope,
-    // Keep `name` stable so the derived `mcp_supabase_*` tool names in the
-    // prompt-manifest match what the copilot sees at runtime (`tool-bridge.ts`
+    // Keep `name` stable so the derived `mcp_supabase_*` tool names that
+    // rigo-api tells the AI match what the copilot sees at runtime (`tool-bridge.ts`
     // sanitizes name → `supabase`). Project info goes in `description`.
     name: CONNECTOR_NAME,
     description: `Official Supabase MCP server${readOnly ? " (read-only)" : ""} — ${displayName}`,

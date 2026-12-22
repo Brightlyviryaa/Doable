@@ -4,7 +4,7 @@
  *
  * When a `supabase` connection exists for a project (the user connected it, or
  * the AI provisioned it via `provision_supabase`), Supabase — NOT the inbuilt
- * per-app PGlite DB — is that project's database (framework-prompts/vite-react.ts
+ * per-app PGlite DB — is that project's database (vite-react.md
  * §0e). The model is told this, but under pressure (e.g. an `npm install
  * @supabase/supabase-js` that times out, or a long multi-file edit) it regresses
  * and writes `import { db } from "@doable/data"` again — so the user's records

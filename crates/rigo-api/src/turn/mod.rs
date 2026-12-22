@@ -2,12 +2,15 @@
 //! leaves, and any number of browsers can follow it. There is one at a time in a
 //! project.
 
+pub mod attached;
 pub mod plan;
 pub mod rules;
 mod run;
+mod skills;
 mod speech;
 pub mod shown;
 pub mod tags;
+mod told;
 pub mod tools;
 pub mod trace;
 pub mod usage;

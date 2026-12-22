@@ -68,7 +68,7 @@ impl ToolHandler for Remote {
 }
 
 /// From what Node says of them.
-pub fn tools(app: &Arc<App>, turn: &str, listed: &Value, results: &Results, stop: &watch::Receiver<bool>) -> Vec<Tool> {
+pub fn tools(app: &Arc<App>, turn: &str, listed: &[Value], results: &Results, stop: &watch::Receiver<bool>) -> Vec<Tool> {
     let remote = Arc::new(Remote { app: Arc::downgrade(app), turn: turn.into(), results: results.clone(), stop: stop.clone() });
     let read = |listed: &Value| {
         let name = listed["name"].as_str()?;
@@ -82,7 +82,7 @@ pub fn tools(app: &Arc<App>, turn: &str, listed: &Value, results: &Results, stop
         tool.overrides_built_in_tool = true;
         Some(tool)
     };
-    listed.as_array().into_iter().flatten().filter_map(read).collect()
+    listed.iter().filter_map(read).collect()
 }
 
 #[cfg(test)]

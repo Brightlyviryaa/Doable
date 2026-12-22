@@ -34,7 +34,7 @@ fn node(state: Arc<Node>) -> Router {
         });
         let tools = ["create_file", "read_file", "make_page", "request_integration", "create_plan", "ask"].map(tool);
         let ready = json!({
-            "turn": "t1", "prompt": asked["content"], "rules": "Be brief.", "files": [], "skills": [], "all": 9, "tools": tools,
+            "turn": "t1", "tools": tools,
         });
         node.opened.lock().push(asked);
         let question = json!({ "question": { "requestId": "q1", "prompt": "Which?" } });
@@ -107,6 +107,7 @@ impl Chat {
             params![PROVIDER]).await;
         run(&service.db, "DELETE FROM user_ai_preferences", &[]).await;
         run(&service.db, "DELETE FROM ai_messages", &[]).await;
+        run(&service.db, "DELETE FROM mode_tool_config", &[]).await;
         run(&service.db, "UPDATE ai_sessions SET copilot_session_id = NULL", &[]).await;
         Some(Self { service, node: node_state, model, dir })
     }
@@ -179,7 +180,7 @@ async fn a_message_is_answered_and_saved() {
     // It remembers what was said.
     chat.say(json!({ "content": "And again" })).await;
     let sent = chat.model.last_request()["messages"].to_string();
-    assert!(sent.contains("Hello there") && sent.contains("And again") && sent.contains("Be brief."), "{sent}");
+    assert!(sent.contains("Hello there") && sent.contains("And again") && sent.contains("Doable's Agent Mode AI"), "{sent}");
     // Until that is cleared.
     let (code, _) = chat.service.send(Method::DELETE, &chat.path("chat"), "ani", json!({})).await;
     assert_eq!((code, run(db, MESSAGES, &[]).await.len()), (200, 0));
@@ -240,6 +241,69 @@ call read_file {"path":"a"}"# })).await;
     assert!(of(&shown, "status").iter().any(|status| status["phase"] == "continuing"), "{shown:#?}");
     assert!(of(&shown, "error").iter().any(|error| error.as_str().unwrap().contains("stuck reading")), "{shown:#?}");
     assert_eq!(chat.node.opened.lock().len(), 5);
+    chat.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn it_knows_the_project_and_what_is_attached() {
+    let Some(chat) = Chat::start("knows").await else { return };
+    let db = &chat.service.db;
+    const WORKSPACE: &str = "10000000-0000-4000-8000-000000000001";
+    for (name, scope, user) in [("Of all", "workspace", 'c'), ("Mine", "user", 'a'), ("Of another", "user", 'c')] {
+        run(db, "
+            INSERT INTO mcp_connectors (workspace_id, created_by, scope, name, transport_type, server_url, auth_type,
+              status, capabilities_cache)
+            VALUES ($1, $2, $3, $4, 'streamable_http', 'https://mcp.example/', 'none', 'active',
+              '{\"tools\":{\"list\":[{\"name\":\"Look up\",\"description\":\"Finds\"}]}}') RETURNING id",
+            params![WORKSPACE, format!("00000000-0000-4000-8000-00000000000{user}"), scope, name]).await;
+    }
+    run(db, "INSERT INTO context_skills (scope, workspace_id, skill_name, skill_content, description)
+        VALUES ('workspace', $1, 'Tidy Up', 'Sweep.', 'Cleans')", params![WORKSPACE]).await;
+    let file = |name: &str, kind: &str, bytes: &[u8]| {
+        use ::base64::{Engine, prelude::BASE64_STANDARD};
+        json!({ "name": name, "type": kind, "data": format!("data:{kind};base64,{}", BASE64_STANDARD.encode(bytes)) })
+    };
+    let documents = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/documents/");
+    let sheet = std::fs::read(format!("{documents}a.xlsx")).unwrap();
+    let shown = chat.say(json!({ "content": "/tidy-up the room", "attachments": [
+        file("a.xlsx", "application/octet-stream", &sheet),
+        file("notes.md", "text/markdown", b"# Notes"),
+        file("bad.pdf", "application/pdf", b"%PDF-1.4 junk"),
+        file("dot.png", "image/png", include_bytes!("documents/a.png")),
+        file("a.bin", "application/x-thing", b"x"),
+    ] })).await;
+    assert_eq!(of(&shown, "error"), [&Value::Null; 0], "{shown:#?}");
+    let request = chat.model.last_request();
+    let messages = request["messages"].as_array().unwrap();
+    let rules = messages[0]["content"].as_str().unwrap();
+    for part in ["<project-context-preamble>", "mcp_of_all_look_up` — Finds", "- **Mine**", "Installed dependencies: (none)"] {
+        assert!(rules.contains(part), "{part}: {rules}");
+    }
+    assert!(!rules.contains("Of another") && !rules.contains("{{context}}"));
+    let said = messages.last().unwrap()["content"].to_string();
+    for part in [
+        "Use the skill \\\"tidy-up\\\" for this.", "1.5,2026-01-02,TRUE", "# Notes", "REQUEST (REPEATED",
+        "bad.pdf — failed to extract", "a.bin (application/x-thing)", "dot.png",
+    ] {
+        assert!(said.contains(part), "{part}: {said}");
+    }
+    let tools = |request: &Value| -> Vec<String> {
+        let all = request["tools"].as_array().unwrap().iter();
+        all.map(|tool| tool["function"]["name"].as_str().unwrap().to_owned()).collect()
+    };
+    let known = tools(&request);
+    assert!(known.iter().any(|name| name == "create_file") && known.iter().all(|name| name != "create_plan"), "{known:?}");
+    let skill = chat.service.projects.join(".skills/sets");
+    let sets: Vec<_> = std::fs::read_dir(skill).unwrap().map(|entry| entry.unwrap().path()).collect();
+    let own = sets.iter().find_map(|set| std::fs::read_to_string(set.join("workspace/tidy-up/SKILL.md")).ok());
+    assert_eq!(own.unwrap(), "---\nname: \"Tidy Up\"\ndescription: \"Cleans\"\n---\n\nSweep.");
+    // Its pictures are gone.
+    let left = std::fs::read_dir(std::env::temp_dir()).unwrap().flatten();
+    assert!(!left.map(|entry| entry.file_name()).any(|name| name.to_string_lossy().starts_with("rigo-attached-")));
+
+    chat.say(json!({ "mode": "plan", "content": "think" })).await;
+    let known = tools(&chat.model.last_request());
+    assert!(known.iter().any(|name| name == "create_plan") && known.iter().all(|name| name != "create_file"), "{known:?}");
     chat.stop().await;
 }
 
