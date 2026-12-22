@@ -24,10 +24,8 @@ import { workspaceSandboxRoutes } from "./routes/workspaces/sandbox.js";
 import { providerCatalogRoutes } from "./routes/provider-catalog.js";
 import { providerBridgeRoutes } from "./routes/provider-bridge.js";
 import { adminRoutes } from "./routes/admin.js";
-import { adminTraceRoutes } from "./admin/trace-routes.js";
 import { adminAuditRoutes } from "./admin/audit-routes.js";
 import { tracingControlRouter } from "./admin/tracing-control.js";
-import { adminMfaRoutes } from "./routes/admin-mfa.js";
 import { adminSignupRoutes } from "./routes/admin-signups.js";
 import { securityRoutes } from "./routes/security.js";
 import { communityRoutes } from "./routes/community.js";
@@ -35,12 +33,10 @@ import { connectorRoutes, mcpOAuthCallbackRoute } from "./routes/connectors.js";
 import { integrationRoutes } from "./routes/integrations.js";
 import { supabaseProvisionRoutes } from "./routes/integrations/supabase/provision.js";
 import { marketplaceRoutes } from "./routes/marketplace.js";
-import { internalRoutes } from "./routes/internal.js";
 import { notebooklmRoutes } from "./routes/notebooklm.js";
 import { planRoutes } from "./routes/plan.js";
 import { directSaveRoutes } from "./direct-save/index.js";
 import artifactsRoutes from "./routes/artifacts.js";
-import { publicFrameworkRoutes } from "./routes/admin-frameworks.js";
 import { setupRoutes } from "./routes/setup.js";
 // Per-app database (PRD per-app-db). Mounted only when the feature flag is on.
 import { appDataRoutes } from "./routes/app-data.js";
@@ -62,7 +58,6 @@ export function mountRoutes(app: Hono): void {
 app.route("/__gemini-proxy", geminiProxyRoutes);
 app.route("/health", healthRoutes);
 app.route("/artifacts", artifactsRoutes);
-app.route("/internal", internalRoutes);
 app.route("/auth", authRoutes);
 // Preview reverse proxy — forwards /preview/:projectId/* to the Vite dev server.
 // Must be before other catch-all routes.
@@ -153,8 +148,7 @@ app.route("/projects", versionRoutes);
 // OAuth + user-account routes (no :projectId) stay on the root mount only.
 // Consolidated GitHub OAuth callback paths under /oauth/github/{login,copilot,repo}/callback.
 // Registered directly on app (not via app.route("/", subRouter)) so they
-// short-circuit the request chain before publicFrameworkRoutes' wildcard
-// authMiddleware (mounted at "/" at the bottom of this file) can intercept.
+// short-circuit the request chain before any wildcard authMiddleware.
 // 308 redirects forward to the existing per-flow handlers in authRoutes /
 // githubRoutes so handler logic stays in one place.
 // Path-only redirects (no scheme/host) so the browser stays on the original
@@ -178,10 +172,8 @@ app.route("/projects", githubProjectRoutes);
 app.route("/thumbnails", thumbnailRoutes);
 app.route("/analytics", analyticsRoutes);
 app.route("/admin", adminRoutes);
-app.route("/admin", adminTraceRoutes);
 app.route("/admin", adminAuditRoutes);
 app.route("/admin/tracing", tracingControlRouter);
-app.route("/admin/mfa", adminMfaRoutes);
 app.route("/admin", adminSignupRoutes);
 app.route("/setup", setupRoutes);
 app.route("/projects", securityRoutes);
@@ -193,6 +185,5 @@ app.route("/", supabaseProvisionRoutes);
 app.route("/", marketplaceRoutes);
 app.route("/workspaces", marketplaceRoutes);
 app.route("/workspaces/:wid/context", workspaceContextRoutes);
-app.route("/", publicFrameworkRoutes);
 
 }

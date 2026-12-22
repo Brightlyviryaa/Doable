@@ -156,23 +156,6 @@ export interface CustomDomainRow {
   updated_at: Date;
 }
 
-export interface FeatureFlagRow {
-  feature_key: string;
-  label: string;
-  description: string | null;
-  enabled: boolean;
-  min_plan: string | null;
-  min_role: string | null;
-  created_at: Date;
-  updated_at: Date;
-}
-
-export interface UserFeatureOverrideRow {
-  user_id: string;
-  feature_key: string;
-  enabled: boolean;
-}
-
 export interface GitHubUserTokenRow {
   user_id: string;
   github_username: string;

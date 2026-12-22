@@ -96,6 +96,12 @@ pub fn is_duplicate(error: &Error) -> bool {
     error.and_then(tokio_postgres::Error::code) == Some(&SqlState::UNIQUE_VIOLATION)
 }
 
+/// Whether a parameter was not what the query needs, such as an id or a time.
+pub fn is_misread(error: &Error) -> bool {
+    let error = error.downcast_ref::<tokio_postgres::Error>();
+    error.and_then(tokio_postgres::Error::code).is_some_and(|code| code.code().starts_with("22"))
+}
+
 /// A time as `Date.toISOString()` writes it.
 pub fn iso(time: DateTime<Utc>) -> String {
     time.format("%Y-%m-%dT%H:%M:%S%.3fZ").to_string()

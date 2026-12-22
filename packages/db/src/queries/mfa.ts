@@ -182,39 +182,5 @@ export function mfaQueries(sql: postgres.Sql) {
     },
 
     // ─── Admin views ─────────────────────────────────────────
-
-    async listUsersWithMfa(): Promise<Array<{
-      user_id: string;
-      email: string;
-      display_name: string | null;
-      verified_at: Date;
-      last_used_at: Date | null;
-      unused_recovery_codes: number;
-    }>> {
-      return sql<Array<{
-        user_id: string;
-        email: string;
-        display_name: string | null;
-        verified_at: Date;
-        last_used_at: Date | null;
-        unused_recovery_codes: number;
-      }>>`
-        SELECT
-          u.id AS user_id,
-          u.email,
-          u.display_name,
-          f.verified_at,
-          f.last_used_at,
-          (
-            SELECT count(*)::int
-            FROM mfa_recovery_codes c
-            WHERE c.user_id = u.id AND c.used_at IS NULL
-          ) AS unused_recovery_codes
-        FROM users u
-        JOIN user_mfa_factors f ON f.user_id = u.id
-        WHERE f.verified_at IS NOT NULL
-        ORDER BY f.verified_at DESC
-      `;
-    },
   };
 }

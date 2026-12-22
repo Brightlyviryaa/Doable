@@ -317,3 +317,64 @@ async fn credits_start_over_when_it_is_time() {
     assert_eq!((&made["daily_total"], &made["plan_type"]), (&json!(5), &json!("free")));
     service.stop().await;
 }
+
+#[tokio::test]
+async fn only_those_who_may_see_a_project_see_its_traces() {
+    let Some(service) = seeded().await else { return };
+    let project = "/projects/20000000-0000-4000-8000-000000000001";
+    for path in ["/traces", "/traces/e5000000-0000-4000-8000-000000000001", "/trace-stats"] {
+        let path = format!("{project}{path}");
+        assert_eq!(service.send(Method::GET, &path, "budi", Value::Null).await.0, 404, "{path}");
+        assert_eq!(service.send(Method::GET, &path, "cici", Value::Null).await.0, 200, "{path}");
+    }
+    service.stop().await;
+}
+
+#[tokio::test]
+async fn what_makes_no_sense_is_refused() {
+    let Some(service) = seeded().await else { return };
+    let user = "99999999-0000-4000-8000-000000000000";
+    for (method, path, body, status) in [
+        (Method::GET, "/admin/traces/search?user_id=x", Value::Null, 400),
+        (Method::GET, "/admin/traces/search?from=x", Value::Null, 400),
+        (Method::GET, "/projects/20000000-0000-4000-8000-000000000001/traces/x", Value::Null, 404),
+        (Method::POST, "/admin/mfa/reset/x", Value::Null, 404),
+        (Method::POST, "/admin/signups/x/deny", Value::Null, 404),
+        (Method::POST, "/admin/signups/x/block", json!({}), 404),
+        (Method::DELETE, "/admin/features/ai_chat/overrides/x", Value::Null, 404),
+        (Method::POST, "/admin/features/ai_chat/overrides", json!({ "userId": user, "enabled": true }), 404),
+        (Method::GET, "/admin/features/check/ai_chat?workspaceId=x", Value::Null, 200),
+    ] {
+        assert_eq!(service.send(method.clone(), path, "dodi", body).await.0, status, "{method} {path}");
+    }
+    service.stop().await;
+}
+
+#[tokio::test]
+async fn admins_leave_a_record() {
+    let Some(service) = seeded().await else { return };
+    let user = "00000000-0000-4000-8000-00000000000a";
+    let path = format!("/admin/mfa/reset/{user}");
+    for address in ["203.0.113.7, 10.0.0.1", "nonsense"] {
+        let request = service.request(Method::POST, &path).bearer_auth(token("dodi"));
+        let response = request.header("x-forwarded-for", address).header("user-agent", "Uji").send().await.unwrap();
+        assert_eq!(response.status(), 200);
+    }
+    service.send(Method::GET, "/admin/traces/0123456789abcdef0123", "dodi", Value::Null).await;
+
+    const ACTIONS: &str = "
+        SELECT actor_email, action, target_user_id, details, host(client_ip) AS ip, user_agent
+        FROM admin_audit_log WHERE action = 'mfa.reset' ORDER BY id";
+    let record = |ip: Value, had: bool| {
+        json!({
+            "actor_email": "dodi@example.com", "action": "mfa.reset", "target_user_id": user,
+            "details": { "previouslyEnabled": had }, "ip": ip, "user_agent": "Uji",
+        })
+    };
+    let actions = service.db.all(ACTIONS, &[]).await.unwrap();
+    assert_eq!(actions, [record(json!("203.0.113.7"), true), record(Value::Null, false)]);
+    let views = service.db.all("SELECT trace_id, reason, viewer_email FROM trace_view_audit", &[]).await.unwrap();
+    let view = json!({ "trace_id": "0123456789abcdef0123", "reason": "detail_view", "viewer_email": "dodi@example.com" });
+    assert_eq!(views, [view]);
+    service.stop().await;
+}

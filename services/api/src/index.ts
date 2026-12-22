@@ -515,8 +515,8 @@ await initDocore().catch((err) => {
 
 // Refresh framework cache from platform_config (admin-configurable).
 // Falls back to DOABLE_ENABLED_FRAMEWORKS env var if table doesn't exist yet.
-import { refreshFrameworkCache } from "./routes/admin-frameworks.js";
-await refreshFrameworkCache();
+import { watchEnabledFrameworks } from "./frameworks/enabled.js";
+await watchEnabledFrameworks();
 
 // Initialize email service (provider + queue worker)
 await initEmailService(sql).catch((err) => {

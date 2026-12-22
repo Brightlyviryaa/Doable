@@ -4,6 +4,7 @@
 //! Ported from `services/api` in Doable (MIT, (c) 2026 Doable Works LLC).
 //! Bounds on memory are listed in [`limits`].
 
+pub mod audit;
 pub mod credits;
 pub mod db;
 pub mod gateway;

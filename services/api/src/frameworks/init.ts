@@ -35,10 +35,10 @@ let initialized = false;
 
 const DEFAULT_ENABLED = "vite-react";
 
-// ─── In-memory cache (updated by admin-frameworks.ts) ────
+// ─── In-memory cache (updated by enabled.ts) ────
 let _cachedEnabled: Set<string> | null = null;
 
-/** Set the cached enabled frameworks (called by admin route on update) */
+/** Set the cached enabled frameworks (called by enabled.ts) */
 export function setCachedEnabledFrameworks(ids: Set<string>): void {
   _cachedEnabled = ids;
 }

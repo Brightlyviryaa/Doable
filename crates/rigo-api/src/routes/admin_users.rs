@@ -16,7 +16,7 @@ use crate::{
     zod::{Bool, Schema, list, object, one_of, uuid},
 };
 
-const ROLES: &[&str] = &["viewer", "member", "admin", "owner"];
+pub const ROLES: &[&str] = &["viewer", "member", "admin", "owner"];
 const NO_WORKSPACE: &str = "User has no workspace";
 
 fn whole(min: f64, max: f64) -> Schema {

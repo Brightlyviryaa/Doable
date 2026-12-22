@@ -124,3 +124,36 @@ INSERT INTO marketplace_reports (id, listing_id, reporter_id, reason, detail, cr
   ('e4000000-0000-4000-8000-000000000006', 'e4000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000c', 'spam', 'Iklan', '2026-01-02+00'), ('e4000000-0000-4000-8000-000000000007', 'e4000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-00000000000a', 'broken', NULL, '2026-01-03+00');
 INSERT INTO marketplace_admin_actions (id, listing_id, admin_id, action, created_at) VALUES
   ('e4000000-0000-4000-8000-000000000008', 'e4000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000d', 'restore', '2026-01-02+00');
+DELETE FROM feature_flags WHERE feature_key = 'uji';
+INSERT INTO feature_flags (feature_key, label, description, enabled, min_plan, min_role, created_at, updated_at) VALUES
+  ('code_editor', 'Code Editor', 'Edit', true, 'pro', NULL, '2026-01-02+00', '2026-01-02+00'),
+  ('ai_settings', 'AI Settings', NULL, true, NULL, 'admin', '2026-01-02+00', '2026-01-02+00'),
+  ('version_history', 'Version History', NULL, false, NULL, NULL, '2026-01-02+00', '2026-01-02+00')
+  ON CONFLICT (feature_key) DO UPDATE SET label = excluded.label, description = excluded.description,
+    enabled = excluded.enabled, min_plan = excluded.min_plan, min_role = excluded.min_role,
+    created_at = excluded.created_at, updated_at = excluded.updated_at;
+DELETE FROM platform_settings;
+DELETE FROM platform_config WHERE key IN ('enabled_frameworks', 'default_framework', 'signup_approval');
+DELETE FROM blocked_signup_emails;
+INSERT INTO blocked_signup_emails (email, reason, blocked_at, blocked_by) VALUES
+  ('jahat@example.com', 'Iklan', '2026-01-02+00', '00000000-0000-4000-8000-00000000000d'), ('lama@example.com', NULL, '2026-01-01+00', NULL);
+UPDATE users SET approval_status = 'pending', github_id = 'cici' WHERE id = '00000000-0000-4000-8000-00000000000c';
+INSERT INTO user_mfa_factors (user_id, secret_ciphertext, verified_at, last_used_at, created_at) VALUES
+  ('00000000-0000-4000-8000-00000000000a', 'x', '2026-01-02+00', '2026-01-03+00', '2026-01-02+00'),
+  ('00000000-0000-4000-8000-00000000000b', 'x', '2026-01-04+00', NULL, '2026-01-02+00'),
+  ('00000000-0000-4000-8000-00000000000c', 'x', NULL, NULL, '2026-01-02+00');
+INSERT INTO mfa_recovery_codes (user_id, code_hash, used_at) VALUES
+  ('00000000-0000-4000-8000-00000000000a', 'a', NULL), ('00000000-0000-4000-8000-00000000000a', 'b', '2026-01-02+00');
+INSERT INTO chat_traces (id, project_id, user_id, workspace_id, session_id, turn_started_at, turn_ended_at, duration_ms, ttft_ms, tool_call_count, total_tokens, estimated_cost_usd, model, events, status, created_at, otel_trace_id) VALUES
+  ('e5000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000a', '10000000-0000-4000-8000-000000000001', 's', '2026-01-02+00', '2026-01-02 00:01+00', 60000, 125, 3, 900, 0.0125, 'm', '[{"t": 1.0}]', 'completed', '2026-01-02+00', '0123456789abcdef0123'),
+  ('e5000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000a', '10000000-0000-4000-8000-000000000001', NULL, '2026-01-03+00', NULL, NULL, NULL, 0, NULL, NULL, NULL, '[]', 'error', '2026-01-03+00', NULL),
+  ('e5000000-0000-4000-8000-000000000009', '20000000-0000-4000-8000-000000000009', '00000000-0000-4000-8000-00000000000b', '10000000-0000-4000-8000-000000000002', NULL, '2026-01-03+00', NULL, NULL, NULL, 0, NULL, NULL, NULL, '[]', 'error', '2026-01-03+00', NULL);
+DELETE FROM traces; DELETE FROM spans; DELETE FROM trace_logs;
+INSERT INTO traces (trace_id, started_at, ended_at, duration_ms, workspace_id, user_id, project_id, root_span_name, status, error_count, span_count, services) VALUES
+  ('0123456789abcdef0123', '2026-01-02+00', '2026-01-02 00:01+00', 60000, '10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000a', '20000000-0000-4000-8000-000000000001', 'POST /chat', 'ok', 0, 2, '{api,ws}'),
+  ('0123456789abcdef0124', '2026-01-03+00', NULL, NULL, NULL, NULL, NULL, 'GET /health', 'error', 1, 0, '{}');
+INSERT INTO spans (span_id, trace_id, parent_span_id, name, service, kind, started_at, duration_ms, status_code, attributes, events) VALUES
+  ('s2', '0123456789abcdef0123', 's1', 'query', 'api', 'client', '2026-01-02 00:00:01+00', 5, 'OK', '{"n": 2.0}', '[]'),
+  ('s1', '0123456789abcdef0123', NULL, 'POST /chat', 'api', 'server', '2026-01-02+00', 60000, 'OK', NULL, NULL);
+INSERT INTO trace_logs (id, ts, trace_id, service, level, message, attributes) VALUES
+  (7, '2026-01-02+00', '0123456789abcdef0123', 'api', 'info', 'halo', '{"a": 1}');

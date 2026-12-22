@@ -17,6 +17,7 @@ use crate::{
     zod,
 };
 
+mod admin_mfa;
 mod admin_plans;
 mod admin_tools;
 mod admin_users;
@@ -25,13 +26,17 @@ mod api_keys;
 mod design_comments;
 mod env_vars;
 mod environments;
+mod features;
 mod folders;
+mod frameworks;
 mod log_filters;
 mod moderation;
 mod notifications;
 mod sandbox;
+mod signups;
 mod skills;
 mod team_chat;
+mod traces;
 mod usage;
 
 pub fn router(app: Shared) -> Router {
@@ -159,6 +164,29 @@ pub fn router(app: Shared) -> Router {
         "/admin/tools/modes/{mode}",
         get(admin_tools::read_mode).put(admin_tools::set_mode).delete(admin_tools::remove_mode),
     );
+
+    route("/admin/features", get(features::list).post(features::create));
+    route("/admin/features/check/{key}", get(features::check));
+    route("/admin/features/{key}", get(features::read).patch(features::update).delete(features::remove));
+    route("/admin/features/{key}/overrides", get(features::list_overrides).post(features::set_override));
+    route("/admin/features/{key}/overrides/{user}", delete(features::remove_override));
+    route("/admin/dns-mode", get(features::dns_mode).put(features::set_dns_mode));
+    route("/frameworks", get(frameworks::available));
+    route("/admin/frameworks", get(frameworks::list_all).put(frameworks::update));
+    route("/admin/mfa/users", get(admin_mfa::list_users));
+    route("/admin/mfa/reset/{user}", post(admin_mfa::reset));
+    route("/admin/signups", get(signups::list));
+    route("/admin/signups/config", get(signups::read_config).put(signups::set_config));
+    route("/admin/signups/blocked", get(signups::list_blocked));
+    route("/admin/signups/blocked/{email}", delete(signups::unblock));
+    route("/admin/signups/{user}/deny", post(signups::deny));
+    route("/admin/signups/{user}/block", post(signups::block));
+
+    route("/projects/{project}/traces", get(traces::list));
+    route("/projects/{project}/traces/{trace}", get(traces::read));
+    route("/projects/{project}/trace-stats", get(traces::stats));
+    route("/admin/traces/search", get(traces::search));
+    route("/admin/traces/{trace}", get(traces::bundle));
 
     route("/marketplace/listings/{id}/report", post(moderation::report));
     let mut market = |path: &str, methods| route(&format!("/admin/marketplace{path}"), methods);
