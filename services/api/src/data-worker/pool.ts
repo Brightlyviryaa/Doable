@@ -126,7 +126,7 @@ const startingWorkers = new Map<string, Promise<WorkerHandle>>();
 
 // Lazy import to avoid a hard module cycle with file-manager at load time.
 async function defaultProjectDataDir(projectId: string): Promise<string> {
-  const { getProjectPath } = await import("../projects/file-manager.js");
+  const { getProjectPath } = await import("../ai/project-files.js");
   return path.join(getProjectPath(projectId), ".doable", "app.db");
 }
 

@@ -1,5 +1,5 @@
-//! The tools that the AI has in a turn. Node runs them; what they answer in full is
-//! kept here until the event that says that they are done.
+//! The tools that the AI has in a turn. Node runs some of them; what all answer in
+//! full is kept here until the event that says that they are done.
 
 use std::{
     collections::HashMap,
@@ -11,12 +11,14 @@ use rigo_agent::{SdkError, Tool, ToolInvocation, ToolResult, ToolResultExpanded,
 use serde_json::{Value, json};
 use tokio::sync::watch;
 
+use super::doing::Doing;
 use crate::{App, limits::{MAX_TRACED_EVENTS, TOOL_TIMEOUT}};
 
 /// What a tool answered, by the id of the call: `result` and `resources`.
 pub type Results = Arc<Mutex<HashMap<String, Value>>>;
 
-struct Remote {
+struct Runner {
+    doing: Doing,
     /// The runtime has these, which the app has.
     app: Weak<App>,
     turn: String,
@@ -37,13 +39,19 @@ fn answer(result: &Value) -> (String, bool) {
     (text, true)
 }
 
-impl Remote {
+impl Runner {
     async fn run(&self, call: &ToolInvocation) -> Result<Value, String> {
+        let mut stop = self.stop.clone();
+        if Doing::has(&call.tool_name) {
+            return tokio::select! {
+                result = self.doing.run(&call.tool_name, &call.arguments) => Ok(json!({ "result": result })),
+                _ = stop.wait_for(|stop| *stop) => Err("The user has stopped this".into()),
+            };
+        }
         let app = self.app.upgrade().ok_or("The server is stopping")?;
         let body = json!({
             "turn": self.turn, "tool": call.tool_name, "arguments": call.arguments, "id": call.tool_call_id,
         });
-        let mut stop = self.stop.clone();
         tokio::select! {
             answer = app.gateway.ask_for("/internal/turn/call", &app.internal_secret, &body, TOOL_TIMEOUT) => answer,
             _ = stop.wait_for(|stop| *stop) => Err("The user has stopped this".into()),
@@ -52,7 +60,7 @@ impl Remote {
 }
 
 #[async_trait::async_trait]
-impl ToolHandler for Remote {
+impl ToolHandler for Runner {
     async fn call(&self, call: ToolInvocation) -> Result<ToolResult, SdkError> {
         let found = self.run(&call).await.unwrap_or_else(|error| {
             json!({ "result": { "textResultForLlm": format!("Error: {error}"), "resultType": "failure", "error": error } })
@@ -67,14 +75,21 @@ impl ToolHandler for Remote {
     }
 }
 
-/// From what Node says of them.
-pub fn tools(app: &Arc<App>, turn: &str, listed: &[Value], results: &Results, stop: &watch::Receiver<bool>) -> Vec<Tool> {
-    let remote = Arc::new(Remote { app: Arc::downgrade(app), turn: turn.into(), results: results.clone(), stop: stop.clone() });
+/// From what is said of them.
+pub fn tools(
+    app: &Arc<App>,
+    doing: Doing,
+    turn: &str,
+    listed: &[Value],
+    results: &Results,
+    stop: &watch::Receiver<bool>,
+) -> Vec<Tool> {
+    let runner = Arc::new(Runner { doing, app: Arc::downgrade(app), turn: turn.into(), results: results.clone(), stop: stop.clone() });
     let read = |listed: &Value| {
         let name = listed["name"].as_str()?;
         let mut tool = Tool::new(name)
             .with_description(listed["description"].as_str().unwrap_or_default())
-            .with_handler(remote.clone());
+            .with_handler(runner.clone());
         if listed["parameters"].is_object() {
             tool = tool.with_parameters(listed["parameters"].clone());
         }

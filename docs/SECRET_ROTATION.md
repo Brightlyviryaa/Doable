@@ -254,7 +254,7 @@ If you add new consumers, update this list.
 
 - `services/api/src/lib/secrets.ts` — exports `INTERNAL_SECRET`
 - `services/api/src/routes/internal.ts` — `X-Internal-Secret` header gate
-- `services/api/src/ai/yjs-bridge.ts` — API→WS calls carry the header
+- `services/api/src/ai/yjs-bridge.ts` and `crates/rigo-api/src/live.rs` — API→WS calls carry the header
 - `services/api/src/routes/team-chat.ts` — inbound + outbound internal calls
 - `services/api/src/routes/design-comments.ts` — internal comment relay
 - `services/api/src/lib/activity.ts` — activity fan-out calls

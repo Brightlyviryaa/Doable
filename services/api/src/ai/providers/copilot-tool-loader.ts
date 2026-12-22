@@ -10,7 +10,7 @@
  */
 
 import { defineTool, type Tool } from "../tools/define.js";
-import { createDoableTools } from "./copilot-tools.js";
+import { createBashTool } from "../tools/bash.js";
 import { getConnectorManager } from "../../mcp/connector-manager.js";
 import { createMcpTools } from "../../mcp/tool-bridge.js";
 import type { McpConnectorConfig, ResolvedMcpTool } from "../../mcp/types.js";
@@ -26,24 +26,9 @@ export async function createAllTools(
   workspaceId?: string,
   userId?: string,
 ): Promise<Tool[]> {
-  // Quick check: does this workspace have Supabase connected?
-  let hasSupabase = false;
-  if (workspaceId) {
-    try {
-      const { sql } = await import("../../db/index.js");
-      const [row] = await sql`
-        SELECT 1 FROM integration_connections
-        WHERE workspace_id = ${workspaceId}
-          AND integration_id = 'supabase-mgmt'
-          AND status = 'active'
-        LIMIT 1
-      `;
-      hasSupabase = !!row;
-    } catch {}
-  }
-
-  const builtinTools = createDoableTools(projectId, userId, workspaceId, { hasSupabase });
-  if (!workspaceId) return builtinTools;
+  // rigo-api has the others of the project.
+  const own = [createBashTool({ projectId, workspaceId: workspaceId ?? null, userId: userId ?? "", sessionId: projectId })];
+  if (!workspaceId) return own;
 
   let connectorFilter: string[] | undefined;
   try {
@@ -65,7 +50,7 @@ export async function createAllTools(
     loadMcpTools(workspaceId, projectId, userId, connectorFilter),
   ]);
 
-  return [...builtinTools, ...integrationTools, ...mcpTools];
+  return [...own, ...integrationTools, ...mcpTools];
 }
 
 async function loadIntegrationTools(

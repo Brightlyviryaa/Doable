@@ -12,7 +12,7 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `doable-cli` | – | Was already Rust |
 | `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. `docore` is gone; `dovault` stays until the API code that imports it is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the API routes that use them |
-| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, connects services such as Slack and Supabase, finds, tests and signs in to MCP servers, gives the apps that users make connected services, an AI, a database and accounts of their own, publishes projects, starts and measures their previews, writes what the visual editor changes, runs the turns of the AI, keeps conversations and suggests what to say next, shows admins what Node does (613 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
+| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, connects services such as Slack and Supabase, finds, tests and signs in to MCP servers, gives the apps that users make connected services, an AI, a database and accounts of their own, publishes projects, starts and measures their previews, writes what the visual editor changes, runs the turns of the AI, does what it wants with files, packages, plans and Supabase, looks whether the preview works, keeps conversations and suggests what to say next, shows admins what Node does (613 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
 | `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
@@ -266,12 +266,19 @@ Differences from the original:
 - A widget is shown only in the chat whose turn made it.
 - The AI is told only about MCP servers of the workspace, of the project and of the user who asks, and no longer about
   personal ones of others and those of other projects.
-- Attached documents are read by a process of its own (`rigo-api read`) with at most 1 GB and 30 seconds, so a bad file
-  cannot stop the server. PowerPoint files are read too. Sheets become the same CSV, with dates as `2026-01-02`.
+- Attached documents are read by a process of its own (`rigo-api apart`) with at most 1 GB and 30 seconds, so a bad file
+  cannot stop the server. So is code that is checked or changed, which could be nested too deeply. PowerPoint files are read too. Sheets become the same CSV, with dates as `2026-01-02`.
 - `/name` at the start of a message has the AI use that skill; before, the name was only removed. A message that begins
   with something else after a slash stays as it is.
 - The skills of Doable are a part of `rigo-api` (`crates/rigo-api/skills`). Others can be put in `skills/own` in `DATA_DIR`,
   and no longer in the source folder. `DOABLE_SKILLS_DIR` is still possible.
+- The AI adds packages by their names at npm only: no addresses, folders, options or commands. npm runs without a shell,
+  without the secrets in the environment of the server, and at most 30 packages at once.
+- The AI may not write `.npmrc`, and all variants of the settings of Vite, PostCSS, Tailwind and Next.js are locked in
+  every project.
+- Whether tables at Supabase exist is asked each time, no longer kept for 15 seconds.
+- When the preview is checked, all files in `src` are looked at. The original left them out in most projects, as it did
+  not know the address that Vite gives to the first file.
 - Without systemd, the list of running projects says what the database knows.
 - A folder cannot be moved into one of its own subfolders.
 - Bodies are limited to 1 MB on ported routes, and to 8 MB for skills and their files. Malformed JSON always gets a JSON answer.

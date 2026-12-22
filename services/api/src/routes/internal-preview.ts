@@ -11,7 +11,7 @@ import {
   startDevServer,
   stopDevServer,
 } from "../projects/dev-server.js";
-import { captureProjectThumbnail } from "../thumbnails/capture.js";
+import { captureProjectThumbnail, probePreviewRuntime } from "../thumbnails/capture.js";
 
 interface Asked {
   do: string;
@@ -58,6 +58,8 @@ internalPreviewRoutes.post("/", async (c) => {
       const { retries, retryDelayMs, triggeredBy } = asked;
       return c.json({ taken: (await captureProjectThumbnail(project, url, { retries, retryDelayMs, triggeredBy })) !== null });
     }
+    case "probe":
+      return c.json((asked.url ? await probePreviewRuntime(asked.url).catch(() => null) : null) ?? {});
     default:
       return c.json({ error: "Unknown request" }, 400);
   }

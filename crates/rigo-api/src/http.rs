@@ -32,6 +32,20 @@ impl<E: std::fmt::Display> From<E> for Failure {
     }
 }
 
+impl Failure {
+    /// In words, for the AI.
+    pub fn reason(&self) -> String {
+        let said = match self {
+            Self::Answer(_, body) => body["message"].as_str().or(body["error"].as_str()),
+            Self::Internal(error) => {
+                tracing::error!("{error}");
+                None
+            }
+        };
+        said.unwrap_or("Something went wrong on the server.").to_owned()
+    }
+}
+
 pub fn fail<T>(status: u16, message: &str) -> Result<T, Failure> {
     refuse(status, json!({ "error": message }))
 }

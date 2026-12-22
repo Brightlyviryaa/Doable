@@ -502,7 +502,7 @@ import { watchEnabledFrameworks } from "./frameworks/enabled.js";
 await watchEnabledFrameworks();
 
 // rigo-api says when a project got other files, for example from GitHub.
-import { getProjectPath } from "./projects/file-manager.js";
+import { getProjectPath } from "./ai/project-files.js";
 import { invalidateTanStackStartCache } from "./projects/detect-tanstack-start.js";
 sql.listen("project_context", (project) => {
   invalidateTanStackStartCache(getProjectPath(project));

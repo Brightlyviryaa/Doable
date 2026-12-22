@@ -3,6 +3,9 @@
 //! project.
 
 pub mod attached;
+mod broken;
+mod doing;
+mod guards;
 pub mod plan;
 pub mod rules;
 mod run;

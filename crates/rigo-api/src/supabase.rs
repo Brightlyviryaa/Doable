@@ -51,6 +51,15 @@ fn is_reference(id: &str) -> bool {
     (1..=64).contains(&id.len()) && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
 }
 
+/// Runs SQL in a project, and gives the rows of the last query.
+pub async fn query(app: &App, token: &str, project: &str, sql: &str) -> Result<Value, Refused> {
+    if !is_reference(project) {
+        return Err("This is not a project at Supabase".to_owned().into());
+    }
+    let path = format!("projects/{project}/database/query");
+    call(app, token, Method::POST, &path, Some(json!({ "query": sql }))).await
+}
+
 /// Those that work.
 pub async fn projects(app: &App, token: &str) -> Result<Vec<Value>, Refused> {
     let found = call(app, token, Method::GET, "projects", None).await?;

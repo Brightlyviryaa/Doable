@@ -32,7 +32,7 @@ fn node(state: Arc<Node>) -> Router {
         let tool = |name: &str| json!({
             "name": name, "description": "A tool", "parameters": { "type": "object", "properties": {} },
         });
-        let tools = ["create_file", "read_file", "make_page", "request_integration", "create_plan", "ask"].map(tool);
+        let tools = ["make_page", "ask", "create_file"].map(tool);
         let ready = json!({
             "turn": "t1", "tools": tools,
         });
@@ -43,17 +43,6 @@ fn node(state: Arc<Node>) -> Router {
         Body::from_stream(futures_util::stream::iter(lines).chain(futures_util::stream::pending()))
     };
     let call = async |State(node): State<Arc<Node>>, Json(asked): Json<Value>| {
-        let result = match asked["tool"].as_str().unwrap() {
-            "create_file" => {
-                std::fs::write(node.folder.lock().join("made.txt"), asked["id"].as_str().unwrap()).unwrap();
-                json!({ "success": true, "path": "made.txt", "linesAdded": 1 })
-            }
-            "create_plan" => json!({ "success": true, "plan": {
-                "id": "plan-x", "summary": "S", "complexity": "simple",
-                "steps": [{ "id": "step-x", "order": 1, "title": "T", "description": "D", "filePaths": ["a", "b"] }],
-            }}),
-            _ => json!({ "success": true }),
-        };
         let mut resources = json!([]);
         if asked["tool"] == "make_page" {
             let data = base64(&format!("<h1>{}</h1>", "Deck ".repeat(200)));
@@ -62,19 +51,21 @@ fn node(state: Arc<Node>) -> Router {
                 "resource": { "uri": "ui://presentation-builder/1", "text": page } }]);
         }
         node.called.lock().push(asked);
-        Json(json!({ "result": result, "resources": resources }))
+        Json(json!({ "result": { "success": true }, "resources": resources }))
     };
-    let check = async |State(node): State<Arc<Node>>| {
-        let error = node.broken.lock().pop();
-        Json(error.map_or(json!({}), |error| json!({ "error": error, "prompt": format!("say repaired {error}") })))
+    let preview = async |State(node): State<Arc<Node>>, Json(asked): Json<Value>| {
+        Json(match asked["do"].as_str() {
+            Some("probe") => node.broken.lock().pop().map_or(json!({}), |error| json!({ "kind": "blank-root", "message": error })),
+            // Nothing answers there.
+            _ => json!({ "port": 1, "taken": false }),
+        })
     };
     let answer = async |Json(asked): Json<Value>| Json(json!({ "found": asked["request"] == "q1" }));
     Router::new()
         .route("/internal/turn/open", post(open))
         .route("/internal/turn/call", post(call))
-        .route("/internal/turn/check", post(check))
         .route("/internal/turn/answer", post(answer))
-        .route("/internal/preview", post(async || Json(json!({ "port": 1, "taken": false }))))
+        .route("/internal/preview", post(preview))
         .with_state(state)
 }
 
@@ -194,13 +185,13 @@ async fn tools_change_the_project() {
     let Some(chat) = Chat::start("changes").await else { return };
     let db = &chat.service.db;
     chat.node.broken.lock().push("Oops");
-    let shown = chat.say(json!({ "content": r#"call create_file {"path":"made.txt"}"# })).await;
+    let shown = chat.say(json!({ "content": r#"call create_file {"path":"/app/made.txt","content":"new"}"# })).await;
     assert_eq!(of(&shown, "error"), [&Value::Null; 0], "{shown:#?}");
     let calls = of(&shown, "tool_call");
-    assert_eq!((calls.len(), &calls[0]["name"], &calls[0]["path"]), (1, &json!("create_file"), &json!("made.txt")));
+    assert_eq!((calls.len(), &calls[0]["name"], &calls[0]["path"]), (1, &json!("create_file"), &json!("/app/made.txt")));
     let result = of(&shown, "tool_result");
     assert_eq!(result.len(), 1);
-    assert_eq!((&result[0]["success"], &result[0]["linesAdded"], &result[0]["name"]), (&json!(true), &json!(1), &json!("create_file")));
+    assert_eq!((&result[0]["success"], &result[0]["path"], &result[0]["name"]), (&json!(true), &json!("made.txt"), &json!("create_file")));
     let phases: Vec<_> = of(&shown, "status").iter().map(|status| status["phase"].as_str().unwrap()).collect();
     for phase in ["building", "checking", "fixing", "verifying", "fixed", "complete"] {
         assert!(phases.contains(&phase), "{phase}: {phases:?}");
@@ -209,7 +200,7 @@ async fn tools_change_the_project() {
     let sha = &of(&shown, "version_created")[0]["sha"];
     let saved = run(db, MESSAGES, &[]).await;
     assert_eq!((&saved[1]["version_sha"], &saved[1]["had_tool_calls"]), (sha, &json!(true)));
-    assert_eq!(saved[1]["tool_calls"], json!([{ "name": "create_file", "arguments": { "path": "made.txt" } }]));
+    assert_eq!(saved[1]["tool_calls"], json!([{ "name": "create_file", "arguments": { "path": "/app/made.txt", "content": "new" } }]));
     let memory = "SELECT content FROM environment_knowledge WHERE filename = 'memory.md' AND content LIKE '%AI made file changes%'";
     assert_eq!(run(db, memory, &[]).await.len(), 1);
     let paid = "SELECT action_type FROM credit_usage_log WHERE action_type = 'chat_message' AND project_id = $1";
@@ -230,9 +221,12 @@ async fn tools_change_the_project() {
     assert_eq!((wanted.len(), &wanted[0]["integrationId"], &wanted[0]["reason"]), (1, &json!("gmail"), &json!("mail")));
     assert!(!of(&shown, "status").iter().any(|status| status["phase"] == "continuing"));
 
-    let shown = chat.say(json!({ "mode": "plan", "content": "call create_plan {}" })).await;
-    assert_eq!(of(&shown, "plan")[0]["plan"]["id"], "plan-x");
-    let steps = run(db, "SELECT title, file_paths FROM plan_steps WHERE plan_id = 'plan-x'", &[]).await;
+    let plan = json!({ "summary": "S", "complexity": "simple", "steps": [
+        { "title": "T", "description": "D", "filePaths": ["a", "b"] },
+    ] });
+    let shown = chat.say(json!({ "mode": "plan", "content": format!("call create_plan {plan}") })).await;
+    let id = &of(&shown, "plan")[0]["plan"]["id"];
+    let steps = run(db, "SELECT title, file_paths FROM plan_steps WHERE plan_id = $1", params![id.as_str().unwrap()]).await;
     assert_eq!(steps, [json!({ "title": "T", "file_paths": ["a", "b"] })]);
 
     // It is told to go on when it has only looked.
@@ -241,6 +235,35 @@ call read_file {"path":"a"}"# })).await;
     assert!(of(&shown, "status").iter().any(|status| status["phase"] == "continuing"), "{shown:#?}");
     assert!(of(&shown, "error").iter().any(|error| error.as_str().unwrap().contains("stuck reading")), "{shown:#?}");
     assert_eq!(chat.node.opened.lock().len(), 5);
+    chat.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn what_it_writes_is_checked() {
+    let Some(chat) = Chat::start("checks").await else { return };
+    let folder = chat.node.folder.lock().clone();
+    let deep = format!("const a = {}1{};", "(".repeat(24_000), ")".repeat(24_000));
+    for (call, given, told) in [
+        ("create_file", json!({ "path": "src/a.tsx", "content": "export default () => <p>a</p>;\n" }), "Created src/a.tsx"),
+        ("edit_file", json!({ "path": "./src/a.tsx", "content": "export const b = 1;\nexport default () => <p>b</p>;\n" }), "Updated src/a.tsx"),
+        ("read_file", json!({ "path": "/app/src/a.tsx" }), "export const b = 1;"),
+        ("create_file", json!({ "path": "src/b.tsx", "content": "const a = <p>;\n" }), "Syntax error in src/b.tsx"),
+        ("create_file", json!({ "path": "src/b.ts", "content": deep }), "nested too deeply"),
+        ("create_file", json!({ "path": "b.json", "content": "{a}" }), "Invalid JSON"),
+        ("create_file", json!({ "path": "vite.config.ts", "content": "" }), "locked for security"),
+        ("create_file", json!({ "path": "../b.txt", "content": "" }), "path traversal"),
+        ("read_file", json!({ "path": ".env" }), "forbidden"),
+        ("install_package", json!({ "packages": "left-pad;touch b.txt" }), "is not the name of a package"),
+        ("install_package", json!({ "packages": ["--script-shell=x"] }), "is not the name of a package"),
+        ("list_files", json!({ "directory": "src" }), "src/a.tsx"),
+    ] {
+        chat.say(json!({ "content": format!("call {call} {given}") })).await;
+        let messages = chat.model.last_request()["messages"].clone();
+        let mut answers = messages.as_array().unwrap().iter().filter(|one| one["role"] == "tool");
+        let last = answers.next_back().unwrap().to_string();
+        assert!(last.contains(told), "{call} {told}: {last}");
+    }
+    assert!(!folder.join("src/b.tsx").exists() && !folder.join("b.txt").exists() && !folder.join("vite.config.ts").exists());
     chat.stop().await;
 }
 

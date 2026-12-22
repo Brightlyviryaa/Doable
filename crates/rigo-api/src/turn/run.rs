@@ -18,6 +18,9 @@ use tokio::{
 use uuid::Uuid;
 
 use super::{
+    broken,
+    doing::Doing,
+    guards::Place,
     Running, Task,
     attached::{Attached, attached},
     plan,
@@ -503,10 +506,16 @@ impl Work<'_> {
 
         let trace = &self.running.trace;
         trace.push("user_message", json!({ "prompt": self.prompt, "length": self.prompt.chars().count() }));
-        let tools = told::tools(app, &self.task.mode, &ready["tools"]).await?;
+        let place = Place { project: self.task.project, workspace: self.task.workspace.clone(), user: self.task.user };
+        let doing = Doing::new(app, place).await?;
+        let mut all = doing.listed(app).await?;
+        all.extend(ready["tools"].as_array().into_iter().flatten().filter(|tool| {
+            tool["name"].as_str().is_some_and(|name| !Doing::has(name))
+        }).cloned());
+        let tools = told::tools(app, &self.task.mode, &all).await?;
         let names: Vec<_> = tools.iter().map(|tool| &tool["name"]).collect();
         trace.push("tool_manifest", json!({
-            "mode": self.task.mode, "totalToolCount": ready["tools"].as_array().map_or(0, Vec::len),
+            "mode": self.task.mode, "totalToolCount": all.len(),
             "filteredToolCount": names.len(), "tools": names,
         }));
         // After `/open`, which asks new MCP servers what they can do.
@@ -540,7 +549,7 @@ impl Work<'_> {
         let user = self.task.user.to_string();
         let turn = ready["turn"].as_str().unwrap_or_default();
         let stop = self.running.stop.subscribe();
-        self.config.tools = tools::tools(app, turn, &tools, &self.results, &stop);
+        self.config.tools = tools::tools(app, doing, turn, &tools, &self.results, &stop);
         self.config.sandbox = Some(Arc::new(Sandbox::new(user, &root, app.turns.policies.clone(), Some(audit))));
         self.config.directory = Some(root);
         self.config.app_db = app.turns.app_db;
@@ -925,10 +934,17 @@ impl Work<'_> {
             () = sleep(Duration::from_millis(1500)) => {}
             () = stopped(&mut stop) => return None,
         }
-        let asked = json!({ "project": self.project });
-        let found = self.app.gateway.ask("/internal/turn/check", &self.app.internal_secret, &asked).await;
-        let found = found.inspect_err(|error| tracing::warn!("a preview was not checked: {error}")).ok()?;
-        Some((found["error"].as_str()?.to_owned(), found["prompt"].as_str()?.to_owned()))
+        let found = tokio::select! {
+            found = broken::find(self.app, self.task.project) => found,
+            () = stopped(&mut stop) => return None,
+        };
+        match found {
+            Ok(error) => error.map(|error| (broken::tell(&error), error)).map(|(prompt, error)| (error, prompt)),
+            Err(failure) => {
+                tracing::warn!("a preview was not checked: {}", failure.reason());
+                None
+            }
+        }
     }
 
     /// Has the AI repair what it broke.

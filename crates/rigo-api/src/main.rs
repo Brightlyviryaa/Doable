@@ -12,7 +12,7 @@ use std::{
 };
 
 use rigo_api::{
-    App, apps,
+    App, apart, apps,
     auth::Auth,
     cloudflare::Cloudflare,
     db::Db,
@@ -53,10 +53,10 @@ fn or(name: &str, default: &str) -> String {
 
 fn main() -> Outcome {
     let args: Vec<_> = args_os().skip(1).collect();
-    if let [command, kind] = &args[..]
-        && command == "read"
+    if let [command, task] = &args[..]
+        && command == "apart"
     {
-        turn::attached::read_here(&kind.to_string_lossy())?;
+        apart::here(&task.to_string_lossy())?;
         return Ok(ExitCode::SUCCESS);
     }
     // Before any thread starts: this changes the process environment.
@@ -173,7 +173,11 @@ async fn serve(command: &[OsString]) -> Outcome {
             path if path.is_empty() => data.join("skills"),
             path => std::path::absolute(path)?,
         },
-        program: std::env::current_exe()?.to_string_lossy().into_owned(),
+        // This is there even after a new version has taken its place.
+        program: match "/proc/self/exe" {
+            here if std::path::Path::new(here).exists() => here.into(),
+            _ => std::env::current_exe()?.to_string_lossy().into_owned(),
+        },
         artifacts: data.join("artifacts"),
         thumbnails: thumbnails.clone(),
         sites: Sites {

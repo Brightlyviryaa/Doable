@@ -1,0 +1,288 @@
+[
+  {
+    "name": "create_file",
+    "description": "Create or overwrite a file in the project. Required fields are `path` (RELATIVE, e.g. 'index.html', 'src/App.tsx') and `content` (the full file body as a string). Do NOT use `file_text` — this tool uses `content`. Do NOT pass `command`. Do NOT use absolute paths or `/app/...` prefixes.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Relative path from the project root (e.g. 'src/components/Button.tsx'). Do NOT use absolute paths and do NOT prefix with 'app/' or '/app/' — `/app` is the sandbox bind-mount path that bash sees, NOT a directory inside the project. For Vite/React projects, components go directly under 'src/' at the project root."
+        },
+        "content": {
+          "type": "string",
+          "description": "The full file content to write. Field name is `content` — NOT `file_text`."
+        }
+      },
+      "required": [
+        "path",
+        "content"
+      ]
+    }
+  },
+  {
+    "name": "edit_file",
+    "description": "Replace the entire content of an existing file. Required fields are `path` (RELATIVE, e.g. 'index.html') and `content` (the full new file body). Do NOT use `file_text` — this tool uses `content`. Do NOT pass `command`. Read the file first, then write the complete updated content.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Relative path from the project root. Do NOT use absolute paths and do NOT prefix with 'app/' — `/app` is the sandbox bind-mount path that bash sees, NOT a directory inside the project."
+        },
+        "content": {
+          "type": "string",
+          "description": "The complete new file content. Field name is `content` — NOT `file_text`."
+        }
+      },
+      "required": [
+        "path",
+        "content"
+      ]
+    }
+  },
+  {
+    "name": "read_file",
+    "description": "Read the contents of a file in the project. Returns the full file content. Use relative paths (e.g. 'index.html').",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Relative path from the project root. Do NOT use absolute paths and do NOT prefix with 'app/' — `/app` is the sandbox bind-mount path that bash sees, NOT a directory inside the project."
+        }
+      },
+      "required": [
+        "path"
+      ]
+    }
+  },
+  {
+    "name": "list_files",
+    "description": "List all files in the project directory (excluding node_modules, .git, dist). Returns relative paths.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "directory": {
+          "type": "string",
+          "description": "Subdirectory to list (default: project root). Use '.' for root."
+        }
+      }
+    }
+  },
+  {
+    "name": "install_package",
+    "description": "Install npm packages in the project. Call this BEFORE importing any package not in package.json.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "packages": {
+          "type": "string",
+          "description": "Space-separated package names (e.g. 'react-router-dom lucide-react')"
+        },
+        "dev": {
+          "type": "boolean",
+          "description": "Install as dev dependency (default: false)"
+        }
+      },
+      "required": [
+        "packages"
+      ]
+    }
+  },
+  {
+    "name": "deploy_preview",
+    "description": "Return the live preview URL for this project. The project's dev server is already running; this hands back the reachable URL you can open/fetch to verify the app renders. Does not publish anything.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "description": "Optional note (unused)"
+        }
+      }
+    }
+  },
+  {
+    "name": "ask_clarification",
+    "description": "Ask the user friendly, non-technical clarifying questions before generating a plan. Maximum 4 questions.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique question ID"
+              },
+              "question": {
+                "type": "string",
+                "description": "Plain-language question about goals, audience, or preferences."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "multi_choice",
+                  "yes_no",
+                  "free_text"
+                ]
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "default": {
+                "type": "string"
+              },
+              "context": {
+                "type": "string",
+                "description": "Brief explanation of why you're asking"
+              }
+            },
+            "required": [
+              "id",
+              "question",
+              "type"
+            ]
+          }
+        }
+      },
+      "required": [
+        "questions"
+      ]
+    }
+  },
+  {
+    "name": "create_plan",
+    "description": "Create a step-by-step plan describing what the user will see and experience. No technical terms.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "string",
+          "description": "1-2 sentence summary a non-technical person would understand."
+        },
+        "complexity": {
+          "type": "string",
+          "enum": [
+            "simple",
+            "moderate",
+            "complex"
+          ]
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "What the user will see."
+              },
+              "description": {
+                "type": "string",
+                "description": "Describe the experience."
+              },
+              "details": {
+                "type": "string",
+                "description": "HIDDEN from user. Technical notes for AI."
+              },
+              "filePaths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "HIDDEN. Files to create/modify."
+              }
+            },
+            "required": [
+              "title",
+              "description"
+            ]
+          }
+        }
+      },
+      "required": [
+        "summary",
+        "complexity",
+        "steps"
+      ]
+    }
+  },
+  {
+    "name": "provision_supabase",
+    "description": "Create a brand-new Supabase database for this project. ALWAYS call this BEFORE writing code that imports '@supabase/supabase-js'. The platform handles everything automatically.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Optional name for the Supabase project."
+        }
+      }
+    }
+  },
+  {
+    "name": "run_supabase_migration",
+    "description": "Execute SQL against the user's connected Supabase database. Use this to CREATE TABLES, add columns, create indexes, or set up RLS policies BEFORE writing application code that depends on those tables. Always use IF NOT EXISTS to make migrations idempotent.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "sql": {
+          "type": "string",
+          "description": "The SQL to execute (CREATE TABLE, ALTER TABLE, CREATE POLICY, etc.)"
+        }
+      },
+      "required": [
+        "sql"
+      ]
+    }
+  },
+  {
+    "name": "request_integration",
+    "description": "Request a third-party service the user has not connected. Call this INSTEAD of asking users to paste API keys.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "integrationId": {
+          "type": "string",
+          "description": "Registry ID (e.g. 'supabase', 'stripe', 'github')."
+        },
+        "reason": {
+          "type": "string",
+          "description": "One sentence explaining what feature needs it."
+        }
+      },
+      "required": [
+        "integrationId",
+        "reason"
+      ]
+    }
+  },
+  {
+    "name": "mark_step_complete",
+    "description": "Mark a plan step as completed during build execution.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "stepId": {
+          "type": "string",
+          "description": "The step ID to mark complete"
+        },
+        "planId": {
+          "type": "string",
+          "description": "The plan ID"
+        }
+      },
+      "required": [
+        "stepId",
+        "planId"
+      ]
+    }
+  }
+]

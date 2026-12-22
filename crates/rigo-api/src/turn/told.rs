@@ -34,8 +34,17 @@ macro_rules! text {
     };
 }
 
+pub const WRONG_DATA: &str = text!("wrong-data");
+pub const NOT_CONNECTED: &str = text!("not-connected");
+pub const OWN_AGENT: &str = text!("own-agent");
+pub const NO_TABLE: &str = text!("no-table");
+pub const BROKEN: &str = text!("broken");
+pub const BROKEN_DOABLE: &str = include_str!("told/broken-doable.md");
+pub const BROKEN_RELATIVE: &str = include_str!("told/broken-relative.md");
+pub const BROKEN_ICON: &str = include_str!("told/broken-icon.md");
+
 /// Puts values in the places of a text that are for them.
-fn fill(text: &str, values: &[(&str, &str)]) -> String {
+pub fn fill(text: &str, values: &[(&str, &str)]) -> String {
     let mut full = String::with_capacity(text.len() + values.iter().map(|(_, value)| value.len()).sum::<usize>());
     let mut rest = text;
     while let Some((before, after)) = rest.split_once("{{") {
@@ -58,7 +67,7 @@ fn fill(text: &str, values: &[(&str, &str)]) -> String {
 }
 
 /// A project of TanStack Start has an entry that must not be replaced.
-async fn is_tanstack(root: &Path) -> bool {
+pub async fn is_tanstack(root: &Path) -> bool {
     let package = fs::read(root.join("package.json")).await.unwrap_or_default();
     let package: Value = serde_json::from_slice(&package).unwrap_or_default();
     const MARKS: [&str; 2] = ["@tanstack/react-start", "@lovable.dev/vite-tanstack-config"];
@@ -423,7 +432,7 @@ impl About<'_> {
 }
 
 /// The names of the tools that the AI may use in a mode.
-pub async fn tools(app: &App, mode: &str, tools: &Value) -> Result<Vec<Value>, Failure> {
+pub async fn tools(app: &App, mode: &str, tools: &[Value]) -> Result<Vec<Value>, Failure> {
     const PLANNING: [&str; 3] = ["ask_clarification", "create_plan", "mark_step_complete"];
     const READING: [&str; 3] = ["read_file", "list_files", "search_files"];
     const ALLOWED: &str = "SELECT allowed_tools FROM mode_tool_config WHERE mode = $1";
@@ -439,7 +448,7 @@ pub async fn tools(app: &App, mode: &str, tools: &Value) -> Result<Vec<Value>, F
             None => !PLANNING.contains(&name),
         }
     };
-    Ok(tools.as_array().into_iter().flatten().filter(may).cloned().collect())
+    Ok(tools.iter().filter(may).cloned().collect())
 }
 
 #[cfg(test)]

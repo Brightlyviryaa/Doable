@@ -22,13 +22,13 @@ use zip::{ZipWriter, write::SimpleFileOptions};
 
 use super::projects::{Found, find};
 use crate::{
+    apart,
     Shared, activity,
     db::iso,
     files::{self, Files},
     http::{Answer, Failure, Json, User, answer, data, fail, refuse},
     limits::{MAX_BODY, MAX_CHANGES, MAX_DOWNLOAD, MAX_DOWNLOADS, MAX_FILE, MAX_FILE_BODY, MAX_LISTED},
     params,
-    visual::{self, Change},
     zod::{Schema, object, text},
 };
 
@@ -49,7 +49,7 @@ pub(crate) fn shown(root: &Folder) -> impl Iterator<Item = files::File> {
 }
 
 /// The name of a file as the original kept it, if the editor may have it.
-fn checked(name: &str) -> Result<String, Failure> {
+pub(crate) fn checked(name: &str) -> Result<String, Failure> {
     let wrong = |message: &str| refuse(400, json!({ "error": "invalid_path", "message": message }));
     let drive = matches!(name.as_bytes(), [letter, b':', b'/' | b'\\', ..] if letter.is_ascii_alphabetic());
     if name.is_empty() {
@@ -268,24 +268,28 @@ pub async fn adjust(
         }
     }
     let name = checked(file)?;
-    let (root, path, body) = (root(&app, &found), name.clone(), body.clone());
+    let (root, path) = (root(&app, &found), name.clone());
     let changed = spawn_blocking(move || {
         let place = files::inside(&root, &path).filter(|path| path.is_file());
         let small = place.filter(|path| path.metadata().is_ok_and(|about| about.len() <= MAX_FILE as u64));
-        let source = small.and_then(|path| files::read(&path))?;
-        let changes = body["changes"].as_array()?.iter().map(|change| {
-            let text = |name: &str| change[name].as_str().unwrap_or_default();
-            match change["type"].as_str() {
-                Some("text") => Change::Text { old: text("oldText"), new: text("newText") },
-                _ => Change::Style { property: text("property"), value: text("value") },
-            }
-        });
-        let changes: Vec<_> = changes.collect();
-        let (new, done) = visual::apply(&path, source.clone(), line, column, &changes);
-        Some((Some(new).filter(|new| *new != source), done))
+        small.and_then(|path| files::read(&path))
     });
-    let missing = || (None, wanted.iter().map(|_| Err("Element location failed: File not found".into())).collect());
-    let (new, done): (_, Vec<Result<(), String>>) = changed.await?.unwrap_or_else(missing);
+    let mut new = None;
+    let mut done = vec![Some("Element location failed: File not found".to_owned()); wanted.len()];
+    if let Some(source) = changed.await? {
+        let asked = json!({ "name": name, "source": source, "line": line, "column": column, "changes": wanted });
+        match apart::code(&app.program, "adjust", &asked).await {
+            Ok(answer) => {
+                new = answer["source"].as_str().filter(|new| *new != source).map(str::to_owned);
+                let reasons = answer["done"].as_array().into_iter().flatten();
+                done = reasons.map(|reason| reason.as_str().map(str::to_owned)).collect();
+            }
+            Err(error) => {
+                tracing::info!("the source of an element cannot be read: {error}");
+                done.fill(Some(format!("{name} cannot be read")));
+            }
+        }
+    }
     if let Some(new) = new {
         save(&app, &found, user, &name, new, false).await?;
     }
@@ -294,13 +298,13 @@ pub async fn adjust(
         if change["type"] == "style" {
             entry["property"] = change["property"].clone();
         }
-        entry["success"] = done.is_ok().into();
-        if let Err(reason) = done {
+        entry["success"] = done.is_none().into();
+        if let Some(reason) = done {
             entry["reason"] = reason.as_str().into();
         }
         entry
     });
-    let failed = done.iter().filter(|done| done.is_err()).count();
+    let failed = done.iter().flatten().count();
     let result = json!({ "success": failed == 0, "file": name, "applied": applied.collect::<Vec<_>>(), "failedCount": failed });
     answer(if failed == 0 { 200 } else { 207 }, json!({ "data": result }))
 }

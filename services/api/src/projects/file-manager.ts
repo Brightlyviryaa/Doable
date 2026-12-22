@@ -1,55 +1,14 @@
-/**
- * Project File Manager
- *
- * Scaffolds Vite+React+TypeScript projects on the server filesystem
- * and provides file CRUD operations. This is the core of how Doable's
- * live preview works — files written here are served by the Vite dev server.
- */
+/** Installs what a project needs. rigo-api writes its files. */
 
 import { existsSync, statSync } from "node:fs";
-import { writeFile as fsWriteFile, mkdir as fsMkdir, rm as fsRm } from "node:fs/promises";
+import { rm as fsRm } from "node:fs/promises";
 import { spawn as nodeSpawn } from "node:child_process";
 import path from "node:path";
-import {
-  readProjectFile,
-  writeProjectFile,
-  deleteProjectFile,
-  listProjectFiles,
-  getProjectPath,
-  ensureProjectDir,
-  FileNotFoundError,
-  FileAccessError,
-} from "../ai/project-files.js";
-import { getTemplate } from "../templates/registry.js";
-import { initRepo } from "../git/init.js";
+import { getProjectPath } from "../ai/project-files.js";
 import { defaultRegistry } from "../frameworks/registry.js";
-import { FrameworkAdapterError, type FrameworkContext } from "../frameworks/types.js";
+import type { FrameworkContext } from "../frameworks/types.js";
 import { linkDoableSdk } from "./link-sdk.js";
 import { isSandboxWrapperAvailable } from "../runtime/dev-uid-allocator.js";
-
-// Re-export for convenience
-export {
-  readProjectFile as readFile,
-  writeProjectFile as writeFile,
-  deleteProjectFile as deleteFile,
-  listProjectFiles as listFiles,
-  getProjectPath,
-  FileNotFoundError,
-  FileAccessError,
-};
-
-// ─── Scaffold Function ───────────────────────────────────
-
-export interface ScaffoldResult {
-  projectPath: string;
-  files: string[];
-  installOutput: string;
-}
-
-// In-flight scaffold promises — prevents two concurrent createProject()
-// calls for the same project from colliding (race between frontend
-// scaffold POST and chat API auto-scaffold).
-const scaffoldingInFlight = new Map<string, Promise<ScaffoldResult>>();
 
 // Per-project install failure tracker — circuit-breaker for the
 // preview-url polling loop. After 3 failures within a 30s window we
@@ -122,179 +81,6 @@ async function chownProjectToApiUser(projectId: string, projectPath: string): Pr
 }
 
 /**
- * Create a new Vite+React+TypeScript project scaffold.
- * Writes all template files and runs `pnpm install`.
- * If templateFiles is provided, uses those instead of the default blank scaffold.
- */
-export async function createProject(
-  projectId: string,
-  templateFiles?: Record<string, string>,
-  frameworkId?: string,
-  onProgress?: (message: string) => void,
-): Promise<ScaffoldResult> {
-  // Deduplicate concurrent scaffold calls for the same project
-  const inflight = scaffoldingInFlight.get(projectId);
-  if (inflight) {
-    return inflight;
-  }
-
-  const promise = doCreateProject(projectId, templateFiles, frameworkId, onProgress);
-  scaffoldingInFlight.set(projectId, promise);
-  try {
-    return await promise;
-  } finally {
-    scaffoldingInFlight.delete(projectId);
-  }
-}
-
-async function doCreateProject(
-  projectId: string,
-  templateFiles?: Record<string, string>,
-  frameworkIdOverride?: string,
-  onProgress?: (message: string) => void,
-): Promise<ScaffoldResult> {
-  const projectPath = getProjectPath(projectId);
-
-  // Check if already scaffolded
-  if (existsSync(projectPath + "/package.json")) {
-    throw new ProjectExistsError(projectId);
-  }
-
-  await ensureProjectDir(projectId);
-
-  // Resolve framework adapter for required/critical-file lists.
-  // Caller (scaffold.ts) passes frameworkId from the template metadata when
-  // scaffolding from a template; vite-react is the default for legacy paths
-  // and blank scaffolds (every existing project today is vite-react).
-  const frameworkId = frameworkIdOverride ?? "vite-react";
-  const adapter = defaultRegistry.getAdapter(frameworkId);
-
-  let files: Array<[string, string]>;
-
-  if (templateFiles && Object.keys(templateFiles).length > 0) {
-    // Use template files — but ensure they contain required entries.
-    // Per PRD 02 §4.4 and PRD 07a §7.3, an incomplete template is now a hard
-    // error (FrameworkAdapterError code "missing-required-files") rather than
-    // a silent fall-back; callers must supply a complete template or omit it.
-    for (const required of adapter.defaults.requiredFiles) {
-      if (!templateFiles[required]) {
-        throw new FrameworkAdapterError(
-          "missing-required-files",
-          `template missing required file: ${required}`,
-        );
-      }
-    }
-  }
-
-  if (templateFiles && Object.keys(templateFiles).length > 0) {
-    // Use template files (validated above)
-    files = Object.entries(templateFiles);
-  } else {
-    // Default blank scaffold — use the framework-specific blank template
-    // when available (e.g. nextjs-blank for nextjs-app), falling back to
-    // the generic vite-react blank template.
-    const fallbackId = adapter.defaults.fallbackTemplateId;
-    const blank = (fallbackId && getTemplate(fallbackId)) || getTemplate("blank");
-    files = Object.entries(blank!.codeFiles);
-  }
-
-  // Write files directly to disk — NOT through writeProjectFile which goes
-  // through the Yjs bridge. The Yjs bridge debounces disk persistence, so
-  // files might not exist on disk when the validation check runs.
-  const createdFiles: string[] = [];
-  for (const [filePath, content] of files) {
-    const fullPath = path.join(projectPath, filePath);
-    await fsMkdir(path.dirname(fullPath), { recursive: true });
-    await fsWriteFile(fullPath, content, "utf-8");
-    createdFiles.push(filePath);
-  }
-
-  // Validate that critical scaffold files exist on disk.
-  // Without these, the dev server would show a blank/default page. The list
-  // comes from the framework adapter (vite-react: ["index.html","package.json"]).
-  for (const critical of adapter.defaults.criticalFiles) {
-    if (!existsSync(path.join(projectPath, critical))) {
-      throw new FrameworkAdapterError(
-        "missing-required-files",
-        `scaffold missing critical file: ${critical} in ${projectPath} ` +
-          `(created files: [${createdFiles.join(", ")}])`,
-      );
-    }
-  }
-
-  // Run npm install via the framework adapter. The vite-react adapter
-  // mirrors the legacy runPnpmInstall spawn shape byte-for-byte: same
-  // `npm install --legacy-peer-deps` argv, shell:true, FORCE_COLOR=0,
-  // 180s timeout, Windows taskkill-tree on timeout. See
-  // services/api/src/frameworks/adapters/vite-react.ts:runNpmInstall.
-  // Adapter is reused from the requiredFiles/criticalFiles resolution above
-  // (PR-E rule: fetch adapter once per createProject call).
-  const installCtx: FrameworkContext = {
-    projectId,
-    projectPath,
-    basePath: "/",
-    env: {},
-    onProgress,
-  };
-  checkInstallBreaker(projectId);
-  await chownProjectToApiUser(projectId, projectPath);
-  let installResult;
-  try {
-    installResult = await adapter.install(installCtx);
-  } catch (err) {
-    recordInstallFailure(projectId);
-    throw err;
-  }
-  clearInstallFailures(projectId);
-  const installOutput = installResult.log;
-
-  // Verify node_modules was actually created AND the framework's required
-  // build tool is resolvable inside it (e.g. node_modules/vite for vite-react).
-  // npm install can exit 0 but skip devDeps when NODE_ENV=production leaks
-  // through; without this guard, the dev server later crashes with
-  // MODULE_NOT_FOUND for vite/bin/vite.js and the preview iframe never
-  // mounts. Throw instead of warning so callers see the failure.
-  if (!existsSync(projectPath + "/node_modules")) {
-    throw new FrameworkAdapterError(
-      "install-failed",
-      `npm install completed but node_modules was not created for project ${projectId}`,
-    );
-  }
-  const requiredBuildTool = (adapter as { requiredBuildTool?: string }).requiredBuildTool;
-  if (
-    requiredBuildTool &&
-    !existsSync(path.join(projectPath, "node_modules", requiredBuildTool, "package.json"))
-  ) {
-    throw new FrameworkAdapterError(
-      "install-failed",
-      `npm install completed but ${requiredBuildTool} (the ${frameworkId} build tool) is missing from node_modules for project ${projectId} — likely a --omit=dev install`,
-    );
-  }
-
-  // Pre-link @doable/sdk so generated apps can import it without npm publish
-  try {
-    await linkDoableSdk(projectPath);
-  } catch (err) {
-    console.warn(`[FileManager] Failed to link @doable/sdk for project ${projectId}:`, err);
-  }
-
-  // Initialize git repo for the new project
-  try {
-    await initRepo(projectPath);
-    console.log(`[FileManager] Git repo initialized for project ${projectId}`);
-  } catch (gitErr) {
-    // Non-critical: project works without git, can be migrated later
-    console.warn(`[FileManager] Git init failed for project ${projectId}:`, gitErr);
-  }
-
-  return {
-    projectPath,
-    files: createdFiles,
-    installOutput,
-  };
-}
-
-/**
  * Check if a project has been scaffolded (has package.json).
  */
 export function isProjectScaffolded(projectId: string): boolean {
@@ -305,7 +91,7 @@ export function isProjectScaffolded(projectId: string): boolean {
 /**
  * Check if a project has node_modules installed.
  */
-export function hasNodeModules(projectId: string): boolean {
+function hasNodeModules(projectId: string): boolean {
   const projectPath = getProjectPath(projectId);
   return existsSync(projectPath + "/node_modules");
 }
@@ -466,16 +252,5 @@ export async function forceReinstallDependencies(projectId: string): Promise<voi
     await linkDoableSdk(projectPath);
   } catch {
     // Non-critical
-  }
-}
-
-// ─── Errors ──────────────────────────────────────────────
-
-export class ProjectExistsError extends Error {
-  readonly projectId: string;
-  constructor(projectId: string) {
-    super(`Project already scaffolded: ${projectId}`);
-    this.name = "ProjectExistsError";
-    this.projectId = projectId;
   }
 }

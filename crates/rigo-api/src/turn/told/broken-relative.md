@@ -1,0 +1,2 @@
+
+⚠️ This is a RELATIVE import (starts with "./" or "../") — it points to a LOCAL file in this project, NOT an npm package. DO NOT install_package it (that will 404). The file was likely placed in a different folder than the import assumes. Read the importing file, find where the target actually lives (commonly src/lib/, src/components/, src/hooks/, src/types), and correct the relative path (e.g. a file in src/hooks/ importing shared utils must use "../lib/utils", not "./utils"). If the target genuinely does not exist, create it. Then re-save the importing file.

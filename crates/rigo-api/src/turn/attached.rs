@@ -4,21 +4,20 @@
 use std::{
     borrow::Cow,
     fs::write,
-    io::{Cursor, Read, Write, stdin, stdout},
-    process::Stdio,
-    sync::LazyLock,
+    io::{Cursor, Read},
 };
 
 use base64::{Engine, engine::general_purpose::GeneralPurpose, engine::{DecodePaddingMode, GeneralPurposeConfig}};
 use calamine::{Data, Reader as _, Xls, open_workbook_from_rs};
 use quick_xml::{Reader, events::Event};
-use rustix::process::{Resource, Rlimit, setrlimit};
 use serde_json::Value;
 use tempfile::TempDir;
-use tokio::{io::{AsyncReadExt, AsyncWriteExt}, process::Command, sync::Semaphore, time::timeout};
 use zip::ZipArchive;
 
-use crate::limits::{MAX_ATTACHED, MAX_READER_MEMORY, MAX_EXTRACTORS, MAX_UNPACKED, READER_TIMEOUT};
+use crate::{
+    apart::{self, Outcome},
+    limits::{MAX_ATTACHED, MAX_UNPACKED},
+};
 
 /// Browsers and scripts end base64 in different ways.
 const BASE64: GeneralPurpose = GeneralPurpose::new(
@@ -27,8 +26,6 @@ const BASE64: GeneralPurpose = GeneralPurpose::new(
         .with_decode_padding_mode(DecodePaddingMode::Indifferent)
         .with_decode_allow_trailing_bits(true),
 );
-
-type Outcome<T> = Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
 /// What to tell the AI, and the pictures. They are deleted when this is dropped.
 #[derive(Default)]
@@ -42,7 +39,7 @@ pub struct Attached {
 enum Kind {
     Picture,
     Text,
-    /// With the name that `rigo-api read` has for it.
+    /// With the name that `read` has for it.
     Document(&'static str),
     Unknown,
 }
@@ -174,7 +171,7 @@ pub async fn attached(program: &str, attachments: &[Value], prompt: &str) -> Att
             }
             Kind::Document(kind) => match content(data) {
                 None => format!("document: {name} — could not decode file data"),
-                Some(bytes) => match read_apart(program, kind, &bytes).await {
+                Some(bytes) => match apart::document(program, kind, &bytes).await {
                     Ok(text) if !text.trim().is_empty() => {
                         documents.push_str(&section(name, &text));
                         continue;
@@ -209,46 +206,16 @@ pub async fn attached(program: &str, attachments: &[Value], prompt: &str) -> Att
     found
 }
 
-/// Has another process read a document. One that needs too much memory or time
-/// ends only that.
-async fn read_apart(program: &str, kind: &str, bytes: &[u8]) -> Outcome<String> {
-    static READERS: LazyLock<Semaphore> = LazyLock::new(|| Semaphore::new(MAX_EXTRACTORS));
-    let _one = READERS.acquire().await?;
-    let mut child = Command::new(program)
-        .args(["read", kind])
-        .env_clear()
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .kill_on_drop(true)
-        .spawn()?;
-    let (Some(mut input), Some(output)) = (child.stdin.take(), child.stdout.take()) else { return Err("no pipes".into()) };
-    let work = async {
-        let mut text = Vec::new();
-        // It reads everything before it answers.
-        input.write_all(bytes).await?;
-        drop(input);
-        output.take(MAX_ATTACHED as u64 * 4 + 4).read_to_end(&mut text).await?;
-        if child.wait().await?.success() { Ok(String::from_utf8_lossy(&text).into_owned()) } else { Err("it failed".into()) }
-    };
-    timeout(READER_TIMEOUT, work).await?
+/// What the other process does. It does not say more than is used.
+pub fn read(kind: &str, bytes: Vec<u8>) -> Outcome<String> {
+    let mut text = text_of(kind, bytes)?;
+    if let Some((end, _)) = text.char_indices().nth(MAX_ATTACHED + 1) {
+        text.truncate(end);
+    }
+    Ok(text)
 }
 
-/// `rigo-api read <kind>`: writes the text of the document that it is given.
-pub fn read_here(kind: &str) -> Outcome<()> {
-    let limit = |resource, most| setrlimit(resource, Rlimit { current: Some(most), maximum: Some(most) });
-    limit(Resource::As, MAX_READER_MEMORY)?;
-    limit(Resource::Cpu, READER_TIMEOUT.as_secs())?;
-    limit(Resource::Core, 0)?;
-    let mut bytes = Vec::new();
-    stdin().read_to_end(&mut bytes)?;
-    let text = read(kind, bytes)?;
-    let end = text.char_indices().nth(MAX_ATTACHED + 1).map_or(text.len(), |(end, _)| end);
-    stdout().write_all(&text.as_bytes()[..end])?;
-    Ok(())
-}
-
-fn read(kind: &str, bytes: Vec<u8>) -> Outcome<String> {
+fn text_of(kind: &str, bytes: Vec<u8>) -> Outcome<String> {
     match kind {
         "pdf" => Ok(pdf_extract::extract_text_from_mem(&bytes)?),
         "xls" => sheets(bytes),
@@ -435,7 +402,7 @@ fn sheets(bytes: Vec<u8>) -> Outcome<String> {
 
 #[cfg(test)]
 mod tests {
-    use std::fs;
+    use std::{fs, io::Write};
 
     use zip::{ZipWriter, write::SimpleFileOptions};
 

@@ -5,6 +5,7 @@
 //! Bounds on memory are listed in [`limits`].
 
 pub mod activity;
+pub mod apart;
 pub mod apps;
 pub mod audit;
 pub mod auth;
@@ -73,7 +74,7 @@ pub struct App {
     pub made: std::path::PathBuf,
     /// Where skills are kept for the AI.
     pub skills: std::path::PathBuf,
-    /// This program, which reads documents in a process of its own.
+    /// This program, for work in a process of its own.
     pub program: String,
     /// Files that the AI made in chats, for a day.
     pub artifacts: std::path::PathBuf,

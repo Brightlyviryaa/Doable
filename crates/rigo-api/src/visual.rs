@@ -7,19 +7,62 @@ use oxc_ast::{AstKind, ast::*};
 use oxc_parser::Parser;
 use oxc_semantic::{Semantic, SemanticBuilder};
 use oxc_span::{GetSpan, SourceType, Span};
+use serde_json::{Value, json};
 
 use crate::tailwind;
 
-pub enum Change<'c> {
+enum Change<'c> {
     Text { old: &'c str, new: &'c str },
     Style { property: &'c str, value: &'c str },
+}
+
+/// Changes an element, as `rigo-api apart adjust`. Reading code takes a lot of
+/// stack when it is nested deeply.
+pub fn adjust(asked: &Value) -> Value {
+    let text = |value: &Value| value.as_str().unwrap_or_default().to_owned();
+    let wanted = asked["changes"].as_array().map(Vec::as_slice).unwrap_or_default();
+    let changes = wanted.iter().map(|change| {
+        let text = |name: &str| change[name].as_str().unwrap_or_default();
+        match change["type"].as_str() {
+            Some("text") => Change::Text { old: text("oldText"), new: text("newText") },
+            _ => Change::Style { property: text("property"), value: text("value") },
+        }
+    });
+    let (line, column) = (asked["line"].as_u64().unwrap_or_default(), asked["column"].as_u64().unwrap_or_default());
+    let changes: Vec<_> = changes.collect();
+    let (source, done) = apply(&text(&asked["name"]), text(&asked["source"]), line, column, &changes);
+    json!({ "source": source, "done": done.into_iter().map(Result::err).collect::<Vec<_>>() })
+}
+
+/// The first error in code, as `rigo-api apart check`.
+pub fn check(asked: &Value) -> Option<String> {
+    let (name, source) = (asked["name"].as_str()?, asked["source"].as_str()?);
+    let kind = SourceType::from_path(name).ok()?;
+    let kind = if kind.is_javascript() { kind.with_jsx(true) } else { kind };
+    let memory = Allocator::default();
+    let parsed = Parser::new(&memory, source, kind).parse();
+    let place = |at: usize| {
+        let before = source.get(..at).unwrap_or(source);
+        let line = before.rsplit('\n').next().unwrap_or_default();
+        format!("(line {}, col {})", before.matches('\n').count() + 1, line.encode_utf16().count() + 1)
+    };
+    if let Some(error) = parsed.diagnostics.first() {
+        let at = error.labels.first().map(|label| place(label.offset() as usize)).unwrap_or_default();
+        return Some(format!("{} {at}", error.message).trim_end().to_owned());
+    }
+    let outside = parsed.program.body.iter().find(|part| matches!(part, Statement::ReturnStatement(_)))?;
+    Some(format!(
+        "Top-level 'return' statement is not allowed. Wrap it in a function (e.g. 'export default function App() {{ \
+         return ... }}'). {}",
+        place(outside.span().start as usize)
+    ))
 }
 
 /// What to put where, or nothing if all is as it should be.
 type Edit = Option<(Range<usize>, String)>;
 
 /// Makes the changes one after another. Those that cannot be made say why.
-pub fn apply(name: &str, mut source: String, line: u64, column: u64, changes: &[Change]) -> (String, Vec<Result<(), String>>) {
+fn apply(name: &str, mut source: String, line: u64, column: u64, changes: &[Change]) -> (String, Vec<Result<(), String>>) {
     let found = offset(&source, line, column)
         .ok_or_else(|| format!("No such place in {name}"))
         .and_then(|at| edit(name, &source, at, |_, element| Ok(element.span.start as usize)));

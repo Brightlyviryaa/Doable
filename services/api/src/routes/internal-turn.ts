@@ -5,7 +5,6 @@ import { randomUUID } from "node:crypto";
 import type { Tool } from "../ai/tools/define.js";
 import { Hono } from "hono";
 import { stream } from "hono/streaming";
-import { buildAutoFixPrompt, detectPreviewError } from "../ai/preview-errors.js";
 import { createAllTools } from "../ai/providers/copilot-tool-loader.js";
 import { registerActiveTrace, removeActiveTrace } from "../ai/trace-infra.js";
 import { ensureMcpCacheFresh } from "../mcp/cache-warmer.js";
@@ -69,11 +68,4 @@ internalTurnRoutes.post("/answer", async (c) => {
     freeform: boolean;
   }>();
   return c.json({ found: resolveUserInput(request, value, freeform, project) });
-});
-
-// Whether the preview shows an error, and what to tell the AI about it.
-internalTurnRoutes.post("/check", async (c) => {
-  const { project } = await c.req.json<{ project: string }>();
-  const found = await detectPreviewError(project);
-  return c.json(found ? { error: found.message, prompt: buildAutoFixPrompt(found.message) } : {});
 });
