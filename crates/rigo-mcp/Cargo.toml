@@ -1,0 +1,27 @@
+[package]
+name = "rigo-mcp"
+description = "Built-in MCP Apps: Markdown, spreadsheet, PDF and image builders"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+base64 = "0.23.1"
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "std"] }
+command-fds = { version = "0.3.4", features = ["tokio"] }
+comrak = { version = "1.4.0", default-features = false }
+getrandom = "0.4.4"
+parking_lot = "0.12"
+regex = "1"
+reqwest = { version = "0.13.5", features = ["json"] }
+rust_xlsxwriter = "0.107.0"
+ryu-js = "1.0.4"
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+tempfile = "3"
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "io-std", "io-util", "net", "process", "signal", "sync", "time"] }
+
+[dev-dependencies]

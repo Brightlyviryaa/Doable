@@ -54,7 +54,7 @@ fi
 
 # Before the session exists: a half-started one would block the next attempt.
 [ -x "$SCRIPT_DIR/target/release/rigo-ws" ] || {
-  echo "[start.sh] ERROR: target/release/rigo-ws missing — run 'cargo build --release --locked -p rigo-ws' in $SCRIPT_DIR" >&2
+  echo "[start.sh] ERROR: target/release/rigo-ws missing — run 'cargo build --release --locked -p rigo-ws -p rigo-mcp' in $SCRIPT_DIR" >&2
   exit 1
 }
 

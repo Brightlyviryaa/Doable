@@ -1,0 +1,870 @@
+{
+ "markdown": [
+  [
+   "initialize",
+   {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "t",
+     "version": "1"
+    }
+   }
+  ],
+  [
+   "initialize",
+   {
+    "protocolVersion": "2024-11-05",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "t",
+     "version": "1"
+    }
+   }
+  ],
+  [
+   "initialize",
+   {
+    "protocolVersion": "1999-01-01",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "t",
+     "version": "1"
+    }
+   }
+  ],
+  [
+   "ping",
+   {}
+  ],
+  [
+   "tools/list",
+   {}
+  ],
+  [
+   "nope",
+   {}
+  ],
+  [
+   "tools/call",
+   {
+    "name": "missing",
+    "arguments": {}
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "missing"
+   }
+  ],
+  [
+   "tools/call",
+   {}
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_markdown",
+    "arguments": {
+     "topic": "Kopi \"Gayo\" & <Flores>'s — 😀"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_markdown",
+    "arguments": {
+     "topic": "a",
+     "audience": "x\"y",
+     "tone": "formal",
+     "length": "short"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_markdown",
+    "arguments": {
+     "topic": 5,
+     "length": "long"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_markdown",
+    "arguments": {
+     "topic": "  "
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_markdown"
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_markdown",
+    "arguments": {
+     "topic": "Kopi \"Gayo\" & <Flores>'s — 😀",
+     "content": "# Judul\n\nParagraf **tebal**, *miring*, ~~coret~~, `kode <x>` & [tautan](https://a.example/?a=1&b=2 \"t\") https://auto.example/x.\n\n## Bagian\n\n- satu\n- dua\n  - dalam\n\n1. a\n2. b\n\n> kutipan\n> lanjut\n\n| A | B | C |\n|---|:-:|--:|\n| 1 | `2` | 3 |\n| x \\| y | z | |\n\n```ts\nconst a = \"<b>\" && 1;\n```\n\n    indented\n\n---\n\n![alt](https://a.example/i.png)\n\n- [ ] todo\n- [x] done\n\nbaris satu\nbaris dua  \nputus\n\n<div class=\"raw\">html</div>\n\nAkhir &copy; \"kutip\" 'tunggal'.\n"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_markdown",
+    "arguments": {
+     "topic": "",
+     "content": "x"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_markdown",
+    "arguments": {
+     "topic": "a"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_markdown",
+    "arguments": {
+     "topic": "Café Ünïcode — zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+     "content": "satu\r\ndua",
+     "frontmatter": {
+      "title": "T \"q\"",
+      "date": "2026-01-01",
+      "author": "A\\B",
+      "tags": [
+       "a",
+       2,
+       "ü"
+      ]
+     },
+     "fileName": "nama file"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_markdown",
+    "arguments": {
+     "topic": "a",
+     "content": "b",
+     "frontmatter": {}
+    }
+   }
+  ]
+ ],
+ "spreadsheet": [
+  [
+   "initialize",
+   {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "t",
+     "version": "1"
+    }
+   }
+  ],
+  [
+   "initialize",
+   {
+    "protocolVersion": "2024-11-05",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "t",
+     "version": "1"
+    }
+   }
+  ],
+  [
+   "initialize",
+   {
+    "protocolVersion": "1999-01-01",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "t",
+     "version": "1"
+    }
+   }
+  ],
+  [
+   "ping",
+   {}
+  ],
+  [
+   "tools/list",
+   {}
+  ],
+  [
+   "nope",
+   {}
+  ],
+  [
+   "tools/call",
+   {
+    "name": "missing",
+    "arguments": {}
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "missing"
+   }
+  ],
+  [
+   "tools/call",
+   {}
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_spreadsheet",
+    "arguments": {
+     "topic": "Kopi \"Gayo\" & <Flores>'s — 😀"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_spreadsheet",
+    "arguments": {
+     "topic": "a",
+     "kind": "budget",
+     "audience": "b"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_spreadsheet",
+    "arguments": {
+     "topic": "a",
+     "kind": "tracker",
+     "audience": "b"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_spreadsheet",
+    "arguments": {
+     "topic": "a",
+     "kind": "schedule",
+     "audience": "b"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_spreadsheet",
+    "arguments": {
+     "topic": "a",
+     "kind": "data",
+     "audience": "b"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_spreadsheet",
+    "arguments": {
+     "topic": "a",
+     "kind": "report",
+     "audience": "b"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_spreadsheet",
+    "arguments": {
+     "topic": "a",
+     "kind": "comparison",
+     "audience": "b"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_spreadsheet",
+    "arguments": {
+     "topic": "a",
+     "kind": "lain",
+     "audience": "b"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_spreadsheet",
+    "arguments": {}
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_spreadsheet",
+    "arguments": {
+     "topic": "Kopi \"Gayo\" & <Flores>'s — 😀",
+     "sheets": [
+      {
+       "name": "Anggaran [2026]: Q1/Q2",
+       "columns": [
+        {
+         "header": "Nama",
+         "key": "n"
+        },
+        {
+         "header": "Jumlah",
+         "key": "j",
+         "format": "currency",
+         "width": 20
+        },
+        {
+         "header": "Persen",
+         "key": "p",
+         "format": "percent",
+         "width": 2
+        },
+        {
+         "header": "Tgl",
+         "key": "t",
+         "format": "date"
+        },
+        {
+         "header": "Waktu",
+         "key": "w",
+         "format": "datetime"
+        },
+        {
+         "header": "Teks",
+         "key": "x",
+         "format": "text"
+        },
+        {
+         "header": "Angka",
+         "key": "a",
+         "format": "number"
+        }
+       ],
+       "rows": [
+        {
+         "n": "Sewa, gedung",
+         "j": 12500,
+         "p": 0.125,
+         "t": "2026-05-01",
+         "w": "2026-05-01T10:30:00Z",
+         "x": "007",
+         "a": 1.5
+        },
+        {
+         "n": "Dia \"bilang\"",
+         "j": "$1,250.75",
+         "p": "0.3",
+         "t": "=TODAY()",
+         "w": "bukan tanggal",
+         "x": true,
+         "a": "abc"
+        },
+        {
+         "n": "baris\nbaru",
+         "j": "=B2*2",
+         "p": 1,
+         "t": null,
+         "x": 12,
+         "a": -3
+        },
+        {
+         "n": "<b>",
+         "j": 0.1
+        },
+        {},
+        {
+         "n": "Baris 0",
+         "j": 0,
+         "p": 0,
+         "a": 1e+21
+        },
+        {
+         "n": "Baris 1",
+         "j": 1000.5,
+         "p": 0.14285714285714285,
+         "a": 1e+21
+        },
+        {
+         "n": "Baris 2",
+         "j": 2001,
+         "p": 0.2857142857142857,
+         "a": 1e+21
+        },
+        {
+         "n": "Baris 3",
+         "j": 3001.5,
+         "p": 0.42857142857142855,
+         "a": 1e+21
+        },
+        {
+         "n": "Baris 4",
+         "j": 4002,
+         "p": 0.5714285714285714,
+         "a": 1e+21
+        },
+        {
+         "n": "Baris 5",
+         "j": 5002.5,
+         "p": 0.7142857142857143,
+         "a": 1e+21
+        },
+        {
+         "n": "Baris 6",
+         "j": 6003,
+         "p": 0.8571428571428571,
+         "a": 1e+21
+        },
+        {
+         "n": "Baris 7",
+         "j": 7003.5,
+         "p": 1,
+         "a": 1e+21
+        },
+        {
+         "n": "Baris 8",
+         "j": 8004,
+         "p": 1.1428571428571428,
+         "a": 1e+21
+        },
+        {
+         "n": "Baris 9",
+         "j": 9004.5,
+         "p": 1.2857142857142858,
+         "a": 1e+21
+        },
+        {
+         "n": "Baris 10",
+         "j": 10005,
+         "p": 1.4285714285714286,
+         "a": 1e+21
+        },
+        {
+         "n": "Baris 11",
+         "j": 11005.5,
+         "p": 1.5714285714285714,
+         "a": 1e+21
+        }
+       ],
+       "totals": {
+        "columns": [
+         "j",
+         "p",
+         "a",
+         "tidak-ada"
+        ]
+       }
+      },
+      {
+       "name": "",
+       "columns": [
+        {
+         "header": "K",
+         "key": "k"
+        }
+       ],
+       "rows": [
+        {
+         "k": "v"
+        },
+        {
+         "k": 2
+        }
+       ],
+       "freezeHeader": false,
+       "tableStyle": "minimal"
+      },
+      {
+       "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+       "columns": [
+        {
+         "header": "K",
+         "key": "k"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_spreadsheet",
+    "arguments": {
+     "topic": "a",
+     "sheets": []
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_spreadsheet",
+    "arguments": {
+     "topic": "a",
+     "sheets": [
+      null
+     ]
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_spreadsheet",
+    "arguments": {
+     "topic": "a",
+     "sheets": [
+      {
+       "name": "q"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_spreadsheet",
+    "arguments": {
+     "topic": "satu",
+     "sheets": [
+      {
+       "name": "S",
+       "columns": [
+        {
+         "header": "H",
+         "key": "h",
+         "format": "number"
+        }
+       ],
+       "rows": [
+        {
+         "h": 1234567.891
+        },
+        {
+         "h": 0.5
+        }
+       ],
+       "totals": {
+        "columns": [
+         "h"
+        ]
+       }
+      }
+     ],
+     "fileName": "f"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_spreadsheet",
+    "arguments": {
+     "topic": "satu",
+     "sheets": [
+      {
+       "name": "S",
+       "columns": [
+        {
+         "header": "I",
+         "key": "i"
+        },
+        {
+         "header": "H",
+         "key": "h",
+         "format": "number"
+        },
+        {
+         "header": "G",
+         "key": "g",
+         "format": "currency"
+        }
+       ],
+       "rows": [
+        {
+         "i": "a",
+         "h": 1234567.8915,
+         "g": 2.675
+        },
+        {
+         "i": "b",
+         "h": "1,000",
+         "g": "$5"
+        }
+       ],
+       "totals": {
+        "columns": [
+         "h",
+         "g"
+        ]
+       }
+      }
+     ]
+    }
+   }
+  ]
+ ],
+ "pdf": [
+  [
+   "initialize",
+   {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "t",
+     "version": "1"
+    }
+   }
+  ],
+  [
+   "initialize",
+   {
+    "protocolVersion": "2024-11-05",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "t",
+     "version": "1"
+    }
+   }
+  ],
+  [
+   "initialize",
+   {
+    "protocolVersion": "1999-01-01",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "t",
+     "version": "1"
+    }
+   }
+  ],
+  [
+   "ping",
+   {}
+  ],
+  [
+   "tools/list",
+   {}
+  ],
+  [
+   "nope",
+   {}
+  ],
+  [
+   "tools/call",
+   {
+    "name": "missing",
+    "arguments": {}
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "missing"
+   }
+  ],
+  [
+   "tools/call",
+   {}
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_pdf",
+    "arguments": {
+     "topic": "Kopi \"Gayo\" & <Flores>'s — 😀"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_pdf",
+    "arguments": {
+     "topic": "a",
+     "audience": "b",
+     "tone": "c",
+     "length": "long",
+     "pageSize": "A3"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "create_pdf",
+    "arguments": {}
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_pdf",
+    "arguments": {
+     "topic": "a"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_pdf",
+    "arguments": {
+     "topic": "a",
+     "html": "<p>x</p>"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_pdf",
+    "arguments": {
+     "topic": "Kopi \"Gayo\" & <Flores>'s — 😀",
+     "html": "<!doctype html><html lang=\"en\"><head><style>@page{size:A4;margin:18mm 16mm}</style></head><body><h1>Laporan & \"uji\"</h1><p>isi dokumen</p></body></html>"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "build_pdf",
+    "arguments": {
+     "topic": "a",
+     "html": "<!doctype html><html lang=\"en\"><head><style>@page{}</style></head><body><h1>Laporan & \"uji\"</h1><p>isi dokumen</p></body></html>",
+     "pageSize": "Letter",
+     "landscape": true,
+     "margins": {
+      "top": "10mm",
+      "left": "1in"
+     },
+     "fileName": "f"
+    }
+   }
+  ]
+ ],
+ "image": [
+  [
+   "initialize",
+   {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "t",
+     "version": "1"
+    }
+   }
+  ],
+  [
+   "initialize",
+   {
+    "protocolVersion": "2024-11-05",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "t",
+     "version": "1"
+    }
+   }
+  ],
+  [
+   "initialize",
+   {
+    "protocolVersion": "1999-01-01",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "t",
+     "version": "1"
+    }
+   }
+  ],
+  [
+   "ping",
+   {}
+  ],
+  [
+   "tools/list",
+   {}
+  ],
+  [
+   "nope",
+   {}
+  ],
+  [
+   "tools/call",
+   {
+    "name": "missing",
+    "arguments": {}
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "missing"
+   }
+  ],
+  [
+   "tools/call",
+   {}
+  ],
+  [
+   "tools/call",
+   {
+    "name": "generate_image",
+    "arguments": {
+     "prompt": " "
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "generate_image",
+    "arguments": {
+     "prompt": "anjing"
+    }
+   }
+  ],
+  [
+   "tools/call",
+   {
+    "name": "lain",
+    "arguments": {}
+   }
+  ]
+ ]
+}

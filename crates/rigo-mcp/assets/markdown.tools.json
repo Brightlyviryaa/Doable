@@ -1,0 +1,82 @@
+[
+ {
+  "name": "create_markdown",
+  "description": "Kick off a creative Markdown document build. REQUIRED for any request involving a markdown file, README, article, blog post, technical writeup, notes document, wiki page, or .md export. Returns a small status card that immediately injects a BUILD_MARKDOWN prompt back as the next user turn — telling you (the AI) to narrate your writing process and then call build_markdown ONCE. After invoking this, reply with ONE short sentence ('Drafting your document…') and stop; the injected prompt arrives next.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "topic": {
+     "type": "string",
+     "description": "Subject of the document (required)."
+    },
+    "audience": {
+     "type": "string",
+     "description": "Target reader (e.g. 'engineers', 'execs', 'students')."
+    },
+    "tone": {
+     "type": "string",
+     "description": "casual | formal | technical | tutorial | reference | reflective"
+    },
+    "length": {
+     "type": "string",
+     "enum": [
+      "short",
+      "medium",
+      "long"
+     ],
+     "description": "short ~500w, medium ~1200w, long ~2500w. Default medium."
+    }
+   },
+   "required": [
+    "topic"
+   ]
+  }
+ },
+ {
+  "name": "build_markdown",
+  "description": "★ PRIMARY markdown renderer. Call this ONCE with the COMPLETE finished markdown body. Returns a unified UI card with: rendered HTML preview, Download .md, Download .html. Use ONLY in response to a BUILD_MARKDOWN prompt. Do NOT also call write_file.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "topic": {
+     "type": "string",
+     "description": "Document topic (used for filename + caption)."
+    },
+    "content": {
+     "type": "string",
+     "description": "Complete Markdown body. Plain markdown (no code fences wrapping the whole thing). Use #/##/### headings, lists, tables, blockquotes, links freely."
+    },
+    "frontmatter": {
+     "type": "object",
+     "description": "Optional YAML frontmatter object (title, date, author, tags[]).",
+     "properties": {
+      "title": {
+       "type": "string"
+      },
+      "date": {
+       "type": "string",
+       "description": "ISO date (YYYY-MM-DD) or any string."
+      },
+      "author": {
+       "type": "string"
+      },
+      "tags": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "fileName": {
+     "type": "string",
+     "description": "Optional base filename (no extension)."
+    }
+   },
+   "required": [
+    "topic",
+    "content"
+   ]
+  }
+ }
+]

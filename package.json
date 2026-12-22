@@ -6,7 +6,7 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "pnpm run \"/^dev:(apps|ws)$/\"",
-    "dev:apps": "turbo run dev",
+    "dev:apps": "cargo build -p rigo-mcp && turbo run dev",
     "dev:web": "turbo run dev --filter=@doable/web",
     "dev:api": "turbo run dev --filter=@doable/api",
     "dev:ws": "cargo run -p rigo-ws",

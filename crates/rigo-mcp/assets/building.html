@@ -1,0 +1,111 @@
+<!doctype html>
+<html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  *, html { box-sizing: border-box; }
+  html { background: transparent; }
+  body { margin: 0; font: 13px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; padding: 10px 0; background: transparent; color: #1a1a2e; }
+  .card { background: linear-gradient(135deg, #faf8ff 0%, #f3f0ff 100%); border: 1px solid #c4b5fd; border-radius: 14px; padding: 14px 18px; box-shadow: 0 2px 8px rgba(109,40,217,.08); }
+  .hdr { display: flex; gap: 12px; align-items: center; }
+  .spin { width: 18px; height: 18px; border: 2.5px solid #c4b5fd; border-top-color: #7c3aed; border-radius: 50%; animation: sp 0.8s linear infinite; flex: none; }
+  .spin.done { border-top-color: #10b981; animation: none; background: #10b981; border-color: #10b981; position: relative; }
+  .spin.done::after { content: '✓'; position: absolute; inset: 0; color: white; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .msg { flex: 1; min-width: 0; }
+  .ttl { font-weight: 600; color: #6d28d9; font-size: 13px; }
+  .sub { font-size: 11px; color: #7c3aed; margin-top: 2px; }
+  .log { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #c4b5fd; max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .log:empty { display: none; }
+  .line { font-size: 12px; color: #1e1b4b; line-height: 1.45; padding: 2px 0; animation: fi .25s ease-out; white-space: pre-wrap; word-wrap: break-word; }
+  .line.stale { color: #7c3aed; opacity: .65; }
+  @keyframes fi { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .meta { margin-top: 8px; display: flex; justify-content: space-between; gap: 10px; font-size: 10px; color: #7c3aed; font-variant-numeric: tabular-nums; opacity: .7; }
+  .log::-webkit-scrollbar { width: 6px; }
+  .log::-webkit-scrollbar-track { background: transparent; }
+  .log::-webkit-scrollbar-thumb { background: #c4b5fd; border-radius: 3px; }
+
+  /* Dark mode */
+  html[data-theme="dark"] body { color: #f4f4f5; }
+  html[data-theme="dark"] .card { background: #111113; border-color: #27272a; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  html[data-theme="dark"] .ttl { color: #f4f4f5; }
+  html[data-theme="dark"] .sub { color: #a1a1aa; }
+  html[data-theme="dark"] .spin { border-color: #3f3f46; border-top-color: #a78bfa; }
+  html[data-theme="dark"] .log { border-top-color: #27272a; }
+  html[data-theme="dark"] .line { color: #e4e4e7; }
+  html[data-theme="dark"] .line.stale { color: #71717a; }
+  html[data-theme="dark"] .meta { color: #71717a; }
+  html[data-theme="dark"] .log::-webkit-scrollbar-thumb { background: #3f3f46; }
+  html[data-theme="dark"] .log::-webkit-scrollbar-thumb:hover { background: #52525b; }
+</style></head>
+<body>
+<div class="card">
+  <div class="hdr">
+    <div class="spin" id="spin"></div>
+    <div class="msg">
+      <div class="ttl" id="ttl">{{title}}</div>
+      <div class="sub" id="sub">{{subtitle}}</div>
+    </div>
+  </div>
+  <div class="log" id="log"></div>
+  <div class="meta"><span id="count">0 updates</span><span id="timer">0.0s</span></div>
+</div>
+<script>
+  const buildPrompt = {{prompt}};
+  const displayText = {{display}};
+  const logEl = document.getElementById('log');
+  const ttlEl = document.getElementById('ttl');
+  const subEl = document.getElementById('sub');
+  const spinEl = document.getElementById('spin');
+  const countEl = document.getElementById('count');
+  const timerEl = document.getElementById('timer');
+  const t0 = performance.now();
+  let count = 0; let done = false;
+  const seen = new Set();
+  const timerInterval = setInterval(() => {
+    if (done) { clearInterval(timerInterval); return; }
+    timerEl.textContent = ((performance.now() - t0) / 1000).toFixed(1) + 's';
+  }, 200);
+  function addStatus(text) {
+    if (!text || typeof text !== 'string') return;
+    const trimmed = text.trim();
+    if (!trimmed || seen.has(trimmed)) return;
+    seen.add(trimmed);
+    for (const el of logEl.querySelectorAll('.line')) el.classList.add('stale');
+    const el = document.createElement('div'); el.className = 'line'; el.textContent = trimmed;
+    logEl.appendChild(el);
+    logEl.scrollTop = logEl.scrollHeight;
+    count++;
+    countEl.textContent = count + (count === 1 ? ' update' : ' updates');
+    subEl.textContent = trimmed.length > 80 ? trimmed.slice(0, 77) + '…' : trimmed;
+    reportSize();
+  }
+  function markDone(t) {
+    if (done) return; done = true;
+    spinEl.classList.add('done');
+    ttlEl.textContent = t || 'Ready';
+    subEl.textContent = 'Preview and download are above.';
+    reportSize();
+  }
+  let fired = false;
+  function firePrompt() {
+    if (fired) return; fired = true;
+    window.parent.postMessage({ type: 'prompt', payload: { prompt: buildPrompt, displayText } }, '*');
+  }
+  window.addEventListener('message', (ev) => {
+    const d = ev.data; if (!d || typeof d !== 'object') return;
+    if (d.type === 'host-ready') firePrompt();
+    else if (d.type === 'status' && d.payload) {
+      const lines = Array.isArray(d.payload.lines) ? d.payload.lines
+        : (typeof d.payload.text === 'string' ? [d.payload.text] : []);
+      for (const l of lines) addStatus(l);
+    } else if (d.type === 'deck-ready' || d.type === 'doc-ready') {
+      markDone(d.payload && d.payload.text);
+    }
+  });
+  function reportSize() {
+    window.parent.postMessage({ type: 'size', payload: { height: document.documentElement.scrollHeight } }, '*');
+  }
+  new ResizeObserver(reportSize).observe(document.body);
+  window.addEventListener('load', reportSize);
+  reportSize();
+</script>
+</body></html>

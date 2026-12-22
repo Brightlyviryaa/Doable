@@ -431,8 +431,7 @@ app.post("/api/chat", async (c) => {
       400,
     );
   }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return handleLovableChatBridge(c as any, match[1]);
+  return handleLovableChatBridge(c, match[1]);
 });
 
 // ─── Routes ─────────────────────────────────────────────────

@@ -1,0 +1,139 @@
+[
+ {
+  "name": "create_spreadsheet",
+  "description": "Kick off a creative spreadsheet build. REQUIRED for any request involving a spreadsheet, Excel file, .xlsx, .csv, table, tracker, budget, schedule, comparison matrix, financial model, or data export. Returns a small status card that immediately injects a BUILD_SPREADSHEET prompt back as the next user turn — instructing you (the AI) to narrate your design and call build_spreadsheet ONCE with a structured spec. After invoking this, reply with ONE short sentence ('Designing your spreadsheet…') and stop.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "topic": {
+     "type": "string",
+     "description": "Subject of the spreadsheet (required)."
+    },
+    "kind": {
+     "type": "string",
+     "enum": [
+      "data",
+      "budget",
+      "tracker",
+      "schedule",
+      "report",
+      "comparison"
+     ],
+     "description": "Optional shape hint. Default: data."
+    },
+    "audience": {
+     "type": "string",
+     "description": "Who will use it (e.g. 'finance team', 'students')."
+    }
+   },
+   "required": [
+    "topic"
+   ]
+  }
+ },
+ {
+  "name": "build_spreadsheet",
+  "description": "★ PRIMARY spreadsheet renderer. Call ONCE with a structured `sheets` spec. Returns a unified card with table preview, Download .xlsx, Download .csv. Use ONLY in response to a BUILD_SPREADSHEET prompt. Do NOT also call write_file.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "topic": {
+     "type": "string",
+     "description": "Spreadsheet topic (used for filename + caption)."
+    },
+    "sheets": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 12,
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "description": "Sheet name (≤ 31 chars, no [] :*?/\\)."
+       },
+       "columns": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "object",
+         "properties": {
+          "header": {
+           "type": "string"
+          },
+          "key": {
+           "type": "string",
+           "description": "Used to look up values in rows."
+          },
+          "width": {
+           "type": "number"
+          },
+          "format": {
+           "type": "string",
+           "enum": [
+            "text",
+            "number",
+            "currency",
+            "percent",
+            "date",
+            "datetime"
+           ]
+          }
+         },
+         "required": [
+          "header",
+          "key"
+         ]
+        }
+       },
+       "rows": {
+        "type": "array",
+        "description": "Each row is an object keyed by column.key. String values starting with '=' are formulas.",
+        "items": {
+         "type": "object"
+        }
+       },
+       "totals": {
+        "type": "object",
+        "properties": {
+         "columns": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "description": "Optional: engine appends a totals row using SUM for these column keys."
+       },
+       "freezeHeader": {
+        "type": "boolean",
+        "description": "Default true."
+       },
+       "tableStyle": {
+        "type": "string",
+        "enum": [
+         "default",
+         "minimal",
+         "alt"
+        ]
+       }
+      },
+      "required": [
+       "name",
+       "columns",
+       "rows"
+      ]
+     }
+    },
+    "fileName": {
+     "type": "string",
+     "description": "Optional base filename (no extension)."
+    }
+   },
+   "required": [
+    "topic",
+    "sheets"
+   ]
+  }
+ }
+]

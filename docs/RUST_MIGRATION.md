@@ -13,7 +13,8 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. The originals stay until the API that imports them is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the first API module that needs them |
 | `services/api` | 107,200 | Module by module, behind the same routes |
-| `mcp-servers/*` | 9,600 | Independent of the rest; any time |
+| `mcp-servers/{markdown,spreadsheet,pdf}-builder`, `image-generator` | 2,900 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
+| `mcp-servers/{presentation-builder,notebooklm}` | 6,700 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
 
 ### Parts with no Rust equivalent
@@ -42,6 +43,19 @@ Every crate follows these. `clippy.toml` rejects unbounded channels and `Box::le
 One thing still grows by design: while people stay in a room, its Yjs document keeps a small record
 for each editing session, which every Yjs implementation needs. It is freed when the room has been
 empty for 30 seconds, and capped at 16 MB.
+
+## `rigo-mcp`
+
+One program with the builtin MCP Apps, see [its README](../crates/rigo-mcp/README.md). At startup the
+API points connectors saved with the old JavaScript paths at it. It finds the program in
+`RIGO_MCP_BIN`, `target/release`, `target/debug` or `/usr/local/bin`.
+
+Differences from the originals:
+
+- Text inside a card's script can no longer end that script (`</script>` in a topic did).
+- Requests, rows, Chrome's messages and waiting times are limited. Nothing was before.
+- Chrome is driven over pipes, not a network port, stops when idle, and leaves no files behind.
+- `image` has the Gemini and Imagen models only. The code for Replicate and OpenAI was not in use.
 
 ## `rigo-ws`
 

@@ -24,6 +24,14 @@ const REPO_ROOT = path.resolve(__dirname, "..", "..", "..", "..");
 const MCP_SERVERS_DIR = process.env.DOABLE_MCP_SERVERS_DIR
   ?? path.join(REPO_ROOT, "mcp-servers");
 
+/** The Rust server (crates/rigo-mcp) that has most of the builtin apps. */
+const RIGO_MCP = [
+  process.env.RIGO_MCP_BIN,
+  path.join(REPO_ROOT, "target", "release", "rigo-mcp"),
+  path.join(REPO_ROOT, "target", "debug", "rigo-mcp"),
+  "/usr/local/bin/rigo-mcp",
+].find((file) => file && existsSync(file)) ?? "/usr/local/bin/rigo-mcp";
+
 // Cache: once the tracking table is confirmed to exist, skip future checks.
 let _provisionedTableExists: boolean | null = null;
 async function provisionedTableExists(): Promise<boolean> {
@@ -44,11 +52,22 @@ interface BuiltinMcpApp {
   id: string;
   name: string;
   description: string;
-  /** Absolute path to the stdio entrypoint (.mjs / .js). */
+  command: string;
+  args: string[];
+  /** Absolute path that must exist for the app to work. */
   entrypoint: string;
-  /** Extra CLI args appended after the entrypoint path (e.g. ["--stdio"]). */
-  extraArgs?: string[];
 }
+
+const nodeApp = (entrypoint: string, ...args: string[]) => ({
+  command: "node",
+  args: [entrypoint, ...args],
+  entrypoint,
+});
+const rigoApp = (name: string) => ({
+  command: RIGO_MCP,
+  args: [name],
+  entrypoint: RIGO_MCP,
+});
 
 export const BUILTIN_MCP_APPS: BuiltinMcpApp[] = [
   {
@@ -58,7 +77,7 @@ export const BUILTIN_MCP_APPS: BuiltinMcpApp[] = [
       "Built-in MCP App. Creates editable PowerPoint (.pptx) decks from a topic via an "
       + "interactive picker. Standards-compliant MCP App (mcpui.dev) — see "
       + "mcp-servers/presentation-builder for the source as a developer reference.",
-    entrypoint: path.join(MCP_SERVERS_DIR, "presentation-builder", "index.mjs"),
+    ...nodeApp(path.join(MCP_SERVERS_DIR, "presentation-builder", "index.mjs")),
   },
   {
     id: "spreadsheet-builder@1",
@@ -66,8 +85,8 @@ export const BUILTIN_MCP_APPS: BuiltinMcpApp[] = [
     description:
       "Built-in MCP App. Creates editable Excel (.xlsx) workbooks plus CSV exports from a "
       + "topic, with formulas, formatting, and a live in-chat table preview. Standards-"
-      + "compliant MCP App (mcpui.dev) — see mcp-servers/spreadsheet-builder.",
-    entrypoint: path.join(MCP_SERVERS_DIR, "spreadsheet-builder", "index.mjs"),
+      + "compliant MCP App (mcpui.dev) — see crates/rigo-mcp.",
+    ...rigoApp("spreadsheet"),
   },
   {
     id: "markdown-builder@1",
@@ -75,8 +94,8 @@ export const BUILTIN_MCP_APPS: BuiltinMcpApp[] = [
     description:
       "Built-in MCP App. Creates polished Markdown documents with frontmatter, tables, "
       + "and a live rendered HTML preview, plus .md and .html downloads. Standards-"
-      + "compliant MCP App (mcpui.dev) — see mcp-servers/markdown-builder.",
-    entrypoint: path.join(MCP_SERVERS_DIR, "markdown-builder", "index.mjs"),
+      + "compliant MCP App (mcpui.dev) — see crates/rigo-mcp.",
+    ...rigoApp("markdown"),
   },
   {
     id: "pdf-builder@1",
@@ -85,8 +104,8 @@ export const BUILTIN_MCP_APPS: BuiltinMcpApp[] = [
       "Built-in MCP App. Creates print-ready PDF documents from a topic by generating a "
       + "single-file HTML and rendering it via headless Chrome. Returns .pdf and .html "
       + "downloads with a live preview. Standards-compliant MCP App (mcpui.dev) — see "
-      + "mcp-servers/pdf-builder.",
-    entrypoint: path.join(MCP_SERVERS_DIR, "pdf-builder", "index.mjs"),
+      + "crates/rigo-mcp.",
+    ...rigoApp("pdf"),
   },
   {
     id: "notebooklm@1",
@@ -96,8 +115,7 @@ export const BUILTIN_MCP_APPS: BuiltinMcpApp[] = [
       + "content, lists sources, and generates visual infographics — all powered by "
       + "Google NotebookLM. Requires the NotebookLM Chrome extension to be installed "
       + "and synced. See mcp-servers/notebooklm for setup instructions.",
-    entrypoint: path.join(MCP_SERVERS_DIR, "notebooklm", "server", "dist", "server.js"),
-    extraArgs: ["--stdio"],
+    ...nodeApp(path.join(MCP_SERVERS_DIR, "notebooklm", "server", "dist", "server.js"), "--stdio"),
   },
 ];
 
@@ -185,8 +203,8 @@ export async function ensureBuiltinConnectorsForWorkspace(
         name: app.name,
         description: app.description,
         transportType: "stdio",
-        serverCommand: "node",
-        serverArgs: [app.entrypoint, ...(app.extraArgs ?? [])],
+        serverCommand: app.command,
+        serverArgs: app.args,
         authType: "none",
       });
 
@@ -221,6 +239,37 @@ export async function ensureBuiltinConnectorsForWorkspace(
 }
 
 /**
+ * Point connectors at the Rust server: those saved while these apps were
+ * JavaScript files, which are gone, and those saved with another path to it.
+ */
+export async function moveConnectorsToRust(): Promise<void> {
+  if (!existsSync(RIGO_MCP)) return;
+  for (const [app, folder] of [
+    ["markdown", "markdown-builder"],
+    ["spreadsheet", "spreadsheet-builder"],
+    ["pdf", "pdf-builder"],
+    ["image", "image-generator"],
+  ] as const) {
+    const moved = await sql`
+      UPDATE mcp_connectors
+      SET server_command = ${RIGO_MCP}, server_args = jsonb_build_array(${app}::text), updated_at = now()
+      WHERE transport_type = 'stdio'
+        AND (
+          server_args::text LIKE ${`%mcp-servers/${folder}/index.mjs%`}
+          OR (
+            server_command LIKE '%/rigo-mcp'
+            AND server_command <> ${RIGO_MCP}
+            AND server_args = jsonb_build_array(${app}::text)
+          )
+        )
+    `;
+    if (moved.count > 0) {
+      console.log(`[builtin-mcp] Moved ${moved.count} ${app} connector(s) to ${RIGO_MCP}`);
+    }
+  }
+}
+
+/**
  * Backfill: provision builtin MCP Apps for every existing workspace that
  * doesn't have them yet. Called once at API startup.
  */
@@ -234,6 +283,8 @@ export async function backfillBuiltinConnectors(): Promise<void> {
       );
       return;
     }
+
+    await moveConnectorsToRust();
 
     const workspaces = await sql<Array<{ id: string; owner_id: string }>>`
       SELECT id, owner_id FROM workspaces

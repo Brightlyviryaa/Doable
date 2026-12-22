@@ -1,0 +1,29 @@
+[
+ {
+  "name": "generate_image",
+  "description": "★ Generates an image from a text prompt. REQUIRED whenever the user asks for an image, picture, photo, illustration, icon, logo, hero image, or artwork — including \"generate an image of a dog\" or \"add a picture of X to the page\". Returns JSON with `image_url`, a project-relative path like /generated/img_123_ab.png. The host has ALREADY written the file into the project's public/ directory, so that URL works immediately in the live preview and after deploy. To SHOW the image in the app, embed image_url directly and verbatim: <img src=\"/generated/img_123_ab.png\" />. Do NOT fetch the URL, do NOT inline base64, and do NOT call write_file/create_file to save the image — it is already on disk. If image_url is null, saving failed: say so and do not embed anything.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "prompt": {
+     "type": "string",
+     "description": "What to depict. Pass the user's description enriched with useful visual detail (subject, setting, lighting, style) — a richer prompt yields a better image."
+    },
+    "aspect_ratio": {
+     "type": "string",
+     "enum": [
+      "1:1",
+      "16:9",
+      "9:16",
+      "4:3",
+      "3:4"
+     ],
+     "description": "Image shape. Default 1:1. Use 16:9 for hero/banner images."
+    }
+   },
+   "required": [
+    "prompt"
+   ]
+  }
+ }
+]

@@ -35,10 +35,7 @@ COPY packages/docore/package.json packages/docore/
 COPY packages/dovault/package.json packages/dovault/
 COPY packages/doable-sdk/package.json packages/doable-sdk/
 COPY packages/marketplace-bundle/package.json packages/marketplace-bundle/
-COPY mcp-servers/markdown-builder/package.json mcp-servers/markdown-builder/
-COPY mcp-servers/pdf-builder/package.json mcp-servers/pdf-builder/
 COPY mcp-servers/presentation-builder/package.json mcp-servers/presentation-builder/
-COPY mcp-servers/spreadsheet-builder/package.json mcp-servers/spreadsheet-builder/
 # notebooklm/server is a workspace member (pnpm-workspace.yaml). Without
 # its package.json in this stage, `pnpm install --frozen-lockfile` errors
 # with "workspace package not found: notebooklm-mcp-server" and the whole
@@ -134,6 +131,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # api container privileges — DOABLE_HARDENING_LEVEL is effectively ignored.
 
 COPY --from=build --chown=node:node /app .
+# The builtin MCP Apps, started by the api over stdio.
+COPY --from=rust /out/rigo-mcp /usr/local/bin/rigo-mcp
 
 # BUG-R26-013: Create the volume mount points + symlink BEFORE the volume mount
 # happens at runtime. Without these explicit mkdirs the directories don't exist
@@ -189,8 +188,8 @@ COPY Cargo.toml Cargo.lock clippy.toml ./
 COPY crates crates
 RUN --mount=type=cache,id=cargo,target=/usr/local/cargo/registry \
     --mount=type=cache,id=cargo-target,target=/src/target \
-  cargo build --release --locked -p rigo-ws \
-  && install -D target/release/rigo-ws /out/rigo-ws
+  cargo build --release --locked -p rigo-ws -p rigo-mcp \
+  && install -D -t /out target/release/rigo-ws target/release/rigo-mcp
 
 # --- WebSocket service ---
 FROM debian:bookworm-slim AS ws

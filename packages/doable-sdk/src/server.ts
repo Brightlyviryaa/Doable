@@ -24,8 +24,9 @@ export interface ServerClientConfig {
 /**
  * Create a server-side Doable client for Next.js Server Actions, API Routes, etc.
  * Uses a project API key (higher rate limits than browser JWT).
+ * It has no `voice`, which needs a browser.
  */
-export function createServerClient(config?: ServerClientConfig): DoableClient {
+export function createServerClient(config?: ServerClientConfig): Omit<DoableClient, "voice"> {
   const apiKey = config?.apiKey ?? process.env.DOABLE_PROJECT_KEY;
   const projectId = config?.projectId ?? process.env.DOABLE_PROJECT_ID;
   const proxyUrl = config?.proxyUrl ?? process.env.DOABLE_PROXY_URL ?? `http://127.0.0.1:${process.env.API_PORT ?? "4000"}/__doable/connector-proxy`;

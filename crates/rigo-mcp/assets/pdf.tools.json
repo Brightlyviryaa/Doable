@@ -1,0 +1,105 @@
+[
+ {
+  "name": "create_pdf",
+  "description": "Kick off a creative PDF document build. REQUIRED for any request involving a PDF, report, whitepaper, brief, handout, invoice, certificate, or printable document. Returns a status card that immediately injects a BUILD_PDF prompt back as the next user turn — instructing you (the AI) to narrate your design and call build_pdf ONCE with a complete print-ready HTML document. After invoking this, reply with ONE short sentence ('Designing your PDF…') and stop.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "topic": {
+     "type": "string",
+     "description": "Subject of the document (required)."
+    },
+    "audience": {
+     "type": "string",
+     "description": "Target reader."
+    },
+    "tone": {
+     "type": "string",
+     "description": "formal | casual | technical | tutorial | reference"
+    },
+    "length": {
+     "type": "string",
+     "enum": [
+      "short",
+      "medium",
+      "long"
+     ],
+     "description": "short ~500w, medium ~1200w, long ~2500w."
+    },
+    "pageSize": {
+     "type": "string",
+     "enum": [
+      "A4",
+      "Letter",
+      "Legal",
+      "A3",
+      "A5"
+     ],
+     "description": "Page size (default A4)."
+    }
+   },
+   "required": [
+    "topic"
+   ]
+  }
+ },
+ {
+  "name": "build_pdf",
+  "description": "★ PRIMARY PDF renderer. Call ONCE with COMPLETE print-ready HTML. Returns a unified card with: live HTML preview, Download .pdf, Download .html. The engine renders the exact HTML to PDF via headless Chrome (so the .pdf matches the preview pixel-for-pixel). Use ONLY in response to a BUILD_PDF prompt. Do NOT also call write_file.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "topic": {
+     "type": "string",
+     "description": "Document topic (used for filename + caption)."
+    },
+    "html": {
+     "type": "string",
+     "description": "Complete single-file HTML document, print-ready (uses @page for sizing)."
+    },
+    "pageSize": {
+     "type": "string",
+     "enum": [
+      "A4",
+      "Letter",
+      "Legal",
+      "A3",
+      "A5"
+     ],
+     "description": "Default: A4."
+    },
+    "margins": {
+     "type": "object",
+     "description": "Optional page margins. Default 18mm/16mm.",
+     "properties": {
+      "top": {
+       "type": "string",
+       "description": "e.g. '18mm'"
+      },
+      "right": {
+       "type": "string"
+      },
+      "bottom": {
+       "type": "string"
+      },
+      "left": {
+       "type": "string"
+      }
+     }
+    },
+    "landscape": {
+     "type": "boolean",
+     "description": "Default false."
+    },
+    "fileName": {
+     "type": "string",
+     "description": "Optional base filename (no extension)."
+    }
+   },
+   "required": [
+    "topic",
+    "html"
+   ]
+  }
+ }
+]

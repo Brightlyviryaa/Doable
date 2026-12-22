@@ -1291,15 +1291,15 @@ ok "Dependencies installed & database migrated"
 # the dist/ stays empty.
 info "Building workspace packages (docore, dovault)..."
 cd "$INSTALL_DIR"
-# The WebSocket server is Rust. Distro toolchains are too old for it.
+# The WebSocket server and the builtin MCP Apps are Rust. Distro toolchains are too old for it.
 export PATH="/root/.cargo/bin:${PATH}"
 if ! command -v cargo >/dev/null 2>&1; then
   info "Installing the Rust toolchain..."
   command -v cc >/dev/null 2>&1 || apt-get install -y build-essential
   curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
 fi
-(cd "${INSTALL_DIR}" && cargo build --release --locked -p rigo-ws) \
-  || err "Could not build the WebSocket server (crates/rigo-ws)"
+(cd "${INSTALL_DIR}" && cargo build --release --locked -p rigo-ws -p rigo-mcp) \
+  || err "Could not build the Rust services (crates/rigo-ws, crates/rigo-mcp)"
 pnpm --filter=docore run build || warn "docore build emitted errors — API may fail to start"
 pnpm --filter=dovault run build || warn "dovault build emitted errors — sandbox features may degrade"
 

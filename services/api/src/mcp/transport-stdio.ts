@@ -63,6 +63,11 @@ export class StdioTransport implements McpTransport {
         NODE_ENV: process.env.NODE_ENV ?? "production",
         ...(process.env.LANG ? { LANG: process.env.LANG } : {}),
         ...(process.env.TERM ? { TERM: process.env.TERM } : {}),
+        // Where Chrome is, for servers that print PDFs.
+        ...(process.env.PUPPETEER_EXECUTABLE_PATH
+          ? { PUPPETEER_EXECUTABLE_PATH: process.env.PUPPETEER_EXECUTABLE_PATH } : {}),
+        ...(process.env.PUPPETEER_CACHE_DIR
+          ? { PUPPETEER_CACHE_DIR: process.env.PUPPETEER_CACHE_DIR } : {}),
         ...this.env,
       };
       this.process = spawn(this.command, this.args, {

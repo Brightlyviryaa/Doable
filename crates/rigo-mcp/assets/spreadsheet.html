@@ -1,0 +1,58 @@
+<!doctype html>
+<html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>{{topic}}</title>
+<style>
+  *, html { box-sizing: border-box; }
+  html { background: transparent; }
+  body { margin: 0; padding: 0; font: 11px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; color: #1a1a2e; background: #ffffff; }
+  .head { padding: 10px 14px 6px; border-bottom: 1px solid #f0f0f5; }
+  .ttl { font-weight: 600; font-size: 12px; color: #1a1a2e; }
+  .sub { font-size: 10px; color: #6b7280; margin-top: 1px; }
+  .tabs { display: flex; gap: 2px; padding: 6px 10px 0; flex-wrap: wrap; border-bottom: 1px solid #f0f0f5; background: #fafafa; }
+  .tab { all: unset; cursor: pointer; padding: 4px 10px; border-radius: 6px 6px 0 0; font-size: 10px; font-weight: 500; color: #6b7280; border: 1px solid transparent; border-bottom: none; }
+  .tab:hover { background: #ffffff; color: #1a1a2e; }
+  .tab.active { background: #ffffff; color: #1a1a2e; border-color: #f0f0f5; font-weight: 600; }
+  .tbl-wrap { display: none; padding: 0; overflow: hidden; }
+  .tbl-wrap.active { display: block; }
+  table { border-collapse: collapse; width: 100%; font-size: 10px; }
+  th, td { border: 1px solid #f0f0f5; padding: 4px 8px; text-align: left; vertical-align: top; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+  th { background: #6d28d9; color: #ffffff; font-weight: 600; font-size: 9px; text-transform: uppercase; letter-spacing: 0.3px; }
+  tr.alt td { background: #faf8ff; }
+  tr.totals td { background: #f3f0ff; font-weight: 600; border-top: 2px solid #c4b5fd; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.formula { color: #7c3aed; font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size: 9px; }
+  .more-indicator { padding: 6px 14px; text-align: center; font-size: 10px; color: #9ca3af; font-style: italic; background: #fafafa; border-top: 1px solid #f0f0f5; }
+
+  /* dark */
+  html[data-theme="dark"] body { background: #111113; color: #e4e4e7; }
+  html[data-theme="dark"] .head { border-bottom-color: #27272a; }
+  html[data-theme="dark"] .ttl { color: #f4f4f5; }
+  html[data-theme="dark"] .sub { color: #a1a1aa; }
+  html[data-theme="dark"] .tabs { background: #18181b; border-bottom-color: #27272a; }
+  html[data-theme="dark"] .tab { color: #a1a1aa; }
+  html[data-theme="dark"] .tab:hover { background: #111113; color: #f4f4f5; }
+  html[data-theme="dark"] .tab.active { background: #111113; color: #f4f4f5; border-color: #27272a; }
+  html[data-theme="dark"] th, html[data-theme="dark"] td { border-color: #27272a; }
+  html[data-theme="dark"] th { background: #7c3aed; color: #ffffff; }
+  html[data-theme="dark"] tr.alt td { background: #18181b; }
+  html[data-theme="dark"] tr.totals td { background: #1e1b4b; border-top-color: #4c1d95; }
+  html[data-theme="dark"] td.formula { color: #a78bfa; }
+  html[data-theme="dark"] .more-indicator { background: #18181b; border-top-color: #27272a; color: #71717a; }
+</style></head>
+<body>
+<div class="head">
+  <div class="ttl">{{topic}}</div>
+  <div class="sub">{{summary}}</div>
+</div>
+<div class="tabs">{{tabs}}</div>
+{{tables}}
+<script>
+  for (const btn of document.querySelectorAll('.tab')) {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.idx;
+      for (const t of document.querySelectorAll('.tab')) t.classList.toggle('active', t.dataset.idx === idx);
+      for (const w of document.querySelectorAll('.tbl-wrap')) w.classList.toggle('active', w.dataset.idx === idx);
+    });
+  }
+</script>
+</body></html>
