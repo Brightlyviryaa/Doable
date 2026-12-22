@@ -51,6 +51,11 @@ fn settle(value: &Value, ids: &mut HashMap<String, usize>) -> Value {
         let next = ids.len() + 1;
         format!("<id {}>", ids.entry(found[0].to_owned()).or_insert(next))
     });
+    let key = Regex::new("dpk_([cs])_[A-Za-z0-9_-]{32}").unwrap();
+    let text = key.replace_all(&text, "<key $1>");
+    // Its start, as shown in lists.
+    let start = Regex::new("dpk_([cs])_[A-Za-z0-9_-]{2}\"").unwrap();
+    let text = start.replace_all(&text, "<start $1>\"");
     let now = Regex::new(&format!(r#""{}-\d\dT\d\d:\d\d:\d\d\.\d{{3}}Z""#, chrono::Utc::now().format("%Y-%m"))).unwrap();
     serde_json::from_str(&now.replace_all(&text, "\"<now>\"")).unwrap()
 }

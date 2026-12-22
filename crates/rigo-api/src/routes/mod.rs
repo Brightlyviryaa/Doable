@@ -17,8 +17,10 @@ use crate::{
     zod,
 };
 
+mod api_keys;
 mod design_comments;
 mod env_vars;
+mod environments;
 mod folders;
 mod log_filters;
 mod notifications;
@@ -73,6 +75,35 @@ pub fn router(app: Shared) -> Router {
     route("/workspaces/{workspace}/skills/{id}/files/{*path}", get(skills::read_file).delete(skills::remove_file));
     route("/workspaces/{workspace}/rules", get(skills::list_rules).post(skills::create_rule));
     route("/workspaces/{workspace}/rules/{id}", put(skills::update_rule).delete(skills::remove_rule));
+
+    route("/workspaces/environments/templates", get(environments::templates));
+    route("/workspaces/{workspace}/environments-default", get(environments::read_default));
+    route("/workspaces/{workspace}/environments", get(environments::list).post(environments::create));
+    let mut environment =
+        |path: &str, methods| route(&format!("/workspaces/{{workspace}}/environments/{{id}}{path}"), methods);
+    environment("", get(environments::read).put(environments::update).delete(environments::remove));
+    environment("/apply", post(environments::apply).delete(environments::unapply));
+    environment("/default", post(environments::set_default));
+    environment("/clone", post(environments::clone));
+    environment("/skills", post(environments::add_skill));
+    environment("/skills/{item}", delete(environments::remove_skill));
+    environment("/rules", post(environments::add_rule));
+    environment("/rules/{item}", delete(environments::remove_rule));
+    environment("/connectors", post(environments::add_connector));
+    environment("/connectors/{item}", delete(environments::remove_connector));
+    environment("/knowledge", get(environments::list_knowledge).post(environments::add_knowledge));
+    environment(
+        "/knowledge/{name}",
+        put(environments::update_knowledge).delete(environments::remove_knowledge),
+    );
+    environment("/instructions", post(environments::add_instruction));
+    environment(
+        "/instructions/{item}",
+        put(environments::update_instruction).delete(environments::remove_instruction),
+    );
+
+    route("/projects/{project}/api-keys", get(api_keys::list).post(api_keys::create));
+    route("/projects/{project}/api-keys/{key}", patch(api_keys::update).delete(api_keys::revoke));
 
     router.fallback(gateway::pass).with_state(app)
 }

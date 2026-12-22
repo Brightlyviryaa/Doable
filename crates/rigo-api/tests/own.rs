@@ -194,3 +194,80 @@ async fn envelopes_are_those_of_the_original() {
     drop(connection);
     service.stop().await;
 }
+
+/// Environments of every workspace could be read and changed by anyone.
+#[tokio::test]
+async fn environments_are_changed_by_their_workspace_only() {
+    let Some(service) = seeded().await else { return };
+    let base = "/workspaces/10000000-0000-4000-8000-000000000001/environments";
+    let id = |kind: char, last: char| format!("{kind}0000000-0000-4000-8000-00000000000{last}");
+    let environment = |last: char| format!("{base}/{}", id('a', last));
+    let send = async |method: Method, path: String, body: Value| service.send(method, &path, "ani", body).await;
+
+    // Of another workspace, and not published.
+    let others = environment('9');
+    let everything = json!({ "id": id('8', '1'), "name": "x", "filename": "x", "content": "x" });
+    for (method, path) in [
+        (Method::GET, others.clone()),
+        (Method::PUT, others.clone()),
+        (Method::DELETE, others.clone()),
+        (Method::POST, format!("{others}/apply")),
+        (Method::POST, format!("{others}/default")),
+        (Method::POST, format!("{others}/clone")),
+        (Method::POST, format!("{others}/skills")),
+        (Method::GET, format!("{others}/knowledge")),
+        (Method::POST, format!("{others}/knowledge")),
+        (Method::PUT, format!("{others}/knowledge/x")),
+        (Method::POST, format!("{others}/instructions")),
+        (Method::PUT, format!("{others}/instructions/{}", id('c', '9'))),
+        (Method::DELETE, format!("{others}/instructions/{}", id('c', '9'))),
+        // Through one of their own.
+        (Method::PUT, format!("{}/instructions/{}", environment('1'), id('c', '9'))),
+        (Method::DELETE, format!("{}/instructions/{}", environment('1'), id('c', '9'))),
+        // Published, but still not theirs to change.
+        (Method::PUT, environment('8')),
+        (Method::DELETE, environment('8')),
+        (Method::DELETE, format!("{}/skills/{}", environment('8'), id('8', '9'))),
+        (Method::DELETE, format!("{}/knowledge/all.md", environment('8'))),
+        (Method::GET, format!("{base}/x")),
+        (Method::DELETE, format!("{base}/x/apply")),
+    ] {
+        let (status, _) = send(method.clone(), path.clone(), everything.clone()).await;
+        assert_eq!(status, 404, "{method} {path}");
+    }
+    // Nor can they add what is not theirs.
+    for (items, item) in [("skills", id('8', '9')), ("rules", id('9', '9')), ("connectors", id('b', '9'))] {
+        let (status, _) = send(Method::POST, format!("{}/{items}", environment('1')), json!({ "id": item })).await;
+        assert_eq!(status, 404, "{items}");
+    }
+
+    // A copy of a template has all but the connectors.
+    let (status, copy) = send(Method::POST, format!("{}/clone", environment('8')), json!({})).await;
+    assert_eq!((status, &copy["data"]["name"]), (201, &json!("Template (Copy)")));
+    let (_, copy) = send(Method::GET, format!("{base}/{}", copy["data"]["id"].as_str().unwrap()), Value::Null).await;
+    assert_eq!(copy["data"]["skillRefs"], json!([id('8', '9')]));
+    assert_eq!(copy["data"]["knowledge"][0]["content"], "For all");
+    assert_eq!(copy["data"]["connectors"], json!([]));
+    service.stop().await;
+}
+
+#[tokio::test]
+async fn project_keys_are_kept_as_a_hash_and_not_made_by_viewers() {
+    let Some(service) = seeded().await else { return };
+    let path = format!("/projects/{PROJECT}/api-keys");
+    let known = format!("{path}/d0000000-0000-4000-8000-000000000001");
+    for (method, path) in [(Method::POST, &path), (Method::PATCH, &known), (Method::DELETE, &known)] {
+        assert_eq!(service.send(method, path, "cici", json!({ "label": "x" })).await.0, 403);
+    }
+    assert_eq!(service.send(Method::DELETE, &format!("{path}/x"), "ani", Value::Null).await.0, 404);
+
+    let (_, made) = service.send(Method::POST, &path, "ani", json!({ "tier": "server" })).await;
+    let key = made["key"].as_str().unwrap();
+    assert!(key.starts_with("dpk_s_") && key.len() == 38, "{key}");
+    // What the connector proxy looks for.
+    const FIND: &str = "
+        SELECT key_prefix FROM project_api_keys WHERE key_hash = encode(sha256(convert_to($1, 'UTF8')), 'hex')";
+    let found = service.db.one(FIND, &[key.into()]).await.unwrap().unwrap();
+    assert_eq!(found["key_prefix"], key[..8]);
+    service.stop().await;
+}

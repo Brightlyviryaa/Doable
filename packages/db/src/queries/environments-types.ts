@@ -45,7 +45,6 @@ export interface RefRow {
 
 export interface SkillRefRow extends RefRow { skill_id: string; }
 export interface RuleRefRow extends RefRow { rule_id: string; }
-export interface ContextRefRow extends RefRow { context_file_id: string; }
 export interface ConnectorRefRow extends RefRow { connector_id: string; }
 
 export interface WorkspaceEnvironmentRow {

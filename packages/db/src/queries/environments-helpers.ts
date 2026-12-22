@@ -93,15 +93,6 @@ export function environmentHelperQueries(sql: postgres.Sql, core: ReturnType<typ
       return row!;
     },
 
-    async setDefault(workspaceId: string, environmentId: string): Promise<void> {
-      await sql`UPDATE workspace_environments SET is_default = false WHERE workspace_id = ${workspaceId}`;
-      await sql`
-        UPDATE workspace_environments
-        SET is_default = true
-        WHERE workspace_id = ${workspaceId} AND environment_id = ${environmentId}
-      `;
-    },
-
     async getDefault(workspaceId: string): Promise<EnvironmentRow | null> {
       const [env] = await sql<EnvironmentRow[]>`
         SELECT e.* FROM environments e
@@ -117,15 +108,6 @@ export function environmentHelperQueries(sql: postgres.Sql, core: ReturnType<typ
         WHERE workspace_id = ${workspaceId} AND environment_id = ${environmentId}
       `;
       return result.count > 0;
-    },
-
-    async listAppliedToWorkspace(workspaceId: string): Promise<EnvironmentRow[]> {
-      return sql<EnvironmentRow[]>`
-        SELECT e.* FROM environments e
-        JOIN workspace_environments we ON we.environment_id = e.id
-        WHERE we.workspace_id = ${workspaceId}
-        ORDER BY we.applied_at DESC
-      `;
     },
 
     // ── Clone an environment (copies knowledge, refs & instructions) ──
