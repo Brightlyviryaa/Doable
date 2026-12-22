@@ -2541,3 +2541,123 @@ async fn connections_are_tried_at_their_service() {
     }
     service.stop().await;
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_visual_editor_changes_the_source() {
+    let Some(service) = Service::start().await else { return };
+    service.seed().await;
+    let source = "export const A = () => <p className=\"p-2\">Hi</p>;\n";
+    let root = service.write(PROJECT, &[("src/A.tsx", source.as_bytes()), ("src/big.tsx", &vec![b' '; 11 << 20])]);
+    let path = format!("/projects/{PROJECT}/direct-save");
+    let ask = |file: &str, col: i64, changes: Value| json!({
+        "sourceLocation": { "file": file, "line": 1, "col": col }, "changes": changes,
+    });
+    let padding = json!([{ "type": "style", "property": "padding", "value": "16px" }]);
+    for (user, wanted) in [("cici", 403), ("dodi", 200)] {
+        let (status, body) = service.send(Method::POST, &path, user, ask("src/A.tsx", 23, padding.clone())).await;
+        assert_eq!(status, wanted, "{user}: {body}");
+    }
+    let both = json!([{ "type": "text", "oldText": "Hi", "newText": "Bye" }, { "type": "style", "property": "zoom", "value": "2" }]);
+    let (status, body) = service.send(Method::POST, &path, "ani", ask("src/A.tsx", 23, both)).await;
+    let reason = "Cannot convert CSS property \"zoom: 2\" to a Tailwind class";
+    let applied = json!([{ "type": "text", "success": true },
+        { "type": "style", "property": "zoom", "success": false, "reason": reason }]);
+    let wanted = json!({ "data": { "success": false, "file": "src/A.tsx", "applied": applied, "failedCount": 1 } });
+    assert_eq!((status, body), (207, wanted));
+    let now = std::fs::read_to_string(root.join("src/A.tsx")).unwrap();
+    assert_eq!(now, "export const A = () => <p className=\"p-4\">Bye</p>;\n");
+    assert_eq!(service.send(Method::POST, &path, "ani", ask("node_modules/a/A.tsx", 1, padding.clone())).await.0, 403);
+    for file in ["src/none.tsx", "src/big.tsx", "src"] {
+        let (status, body) = service.send(Method::POST, &path, "ani", ask(file, 23, padding.clone())).await;
+        assert_eq!((status, &body["data"]["failedCount"]), (207, &json!(1)), "{file}");
+    }
+    for body in [
+        json!({}),
+        ask("", 1, padding.clone()),
+        ask("../A.tsx", 1, padding.clone()),
+        ask("src/A.tsx", -1, padding.clone()),
+        ask("src/A.tsx", 1, json!([])),
+        ask("src/A.tsx", 1, json!([{ "type": "other" }])),
+        ask("src/A.tsx", 1, json!([{ "type": "text", "oldText": "a" }])),
+        ask("src/A.tsx", 1, json!([{ "type": "style", "property": " ", "value": "a" }])),
+        ask("src/A.tsx", 1, Value::from(vec![padding[0].clone(); 101])),
+    ] {
+        assert_eq!(service.send(Method::POST, &path, "ani", body.clone()).await.0, 400, "{body}");
+    }
+    service.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn projects_are_made_ready_once() {
+    use axum::{Json, Router, response::IntoResponse, routing::post};
+    let answer = async move |Json(asked): Json<Value>| match asked["do"].as_str().unwrap() {
+        "events" => {
+            assert_eq!(asked["after"], json!(3));
+            "{\"type\":\"build_log\",\"seq\":4}\n{\"type\":\"build_error\",\"seq\":5}\n".into_response()
+        }
+        "start" => Json(json!({ "url": format!("/preview/{PROJECT}/"), "port": 3100 })).into_response(),
+        _ => Json(json!({})).into_response(),
+    };
+    let Some(service) = Service::with(None, Router::new().route("/internal/preview", post(answer))).await else { return };
+    service.seed().await;
+    let root = service.write(PROJECT, &[(".doable/notes.md", b"kept")]);
+    const FILES: &str = "
+        INSERT INTO project_files (project_id, file_path, content) VALUES ($1, 'src/own.ts', 'own'), ($1, '.doable/x', 'x')
+        ON CONFLICT (project_id, file_path) DO UPDATE SET content = excluded.content";
+    service.db.all(FILES, rigo_api::params![PROJECT]).await.unwrap();
+    let path = format!("/projects/{PROJECT}/scaffold");
+    assert_eq!(service.send(Method::POST, &path, "budi", json!({})).await.0, 404);
+    let both = tokio::join!(
+        service.send(Method::POST, &path, "ani", json!({})),
+        service.send(Method::POST, &path, "cici", json!({})),
+    );
+    let ((new, first), (old, second)) = if both.0.0 == 201 { both } else { (both.1, both.0) };
+    assert_eq!((new, old, &second["data"]["alreadyExists"]), (201, 200, &json!(true)), "{first} {second}");
+    let names = first["data"]["files"].as_array().unwrap();
+    assert!(names.contains(&json!("package.json")) && names.contains(&json!("src/own.ts")), "{first}");
+    assert_eq!(first["data"]["previewUrl"], json!(format!("/preview/{PROJECT}/")));
+    for name in ["index.html", "src/own.ts", ".doable/notes.md", ".git/HEAD"] {
+        assert!(root.join(name).is_file(), "{name}");
+    }
+    assert!(!root.join(".doable/x").exists());
+
+    let path = format!("/projects/{PROJECT}/build/stream?cursor=3");
+    assert_eq!(service.request(Method::GET, &path).send().await.unwrap().status(), 401);
+    assert_eq!(service.request(Method::GET, &path).bearer_auth(token("budi")).send().await.unwrap().status(), 404);
+    let events = service.request(Method::GET, &path).bearer_auth(token("cici")).send().await.unwrap();
+    let wanted = "data: {\"type\":\"build_log\",\"seq\":4}\n\ndata: {\"type\":\"build_error\",\"seq\":5}\n\n";
+    assert_eq!(events.text().await.unwrap(), wanted);
+    service.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn files_that_the_ai_made_are_kept_for_a_day() {
+    use std::time::{Duration, SystemTime};
+    let Some(service) = Service::start().await else { return };
+    let folder = &service.app.as_ref().unwrap().artifacts;
+    std::fs::create_dir_all(folder).unwrap();
+    let name = "f9000000-0000-4000-8000-000000000011-deck-1.html";
+    for name in [name, "f9000000-0000-4000-8000-000000000011", "other.txt"] {
+        std::fs::write(folder.join(name), "<p>").unwrap();
+    }
+    let get = async |path: &str| service.request(Method::GET, &format!("/artifacts/{path}")).send().await.unwrap();
+    let answer = get(name).await;
+    assert_eq!(answer.headers()["content-disposition"], "attachment; filename=\"deck-1.html\"");
+    assert!(!answer.headers().contains_key("content-security-policy"));
+    assert_eq!(answer.text().await.unwrap(), "<p>");
+    let answer = get(&format!("{name}?inline=1")).await;
+    assert!(answer.headers()["content-security-policy"].to_str().unwrap().starts_with("sandbox allow-scripts"));
+    for other in ["other.txt", "f9000000-0000-4000-8000-000000000011", "..%2Fother.txt", "f9000000-0000-4000-8000-000000000011-..%2Fa"] {
+        assert_eq!(get(other).await.status(), 404, "{other}");
+    }
+    rigo_api::routes::artifacts::forget(folder).await.unwrap();
+    assert_eq!(get(name).await.status(), 200);
+    for name in [name, "other.txt"] {
+        let file = std::fs::File::options().write(true).open(folder.join(name)).unwrap();
+        file.set_modified(SystemTime::now() - Duration::from_secs(25 * 60 * 60)).unwrap();
+    }
+    rigo_api::routes::artifacts::forget(folder).await.unwrap();
+    assert_eq!(get(name).await.status(), 404);
+    assert!(folder.join("other.txt").exists());
+    service.stop().await;
+}

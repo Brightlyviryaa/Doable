@@ -172,6 +172,7 @@ impl Service {
             production: false,
             projects: projects.clone(),
             made: projects.clone(),
+            artifacts: projects.clone(),
             thumbnails: projects.clone(),
             sites: Sites {
                 target: Some("test.cfargotunnel.com".into()),

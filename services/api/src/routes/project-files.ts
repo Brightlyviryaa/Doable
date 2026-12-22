@@ -1,11 +1,10 @@
 /**
- * Setting up the files of a project. They are read and written by crates/rigo-api.
+ * Who may open a project. Its files are in crates/rigo-api.
  */
 
 import { Hono } from "hono";
 import { authMiddleware, type AuthEnv } from "../middleware/auth.js";
 import { sql } from "../db/index.js";
-import { scaffoldRoutes } from "./project-files/scaffold.js";
 
 export const projectFileRoutes = new Hono<AuthEnv>({ strict: false });
 
@@ -155,6 +154,3 @@ projectFileRoutes.use("/projects/:id/*", async (c, next) => {
   // No access — return 404 to avoid leaking that the project exists
   return c.json({ error: "Project not found" }, 404);
 });
-
-// ─── Mount sub-routers ──────────────────────────────────────
-projectFileRoutes.route("/", scaffoldRoutes);

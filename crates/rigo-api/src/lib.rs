@@ -41,10 +41,12 @@ pub mod sites;
 pub mod social;
 pub mod stripe;
 pub mod supabase;
+pub mod tailwind;
 pub mod templates;
 pub mod thinking;
 pub mod totp;
 pub mod vault;
+pub mod visual;
 pub mod zod;
 
 use std::sync::Arc;
@@ -67,6 +69,8 @@ pub struct App {
     pub projects: std::path::PathBuf,
     /// Files that services made, such as sounds.
     pub made: std::path::PathBuf,
+    /// Files that the AI made in chats, for a day.
+    pub artifacts: std::path::PathBuf,
     /// Where the pictures of projects are.
     pub thumbnails: std::path::PathBuf,
     pub sites: sites::Sites,

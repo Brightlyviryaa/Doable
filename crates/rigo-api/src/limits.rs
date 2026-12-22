@@ -70,6 +70,12 @@ pub const MAX_REMIX_FILES: usize = 10_000;
 pub const MAX_REMIX: usize = 256 * 1024 * 1024;
 pub const REMIX_TIMEOUT: Duration = Duration::from_secs(120);
 
+/// Projects that wait for their first picture.
+pub const MAX_PICTURES: usize = 100;
+/// How long files that the AI made can be downloaded.
+pub const ARTIFACT_AGE: Duration = Duration::from_secs(24 * 60 * 60);
+/// Changes of one element that the visual editor saves at once.
+pub const MAX_CHANGES: usize = 100;
 /// A file in the editor, and the JSON that it comes in.
 pub const MAX_FILE: usize = 10 * 1024 * 1024;
 pub const MAX_FILE_BODY: usize = 24 * 1024 * 1024;

@@ -44,7 +44,7 @@ static SAVE: LazyLock<Schema> = LazyLock::new(|| {
     ])
 });
 
-fn find(id: &str) -> Result<Template, Failure> {
+pub(super) fn find(id: &str) -> Result<Template, Failure> {
     templates::find(id).map_or_else(|| fail(404, "Template not found"), Ok)
 }
 
@@ -104,7 +104,7 @@ pub async fn preview(Path(id): One) -> Answer {
 }
 
 /// The files of a template for a project with this name.
-fn files_for(template: Template, name: Option<&str>) -> BTreeMap<String, String> {
+pub(super) fn files_for(template: Template, name: Option<&str>) -> BTreeMap<String, String> {
     let named = |content: &str| match name {
         Some(name) => content.replace("doable-project", &slug(name)),
         None => content.to_owned(),
@@ -154,7 +154,7 @@ pub async fn fill(State(app): State<Shared>, User(user): User, Path(id): One, bo
 
 /// Writes the files of a new project, and `package.json` last: with it, a
 /// project counts as whole.
-fn write(folder: &Folder, files: &BTreeMap<String, String>) -> Result<(), String> {
+pub(super) fn write(folder: &Folder, files: &BTreeMap<String, String>) -> Result<(), String> {
     std::fs::create_dir_all(folder).map_err(|error| error.to_string())?;
     let last = |name: &str| name == "package.json";
     for (name, content) in files.iter().filter(|(name, _)| !last(name)).chain(files.iter().filter(|(name, _)| last(name))) {

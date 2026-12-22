@@ -161,6 +161,7 @@ async fn serve(command: &[OsString]) -> Outcome {
         production,
         projects: projects.clone(),
         made: data.join("integration-files"),
+        artifacts: data.join("artifacts"),
         thumbnails: thumbnails.clone(),
         sites: Sites {
             target: var("CLOUDFLARE_TUNNEL_ID").ok().filter(|id| !id.is_empty()).map(|id| format!("{id}.cfargotunnel.com")),
@@ -196,6 +197,7 @@ async fn serve(command: &[OsString]) -> Outcome {
     let mut node = Node::start(command, node_port, [&projects, &thumbnails, &data])?;
 
     tokio::spawn(newcomers::check_builtins(app.clone()));
+    tokio::spawn(routes::artifacts::forget_old(app.artifacts.clone()));
     let letters = tokio::spawn(mail::work(app.clone()));
 
     let (stop, mut stopping) = watch::channel(false);

@@ -13,8 +13,10 @@
 
 import type { BuildEvent } from "./types.js";
 
-const DEFAULT_CAPACITY = parseInt(process.env.BUILD_BUFFER_SIZE ?? "5000", 10);
-const MAX_HARD_LIMIT = 50_000; // PRD 03 §6.3
+const DEFAULT_CAPACITY = parseInt(process.env.BUILD_BUFFER_SIZE ?? "500", 10);
+const MAX_HARD_LIMIT = 5_000;
+/** Projects whose events are kept. Those that said nothing for longest are forgotten. */
+const MAX_PROJECTS = 200;
 
 interface RingBuffer<T> {
   push(item: T): { evicted: T | null };
@@ -69,6 +71,14 @@ const buffers = new Map<string, ProjectBuildBuffer>();
 export function getOrCreateBuffer(projectId: string): ProjectBuildBuffer {
   let b = buffers.get(projectId);
   if (b) return b;
+  if (buffers.size >= MAX_PROJECTS) {
+    for (const [id, old] of buffers) {
+      if (old.subscribers.size === 0) {
+        buffers.delete(id);
+        break;
+      }
+    }
+  }
   b = {
     projectId,
     events: makeRingBuffer<BuildEvent>(DEFAULT_CAPACITY),
@@ -92,6 +102,9 @@ export function clearBuffer(projectId: string): void {
  * up to MAX_HARD_LIMIT, then drop with a warn log.
  */
 export function pushEvent(buffer: ProjectBuildBuffer, event: BuildEvent): void {
+  // The last to speak is the last to be forgotten.
+  buffers.delete(buffer.projectId);
+  buffers.set(buffer.projectId, buffer);
   const isStructured = event.type !== "build_log" && event.type !== "build_progress";
 
   if (buffer.events.size() < buffer.events.capacity) {

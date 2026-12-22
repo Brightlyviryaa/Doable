@@ -26,8 +26,9 @@ use crate::{
     db::iso,
     files::{self, Files},
     http::{Answer, Failure, Json, User, answer, data, fail, refuse},
-    limits::{MAX_DOWNLOAD, MAX_DOWNLOADS, MAX_FILE, MAX_FILE_BODY, MAX_LISTED},
+    limits::{MAX_BODY, MAX_CHANGES, MAX_DOWNLOAD, MAX_DOWNLOADS, MAX_FILE, MAX_FILE_BODY, MAX_LISTED},
     params,
+    visual::{self, Change},
     zod::{Schema, object, text},
 };
 
@@ -225,4 +226,81 @@ pub async fn download(State(app): State<Shared>, User(user): User, Path(id): Pat
         (header::CONTENT_DISPOSITION, format!("attachment; filename=\"project-{}.zip\"", &id[..8])),
     ];
     Ok((headers, Body::from_stream(ReaderStream::new(tokio::fs::File::from_std(zip)))).into_response())
+}
+
+/// Writes changes from the visual editor into the source of an element.
+pub async fn adjust(
+    State(app): State<Shared>,
+    User(user): User,
+    Path(id): Path<String>,
+    body: Json<MAX_BODY>,
+) -> Answer {
+    let found = editable(&app, &id, user).await?;
+    let body = body.value()?;
+    let place = &body["sourceLocation"];
+    if place.is_null() {
+        return fail(400, "Missing sourceLocation");
+    }
+    let Some(file) = place["file"].as_str().filter(|file| !file.trim().is_empty()) else {
+        return fail(400, "sourceLocation.file must be a non-empty string");
+    };
+    let Some(line) = place["line"].as_u64().filter(|line| *line > 0) else {
+        return fail(400, "sourceLocation.line must be a positive integer");
+    };
+    let Some(column) = place["col"].as_u64() else {
+        return fail(400, "sourceLocation.col must be a non-negative integer");
+    };
+    let Some(wanted) = body["changes"].as_array().filter(|changes| !changes.is_empty()) else {
+        return fail(400, "changes must be a non-empty array");
+    };
+    if wanted.len() > MAX_CHANGES {
+        return fail(400, &format!("changes must be at most {MAX_CHANGES}"));
+    }
+    for (at, change) in wanted.iter().enumerate() {
+        let (kind, needed) = match change["type"].as_str() {
+            Some("text") => ("text", ["oldText", "newText"]),
+            Some("style") => ("style", ["property", "value"]),
+            _ => return fail(400, &format!("changes[{at}].type must be \"text\" or \"style\"")),
+        };
+        let missing = |name: &str| change[name].as_str().is_none_or(|text| name == "property" && text.trim().is_empty());
+        if let Some(name) = needed.into_iter().find(|name| missing(name)) {
+            return fail(400, &format!("changes[{at}].{name} is required for {kind} changes"));
+        }
+    }
+    let name = checked(file)?;
+    let (root, path, body) = (root(&app, &found), name.clone(), body.clone());
+    let changed = spawn_blocking(move || {
+        let place = files::inside(&root, &path).filter(|path| path.is_file());
+        let small = place.filter(|path| path.metadata().is_ok_and(|about| about.len() <= MAX_FILE as u64));
+        let source = small.and_then(|path| files::read(&path))?;
+        let changes = body["changes"].as_array()?.iter().map(|change| {
+            let text = |name: &str| change[name].as_str().unwrap_or_default();
+            match change["type"].as_str() {
+                Some("text") => Change::Text { old: text("oldText"), new: text("newText") },
+                _ => Change::Style { property: text("property"), value: text("value") },
+            }
+        });
+        let changes: Vec<_> = changes.collect();
+        let (new, done) = visual::apply(&path, source.clone(), line, column, &changes);
+        Some((Some(new).filter(|new| *new != source), done))
+    });
+    let missing = || (None, wanted.iter().map(|_| Err("Element location failed: File not found".into())).collect());
+    let (new, done): (_, Vec<Result<(), String>>) = changed.await?.unwrap_or_else(missing);
+    if let Some(new) = new {
+        save(&app, &found, user, &name, new, false).await?;
+    }
+    let applied = wanted.iter().zip(&done).map(|(change, done)| {
+        let mut entry = json!({ "type": change["type"] });
+        if change["type"] == "style" {
+            entry["property"] = change["property"].clone();
+        }
+        entry["success"] = done.is_ok().into();
+        if let Err(reason) = done {
+            entry["reason"] = reason.as_str().into();
+        }
+        entry
+    });
+    let failed = done.iter().filter(|done| done.is_err()).count();
+    let result = json!({ "success": failed == 0, "file": name, "applied": applied.collect::<Vec<_>>(), "failedCount": failed });
+    answer(if failed == 0 { 200 } else { 207 }, json!({ "data": result }))
 }

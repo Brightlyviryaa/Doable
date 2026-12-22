@@ -1,19 +1,28 @@
 //! The servers that show projects while they are edited. They run in Node; this
 //! says who may start and stop them, and takes pictures of what they show.
 
-use std::collections::HashSet;
+use std::{
+    collections::{BTreeMap, HashMap, HashSet},
+    convert::Infallible,
+    time::Duration,
+};
 
-use axum::extract::{Path, State};
+use axum::{
+    extract::{Path, Query, State},
+    response::{IntoResponse, Sse, sse::{Event, KeepAlive}},
+};
+use parking_lot::Mutex as Lock;
 use serde_json::{Value, json};
-use tokio::{fs, sync::Mutex, time::timeout};
+use tokio::{fs, sync::Mutex, task::spawn_blocking, time::{sleep, timeout}};
 use uuid::Uuid;
 
-use super::{check_project, projects::{Found, find}};
+use super::{check_project, projects::{Found, find}, templates};
 use crate::{
     Shared,
     db::array,
+    git::Repository,
     http::{Answer, Failure, PlatformAdmin, User, answer, data, fail},
-    limits::RESTART_TIMEOUT,
+    limits::{MAX_PICTURES, RESTART_TIMEOUT},
     params, zod,
 };
 
@@ -44,6 +53,113 @@ pub async fn url(State(app): State<Shared>, User(user): User, Path(id): One) -> 
             "error": format!("Failed to start dev server: {why}"), "data": { "url": null, "running": false },
         })),
     }
+}
+
+/// Held while the files of a new project are written.
+static WRITING: Mutex<()> = Mutex::const_new(());
+
+/// Writes the files of a new project, if it has none yet. Their names, and
+/// whether they show more than an empty project does.
+async fn fill(app: &Shared, project: Uuid) -> Result<Option<(Vec<String>, bool)>, Failure> {
+    let folder = app.projects.join(project.to_string());
+    let _alone = WRITING.lock().await;
+    if fs::try_exists(folder.join("package.json")).await? {
+        return Ok(None);
+    }
+    const QUERY: &str = "
+        SELECT framework_id,
+          (SELECT coalesce(jsonb_object_agg(file_path, content), '{}') FROM project_files
+           WHERE project_id = $1 AND file_path NOT LIKE '.doable/%') AS files
+        FROM projects WHERE id = $1";
+    let row = app.db.one(QUERY, params![project]).await?.unwrap_or_default();
+    let own: BTreeMap<String, String> = serde_json::from_value(row["files"].clone())?;
+    let mut files = BTreeMap::new();
+    let whole = own.contains_key("package.json");
+    if !whole {
+        let blank = if row["framework_id"] == "nextjs-app" { "nextjs-blank" } else { "blank" };
+        files = templates::files_for(templates::find(blank)?, None);
+    }
+    files.extend(own);
+    let names = files.keys().cloned().collect();
+    let into = folder.clone();
+    spawn_blocking(move || templates::write(&into, &files)).await??;
+    if let Err(error) = Repository::ensure(&folder).await {
+        tracing::warn!("project {project} has no history: {error}");
+    }
+    Ok(Some((names, whole)))
+}
+
+/// Projects of which a picture will be taken.
+static WAITING: Lock<Vec<Uuid>> = Lock::new(Vec::new());
+
+/// Takes the first picture of a project, once its page had time to load.
+fn picture_later(app: Shared, project: Uuid, after: Duration) {
+    let mut waiting = WAITING.lock();
+    if waiting.len() >= MAX_PICTURES || waiting.contains(&project) {
+        return;
+    }
+    waiting.push(project);
+    tokio::spawn(async move {
+        sleep(after).await;
+        let id = project.to_string();
+        let taken = async {
+            let Some(address) = address(&app, project).await? else { return Ok(false) };
+            let url = format!("{address}/preview/{id}/");
+            picture(&app, &id, json!({ "url": url, "retries": 2, "retryDelayMs": 5000, "triggeredBy": "auto" })).await
+        };
+        if let Err(error) = taken.await {
+            tracing::warn!("cannot make a picture of project {id}: {error:?}");
+        }
+        WAITING.lock().retain(|waiting| *waiting != project);
+    });
+}
+
+/// Makes a project ready to be shown: its files, what they need, and its server.
+pub async fn scaffold(State(app): State<Shared>, User(user): User, Path(id): One) -> Answer {
+    let found = find(&app, &id, user).await?;
+    let project = check_project(&id)?;
+    let files = fill(&app, project).await?;
+    let start = json!({ "do": "start", "project": project.to_string(), "user": user.to_string() });
+    let server = node(&app, start).await.unwrap_or_else(|error| {
+        tracing::warn!("cannot start the server of project {project}: {error}");
+        Value::Null
+    });
+    let worth = files.as_ref().is_none_or(|(_, whole)| *whole);
+    if worth && !server["url"].is_null() && found.project["thumbnail_url"].is_null() {
+        picture_later(app, project, Duration::from_secs(if files.is_some() { 8 } else { 5 }));
+    }
+    let mut shown = json!({
+        "projectId": project.to_string(), "files": files.as_ref().map(|(names, _)| names), "previewUrl": server["url"], "devServerPort": server["port"],
+    });
+    if files.is_none() {
+        shown["files"] = json!([]);
+        shown["alreadyExists"] = true.into();
+        return data(shown);
+    }
+    answer(201, json!({ "data": shown }))
+}
+
+/// What the server of a project and its builds say, from now on or from a number on.
+pub async fn events(
+    State(app): State<Shared>,
+    User(user): User,
+    Path(id): One,
+    Query(query): Query<HashMap<String, String>>,
+) -> Answer {
+    find(&app, &id, user).await?;
+    let after = match query.get("cursor").map(String::as_str) {
+        Some("start") => Some(0),
+        Some(number) => number.parse::<u64>().ok(),
+        None => None,
+    };
+    let ask = json!({ "do": "events", "project": check_project(&id)?.to_string(), "after": after });
+    let lines = app.gateway.listen("/internal/preview", &app.internal_secret, &ask).await?;
+    let events = futures_util::stream::unfold(lines, |mut lines| async {
+        let event = lines.next().await.ok()??;
+        Some((Ok::<_, Infallible>(Event::default().data(event.to_string())), lines))
+    });
+    let events = Sse::new(events).keep_alive(KeepAlive::new().interval(Duration::from_secs(25)));
+    Ok(([("x-accel-buffering", "no")], events).into_response())
 }
 
 pub async fn stop(State(app): State<Shared>, User(user): User, Path(id): One) -> Answer {

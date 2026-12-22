@@ -524,11 +524,13 @@ sql.listen("project_context", (project) => {
 // It also removes the files of a deleted project.
 import { rm } from "node:fs/promises";
 import { isRunning, restartDevServer, stopDevServer } from "./projects/dev-server.js";
+import { clearBuffer } from "./build-events/index.js";
 import { getThumbnailPath } from "./thumbnails/capture.js";
 sql.listen("project_deleted", async (project) => {
   evictProjectSessions(project);
   invalidateTanStackStartCache(getProjectPath(project));
   await stopDevServer(project).catch(() => {});
+  clearBuffer(project);
   await rm(getThumbnailPath(project), { force: true }).catch(() => {});
 }).catch((err: unknown) => {
   console.warn("[startup] cannot listen for deleted projects:", err);

@@ -7,7 +7,7 @@ import type { ChatStreamState } from "./types.js";
 import type { TraceCollector } from "../../ai/trace-collector.js";
 import { sql } from "../../db/index.js";
 import { pendingUiResources } from "../../mcp/tool-bridge.js";
-import { storeArtifact } from "../artifacts.js";
+import { storeArtifact } from "./artifact-files.js";
 import { pushArtifacts } from "./artifact-stash.js";
 import { writeProjectFile } from "../../ai/project-files.js";
 import { getIntegration } from "../../integrations/registry/index.js";
@@ -90,8 +90,8 @@ function offloadDataUris(
         };
         const base = baseByExt[ext] || "artifact";
         const fileName = `${base}-${Date.now()}.${ext}`;
-        const id = storeArtifact({ bytes, mimeType: mime, fileName });
-        const url = `${ARTIFACT_PUBLIC_URL.replace(/\/$/, "")}/artifacts/${id}.${ext}`;
+        const name = storeArtifact(bytes, fileName);
+        const url = `${ARTIFACT_PUBLIC_URL.replace(/\/$/, "")}/artifacts/${name}`;
         const ref: ArtifactRef = { url, fileName, mimeType: mime, sizeBytes: bytes.length };
 
         if (!bytesByExt.has(ext)) bytesByExt.set(ext, bytes);

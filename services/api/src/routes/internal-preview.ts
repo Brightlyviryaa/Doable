@@ -1,6 +1,7 @@
 // The servers of previews, the browser that takes pictures of them, and the
 // programs that think for projects. rigo-api says who may do what.
 import { Hono } from "hono";
+import { relayEvents } from "../build-events/relay.js";
 import { getCopilotManager } from "../ai/providers/copilot-manager.js";
 import { ensureDependencies, isProjectScaffolded } from "../projects/file-manager.js";
 import { getDevServersSnapshot } from "../projects/dev-server-core.js";
@@ -21,7 +22,8 @@ interface Asked {
   url?: string;
   retries?: number;
   retryDelayMs?: number;
-  triggeredBy?: "admin" | "regenerate";
+  triggeredBy?: "admin" | "regenerate" | "auto";
+  after?: number | null;
 }
 
 export const internalPreviewRoutes = new Hono({ strict: false });
@@ -36,8 +38,13 @@ internalPreviewRoutes.post("/", async (c) => {
       const url = getDevServerInternalUrl(project);
       return c.json({ port: url ? Number(new URL(url).port) : null });
     }
+    case "events":
+      return relayEvents(project, asked.after ?? null);
     case "start":
-      if (isRunning(project)) return c.json({ url: getDevServerUrl(project) });
+      if (isRunning(project)) {
+        const url = getDevServerInternalUrl(project);
+        return c.json({ url: getDevServerUrl(project), port: url ? Number(new URL(url).port) : null });
+      }
       if (!isProjectScaffolded(project)) return c.json({ url: null });
       await ensureDependencies(project);
       return c.json(await startDevServer(project, { userId: asked.user }));

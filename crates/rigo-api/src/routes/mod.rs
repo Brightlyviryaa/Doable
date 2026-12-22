@@ -37,6 +37,7 @@ mod app_accounts;
 mod app_ai;
 mod app_calls;
 mod app_data;
+pub mod artifacts;
 mod audit;
 mod auth;
 mod billing;
@@ -238,6 +239,10 @@ pub fn router(app: Shared) -> Router {
     route("/projects/{project}/plan/update", post(plans::update));
     route("/projects/{project}/plan/abandon", post(plans::abandon));
     route("/projects/{project}/files", get(project_files::list).post(project_files::create));
+    route("/projects/{project}/scaffold", post(previews::scaffold));
+    route("/projects/{project}/build/stream", get(previews::events));
+    route("/artifacts/{name}", get(artifacts::read));
+    route("/projects/{project}/direct-save", post(project_files::adjust));
     let file = get(project_files::read).put(project_files::write).delete(project_files::remove);
     route("/projects/{project}/files/{*path}", file);
     route("/projects/{project}/download", post(project_files::download));

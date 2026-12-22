@@ -20,7 +20,7 @@ import assert from "node:assert/strict";
 
 // --- Mock module graph BEFORE importing tool-callbacks.ts -------------------
 // tool-callbacks.ts pulls in ../../db/index.js (postgres connection at import
-// time), ../../mcp/tool-bridge.js (pendingUiResources queue), ../artifacts.js
+// time), ../../mcp/tool-bridge.js (pendingUiResources queue), ./artifact-files.js
 // (storeArtifact), ./artifact-stash.js (pushArtifacts), and
 // ../../ai/project-files.js (writeProjectFile — the assertion target).
 
@@ -45,9 +45,9 @@ mock.module("../../mcp/tool-bridge.js", {
   },
 });
 
-mock.module("../artifacts.js", {
+mock.module("./artifact-files.js", {
   namedExports: {
-    storeArtifact: (_opts: { bytes: Buffer; mimeType: string; fileName: string }) => {
+    storeArtifact: (_bytes: Buffer, _fileName: string) => {
       // Return a deterministic id so URLs in viewer html are stable.
       return "artifact_test_id";
     },
