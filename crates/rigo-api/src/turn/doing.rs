@@ -15,7 +15,7 @@ use crate::{
     integrations,
     limits::{INSTALL_TIMEOUT, MAX_FILE, MAX_PACKAGES, MAX_QUESTIONS},
     params,
-    routes::{previews, project_files::{checked, shown}},
+    routes::{project_files::{checked, shown}},
     run::run_with,
     sandbox, supabase,
 };
@@ -285,16 +285,15 @@ impl Doing {
             let _alone = self.installing.lock().await;
             run_with(&self.root, "npm", &args, &settings, INSTALL_TIMEOUT).await
         };
-        let project = self.place.project.to_string();
+        let project = self.place.project;
         let (done, output) = match result {
             Ok(output) => (output.ok, format!("{}{}", String::from_utf8_lossy(&output.out), output.error)),
             Err(error) => (false, error),
         };
         let start = output.char_indices().rev().nth(499).map_or(0, |(at, _)| at);
         let mut message = if done { format!("Installed {}", names.join(", ")) } else { "Install failed".to_owned() };
-        if done && previews::address(app, self.place.project).await?.is_some() {
-            let again = json!({ "do": "restart", "project": project, "user": self.place.user.to_string() });
-            match previews::node(app, again).await {
+        if done && app.previews.find(project).is_some() {
+            match crate::preview::restart(app, project, Some(self.place.user)).await {
                 Ok(_) => message += " (dev server restarted)",
                 Err(error) => tracing::warn!("the server of {project} did not start again: {error}"),
             }
@@ -303,7 +302,7 @@ impl Doing {
     }
 
     async fn address(&self, app: &Shared) -> Result<Value, Failure> {
-        if previews::address(app, self.place.project).await?.is_none() {
+        if app.previews.find(self.place.project).is_none() {
             return Ok(json!({
                 "success": false,
                 "message": "Dev server is not running yet — the preview URL isn't available. Wait a few seconds and \

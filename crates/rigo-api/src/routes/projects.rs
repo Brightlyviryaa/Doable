@@ -431,6 +431,7 @@ pub async fn delete(State(app): State<Shared>, User(user): User, Path(id): One) 
     }
     let site = Site::find(&app, project).await?;
     turn::forget(&app, project).await;
+    app.previews.forget(project).await;
     let work = async {
         let mut client = app.db.pool().get().await?;
         let work = client.transaction().await?;
@@ -439,7 +440,7 @@ pub async fn delete(State(app): State<Shared>, User(user): User, Path(id): One) 
         if execute(&work, "DELETE FROM projects WHERE id = $1", params![project]).await? == 0 {
             return fail(404, MISSING);
         }
-        // Node stops its server and removes its picture.
+        // Node removes its picture.
         execute(&work, "SELECT pg_notify('project_deleted', $1)", params![project]).await?;
         Ok(work.commit().await?)
     };

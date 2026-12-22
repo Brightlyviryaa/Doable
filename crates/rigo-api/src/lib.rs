@@ -1,5 +1,5 @@
-//! The API. Routes that are ported are answered here; every other request is
-//! passed on to the Node API, which this program starts and stops.
+//! The API. It answers every request, and starts a program in Node for what is
+//! not ported yet.
 //!
 //! Ported from `services/api` in Doable (MIT, (c) 2026 Doable Works LLC).
 //! Bounds on memory are listed in [`limits`].
@@ -32,6 +32,7 @@ pub mod migrate;
 pub mod newcomers;
 pub mod node;
 pub mod plans;
+pub mod preview;
 pub mod providers;
 pub mod published;
 pub mod rate;
@@ -90,6 +91,7 @@ pub struct App {
     pub ai: providers::Ai,
     pub gemini: gemini::Gemini,
     pub turns: turn::Turns,
+    pub previews: preview::Previews,
     pub chats: routes::Chats,
     pub mail: mail::Mail,
     pub auth: auth::Auth,

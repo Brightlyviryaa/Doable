@@ -27,6 +27,7 @@ use rigo_api::{
     migrate,
     newcomers,
     node::Node,
+    preview::Previews,
     providers::Ai,
     rate::Limiter,
     routes::{self, Notebooks},
@@ -207,6 +208,7 @@ async fn serve(command: &[OsString]) -> Outcome {
         ai: Ai::new("https://api.github.com", Engines::new(EngineConfig::from_env()?), secrets::resolve("ENCRYPTION_KEY", production)?)?,
         gemini: Gemini::start("https://generativelanguage.googleapis.com").await?,
         turns: Turns::from_env(),
+        previews: Previews::new(port, 3100),
         mail: mail(&internal_secret)?,
         auth: Auth::from_env(production)?,
         builtins: newcomers::builtins_from_env(),
@@ -224,6 +226,7 @@ async fn serve(command: &[OsString]) -> Outcome {
     }
     tokio::spawn(newcomers::check_builtins(app.clone()));
     tokio::spawn(routes::artifacts::forget_old(app.artifacts.clone()));
+    tokio::spawn(routes::picture_new(app.clone()));
     let letters = tokio::spawn(mail::work(app.clone()));
 
     let (stop, mut stopping) = watch::channel(false);
@@ -253,6 +256,7 @@ async fn serve(command: &[OsString]) -> Outcome {
     stop.send_replace(true);
     // They need Node, and browsers wait for their end.
     app.turns.stop_all().await;
+    app.previews.stop_all().await;
     node.stop().await;
     if !server.is_finished() {
         let _ = timeout(STOP_TIMEOUT, server).await;

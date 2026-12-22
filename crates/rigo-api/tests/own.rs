@@ -2437,43 +2437,25 @@ async fn projects_are_published_one_at_a_time() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn previews_are_started_and_measured() {
-    use axum::{Json, Router, response::Redirect, routing::{get, post}};
-    // The server of a preview: a page, a script, and a way out that must not be taken.
-    let secret = Router::new().route("/", get(async || "secret".repeat(1000)));
-    let other = common::listen("127.0.0.1:0", secret).await;
-    let page = r#"<script src="/a.js"></script><link rel="stylesheet" href="/away.css"><img src="/none.png">"#;
-    let preview = Router::new()
-        .route("/", get(async || Redirect::to("/preview/")))
-        .route("/preview/", get(async move || page))
-        .route("/a.js", get(async || "x".repeat(300 * 1024)))
-        .route("/away.css", get(async move || Redirect::to(&format!("http://{other}/"))));
-    let port = common::listen("127.0.0.1:0", preview).await.port();
-    let answer = async move |Json(asked): Json<Value>| {
-        Json(match asked["do"].as_str().unwrap() {
-            "find" => json!({ "port": port }),
-            "start" | "restart" => json!({ "url": format!("/preview/{PROJECT}/"), "port": port }),
-            "picture" => json!({ "taken": true }),
-            "list" => json!([{
-                "projectId": PROJECT, "port": port, "pid": std::process::id(), "alive": true, "ready": false,
-            }]),
-            _ => json!({}),
-        })
-    };
+    use axum::{Json, Router, routing::post};
+    let answer = async |Json(asked): Json<Value>| Json(json!({ "taken": asked["url"].as_str().is_some_and(|url| url.ends_with('/')) }));
     let Some(service) = Service::with(None, Router::new().route("/internal/preview", post(answer))).await else { return };
     service.seed().await;
+    service.write_vite(PROJECT);
     let project = |end: &str| format!("/projects/{PROJECT}{end}");
     let send = async |method: Method, path: &str, user: &str| service.send(method, path, user, Value::Null).await;
 
+    assert_eq!(send(Method::GET, &project("/speed-audit"), "cici").await.0, 409);
+    let (_, started) = send(Method::GET, &project("/preview-url"), "cici").await;
+    assert_eq!(started["data"], json!({ "running": true, "url": format!("/preview/{PROJECT}/") }));
     let (status, report) = send(Method::GET, &project("/speed-audit"), "cici").await;
     assert_eq!(status, 200);
     let report = &report["data"];
     assert_eq!((&report["bundle"]["js"], &report["bundle"]["css"], &report["bundle"]["total"]), (&json!(300), &json!(0), &json!(300)));
-    assert_eq!(report["webVitals"][2]["value"], 4);
     assert_eq!(report["recommendations"][0]["id"], "large-js");
 
-    assert_eq!(send(Method::GET, &project("/preview-url"), "cici").await.1["data"]["running"], true);
     assert_eq!(send(Method::POST, &project("/dev-server/restart"), "cici").await.0, 403);
-    assert_eq!(send(Method::POST, &project("/dev-server/restart"), "ani").await.1["data"]["port"], port);
+    assert_eq!(send(Method::POST, &project("/dev-server/restart"), "ani").await.1["data"]["running"], true);
     let picture = format!("/thumbnails/{PROJECT}/regenerate");
     assert_eq!(send(Method::POST, &picture, "budi").await.0, 404);
     assert_eq!(send(Method::POST, &picture, "ani").await.0, 200);
@@ -2484,7 +2466,9 @@ async fn previews_are_started_and_measured() {
     let server = &servers["data"]["servers"][0];
     assert_eq!(server["projectName"], "Shop");
     assert!(server["memoryBytes"].as_i64().unwrap() > 1 << 20, "{server}");
-    assert_eq!((&servers["data"]["summary"]["alive"], &servers["data"]["summary"]["ready"]), (&json!(1), &json!(0)));
+    assert_eq!(send(Method::DELETE, &format!("/admin/dev-servers/{PROJECT}"), "dodi").await.0, 200);
+    assert_eq!(send(Method::GET, "/admin/dev-servers", "dodi").await.1["data"]["servers"], json!([]));
+    assert_eq!((&servers["data"]["summary"]["alive"], &servers["data"]["summary"]["ready"]), (&json!(1), &json!(1)));
     let (_, engines) = send(Method::GET, "/admin/copilot-sessions", "dodi").await;
     assert_eq!((&engines["data"]["engines"], &engines["data"]["maxEngines"]), (&json!([]), &json!(20)));
     assert!(engines["data"]["processMemory"]["rss"].as_u64().unwrap() > 1 << 20);
@@ -2584,18 +2568,17 @@ async fn the_visual_editor_changes_the_source() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn projects_are_made_ready_once() {
-    use axum::{Json, Router, response::IntoResponse, routing::post};
-    let answer = async move |Json(asked): Json<Value>| match asked["do"].as_str().unwrap() {
-        "events" => {
-            assert_eq!(asked["after"], json!(3));
-            "{\"type\":\"build_log\",\"seq\":4}\n{\"type\":\"build_error\",\"seq\":5}\n".into_response()
-        }
-        "start" => Json(json!({ "url": format!("/preview/{PROJECT}/"), "port": 3100 })).into_response(),
-        _ => Json(json!({})).into_response(),
-    };
-    let Some(service) = Service::with(None, Router::new().route("/internal/preview", post(answer))).await else { return };
+    let Some(service) = Service::start().await else { return };
     service.seed().await;
-    let root = service.write(PROJECT, &[(".doable/notes.md", b"kept")]);
+    let root = service.write_vite(PROJECT);
+    std::fs::remove_file(root.join("package.json")).unwrap();
+    std::fs::create_dir(root.join(".doable")).unwrap();
+    std::fs::write(root.join(".doable/notes.md"), "kept").unwrap();
+    // So that nothing has to be installed.
+    for name in ["react", "react-dom", "clsx", "tailwind-merge", "tailwindcss", "@tailwindcss/vite", "@vitejs/plugin-react"] {
+        std::fs::create_dir_all(root.join("node_modules").join(name)).unwrap();
+    }
+    std::fs::write(root.join("node_modules/tailwindcss/package.json"), r#"{"version":"4.0.0"}"#).unwrap();
     const FILES: &str = "
         INSERT INTO project_files (project_id, file_path, content) VALUES ($1, 'src/own.ts', 'own'), ($1, '.doable/x', 'x')
         ON CONFLICT (project_id, file_path) DO UPDATE SET content = excluded.content";
@@ -2619,9 +2602,101 @@ async fn projects_are_made_ready_once() {
     let path = format!("/projects/{PROJECT}/build/stream?cursor=3");
     assert_eq!(service.request(Method::GET, &path).send().await.unwrap().status(), 401);
     assert_eq!(service.request(Method::GET, &path).bearer_auth(token("budi")).send().await.unwrap().status(), 404);
-    let events = service.request(Method::GET, &path).bearer_auth(token("cici")).send().await.unwrap();
-    let wanted = "data: {\"type\":\"build_log\",\"seq\":4}\n\ndata: {\"type\":\"build_error\",\"seq\":5}\n\n";
-    assert_eq!(events.text().await.unwrap(), wanted);
+    let mut events = service.request(Method::GET, &path.replace("=3", "=start")).bearer_auth(token("cici")).send().await.unwrap();
+    let mut said = String::new();
+    while !said.contains("Local:") {
+        said += std::str::from_utf8(&events.chunk().await.unwrap_or_else(|error| panic!("{error}: {said}")).unwrap()).unwrap();
+    }
+    assert!(said.contains(r#"{"type":"build_warning","data":{"message":"warning: <REDACTED:email> src/x.ts"},"seq":2,"ts":"#), "{said}");
+    service.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn previews_reach_the_server_of_their_project() {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let Some(service) = Service::start().await else { return };
+    service.seed().await;
+    let base = format!("/preview/{PROJECT}/");
+    let get = async |path: &str, name: &'static str, value: &str| {
+        let answer = service.request(Method::GET, path).header(name, value).send().await.unwrap();
+        (answer.status().as_u16(), answer.headers().clone(), answer.text().await.unwrap())
+    };
+    for path in [&*base, "/preview/x/", "/src/x.ts"] {
+        assert_eq!(get(path, "accept", "text/html").await.0, 404, "{path}");
+    }
+    let root = service.write_vite(PROJECT);
+    std::fs::write(root.join("broken"), "").unwrap();
+    let (status, headers, page) = get(&base, "accept", "text/html").await;
+    assert_eq!((status, &headers["retry-after"]), (503, &"5".parse().unwrap()));
+    assert!(page.contains("<html"));
+    let (status, _, body) = get(&base, "accept", "*/*").await;
+    assert_eq!((status, body.contains("dev_server_starting")), (503, true));
+    let (status, why) = service.send(Method::GET, &format!("/projects/{PROJECT}/preview-url"), "ani", json!({})).await;
+    let why = why["error"].as_str().unwrap();
+    assert_eq!(status, 500);
+    assert!(why.contains("exited with code 3 before") && why.contains("it is broken"), "{why}");
+    std::fs::remove_file(root.join("broken")).unwrap();
+
+    // Many at once start one server. It is not tried again right away.
+    tokio::time::sleep(std::time::Duration::from_millis(3100)).await;
+    let (first, second) = tokio::join!(get(&base, "accept", "text/html"), get(&base, "accept", "text/html"));
+    assert_eq!((first.0, second.0), (200, 200));
+    let (_, headers, page) = first;
+    assert!(page.contains("<p>hello</p>") && page.contains("doable-project-id") && page.contains("@react-refresh"), "{page}");
+    assert!(headers["content-security-policy"].to_str().unwrap().contains("frame-ancestors 'self'"));
+    assert!(headers["cache-control"].to_str().unwrap().contains("no-store") && !headers.contains_key("etag"));
+    let (status, headers, body) = get(&format!("{base}slow.ts?t=1"), "accept", "*/*").await;
+    assert_eq!((status, &*body, &headers["content-type"]), (200, "done", &"application/javascript; charset=utf-8".parse().unwrap()));
+    assert!(get(&format!("{base}node_modules/.vite/deps/a.js"), "accept", "*/*").await.2.contains("location.reload"));
+    assert_eq!(get("/src/x.ts", "referer", &format!("http://a.b{base}")).await.2, "by page");
+    assert_eq!(get(&format!("/preview/{PROJECT}"), "accept", "*/*").await.0, 303);
+
+    // It sees nothing of what this program knows.
+    let seen: Value = serde_json::from_str(&get(&format!("{base}env?a=%2F&b"), "accept-encoding", "gzip").await.2).unwrap();
+    assert_eq!(seen["url"], format!("{base}env?a=%2F&b"));
+    assert_eq!(seen["env"]["DOABLE_PROJECT_ID"], PROJECT);
+    assert!(seen["env"]["TEST_DATABASE_URL"].is_null() && seen["headers"]["accept-encoding"].is_null(), "{seen}");
+
+    let mut socket = tokio::net::TcpStream::connect(service.address()).await.unwrap();
+    let hello = format!(
+        "GET {base}__hmr?token=1 HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\
+         Sec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n",
+    );
+    socket.write_all(hello.as_bytes()).await.unwrap();
+    let mut said = Vec::new();
+    while !said.ends_with(b"\x81\x01/") {
+        assert_ne!(socket.read_buf(&mut said).await.unwrap(), 0, "{}", String::from_utf8_lossy(&said));
+    }
+    assert!(String::from_utf8_lossy(&said).to_lowercase().contains("sec-websocket-accept: s3pplmbitxaq9kygzzhzrbk+xoo="));
+
+    let path = format!("{base}__doable/token");
+    let ask = async |user: Option<&str>| {
+        let request = service.request(Method::POST, &path);
+        let request = if let Some(user) = user { request.header("cookie", format!("a=b; doable_access_token={}", token(user))) } else { request };
+        let answer = request.send().await.unwrap();
+        (answer.status().as_u16(), answer.json::<Value>().await.unwrap())
+    };
+    for (user, known) in [(None, false), (Some("ani"), true), (Some("budi"), false)] {
+        let (status, body) = ask(user).await;
+        assert_eq!((status, &body["expiresIn"]), (200, &json!(900)));
+        let claims = service.app.as_ref().unwrap().project_tokens.read(body["token"].as_str().unwrap()).unwrap();
+        assert_eq!((claims["projectId"].as_str(), claims["userId"].is_string()), (Some(PROJECT), known));
+    }
+    for _ in 0..7 {
+        assert_eq!(ask(None).await.0, 200);
+    }
+    assert_eq!(ask(None).await.0, 429);
+
+    let chat = async |path: &str, from: &str, body: Value| {
+        let answer = service.request(Method::POST, path).header("referer", from).json(&body).send().await.unwrap();
+        (answer.status().as_u16(), answer.text().await.unwrap())
+    };
+    assert_eq!(chat("/api/chat", "http://a.b/", json!({})).await.0, 400);
+    assert_eq!(chat("/api/chat", &format!("http://a.b{base}"), json!({ "messages": [] })).await, (400, "Empty messages".into()));
+
+    // The connection ends with the server.
+    service.app.as_ref().unwrap().previews.stop_all().await;
+    assert_eq!(socket.read(&mut [0; 8]).await.unwrap_or(0), 0);
     service.stop().await;
 }
 

@@ -1,0 +1,243 @@
+<script>
+(function() {
+  var errors = [];
+  var DEBOUNCE_MS = 500;
+  var debounceTimer = null;
+
+  function reportErrors() {
+    if (errors.length === 0) return;
+    var batch = errors.splice(0, errors.length);
+    window.parent.postMessage({
+      type: 'doable-preview-error',
+      errors: batch
+    }, '*');
+  }
+
+  // HMR-TRANSPORT NOISE — ALWAYS DROPPED (never gated on app-mounted state).
+  // Vite's HMR client logs "[vite] failed to connect to websocket" (via
+  // console.error) and may flash a transient "server connection lost" overlay when
+  // its live-reload websocket can't reach the dev server. This is purely a
+  // connectivity/infra signal about the HMR socket — it is NEVER an app code or
+  // render defect, so the model can never fix it. Feeding it to the editor's
+  // auto-fix loop is always a false positive: the model burns every attempt and
+  // (worse) keeps "deploying a fresh preview" in a loop, which re-blanks the iframe
+  // and re-fires the error while unmounted. We previously suppressed this ONLY when
+  // appMounted() was true, but a PERMANENTLY-failing HMR socket (e.g. a misrouted
+  // relay) fires while unmounted too, so the loop survived. Drop it unconditionally.
+  var HMR_WS_RE = /failed to connect to websocket|\[vite\][^\n]*websocket|server connection lost|websocket connection[^\n]*fail|websocket closed without opened|websocket is closed before the connection is established/i;
+  // CONNECTOR-AUTH FALSE POSITIVE: @doable/data and @doable/ai authenticate with
+  // a connector JWT (globalThis.__DOABLE_DATA_TOKEN) that the bridge injects
+  // ASYNCHRONOUSLY. An app's on-mount call can fire before the token lands, so
+  // the first request gets HTTP 401 and the app logs it (e.g. console.error(
+  // r.error.message)) or @doable/ai throws. The SDKs wait/retry and the call
+  // succeeds once the token arrives — the app actually works. Reporting this
+  // transient auth-timing artifact (plus RATE_LIMITED / BUDGET_EXCEEDED quota
+  // surfaces, which are also not code defects) to the auto-fix loop is a false
+  // positive: the model can't fix an auth/quota timing issue, so it burns all
+  // attempts and the user sees "Auto-fix paused ... after N attempts". Scoped to
+  // connector-surface strings so generic app text is not over-matched.
+  var CONNECTOR_AUTH_RE = /unauthorized|missing authorization|invalid or expired token|__doable\/(data|ai)|\bRATE_LIMITED\b|\bBUDGET_EXCEEDED\b/i;
+  // TANSTACK-START WARM-UP FALSE POSITIVE: on a cold boot the per-project dev
+  // server binds its port BEFORE TanStack Start's Vite plugin has registered its
+  // dev virtual modules, so the client's import() of the bootstrap entry
+  // (virtual:tanstack-start-dev-client-entry) 404s for ~1-2s. The app self-heals
+  // on the next reload once the module resolves (see the blank-mount reload loop
+  // below). Feeding this to the auto-fix loop is a false positive: the only
+  // "fix" lives in the platform-locked build settings.ts / src/start.tsx, so the
+  // model can't touch it — it burns fix attempts (and 1 credit each) and the user
+  // sees "Auto-fix paused". Scoped to the literal virtual-module id family so a
+  // real application 404 is never matched. This mirrors the HMR_WS / CONNECTOR_AUTH
+  // drops above. See doableinfo/Lovable_import_preview_error_fix.md.
+  var TANSTACK_DEV_ENTRY_RE = /virtual:tanstack-start-(?:dev-client|server)-entry|tanstack-start-dev-client-entry/i;
+  function appMounted() {
+    try {
+      var root = document.getElementById('root');
+      if (root && root.children && root.children.length > 0) return true;
+      var bodyText = (document.body && document.body.innerText) ? document.body.innerText : '';
+      return bodyText.replace(/\s+/g, '').length > 0;
+    } catch (e) { return false; }
+  }
+
+  function captureError(msg, source, line, col, stack) {
+    if (msg && (msg.includes('ResizeObserver') || msg.includes('Script error') && !source)) return;
+    if (msg && HMR_WS_RE.test(String(msg))) return;
+    if (msg && CONNECTOR_AUTH_RE.test(String(msg))) return;
+    if (msg && TANSTACK_DEV_ENTRY_RE.test(String(msg))) return;
+    errors.push({
+      message: String(msg || 'Unknown error'),
+      source: source || '',
+      line: line || 0,
+      column: col || 0,
+      stack: stack || '',
+      timestamp: Date.now()
+    });
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(reportErrors, DEBOUNCE_MS);
+  }
+
+  window.onerror = function(msg, source, line, col, error) {
+    captureError(msg, source, line, col, error ? error.stack : '');
+  };
+
+  window.onunhandledrejection = function(event) {
+    var reason = event.reason;
+    var msg = reason instanceof Error ? reason.message : String(reason);
+    var stack = reason instanceof Error ? reason.stack : '';
+    captureError('Unhandled Promise: ' + msg, '', 0, 0, stack);
+  };
+
+  var origError = console.error;
+  console.error = function() {
+    var args = Array.from(arguments);
+    var msg = args.map(function(a) {
+      if (a instanceof Error) return a.message;
+      if (typeof a === 'object') try { return JSON.stringify(a).slice(0, 200); } catch(e) { return String(a); }
+      return String(a);
+    }).join(' ');
+    if (!msg.includes('Warning:') && !msg.includes('Download the React DevTools')) {
+      captureError('Console Error: ' + msg.slice(0, 500), '', 0, 0, '');
+    }
+    origError.apply(console, arguments);
+  };
+
+  var observer = new MutationObserver(function(mutations) {
+    mutations.forEach(function(m) {
+      m.addedNodes.forEach(function(node) {
+        if (node.tagName === 'VITE-ERROR-OVERLAY' || (node.shadowRoot && node.tagName && node.tagName.toLowerCase().includes('error'))) {
+          var text = node.shadowRoot ? node.shadowRoot.textContent : node.textContent;
+          if (text) {
+            captureError('Vite Error: ' + text.slice(0, 800), '', 0, 0, '');
+          }
+        }
+      });
+    });
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+
+  window.addEventListener('message', function(e) {
+    if (e.data && e.data.type === 'doable-refresh') {
+      window.location.reload();
+    }
+  });
+
+  // ─── Self-heal: reload once the dev server recovers ───────────
+  // After a build, the per-project Vite dev server is restarted ("Deploy
+  // preview"). The iframe can be left showing stale content (the scaffold
+  // splash or an older build) because Vite's own client cannot resync its
+  // module graph across a full server restart — so the user sees a frozen
+  // loading/scaffold preview and thinks NOTHING was built. When the HMR
+  // socket closes we poll this same URL; as soon as the proxy serves a real
+  // 200 (server back + final app), we force ONE reload so the iframe always
+  // lands on the finished app. A short per-window guard prevents reload loops.
+  var __doableReloadArmed = false;
+  function __doableArmReloadOnRecover() {
+    if (__doableReloadArmed) return;
+    __doableReloadArmed = true;
+    var tries = 0;
+    var iv = setInterval(function() {
+      tries++;
+      if (tries > 45) { clearInterval(iv); return; } // ~90s safety cap
+      try {
+        fetch(window.location.href, { method: 'GET', cache: 'no-store' })
+          .then(function(r) {
+            if (!r || !r.ok) return; // 503 retry page / server still warming
+            clearInterval(iv);
+            var now = Date.now();
+            var last = 0;
+            try { last = +(sessionStorage.getItem('__doable_reload_at') || 0); } catch (e) {}
+            if (now - last > 8000) {
+              try { sessionStorage.setItem('__doable_reload_at', String(now)); } catch (e) {}
+              window.location.reload();
+            } else {
+              __doableReloadArmed = false;
+            }
+          })
+          .catch(function() {});
+      } catch (e) {}
+    }, 2000);
+  }
+
+  // ─── HMR detection ─────────────────────────────────────────
+  if (window.__vite_plugin_react_preamble_installed__ !== undefined || true) {
+    var hmrSocket = null;
+    var origWS = window.WebSocket;
+    window.WebSocket = function(url, protocols) {
+      var ws = protocols ? new origWS(url, protocols) : new origWS(url);
+      if (url && (url.includes('/__vite') || url.includes('/_next/webpack-hmr') || url.includes('ws') || url.includes(':' + location.port))) {
+        hmrSocket = ws;
+        ws.addEventListener('message', function(e) {
+          try {
+            var data = JSON.parse(e.data);
+            if (data.type === 'update' || data.type === 'full-reload') {
+              window.parent.postMessage({
+                type: 'doable-hmr-update',
+                updateType: data.type,
+                timestamp: Date.now()
+              }, '*');
+            }
+            if (data.type === 'connected') {
+              window.parent.postMessage({
+                type: 'doable-hmr-connected',
+                timestamp: Date.now()
+              }, '*');
+            }
+          } catch(ex) {}
+        });
+        ws.addEventListener('open', function() {
+          window.parent.postMessage({
+            type: 'doable-hmr-connected',
+            timestamp: Date.now()
+          }, '*');
+        });
+        ws.addEventListener('close', function() {
+          // Dev server went away (restart after a build, or idle recycle).
+          // Recover by reloading once it answers again, so a stale/scaffold
+          // preview never gets stuck.
+          __doableArmReloadOnRecover();
+        });
+      }
+      return ws;
+    };
+    window.WebSocket.prototype = origWS.prototype;
+    window.WebSocket.CONNECTING = origWS.CONNECTING;
+    window.WebSocket.OPEN = origWS.OPEN;
+    window.WebSocket.CLOSING = origWS.CLOSING;
+    window.WebSocket.CLOSED = origWS.CLOSED;
+  }
+
+  window.addEventListener('load', function() {
+    window.parent.postMessage({ type: 'doable-preview-loaded' }, '*');
+    // ─── Blank-mount self-heal (first-compile recovery) ──────────
+    // A freshly-generated app can paint a blank #root on its very first
+    // compile — Vite's optimizeDeps cache isn't warm yet, or the
+    // react-refresh preamble loses a startup race — even though the dev
+    // server is UP and never drops its HMR socket. The HMR-close recovery
+    // above only fires on a server restart, so this case leaves the user
+    // staring at a white preview until they manually reload. Give the app
+    // a grace window to mount; if #root is still empty AND the body has no
+    // text, force ONE reload. A sessionStorage stamp caps it to a single
+    // self-heal per 30s so a genuinely-empty/erroring app never loops.
+    setTimeout(function() {
+      try {
+        if (appMounted()) {
+          // Mounted — clear the counter so a LATER blank (e.g. after a deploy)
+          // gets a fresh set of recovery reloads.
+          try { sessionStorage.removeItem('__doable_blank_reloads'); } catch (e) {}
+          return;
+        }
+        // Bounded auto-recovery. A freshly-generated app can stay blank for the
+        // first few seconds while Vite finishes optimizing heavy deps (e.g.
+        // recharts) and serves transient 504s on the dep request — the import
+        // throws, nothing mounts. Reload a few times to ride that window out;
+        // cap at 3 so a genuinely-erroring app never loops forever.
+        var n = 0;
+        try { n = +(sessionStorage.getItem('__doable_blank_reloads') || 0); } catch (e) {}
+        if (n < 3) {
+          try { sessionStorage.setItem('__doable_blank_reloads', String(n + 1)); } catch (e) {}
+          setTimeout(function() { window.location.reload(); }, 1500);
+        }
+      } catch (e) {}
+    }, 4000);
+  });
+})();
+</script>

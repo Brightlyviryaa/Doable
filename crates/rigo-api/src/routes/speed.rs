@@ -9,7 +9,7 @@ use reqwest::{Client, redirect::Policy};
 use serde_json::{Value, json};
 use url::Url;
 
-use super::{check_project, previews::address, projects::find};
+use super::{check_project, projects::find};
 use crate::{
     Shared,
     http::{Answer, User, data, fail},
@@ -265,7 +265,8 @@ fn file_name(url: &Url) -> String {
 
 pub async fn audit(State(app): State<Shared>, User(user): User, Path(id): Path<String>) -> Answer {
     find(&app, &id, user).await?;
-    let Some(address) = address(&app, check_project(&id)?).await? else {
+    let project = check_project(&id)?;
+    let Some(address) = app.previews.find(project).map(|place| place.url) else {
         return fail(409, "Preview not running. Open the preview first, then run the audit.");
     };
     let root = Url::parse(&address)?;

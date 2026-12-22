@@ -1,136 +1,60 @@
-//! Requests for routes that are not ported reach Node as they were sent, and
-//! its answers come back the same way. Needs `TEST_DATABASE_URL`, see
-//! `parity.rs`.
+//! What the service answers itself, whatever is asked: nothing reaches Node
+//! from outside. Needs `TEST_DATABASE_URL`, see `parity.rs`.
 
 mod common;
 
 use std::{
-    convert::Infallible,
     sync::{
         Arc,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicUsize, Ordering},
     },
     time::Duration,
 };
 
-use axum::{
-    Json, Router,
-    body::{Body, Bytes},
-    extract::{Request, WebSocketUpgrade, ws::Message},
-    http::HeaderMap,
-    response::Response,
-    routing::{any, get},
-};
+use axum::Router;
 use common::{Service, token};
-use futures_util::{SinkExt, StreamExt, stream};
 use reqwest::Method;
 use rigo_api::rate::Limiter;
 use serde_json::{Value, json};
-use tokio::time::{sleep, timeout};
-use tokio_tungstenite::{connect_async, tungstenite};
 
-async fn echo(request: Request) -> Json<Value> {
-    let (parts, body) = request.into_parts();
-    let size = axum::body::to_bytes(body, usize::MAX).await.unwrap().len();
-    let headers: Value = parts
-        .headers
-        .iter()
-        .map(|(name, value)| (name.to_string(), Value::from(value.to_str().unwrap())))
-        .collect::<serde_json::Map<_, _>>()
-        .into();
-    Json(json!({ "method": parts.method.as_str(), "uri": parts.uri.to_string(), "headers": headers, "size": size }))
-}
-
-async fn socket(upgrade: WebSocketUpgrade, headers: HeaderMap) -> Response {
-    let protocol = headers["sec-websocket-protocol"].to_str().unwrap().to_owned();
-    upgrade.protocols(["vite-hmr"]).on_upgrade(|mut socket| async move {
-        socket.send(Message::text(protocol)).await.unwrap();
-        while let Some(Ok(Message::Text(text))) = socket.recv().await {
-            socket.send(Message::Text(text)).await.unwrap();
-        }
-    })
-}
-
-/// Sets the flag when it is dropped: the reader has gone.
-struct Gone(Arc<AtomicBool>);
-
-impl Drop for Gone {
-    fn drop(&mut self) {
-        self.0.store(true, Ordering::SeqCst);
+#[tokio::test]
+async fn nothing_from_outside_reaches_node() {
+    let asked = Arc::new(AtomicUsize::new(0));
+    let count = asked.clone();
+    let node = Router::new().fallback(move || {
+        count.fetch_add(1, Ordering::SeqCst);
+        async { "node" }
+    });
+    let Some(service) = Service::with(None, node).await else { return };
+    for (method, path) in [
+        (Method::GET, "/nothing"),
+        (Method::PUT, "/folders"),
+        (Method::GET, "/folders/a/b"),
+        (Method::POST, "/internal/preview"),
+        (Method::POST, "/internal/actions"),
+    ] {
+        let answer = service.request(method, path).header("x-internal-secret", "x").body("{}").send().await.unwrap();
+        assert_eq!(answer.status(), 404, "{path}");
+        assert!(answer.headers().contains_key("x-frame-options"), "{path}");
+        assert_eq!(answer.json::<Value>().await.unwrap(), json!({ "error": "Not Found", "path": path }));
     }
-}
+    assert_eq!(asked.load(Ordering::SeqCst), 0);
 
-fn endless(gone: Arc<AtomicBool>) -> Router {
-    let stream = move || {
-        let gone = Gone(gone.clone());
-        async move {
-            let events = stream::unfold(gone, |gone| async {
-                sleep(Duration::from_millis(20)).await;
-                Some((Ok::<_, Infallible>(Bytes::from("data: x\n\n")), gone))
-            });
-            Response::builder().header("content-type", "text/event-stream").body(Body::from_stream(events)).unwrap()
-        }
+    // Browsers ask before they send something from the web app.
+    let ask = async |origin: &str| {
+        let request = service.request(Method::OPTIONS, "/folders").header("origin", origin);
+        request.header("access-control-request-method", "PATCH").send().await.unwrap()
     };
-    Router::new().route("/preview/ws", any(socket)).route("/stream", get(stream)).fallback(echo)
-}
+    let answer = ask("http://localhost:3000").await;
+    assert_eq!(answer.status(), 204);
+    assert_eq!(answer.headers()["access-control-allow-origin"], "http://localhost:3000");
+    assert!(answer.headers()["access-control-allow-methods"].to_str().unwrap().contains("PATCH"));
+    let answer = ask("https://elsewhere.example").await;
+    assert_ne!(answer.headers().get("access-control-allow-origin").map(|o| o.as_bytes()), Some(&b"https://elsewhere.example"[..]));
 
-#[tokio::test]
-async fn requests_arrive_as_they_were_sent() {
-    let Some(service) = Service::with(None, endless(Arc::default())).await else { return };
-    // Bigger than what a ported route would read.
-    let body = "x".repeat(5 * 1024 * 1024);
-    let request = service.request(Method::PUT, "/projects/a%2Fb/files/?q=1&q=%20").bearer_auth("t");
-    let request = request.header("x-custom", "yes").header("connection", "x-private").header("x-private", "1");
-    let answer = request.body(body).send().await.unwrap();
-    assert!(!answer.headers().contains_key("x-frame-options"), "Node sets the headers of its answers");
-    let answer: Value = answer.json().await.unwrap();
-    assert_eq!(answer["method"], "PUT");
-    assert_eq!(answer["uri"], "/projects/a%2Fb/files/?q=1&q=%20");
-    assert_eq!(answer["size"], 5 * 1024 * 1024);
-    assert_eq!(answer["headers"]["x-custom"], "yes");
-    assert_eq!(answer["headers"]["authorization"], "Bearer t");
-    assert_eq!(answer["headers"]["host"], service.address());
-    assert_eq!(answer["headers"]["x-private"], Value::Null);
-    // From this machine, as Node saw before.
-    assert_eq!(answer["headers"]["x-real-ip"], Value::Null);
-
-    // Ported paths, but not these methods.
-    for (method, path) in [(Method::PUT, "/folders"), (Method::OPTIONS, "/folders/"), (Method::GET, "/folders/a/b")] {
-        let answer: Value = service.request(method.clone(), path).send().await.unwrap().json().await.unwrap();
-        assert_eq!((&answer["method"], &answer["uri"]), (&method.as_str().into(), &path.into()));
+    for path in ["/health", "/health/live", "/health/ready"] {
+        assert_eq!(service.request(Method::GET, path).send().await.unwrap().status(), 200, "{path}");
     }
-    service.stop().await;
-}
-
-#[tokio::test]
-async fn streams_are_not_held_back_and_end_with_the_reader() {
-    let gone = Arc::new(AtomicBool::new(false));
-    let Some(service) = Service::with(None, endless(gone.clone())).await else { return };
-    let mut answer = service.request(Method::GET, "/stream").send().await.unwrap();
-    assert_eq!(answer.chunk().await.unwrap().unwrap(), "data: x\n\n");
-    assert!(!gone.load(Ordering::SeqCst));
-    drop(answer);
-    let ended = async {
-        while !gone.load(Ordering::SeqCst) {
-            sleep(Duration::from_millis(10)).await;
-        }
-    };
-    timeout(Duration::from_secs(5), ended).await.expect("Node still sends to nobody");
-    service.stop().await;
-}
-
-#[tokio::test]
-async fn upgrades_pass_through() {
-    use tungstenite::client::IntoClientRequest;
-    let Some(service) = Service::with(None, endless(Arc::default())).await else { return };
-    let mut request = format!("ws://{}/preview/ws", service.address()).into_client_request().unwrap();
-    request.headers_mut().insert("sec-websocket-protocol", "vite-hmr".parse().unwrap());
-    let (mut socket, answer) = connect_async(request).await.unwrap();
-    assert_eq!(answer.headers()["sec-websocket-protocol"], "vite-hmr");
-    assert_eq!(socket.next().await.unwrap().unwrap().to_text().unwrap(), "vite-hmr");
-    let long = "y".repeat(300_000);
-    socket.send(tungstenite::Message::text(&long)).await.unwrap();
-    assert_eq!(socket.next().await.unwrap().unwrap().to_text().unwrap(), long);
     service.stop().await;
 }
 
@@ -153,7 +77,7 @@ async fn clients_that_ask_too_much_are_told_to_wait() {
 /// Memory must return to where it was, whatever clients do.
 #[tokio::test]
 async fn traffic_leaves_no_memory_behind() {
-    let Some(mut service) = Service::with(None, endless(Arc::default())).await else { return };
+    let Some(mut service) = Service::with(None, Router::new()).await else { return };
     service.seed().await;
     let resident = || {
         let pages = std::fs::read_to_string("/proc/self/statm").unwrap();
@@ -167,13 +91,11 @@ async fn traffic_leaves_no_memory_behind() {
             let ported = ported.json(&json!({ "content": &body[..1000] })).send();
             let list = service.request(Method::GET, chat).bearer_auth(token("ani")).send();
             let refused = service.request(Method::POST, chat).bearer_auth("x").body(body.clone()).send();
-            let passed = service.request(Method::POST, "/other").body(body.clone()).send();
-            let stream = service.request(Method::GET, "/stream").send();
-            let (ported, list, _, passed, stream) = tokio::join!(ported, list, refused, passed, stream);
+            let missing = service.request(Method::POST, "/other").body(body.clone()).send();
+            let (ported, list, _, missing) = tokio::join!(ported, list, refused, missing);
             assert_eq!(ported.unwrap().status(), 201);
             assert_eq!(list.unwrap().bytes().await.unwrap()[..9], *b"{\"data\":[");
-            passed.unwrap().bytes().await.unwrap();
-            drop(stream);
+            missing.unwrap().bytes().await.unwrap();
             service.messages.recv().await.unwrap();
         }
     };

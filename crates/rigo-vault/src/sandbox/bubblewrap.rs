@@ -146,6 +146,16 @@ pub fn plan(
                 project,
             ],
         );
+    } else if host.euid == 0
+        && profile.user.uid >= SANDBOX_UID_MIN
+        && owns(profile.user.uid, &profile.fs.root_dir)
+        && host.which("setpriv").is_some()
+    {
+        // In its user namespace the sandbox of root may not write what belongs
+        // to the user of the project.
+        let uid = profile.user.uid.to_string();
+        let change = ["setpriv", "--reuid", &uid, "--regid", &uid, "--clear-groups", "--"];
+        argv.splice(0..0, change.map(str::to_owned));
     }
     Ok(SpawnPlan {
         argv,
@@ -166,6 +176,17 @@ fn needs_sandbox_spawn(host: &Host, uid: u32) -> bool {
         // Absent from the default Docker image, where plain bwrap works.
         && Path::new(SANDBOX_SPAWN).exists()
         && host.which("sudo").is_some()
+}
+
+#[cfg(unix)]
+fn owns(uid: u32, path: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    std::fs::metadata(path).is_ok_and(|found| found.uid() == uid)
+}
+
+#[cfg(not(unix))]
+fn owns(_: u32, _: &Path) -> bool {
+    false
 }
 
 /// `--size` came with bubblewrap 0.7. Without it a sandbox can fill the

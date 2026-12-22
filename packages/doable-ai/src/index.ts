@@ -295,7 +295,7 @@ export class DoableAiClient {
    * Token resolution: read from opts.token, then from globalThis.__DOABLE_DATA_TOKEN.
    * The SAME token covers both @doable/data and @doable/ai — one credential
    * for the entire data+ai plane. Token is injected at preview time by the
-   * CONNECTOR_BRIDGE_SNIPPET in routes/preview-proxy/injected-scripts.ts and
+   * crates/rigo-api/src/preview/assets/connector.html and
    * baked into published apps by deploy/auto-api-key.ts:injectDataToken.
    *
    * The bridge delivers the token asynchronously, so an app's on-mount call can

@@ -51,6 +51,7 @@ oxc_span = "0.158.0"
 pdf-extract = "0.12.1"
 calamine = { version = "0.40.0", features = ["chrono"] }
 quick-xml = "0.43.0"
+fancy-regex = "0.22.0"
 
 [dev-dependencies]
 axum = { version = "0.8.9", features = ["ws"] }

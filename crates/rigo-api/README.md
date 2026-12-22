@@ -1,7 +1,8 @@
 # rigo-api
 
-The API of RigoCode, on its way from TypeScript to Rust. It answers the routes in `src/routes` and
-passes every other request on to the Node API in `services/api`, which it starts and stops.
+The API of RigoCode. It answers every request, and asks the Node program in `services/api`, which it
+starts and stops, for what is not in Rust yet: the code of services, the databases of apps, builds and
+pictures.
 
 ```bash
 pnpm dev:api                                  # this program with the Node API behind it
@@ -17,29 +18,17 @@ What integrations make is in `DATA_DIR`, which is `services/api/data` when it is
 
 If either of the two stops, so does the other. `run-service.sh`, Docker or systemd then starts both.
 
-## Moving a route
+## Tests
 
-1. Add requests to `tests/cases.json`. Start the original, with `WS_INTERNAL_URL` at port 4998, and
-   record its answers. **This deletes the contents of its database.**
+They need a Postgres server with pgvector where they may create databases, and skip themselves without
+one, except in CI.
 
-   ```bash
-   RECORD_URL=http://127.0.0.1:4000 TEST_DATABASE_URL=<its database> \
-     cargo test -p rigo-api --test parity
-   ```
+```bash
+TEST_DATABASE_URL=postgres://user@localhost/postgres cargo test -p rigo-api
+```
 
-   `ONLY=skills,rules` records only these groups. The others keep their answers, since their
-   routes are not in Node any more. To reach Node without this program, start it in `services/api`
-   with `API_NODE_PORT=4000 npx tsx src/index.ts`.
-
-2. Write the route, add it to `src/routes/mod.rs`, and run the tests against a Postgres server with
-   pgvector where they may create databases. They skip themselves without one, except in CI.
-
-   ```bash
-   TEST_DATABASE_URL=postgres://user@localhost/postgres cargo test -p rigo-api
-   ```
-
-3. Delete the original. Check that no other route relied on its `use("*", authMiddleware)`: in Hono
-   that also guards routes which are added later under the same prefix.
+`tests/expected.json` has what the original answered to `tests/cases.json`. With `ONLY=<group>` and
+`RECORD_URL` the answers of a running server are recorded instead. **That empties its database.**
 
 Things that help:
 

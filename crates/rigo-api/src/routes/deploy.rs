@@ -112,6 +112,19 @@ impl Work {
             }
             Err("The server stopped before it was published. Try again.".to_owned())
         };
+        // What Node says about the build, for those who have the project open.
+        let told = async {
+            let ask = json!({ "do": "events", "project": self.project.to_string(), "after": null });
+            if let Ok(mut lines) = self.app.gateway.listen("/internal/preview", &self.app.internal_secret, &ask).await {
+                while let Ok(Some(mut event)) = lines.next().await {
+                    if let Some(kind) = event["type"].as_str().map(str::to_owned) {
+                        self.app.previews.events.tell(self.project, &kind, event["data"].take());
+                    }
+                }
+            }
+            std::future::pending().await
+        };
+        let build = async { tokio::select! { ended = build => ended, () = told => unreachable!("it has no end") } };
         let ended = timeout(DEPLOY_TIMEOUT, build).await.unwrap_or_else(|_| Err("It took too long".into()));
         let result = ended.unwrap_or_else(|why| json!({ "status": "failed", "error": why }));
 

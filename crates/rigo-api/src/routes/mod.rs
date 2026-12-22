@@ -4,7 +4,7 @@ use axum::{
     Router,
     extract::DefaultBodyLimit,
     middleware::from_fn_with_state,
-    routing::{MethodRouter, delete, get, patch, post, put},
+    routing::{any, MethodRouter, delete, get, patch, post, put},
 };
 
 use rigo_common::db::{Access, project_access};
@@ -14,7 +14,6 @@ use uuid::Uuid;
 use crate::{
     Shared,
     auth::Which,
-    gateway,
     http::{self, Failure, fail},
     limits::{MAX_BODY, MAX_BUNDLE, MAX_PUSH_EVENT},
     params,
@@ -34,7 +33,7 @@ mod ai_settings;
 mod analytics;
 mod api_keys;
 mod app_accounts;
-mod app_ai;
+pub(crate) mod app_ai;
 pub(crate) mod app_calls;
 mod app_data;
 pub mod artifacts;
@@ -54,6 +53,7 @@ pub(crate) mod environments;
 mod features;
 mod folders;
 mod frameworks;
+mod health;
 mod inspectors;
 mod integrations;
 mod github;
@@ -67,7 +67,7 @@ mod plans;
 pub(crate) mod previews;
 mod project_ai;
 pub(crate) mod project_files;
-mod projects;
+pub(crate) mod projects;
 mod runtime;
 mod sandbox;
 mod security;
@@ -88,14 +88,17 @@ mod workspaces;
 mod xray;
 
 pub(crate) use admin_ai::copy_ai;
+pub(crate) use analytics::tracker;
 pub use chat::Chats;
+pub use previews::picture_new;
 pub use notebooks::Notebooks;
 pub(crate) use ai_settings::save_defaults;
+pub(crate) use env_vars::variables;
 
 pub fn router(app: Shared) -> Router {
     let mut router = Router::new();
     let mut route = |path: &str, methods: MethodRouter<Shared>| {
-        let methods = methods.layer(from_fn_with_state(app.clone(), http::shared)).fallback(gateway::pass);
+        let methods = methods.fallback(http::missing).layer(from_fn_with_state(app.clone(), http::shared));
         router = std::mem::take(&mut router).route(path, methods.clone());
         // A slash at the end makes no difference. `{*rest}` has it in the rest.
         if !path.contains("{*") {
@@ -664,7 +667,12 @@ pub fn router(app: Shared) -> Router {
     route("/xray/spans", get(xray::spans));
     route("/xray/spans/stats", get(xray::span_stats));
 
-    router.fallback(gateway::pass).with_state(app)
+    route("/health", get(health::whole));
+    route("/health/live", get(health::live));
+    route("/health/ready", get(health::ready));
+
+    let missing = any(http::missing).layer(from_fn_with_state(app.clone(), http::shared));
+    router.merge(crate::preview::routes()).fallback_service(missing.with_state(app.clone())).with_state(app)
 }
 
 /// `Number.parseInt(text, 10)`: the number it starts with.

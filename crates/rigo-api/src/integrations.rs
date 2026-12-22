@@ -436,12 +436,16 @@ pub async fn change(app: &App, connection: &str, workspace: &str, credentials: &
 }
 
 /// What is connected to a project changed: its server gets other variables.
-pub async fn changed(app: &App, project: &str, user: Uuid) {
-    const QUERY: &str = "
-        SELECT pg_notify('project_environment', $1::uuid::text || ' ' || $2::uuid::text)::text AS told";
-    if let Err(error) = app.db.all(QUERY, params![project, user]).await {
-        tracing::warn!("cannot tell that the services of {project} changed: {error:#}");
+pub fn changed(app: &crate::Shared, project: &str, user: Uuid) {
+    let Ok(project) = project.parse::<Uuid>() else { return };
+    if app.previews.find(project).is_none() {
+        return;
     }
+    let app = std::sync::Arc::clone(app);
+    tokio::spawn(async move {
+        // Why it did not start is in its own log.
+        let _ = crate::preview::restart(&app, project, Some(user)).await;
+    });
 }
 
 /// Which integrations have keys in the environment, and where.

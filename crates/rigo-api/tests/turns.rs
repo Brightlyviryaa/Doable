@@ -31,8 +31,7 @@ fn node(state: Arc<Node>) -> Router {
     let preview = async |State(node): State<Arc<Node>>, Json(asked): Json<Value>| {
         Json(match asked["do"].as_str() {
             Some("probe") => node.broken.lock().pop().map_or(json!({}), |error| json!({ "kind": "blank-root", "message": error })),
-            // Nothing answers there.
-            _ => json!({ "port": 1, "taken": false }),
+            _ => json!({ "taken": false }),
         })
     };
     let actions = async || Json(json!([
@@ -132,7 +131,7 @@ impl Chat {
         let service = Service::with_ai(node(node_state.clone()), &dir.0.join("state")).await?;
         service.seed().await;
         let model = FakeModel::start().await;
-        let folder = service.write(PROJECT, &[("package.json", b"{}")]);
+        let folder = service.write_vite(PROJECT);
         *node_state.folder.lock() = folder;
         let url = model.config().provider.unwrap().base_url;
         run(&service.db, "UPDATE ai_providers SET is_valid = true, provider_type = 'openai', wire_api = 'completions', base_url = $1,
@@ -542,7 +541,7 @@ async fn it_uses_what_is_connected() {
     if told.contains("sandbox spawn failed") {
         eprintln!("skipped: there is no sandbox here: {told}");
     } else {
-        assert!(told.contains("project:x:65534") && told.contains("Command exited 3"), "{told}");
+        assert!(told.contains("project:x:") && told.contains("Command exited 3"), "{told}");
         assert!(!told.contains("Linux version") && !told.contains("CARGO"), "{told}");
         let folder = chat.service.projects.join(PROJECT);
         assert_eq!(std::fs::read_to_string(folder.join("made.txt")).unwrap(), "made\n");

@@ -298,7 +298,7 @@ per-project `User=`/`Group=` UID, kernel isolation, namespace
 restriction, `SystemCallFilter` deny-list, `PrivateDevices`,
 `ProtectProc=invisible`, the lot. The same level applies across all
 three layers — for the systemd unit drop-in, builder.ts dovault wrap,
-and vite-jail.ts dev-server wrap. Use this in production. Set this
+and the dev-server wrap of rigo-api. Use this in production. Set this
 explicitly even if it is the default so the intent is recorded.
 
 `relaxed` — dev. Emits only the universally-safe directives
@@ -394,7 +394,7 @@ Linux UID drawn from a single 55,000-slot pool (UIDs 10001..65000):
   (`services/api/src/runtime/dev-uid-allocator.ts`). Allocation is
   idempotent per `projectId` — dev and build for the same project
   share the same UID, so chown doesn't fight ownership.
-- **Dev preview spawn** (`services/api/src/projects/vite-jail.ts`)
+- **Dev preview spawn** (`crates/rigo-api/src/preview/start.rs`)
   wraps with `setpriv --reuid <uid> --regid <uid> --clear-groups --`
   so the dev process drops privileges before exec.
 - **Build/publish spawn** (`services/api/src/deploy/builder.ts`)

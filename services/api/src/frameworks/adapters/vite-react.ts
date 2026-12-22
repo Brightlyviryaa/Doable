@@ -1,23 +1,6 @@
-
 import { spawn } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 
-import type {
-  BuildSpec,
-  DevSpec,
-  FrameworkAdapter,
-  InstallResult,
-  ScaffoldResult,
-} from "../types.js";
-import type {
-  BuildContext,
-  DevContext,
-  FrameworkContext,
-  ScaffoldContext,
-} from "../context.js";
-
-import { ensureSourceAnnotationsPlugin } from "../../projects/vite-plugin-source-annotations.js";
+import type { BuildContext, BuildSpec, FrameworkAdapter, FrameworkContext, InstallResult } from "../types.js";
 
 // ─── Constants ───────────────────────────────────────────
 
@@ -28,7 +11,6 @@ const INSTALL_TIMEOUT_MS = 180_000;
 /**
  * Spawn `npm install --legacy-peer-deps` in the given project path.
  *
- * Mirrors services/api/src/projects/file-manager.ts:202 (runPnpmInstall):
  *   - shell: true so the npm shim resolves on Windows
  *   - FORCE_COLOR: "0" to keep the log free of ANSI escape codes
  *   - 180s timeout; on Windows we taskkill the tree because SIGTERM does
@@ -185,68 +167,12 @@ export const viteReactAdapter: FrameworkAdapter = {
     buildTimeoutMs: 120_000,
   },
 
-  // ── Lifecycle: scaffold ──────────────────────────────
-  async scaffold(ctx: ScaffoldContext): Promise<ScaffoldResult> {
-    // Mirrors file-manager.ts:117-122 — write each template file directly
-    // to disk (NOT through the Yjs bridge, which debounces persistence).
-    for (const [rel, content] of Object.entries(ctx.templateFiles)) {
-      const full = path.join(ctx.projectPath, rel);
-      await mkdir(path.dirname(full), { recursive: true });
-      await writeFile(full, content, "utf-8");
-    }
-
-    // Inject the Doable source-annotations Vite plugin so click-to-edit works
-    // from first dev-server start. Idempotent — no-op if already present.
-    await ensureSourceAnnotationsPlugin(ctx.projectPath);
-
-    return { filesWritten: Object.keys(ctx.templateFiles) };
-  },
-
   // ── Lifecycle: install ───────────────────────────────
   // NOTE: install() is the documented exception to the §4.4 "spec-builder
   // purity" rule — PRD §8.1 has it actually spawning. See the runNpmInstall
   // helper above for the spawn shape.
   async install(ctx: FrameworkContext): Promise<InstallResult> {
     return runNpmInstall(ctx);
-  },
-
-  // ── Lifecycle: dev (spec-builder, no spawn) ──────────
-  dev(ctx: DevContext): DevSpec {
-    const viteEntry = path.join(
-      ctx.projectPath,
-      "node_modules",
-      "vite",
-      "bin",
-      "vite.js",
-    );
-    return {
-      command: process.execPath,
-      args: [
-        viteEntry,
-        // Platform-owned config forces server.hmr to the relay-routable path.
-        // Without this flag, Vite derives the wrong HMR URL and clients reload.
-        "--config",
-        "vite.config.platform.mjs",
-        "--host",
-        ctx.host,
-        "--port",
-        String(ctx.port),
-        "--strictPort",
-        "--base",
-        ctx.basePath,
-      ],
-      cwd: ctx.projectPath,
-      env: {
-        ...ctx.env,
-        FORCE_COLOR: "0",
-        BROWSER: "none",
-      },
-      readinessSignal: {
-        kind: "log-substring",
-        patterns: ["Local:", "ready in"],
-      },
-      healthUrl: `http://${ctx.host}:${ctx.port}${ctx.basePath}`,
-    };
   },
 
   // ── Lifecycle: build (spec-builder, no spawn) ────────
@@ -279,47 +205,5 @@ export const viteReactAdapter: FrameworkAdapter = {
       return { type: "build_warning" as const, data: { message: line.trim() } };
     }
     return null;
-  },
-
-  // ── Optional: locked-config / list-ignore mirrors ────
-  lockedConfigFiles() {
-    return this.defaults.lockedConfigFiles;
-  },
-  listIgnore() {
-    return this.defaults.listIgnore;
-  },
-
-  // ── Optional: error overlay detection ────────────────
-  errorOverlay(html: string): boolean {
-    return html.includes("vite-error-overlay");
-  },
-
-  // ── Optional: 502/504 reload-on-error policy ─────────
-  // Mirrors proxy-handler.ts:165,187 — auto-reload on 502/504 for Vite's
-  // pre-bundled deps ("Outdated Optimize Dep") and for source files under
-  // /src/*.{tsx,jsx,ts,js} that the dev server may briefly drop during
-  // restart.
-  shouldReloadOnError({ path, status }: { path: string; status: number; method: string }): boolean {
-    if (status !== 502 && status !== 504) return false;
-    // Regex is byte-identical to proxy-handler.ts:205 to preserve the
-    // golden-file invariant Phase 1 validates against.
-    return (
-      path.includes(".vite/deps") ||
-      /\/src\/.*\.(tsx?|jsx?)$/.test(path)
-    );
-  },
-
-  // ── Optional: pre-restart cache wipe ─────────────────
-  clearCacheBeforeRestart(): string[] {
-    return ["node_modules/.vite"];
-  },
-
-  // ── Optional: per-framework UI redactions ────────────
-  // Mirrors ai/tool-messages.ts:25,170,175 — strip references to
-  // "vite.config*" and "npx vite" from any AI-facing surface.
-  redactInUI(text: string): string {
-    return text
-      .replace(/vite\.config(\.(ts|js))?/g, "build settings")
-      .replace(/npx vite/g, "build tool");
   },
 };

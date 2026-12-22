@@ -55,7 +55,7 @@ services:
     environment:
       # Both env vars must flip together — they gate DIFFERENT layers in code:
       #   DOABLE_HARDENING        → services/api/src/projects/builder.ts +
-      #                             services/api/src/projects/vite-jail.ts
+      #                             crates/rigo-api/src/preview/start.rs
       #                             (full | relaxed | off)
       #   DOABLE_HARDENING_LEVEL  → services/api/src/sandbox/orchestrator.ts
       #                             (off | dev | staging | prod)

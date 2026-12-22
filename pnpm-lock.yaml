@@ -1929,9 +1929,6 @@ importers:
       hono:
         specifier: ^4.6.14
         version: 4.12.8
-      jose:
-        specifier: ^5.9.6
-        version: 5.10.0
       postgres:
         specifier: ^3.4.5
         version: 3.4.8

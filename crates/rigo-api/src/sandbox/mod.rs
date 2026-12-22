@@ -12,7 +12,7 @@ use std::{
 use rigo_vault::{
     Host, StdioMode,
     SandboxProfile,
-    process::{CaptureOptions, Overflow, Stream, capture},
+    process::{CaptureOptions, JailedProcess, Overflow, Stream, capture},
     sandbox::{FsIsolation, SandboxBackend, Sandboxes},
 };
 use serde_json::{Value, json};
@@ -28,8 +28,8 @@ use crate::{
 };
 
 /// The users on the server that projects have for themselves.
-const OWNERS: std::ops::RangeInclusive<u32> = 10_001..=65_000;
-const CHANGES_USER: &str = "/opt/doable/bin/sandbox-spawn";
+pub(crate) const OWNERS: std::ops::RangeInclusive<u32> = 10_001..=65_000;
+pub(crate) const CHANGES_USER: &str = "/opt/doable/bin/sandbox-spawn";
 const GRACE: Duration = Duration::from_secs(5);
 
 pub struct Sandbox {
@@ -120,6 +120,15 @@ impl Sandbox {
         let mut profile = profiles::profile(key, about, &system, &self.cache);
         own.apply(&mut profile, &system)?;
         Ok(profile)
+    }
+
+    /// Starts a program that goes on until it is stopped.
+    pub async fn open(&self, app: &App, workspace: &str, key: &str, about: &About, command: &str, args: &[String]) -> Result<JailedProcess, String> {
+        let profile = self.profile(app, workspace, key, about).await?;
+        let backend = self.backend().await?;
+        self.known.layers().load_mac_profile(self.known.host()).await.map_err(|error| error.to_string())?;
+        let plan = self.known.plan(backend, &profile, command, args).await.map_err(|error| error.to_string())?;
+        plan.start(&about.root, StdioMode::Pipe).map_err(|error| format!("cannot start {}: {error}", backend.id()))
     }
 
     /// Runs a command to its end.

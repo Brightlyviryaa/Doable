@@ -12,7 +12,7 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `doable-cli` | – | Was already Rust |
 | `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. `docore` is gone; `dovault` stays until the API code that imports it is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the API routes that use them |
-| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, connects services such as Slack and Supabase, finds, tests and signs in to MCP servers, gives the apps that users make connected services, an AI, a database and accounts of their own, publishes projects, starts and measures their previews, writes what the visual editor changes, runs the turns of the AI with all of its tools, looks whether the preview works, keeps conversations and suggests what to say next, shows admins what Node does (613 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
+| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, connects services such as Slack and Supabase, finds, tests and signs in to MCP servers, gives the apps that users make connected services, an AI, a database and accounts of their own, publishes projects, starts and measures their previews, writes what the visual editor changes, runs the turns of the AI with all of its tools, looks whether the preview works, keeps conversations and suggests what to say next, shows admins what Node does, sends email and runs migrations. These are all public routes. Node still runs the code of services, the databases of apps, the build of what is published, and the browser that takes pictures; only `rigo-api` can ask it. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
 | `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
@@ -63,8 +63,8 @@ Differences from the originals:
 
 ## `rigo-api`
 
-Stands in front of the Node API, see [its README](../crates/rigo-api/README.md) for how to run it and
-how to move the next route. The Node API no longer starts on its own.
+Answers every request, see [its README](../crates/rigo-api/README.md) for how to run it. It starts the
+Node program that does what is not ported yet, and nobody else can reach that one.
 
 Differences from the original:
 
@@ -289,8 +289,20 @@ Differences from the original:
 - Without systemd, the list of running projects says what the database knows.
 - A folder cannot be moved into one of its own subfolders.
 - Bodies are limited to 1 MB on ported routes, and to 8 MB for skills and their files. Malformed JSON always gets a JSON answer.
-- With `RATE_LIMIT_MAX` set, ported routes are counted apart from those in Node, in memory, also when
-  `REDIS_URL` is set.
+- With `RATE_LIMIT_MAX` set, requests are counted in memory, also when `REDIS_URL` is set.
+- The servers of previews are started, watched and stopped here. One that fails is not tried again for 3 seconds;
+  every request started it again before.
+- What a preview needs is installed without running scripts of its packages, and npm does not see the secrets of
+  the server. Both happened outside of any sandbox.
+- A new project does not get the npm package `path` any more. It was installed because `vite.config.ts` uses the
+  module of Node with that name.
+- The user of a stopped project is not given to another one while files belong to it. Builds and databases take users
+  from the end of the range.
+- When the server runs as root, commands of the AI run as the user of the project, who owns the files since the first
+  preview.
+- `/preview/<id>` without a slash at the end leads to the page. Vite answered with an explanation.
+- Failed starts of previews are in the log and in the events of the project, not in a trace.
+- `/internal/*` cannot be reached from outside. `/health` also says whether Node answers.
 
 The Railway, Render, Fly and Kubernetes templates use the images of upstream Doable, and their
 commands with them. With images built from this repository, migrate with

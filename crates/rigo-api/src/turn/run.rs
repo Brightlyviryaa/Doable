@@ -381,7 +381,7 @@ impl Work<'_> {
         if let Some(error) = made {
             tracing::warn!("project {id} has no versions: {error}");
         }
-        if previews::address(app, id).await?.is_some() {
+        if app.previews.find(id).is_some() {
             return Ok(());
         }
         let (phase, about) = if new {
@@ -393,8 +393,7 @@ impl Work<'_> {
             self.think(" Starting dev server...");
             ("dev-server", "Compiling project…")
         };
-        let start = json!({ "do": "start", "project": self.project, "user": self.task.user.to_string() });
-        match self.wait(phase, about, previews::node(app, start)).await {
+        match self.wait(phase, about, crate::preview::show(app, id, Some(self.task.user))).await {
             (Ok(_), took) => {
                 self.status("dev-server", &format!("Dev server ready ({took}s)"));
                 self.think(&format!(" ready ({took}s)\n"));
@@ -500,7 +499,7 @@ impl Work<'_> {
         let about = About {
             mode: &self.task.mode, project: self.task.project, workspace: &self.task.workspace, user: self.task.user,
         };
-        let runs = previews::address(app, self.task.project).await?.is_some();
+        let runs = app.previews.find(self.task.project).is_some();
         self.config.system_prompt = Some(about.tell(app, &root, runs).await?);
         let skills = Skills::find(app, &self.task.workspace, self.task.project, self.task.user).await?;
         if self.task.error.is_none() {

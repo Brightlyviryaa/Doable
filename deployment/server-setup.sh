@@ -531,7 +531,7 @@ chmod 0700 /var/lib/doable/sandbox
 # passwd entry for setpriv --reuid or chown. Auto-scaling without ops.
 #
 # Per-project setpriv wrap lives in:
-#   - services/api/src/projects/vite-jail.ts  (dev preview spawn)
+#   - crates/rigo-api/src/preview/start.rs  (dev preview spawn)
 #   - services/api/src/deploy/builder.ts      (npm install + framework build)
 #
 # Egress is blocked by the nft rule below — Squid at 127.0.0.1:3128 handles
@@ -2546,7 +2546,7 @@ WRAPPER
   fi
 
   # — Polkit rule: let `doable` invoke systemd-run --scope —
-  # dev-server-start.ts and vite-jail.ts wrap each preview spawn in a
+  # crates/rigo-api/src/preview/start.rs wraps each preview spawn in a
   # transient systemd scope for cgroup + seccomp isolation. Without an
   # explicit polkit grant the call fails with "Failed to start transient
   # scope unit: Interactive authentication required" and every preview

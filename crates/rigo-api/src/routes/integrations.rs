@@ -240,7 +240,7 @@ pub async fn connect(State(app): State<Shared>, User(user): User, body: Json) ->
     };
     let saved = services::save(&app, &new).await?;
     if let Some(project) = &request.project {
-        services::changed(&app, project, user).await;
+        services::changed(&app, project, user);
     }
     let name = if saved["display_name"].is_null() { &one["displayName"] } else { &saved["display_name"] };
     let saved = json!({
@@ -259,7 +259,7 @@ pub async fn disconnect(State(app): State<Shared>, User(user): User, Path(id): O
     }
     app.db.all("DELETE FROM integration_connections WHERE id = $1", params![&id]).await?;
     if let Some(project) = found["project_id"].as_str() {
-        services::changed(&app, project, user).await;
+        services::changed(&app, project, user);
     }
     data(json!({ "id": id, "deleted": true }))
 }
@@ -387,7 +387,7 @@ pub async fn finish(State(app): State<Shared>, User(user): User, body: Json) -> 
         };
         services::save(&app, &new).await?;
         if let Some(project) = &request.project {
-            services::changed(&app, project, user).await;
+            services::changed(&app, project, user);
         }
         return data(done);
     }
@@ -487,7 +487,7 @@ async fn adopt(
     };
     let saved = services::save(app, &new).await?;
     if let Some(project) = &request.project {
-        services::changed(app, project, request.user).await;
+        services::changed(app, project, request.user);
     }
     Ok(Ok((saved["id"].clone(), name)))
 }
@@ -668,7 +668,7 @@ async fn make(
         return Err(format!("The project {reference} was made, but could not be connected. Connect it as an existing one."));
     }
     if let Some(project) = &request.project {
-        services::changed(app, project, request.user).await;
+        services::changed(app, project, request.user);
     }
     Ok(())
 }

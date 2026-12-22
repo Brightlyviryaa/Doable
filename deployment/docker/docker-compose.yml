@@ -216,7 +216,7 @@ services:
       # OOB default = `off` everywhere so the api container can stay locked
       # down (cap_drop ALL + no-new-privileges + default seccomp). Two env
       # vars unfortunately control different layers and BOTH must be set:
-      #   DOABLE_HARDENING        = builder.ts + vite-jail.ts (full|relaxed|off)
+      #   DOABLE_HARDENING        = builder.ts + preview/start.rs (full|relaxed|off)
       #   DOABLE_HARDENING_LEVEL  = sandbox/orchestrator.ts  (off|dev|staging|prod)
       # Multi-tenant operators who want AI-process isolation should layer a
       # docker-compose.sandbox.yml override that flips both to on AND adds

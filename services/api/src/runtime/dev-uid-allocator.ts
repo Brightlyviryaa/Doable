@@ -17,7 +17,7 @@
  * than silently fall back to running as root. (Previous behaviour: warned
  * and continued. New behaviour: fail closed.)
  *
- * Pairs with `services/api/src/projects/vite-jail.ts` (uses the UID via
+ * Pairs with `crates/rigo-api/src/preview/start.rs` (uses the UID via
  * `setpriv --reuid`) and the nft drop rule in setup-server.sh which
  * blocks egress for skuid 10001-65000 except loopback.
  */
@@ -94,7 +94,7 @@ if (process.platform === "linux") {
   }
 }
 
-/** Exported for vite-jail and dev-server-start to know whether to use sudo. */
+/** For the builder and the databases of apps to know whether to use sudo. */
 export function isSandboxWrapperAvailable(): boolean {
   return sudoWrapper.available;
 }
@@ -106,7 +106,8 @@ const PRECREATED_USERS = 1000;
 
 const inUse = new Map<string, number>();
 const free = new Set<number>(
-  Array.from({ length: POOL_SIZE }, (_, i) => UID_BASE + i + 1),
+  // From the end: rigo-api gives those at the start to previews.
+  Array.from({ length: POOL_SIZE }, (_, i) => UID_MAX - i),
 );
 
 /**

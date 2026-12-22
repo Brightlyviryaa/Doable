@@ -4,9 +4,9 @@
 use std::{env::var, time::Instant};
 
 use axum::{
-    body::{Body, to_bytes},
-    extract::{FromRequest, FromRequestParts, Request, State},
-    http::{HeaderMap, HeaderName, HeaderValue, StatusCode, header, request::Parts},
+    body::to_bytes,
+    extract::{FromRequest, FromRequestParts, Request, State, OriginalUri},
+    http::{HeaderMap, HeaderName, HeaderValue, StatusCode, header, request::Parts, Method},
     middleware::Next,
     response::{IntoResponse, Response},
 };
@@ -246,6 +246,17 @@ const ADMIN: [(&str, &str); 4] = [
     ("x-frame-options", "DENY"),
 ];
 
+/// What websites that may ask can send.
+const ALLOWED: [(&str, &str); 4] = [
+    ("access-control-allow-methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS"),
+    (
+        "access-control-allow-headers",
+        "Content-Type,Authorization,x-doable-project-id,x-doable-data-api,x-doable-app-user,x-doable-surface,X-GitHub-Token",
+    ),
+    ("access-control-max-age", "86400"),
+    ("vary", "Origin, Access-Control-Request-Headers"),
+];
+
 fn request_id() -> String {
     let mut bytes = [0; 8];
     // Only for finding a request in the log.
@@ -253,7 +264,12 @@ fn request_id() -> String {
     format!("req_{}", hex::encode(bytes))
 }
 
-/// Around every ported route.
+/// For addresses and methods that there are not.
+pub async fn missing(uri: OriginalUri) -> Response {
+    json_response(StatusCode::NOT_FOUND, &json!({ "error": "Not Found", "path": uri.path() }))
+}
+
+/// Around every route but those of previews.
 pub async fn shared(State(app): State<Shared>, request: Request, next: Next) -> Response {
     let start = Instant::now();
     let method = request.method().clone();
@@ -270,13 +286,15 @@ pub async fn shared(State(app): State<Shared>, request: Request, next: Next) -> 
     // The website shows it in a frame, from another address.
     let framed = path.strip_prefix("/templates/").is_some_and(|path| path.trim_end_matches('/').ends_with("/preview"));
     // The pages for admins refresh themselves all the time. Signing in has limits of its own.
-    let limited = !admin && !public && !picture && !path.starts_with("/auth/");
-    let budget = app.limiter.as_ref().filter(|_| limited).map(|limiter| limiter.count(request.headers(), &request, app.production));
+    let limited = !admin && !public && !picture && !path.starts_with("/auth/") && path != "/health";
+    let asks = method == Method::OPTIONS;
+    let budget = app.limiter.as_ref().filter(|_| limited && !asks).map(|limiter| limiter.count(request.headers(), &request, app.production));
     let mut response = match budget {
         Some(rate::Budget::Spent(_)) => {
             let body = json!({ "error": "Too many requests, please try again later." });
             json_response(StatusCode::TOO_MANY_REQUESTS, &body)
         }
+        _ if asks => StatusCode::NO_CONTENT.into_response(),
         _ => next.run(request).await,
     };
 
@@ -286,6 +304,11 @@ pub async fn shared(State(app): State<Shared>, request: Request, next: Next) -> 
         budget.headers(headers);
     }
     finish(&app, headers, origin.as_ref());
+    if asks && headers.contains_key(header::ACCESS_CONTROL_ALLOW_ORIGIN) {
+        for (name, value) in ALLOWED {
+            headers.insert(HeaderName::from_static(name), HeaderValue::from_static(value));
+        }
+    }
     // Apps are on sites of their own, and send no cookies.
     if path.starts_with("/__doable/connector-proxy/") {
         let from = origin.unwrap_or(HeaderValue::from_static("*"));
@@ -325,11 +348,6 @@ fn finish(app: &App, headers: &mut HeaderMap, origin: Option<&HeaderValue>) {
     if let Some(origin) = origin.filter(|origin| origin.to_str().is_ok_and(|origin| app.cors.allows(origin))) {
         headers.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, origin.clone());
     }
-}
-
-/// An answer of the gateway itself.
-pub fn unavailable(message: &str) -> Response<Body> {
-    json_response(StatusCode::BAD_GATEWAY, &json!({ "error": message }))
 }
 
 #[cfg(test)]

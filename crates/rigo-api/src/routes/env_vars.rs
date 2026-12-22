@@ -234,6 +234,24 @@ pub async fn remove_project(
 }
 
 /// What a project runs with: its own variables before those of the workspace.
+pub(crate) async fn variables(app: &Shared, workspace: &str, project: Option<&str>, target: &str) -> Result<Map<String, Value>, Failure> {
+    const QUERY: &str = "
+        SELECT DISTINCT ON (key) key,
+          CASE WHEN credentials_format = 'envelope_v1' THEN encode(value_encrypted, 'base64') END AS envelope,
+          CASE WHEN credentials_format <> 'envelope_v1' THEN pgp_sym_decrypt(value_encrypted, $4) END AS plain
+        FROM env_vars
+        WHERE workspace_id = $1 AND (project_id IS NULL OR project_id = $2) AND (target = $3 OR target = 'all')
+        ORDER BY key, project_id NULLS LAST";
+    let mut variables = Map::new();
+    for row in app.db.all(QUERY, params![workspace, project, target, &app.vault.passphrase]).await? {
+        let value = app.vault.read(&app.db, workspace, &row).await?;
+        if let (Some(key), Some(value)) = (row["key"].as_str(), value) {
+            variables.insert(key.into(), value.into());
+        }
+    }
+    Ok(variables)
+}
+
 pub async fn resolved(
     State(app): State<Shared>,
     User(user): User,
@@ -242,23 +260,8 @@ pub async fn resolved(
 ) -> Answer {
     open_project(&app, &id, user).await?;
     let owner = Owner::project(&app, id, user).await?;
-    const QUERY: &str = "
-        SELECT DISTINCT ON (key) key,
-          CASE WHEN credentials_format = 'envelope_v1' THEN encode(value_encrypted, 'base64') END AS envelope,
-          CASE WHEN credentials_format <> 'envelope_v1' THEN pgp_sym_decrypt(value_encrypted, $4) END AS plain
-        FROM env_vars
-        WHERE workspace_id = $1 AND (project_id IS NULL OR project_id = $2) AND (target = $3 OR target = 'all')
-        ORDER BY key, project_id NULLS LAST";
     let target = query.get("target").map_or("development", String::as_str);
-    let values = params![&owner.workspace, owner.project.as_deref(), target, &app.vault.passphrase];
-    let mut variables = Map::new();
-    for row in app.db.all(QUERY, values).await? {
-        let value = app.vault.read(&app.db, &owner.workspace, &row).await?;
-        if let (Some(key), Some(value)) = (row["key"].as_str(), value) {
-            variables.insert(key.into(), value.into());
-        }
-    }
-    data(variables)
+    data(variables(&app, &owner.workspace, owner.project.as_deref(), target).await?)
 }
 
 pub async fn value(State(app): State<Shared>, User(user): User, Path(id): One) -> Answer {

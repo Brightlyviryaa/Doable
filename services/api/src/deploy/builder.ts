@@ -9,7 +9,7 @@ import type { Vault } from "dovault";
 import { sql } from "../db/index.js";
 import { projectQueries } from "@doable/db/queries/projects";
 import { defaultRegistry } from "../frameworks/registry.js";
-import { createBuildContext } from "../frameworks/context.js";
+import type { BuildContext } from "../frameworks/types.js";
 import { buildSafeEnv } from "../projects/safe-env.js";
 import { acquireDevUid, isSandboxWrapperAvailable } from "../runtime/dev-uid-allocator.js";
 import {
@@ -321,14 +321,14 @@ export async function runBuild(
   const ctxTarget: "preview" | "production" =
     opts?.target === "preview" ? "preview" : "production";
 
-  const buildCtx = createBuildContext({
+  const buildCtx: BuildContext = {
     projectId: opts?.projectId ?? "<unknown>",
     projectPath: projectDir,
     basePath: ctxBasePath,
     target: ctxTarget,
     env: { ...userEnvVars },
     userId: opts?.userId,
-  });
+  };
   const spec = adapter.build(buildCtx);
 
   const outputDir = path.join(projectDir, spec.outputDir);

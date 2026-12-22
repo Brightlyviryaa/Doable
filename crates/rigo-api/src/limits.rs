@@ -297,3 +297,40 @@ pub const MAX_READ_ITEMS: usize = 25;
 
 /// Bytes kept of each stream of a program that is kept apart.
 pub const MAX_JAILED_OUTPUT: usize = 1 << 20;
+
+/// Servers of projects: how many run at once, one for each port, how many
+/// packages one may install on its own, and in how many files they are looked for.
+pub const MAX_PREVIEWS: u16 = 101;
+pub const MAX_TRIED: usize = 50;
+pub const MAX_IMPORTING_FILES: usize = 5000;
+/// Projects of which it is remembered what was tried, and for how long.
+pub const MAX_TRYING: usize = 500;
+pub const TRIED_AGE: Duration = Duration::from_secs(60 * 60);
+/// For npm to install what a project needs, to add some packages, and to repair them.
+pub const NEEDS_TIMEOUT: Duration = Duration::from_secs(240);
+pub const ADD_TIMEOUT: Duration = Duration::from_secs(90);
+pub const REPAIR_TIMEOUT: Duration = Duration::from_secs(120);
+/// For giving the files of a project to another user.
+pub const OWN_TIMEOUT: Duration = Duration::from_secs(120);
+/// For a server to stop on its own.
+pub const PREVIEW_STOP: Duration = Duration::from_secs(5);
+/// How long a request waits for the server of its project to start.
+pub const WAKE_TIMEOUT: Duration = Duration::from_secs(30);
+/// How long a server that could not start is not started again for a page.
+pub const FAILED_PAUSE: Duration = Duration::from_secs(3);
+/// Of a page, that is searched for where to add something.
+pub const MAX_SEARCHED_PAGE: usize = 64 * 1024;
+/// Of an answer that says what is wrong with the code of a project.
+pub const MAX_WRONG: usize = 1024 * 1024;
+
+/// Projects whose last events are kept, how many, and how many someone who
+/// follows them may be behind.
+pub const MAX_EVENT_PROJECTS: usize = 200;
+pub const MAX_EVENTS: usize = 500;
+pub const MAX_EVENTS_BEHIND: usize = 256;
+/// A line of what a server says.
+pub const MAX_LINE: usize = 8192;
+/// What a workspace can have left out of its logs.
+pub const MAX_FILTERS: i64 = 100;
+
+pub const HEALTH_TIMEOUT: Duration = Duration::from_secs(5);

@@ -71,7 +71,11 @@ static SETTINGS: LazyLock<Schema> = LazyLock::new(|| object([("enabled", Bool)])
 pub async fn script() -> impl IntoResponse {
     let headers =
         [(header::CONTENT_TYPE, "application/javascript"), (header::CACHE_CONTROL, "public, max-age=300, s-maxage=60")];
-    (headers, SCRIPT.replace("{{API_URL}}", &URL))
+    (headers, tracker())
+}
+
+pub(crate) fn tracker() -> String {
+    SCRIPT.replace("{{API_URL}}", &URL)
 }
 
 /// Which device, browser and system a browser says it is.

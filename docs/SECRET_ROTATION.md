@@ -243,12 +243,12 @@ If you add new consumers, update this list.
 ### JWT_SECRET
 
 - `services/api/src/lib/secrets.ts` — exports `JWT_SECRET`
-- `services/api/src/lib/jwt.ts` — `signJwt`, `verifyJwt` (signing + verify)
+- `crates/rigo-common/src/auth.rs` — `Tokens` (signing + verify)
 - `services/api/src/lib/secrets.ts` — exports `PROJECT_JWT_SECRET`
   (falls back to `JWT_SECRET`; used for per-project sandbox JWTs)
-- `services/api/src/routes/connector-proxy.ts` — verifies `PROJECT_JWT_SECRET`
-- `services/api/src/routes/projects/item-routes.ts` — issues `PROJECT_JWT_SECRET`
-- `services/api/src/routes/preview-proxy/proxy-handler.ts` — verifies project JWT
+- `crates/rigo-api/src/apps.rs` — verifies `PROJECT_JWT_SECRET`
+- `crates/rigo-api/src/routes/projects.rs` — issues `PROJECT_JWT_SECRET`
+- `crates/rigo-api/src/preview/proxy.rs` — signs project JWT
 
 ### INTERNAL_SECRET
 

@@ -87,6 +87,12 @@ async fn receive(State(sender): State<mpsc::Sender<Value>>, headers: HeaderMap, 
     sender.send(message).await.unwrap();
 }
 
+/// Tests run at the same time, each with servers of its own.
+fn next_ports() -> u16 {
+    static NEXT: std::sync::atomic::AtomicU16 = std::sync::atomic::AtomicU16::new(3300);
+    NEXT.fetch_add(101, std::sync::atomic::Ordering::Relaxed)
+}
+
 impl Service {
     pub async fn start() -> Option<Self> {
         Self::with(None, Router::new()).await
@@ -208,6 +214,7 @@ impl Service {
             ai: Ai::new(github, Engines::new(engine), "doable-dev-encryption-key".into()).unwrap(),
             gemini: Gemini::start("http://127.0.0.1:9").await.unwrap(),
             turns: Turns::new(false, true),
+            previews: rigo_api::preview::Previews::new(4000, next_ports()),
             auth: {
                 let one = |host: &str| format!("{github}{host}");
                 let hosts = social::Hosts {
@@ -266,6 +273,16 @@ impl Service {
         root
     }
 
+    /// Gives a project what its server needs, with a stand-in for Vite.
+    pub fn write_vite(&self, project: &str) -> PathBuf {
+        let package = br#"{"name":"shop","dependencies":{}}"#;
+        let vite: [(&str, &[u8]); 4] = [
+            ("package.json", package), ("node_modules/vite/package.json", br#"{"type":"module"}"#),
+            ("node_modules/.bin/vite", b""), ("node_modules/vite/bin/vite.js", include_bytes!("../vite.mjs")),
+        ];
+        self.write(project, &vite)
+    }
+
     pub fn request(&self, method: Method, path: &str) -> RequestBuilder {
         self.client.request(method, format!("{}{path}", self.url))
     }
@@ -277,6 +294,9 @@ impl Service {
     }
 
     pub async fn stop(self) {
+        if let Some(app) = &self.app {
+            app.previews.stop_all().await;
+        }
         self.db.pool().close();
         if self.own.is_some() {
             let _ = std::fs::remove_file(&self.caddyfile);

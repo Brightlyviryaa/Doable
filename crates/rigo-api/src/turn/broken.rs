@@ -136,7 +136,7 @@ pub async fn find(app: &Shared, project: Uuid) -> Result<Option<String>, Failure
         let client = Client::builder().no_proxy().timeout(PROBE_TIMEOUT).redirect(Policy::limited(3));
         client.build().expect("it has no settings that can be wrong")
     });
-    let Some(address) = previews::address(app, project).await? else { return Ok(None) };
+    let Some(address) = app.previews.find(project).map(|place| place.url) else { return Ok(None) };
     let preview = Preview { client: CLIENT.clone(), base: format!("{address}/preview/{project}") };
     let root = app.projects.join(project.to_string());
     let names: Vec<_> = spawn_blocking(move || shown(&root).map(|file| file.name).collect()).await?;
