@@ -13,8 +13,7 @@ const MODEL: &str = "imagen-4.0-generate-001";
 const KEY: &str = "GEMINI_API_KEY";
 const SERVICE: &str = "https://generativelanguage.googleapis.com";
 
-/// Makes pictures with Google Imagen. The host saves them in the project; see
-/// services/api/src/mcp/generated-image-persist.ts.
+/// Makes pictures with Google Imagen. The host saves them in the project.
 pub struct Image {
     key: Option<String>,
     service: String,

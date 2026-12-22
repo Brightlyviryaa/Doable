@@ -12,7 +12,7 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `doable-cli` | – | Was already Rust |
 | `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. `docore` is gone; `dovault` stays until the API code that imports it is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the API routes that use them |
-| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, connects services such as Slack and Supabase, finds, tests and signs in to MCP servers, gives the apps that users make connected services, an AI, a database and accounts of their own, publishes projects, starts and measures their previews, writes what the visual editor changes, runs the turns of the AI, does what it wants with files, packages, plans and Supabase, looks whether the preview works, keeps conversations and suggests what to say next, shows admins what Node does (613 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
+| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, connects services such as Slack and Supabase, finds, tests and signs in to MCP servers, gives the apps that users make connected services, an AI, a database and accounts of their own, publishes projects, starts and measures their previews, writes what the visual editor changes, runs the turns of the AI with all of its tools, looks whether the preview works, keeps conversations and suggests what to say next, shows admins what Node does (613 of 619 routes), sends email, runs migrations, and passes the rest on to Node. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
 | `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
@@ -201,8 +201,7 @@ Differences from the original:
   another project as a server.
 - In production, MCP servers in the same network cannot be tried or signed in to, also if a public name
   leads there, unless `DOABLE_MCP_ALLOW_PRIVATE=true`. The original looked only at the address, and only
-  when searching. Keys are not sent on to another host. (The AI still connects through Node, which does not
-  check.)
+  when searching. Keys are not sent on to another host.
 - Servers with server-sent events (`http_sse`) work; the original waited for the end of a stream that has
   none. A changed `authType` is saved. Access is renewed by one request at a time.
 - Signing in to an MCP server ends on the website, `/connect/server`, for the user who asked. Someone who is
@@ -251,9 +250,7 @@ Differences from the original:
   A cleared conversation is not taken up again after a restart. `chat/history?all=true` has the last 2000 messages.
 - Suggestions come from what the workspace uses when it chose nothing else, also from its own provider, and the
   sessions that made them are deleted. `ai/models` shows the models of an account only to those who may use it.
-- A turn of the AI runs in Rust. What the AI is told about a project and its tools still come from Node, which
-  opens them for one turn (`/internal/turn/open`) and forgets them when that ends. Browsers only follow a turn: they
-  can leave and come back (`chat/stream-resume`), and it is stopped by `chat/abort`, after two hours, or when the
+- A turn of the AI runs in Rust. Browsers only follow a turn: they can leave and come back (`chat/stream-resume`), and it is stopped by `chat/abort`, after two hours, or when the
   server stops. What a turn shows is kept for a minute after it, at most 8 MB.
 - One turn runs in a project at a time; another message gets a 409 instead of running over it. 64 run at once.
 - Messages, stopping, answers to questions, live traces and following a turn need access to the project; viewers can
@@ -276,6 +273,13 @@ Differences from the original:
   without the secrets in the environment of the server, and at most 30 packages at once.
 - The AI may not write `.npmrc`, and all variants of the settings of Vite, PostCSS, Tailwind and Next.js are locked in
   every project.
+- The AI's tools are in Rust. Only the code of services, commands in the sandbox and the databases of apps still run in
+  Node (`/internal/action`, `/internal/bash`, `/internal/database`). The same rules hold for the MCP servers that it
+  uses as for trying them out, also about private networks. A server is asked for its tools at most every ten
+  minutes, or when it was changed, and only connected to when a tool of it is used; one call to it runs at a time.
+- When a tool needs a service that is not connected, the chat offers to connect it. That never reached the browser.
+- The AI is told the choices of a field also when a service names them itself. It no longer gets a record of the call
+  with each answer (`_mcpTrace`). An environment that names MCP servers does not take away the database of the app.
 - Whether tables at Supabase exist is asked each time, no longer kept for 15 seconds.
 - When the preview is checked, all files in `src` are looked at. The original left them out in most projects, as it did
   not know the address that Vite gives to the first file.

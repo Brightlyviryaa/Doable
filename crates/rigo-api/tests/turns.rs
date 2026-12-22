@@ -4,11 +4,10 @@ mod common;
 #[path = "../../rigo-agent/tests/support/mod.rs"]
 mod support;
 
-use std::{sync::Arc, time::Duration};
+use std::{sync::{Arc, atomic::{AtomicUsize, Ordering::Relaxed}}, time::Duration};
 
-use axum::{Json, Router, body::Body, extract::State, routing::post};
+use axum::{Json, Router, extract::State, http::{HeaderMap, StatusCode}, response::IntoResponse, routing::post};
 use common::{Service, token};
-use futures_util::StreamExt;
 use parking_lot::Mutex;
 use reqwest::Method;
 use rigo_api::{db::Db, params};
@@ -20,39 +19,15 @@ const PROVIDER: &str = "e2000000-0000-4000-8000-000000000001";
 
 #[derive(Default)]
 struct Node {
-    opened: Mutex<Vec<Value>>,
     called: Mutex<Vec<Value>>,
     /// Errors that the preview shows, one for each time that it is looked at.
     broken: Mutex<Vec<&'static str>>,
     folder: Mutex<std::path::PathBuf>,
+    /// How often a server of tools was connected to.
+    greeted: AtomicUsize,
 }
 
 fn node(state: Arc<Node>) -> Router {
-    let open = async |State(node): State<Arc<Node>>, Json(asked): Json<Value>| {
-        let tool = |name: &str| json!({
-            "name": name, "description": "A tool", "parameters": { "type": "object", "properties": {} },
-        });
-        let tools = ["make_page", "ask", "create_file"].map(tool);
-        let ready = json!({
-            "turn": "t1", "tools": tools,
-        });
-        node.opened.lock().push(asked);
-        let question = json!({ "question": { "requestId": "q1", "prompt": "Which?" } });
-        let lines = [ready, question].map(|line| Ok::<_, std::io::Error>(format!("{line}\n")));
-        // It stays open.
-        Body::from_stream(futures_util::stream::iter(lines).chain(futures_util::stream::pending()))
-    };
-    let call = async |State(node): State<Arc<Node>>, Json(asked): Json<Value>| {
-        let mut resources = json!([]);
-        if asked["tool"] == "make_page" {
-            let data = base64(&format!("<h1>{}</h1>", "Deck ".repeat(200)));
-            let page = format!("<a href=\"data:text/html;base64,{data}\">get</a>");
-            resources = json!([{ "connectorId": "c1", "toolName": "make_page",
-                "resource": { "uri": "ui://presentation-builder/1", "text": page } }]);
-        }
-        node.called.lock().push(asked);
-        Json(json!({ "result": { "success": true }, "resources": resources }))
-    };
     let preview = async |State(node): State<Arc<Node>>, Json(asked): Json<Value>| {
         Json(match asked["do"].as_str() {
             Some("probe") => node.broken.lock().pop().map_or(json!({}), |error| json!({ "kind": "blank-root", "message": error })),
@@ -60,13 +35,88 @@ fn node(state: Arc<Node>) -> Router {
             _ => json!({ "port": 1, "taken": false }),
         })
     };
-    let answer = async |Json(asked): Json<Value>| Json(json!({ "found": asked["request"] == "q1" }));
+    let actions = async || Json(json!([
+        { "name": "ask_chatgpt", "displayName": "Ask", "description": "", "props": { "prompt": { "type": "LONG_TEXT", "required": true } } },
+        { "name": "lost", "displayName": "Lost", "description": "Fails", "props": {} },
+    ]));
+    let action = async |State(node): State<Arc<Node>>, Json(asked): Json<Value>| {
+        let lost = asked["actionName"] == "lost";
+        node.called.lock().push(asked);
+        Json(if lost {
+            json!({ "success": false, "output": null, "error": "Not connected to OpenAI. Please connect the integration first." })
+        } else {
+            json!({ "success": true, "output": { "answer": 42 } })
+        })
+    };
+    let bash = async |State(node): State<Arc<Node>>, Json(asked): Json<Value>| {
+        node.called.lock().push(asked);
+        Json(json!({ "success": true, "output": "a file" }))
+    };
+    let database = async |State(node): State<Arc<Node>>, Json(asked): Json<Value>| {
+        node.called.lock().push(asked);
+        Json(json!({ "ok": true, "rows": [{ "one": 1 }], "rowCount": 1, "fields": [], "truncated": false }))
+    };
     Router::new()
-        .route("/internal/turn/open", post(open))
-        .route("/internal/turn/call", post(call))
-        .route("/internal/turn/answer", post(answer))
+        .route("/internal/actions", post(actions))
+        .route("/internal/action", post(action))
+        .route("/internal/bash", post(bash))
+        .route("/internal/database", post(database))
         .route("/internal/preview", post(preview))
         .with_state(state)
+}
+
+/// A server of the Model Context Protocol. It forgets who is there when it is
+/// asked to.
+fn tool_server(state: Arc<Node>) -> Router {
+    let answer = async |State(node): State<Arc<Node>>, headers: HeaderMap, Json(asked): Json<Value>| {
+        let reply = |result: Value| Json(json!({ "jsonrpc": "2.0", "id": asked["id"], "result": result })).into_response();
+        if asked["method"] == "initialize" {
+            let session = node.greeted.fetch_add(1, Relaxed).to_string();
+            return ([("mcp-session-id", session)], reply(json!({ "capabilities": {} }))).into_response();
+        }
+        if headers["mcp-session-id"] != (node.greeted.load(Relaxed) - 1).to_string() {
+            return StatusCode::NOT_FOUND.into_response();
+        }
+        let given = &asked["params"]["arguments"];
+        let text = |text: String| json!({ "type": "text", "text": text });
+        match (asked["method"].as_str(), asked["params"]["name"].as_str()) {
+            (Some("tools/list"), _) => {
+                let tool = |name: &str, fields: Value, required: Value| json!({
+                    "name": name, "description": "A tool", "inputSchema": { "type": "object", "properties": fields, "required": required },
+                });
+                reply(json!({ "tools": [
+                    tool("make_page", json!({}), json!([])),
+                    tool("list_rows", json!({}), json!([])),
+                    tool("get_row", json!({ "row_id": { "type": "integer" } }), json!(["row_id"])),
+                    tool("pick", json!({ "user_token": { "type": "string" } }), json!([])),
+                    tool("forget", json!({}), json!([])),
+                ] }))
+            }
+            (_, Some("make_page")) => {
+                let data = base64(&format!("<h1>{}</h1>", "Deck ".repeat(200)));
+                let page = format!("<a href=\"data:text/html;base64,{data}\">get</a>");
+                let resource = json!({ "uri": "ui://presentation-builder/1", "text": page });
+                reply(json!({ "content": [text("made".into()), { "type": "resource", "resource": resource }] }))
+            }
+            (_, Some("list_rows")) => reply(json!({ "content": [text(json!({ "rows": [{ "id": 7, "_meta": 1 }] }).to_string())] })),
+            (_, Some("get_row")) => {
+                assert_eq!(given["row_id"], 7);
+                reply(json!({ "content": [text(json!({ "name": "seven" }).to_string())] }))
+            }
+            (_, Some("pick")) if given["which"].is_null() => reply(json!({
+                "content": [text("Which?".into())], "structuredContent": { "userInputRequest": {
+                    "prompt": "Which?", "choices": [{ "label": "One", "value": "1" }], "resubmit": { "param": "which", "type": "number" },
+                } },
+            })),
+            (_, Some("pick")) => reply(json!({ "content": [text(given.to_string())] })),
+            (_, Some("forget")) => {
+                node.greeted.fetch_add(1, Relaxed);
+                reply(json!({ "content": [text("gone".into())] }))
+            }
+            _ => StatusCode::ACCEPTED.into_response(),
+        }
+    };
+    Router::new().route("/", post(answer)).with_state(state)
 }
 
 fn base64(text: &str) -> String {
@@ -121,6 +171,22 @@ impl Chat {
         events(&text)
     }
 
+    /// Adds the server of tools to the workspace.
+    async fn connect(&self, name: &str) {
+        let url = format!("http://{}/", common::listen("127.0.0.1:0", tool_server(self.node.clone())).await);
+        run(&self.service.db, "
+            INSERT INTO mcp_connectors (workspace_id, created_by, scope, name, transport_type, server_url, auth_type, status)
+            VALUES ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000a', 'workspace', $1,
+              'streamable_http', $2, 'none', 'active')", params![name, url]).await;
+    }
+
+    /// What the model was told that a tool answered last.
+    fn answered(&self) -> String {
+        let messages = self.model.last_request()["messages"].clone();
+        let mut answers = messages.as_array().unwrap().iter().filter(|one| one["role"] == "tool");
+        answers.next_back().unwrap()["content"].to_string()
+    }
+
     async fn stop(self) {
         if let Some(app) = &self.service.app {
             app.turns.stop_all().await;
@@ -156,7 +222,6 @@ async fn a_message_is_answered_and_saved() {
     assert_eq!(shown[0], json!({ "type": "thinking", "data": "Preparing workspace..." }));
     let answer = of(&shown, "thinking_to_text")[0].as_str().unwrap();
     assert!(answer.starts_with("you said:") && answer.ends_with("Hello there"), "{answer}");
-    assert_eq!(of(&shown, "user_input_request")[0]["requestId"], "q1");
     assert_eq!(shown.last().unwrap()["data"]["phase"], "complete");
 
     let saved = run(db, MESSAGES, &[]).await;
@@ -207,7 +272,8 @@ async fn tools_change_the_project() {
     assert_eq!(run(db, paid, params![PROJECT]).await.len(), 1);
 
     // Its files get addresses, and the project shows them.
-    let shown = chat.say(json!({ "content": "call make_page {}" })).await;
+    chat.connect("Pages").await;
+    let shown = chat.say(json!({ "content": "call mcp_pages_make_page {}" })).await;
     let file = of(&shown, "artifact")[0];
     assert_eq!((&file["projectPath"], &file["mimeType"]), (&json!("index.html"), &json!("text/html")));
     let page = of(&shown, "mcp_ui_resource")[0]["resource"]["text"].as_str().unwrap();
@@ -234,7 +300,6 @@ async fn tools_change_the_project() {
 call read_file {"path":"a"}"# })).await;
     assert!(of(&shown, "status").iter().any(|status| status["phase"] == "continuing"), "{shown:#?}");
     assert!(of(&shown, "error").iter().any(|error| error.as_str().unwrap().contains("stuck reading")), "{shown:#?}");
-    assert_eq!(chat.node.opened.lock().len(), 5);
     chat.stop().await;
 }
 
@@ -258,9 +323,7 @@ async fn what_it_writes_is_checked() {
         ("list_files", json!({ "directory": "src" }), "src/a.tsx"),
     ] {
         chat.say(json!({ "content": format!("call {call} {given}") })).await;
-        let messages = chat.model.last_request()["messages"].clone();
-        let mut answers = messages.as_array().unwrap().iter().filter(|one| one["role"] == "tool");
-        let last = answers.next_back().unwrap().to_string();
+        let last = chat.answered();
         assert!(last.contains(told), "{call} {told}: {last}");
     }
     assert!(!folder.join("src/b.tsx").exists() && !folder.join("b.txt").exists() && !folder.join("vite.config.ts").exists());
@@ -364,7 +427,6 @@ async fn others_can_follow_and_stop_it() {
         assert_eq!(chat.post("chat/fix-error", user, json!({ "error": "x" })).await.status(), code);
         assert_eq!(chat.post("chat/user-input", user, json!({ "requestId": "q1" })).await.status(), code);
     }
-    assert_eq!(chat.post("chat/user-input", "ani", json!({ "requestId": "q1" })).await.status(), 200);
     assert_eq!(chat.post("chat/user-input", "ani", json!({ "requestId": "q2" })).await.status(), 409);
     tokio::time::sleep(Duration::from_millis(300)).await;
     assert_eq!(chat.post("chat/abort", "ani", json!({})).await.status(), 200);
@@ -416,5 +478,83 @@ async fn what_goes_wrong_is_said() {
     let response = chat.post("chat", "ani", json!({ "content": "x" })).await;
     assert_eq!(response.status(), 429);
     assert_eq!(response.json::<Value>().await.unwrap()["error"], "Insufficient credits");
+    chat.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn it_uses_what_is_connected() {
+    let Some(chat) = Chat::start("connected").await else { return };
+    let db = &chat.service.db;
+    run(db, "DELETE FROM mcp_connectors", &[]).await;
+    chat.connect("My Files").await;
+    let shown = chat.say(json!({ "content": "call mcp_my_files_list_rows {}" })).await;
+    assert_eq!(of(&shown, "error"), [&Value::Null; 0], "{shown:#?}");
+    assert!(chat.answered().contains(r#"{\\\"rows\\\":[{\\\"id\\\":7}]}"#), "{}", chat.answered());
+    // It was tried out before, and the AI is told what the tools answer.
+    let told = chat.model.last_request()["messages"][0]["content"].as_str().unwrap().to_owned();
+    for shape in ["result.data = { rows: array[1] of { id: number (e.g. 7) } }", "result.data = { name: string (e.g. \"seven\") }"] {
+        assert!(told.contains(shape), "{told}");
+    }
+    let greeted = chat.node.greeted.load(Relaxed);
+    assert_eq!(greeted, 1, "the turn goes on with the same connection");
+    chat.say(json!({ "content": "hello" })).await;
+    chat.say(json!({ "content": "hello" })).await;
+    assert_eq!(chat.node.greeted.load(Relaxed), greeted, "its tools are known");
+
+    // A tool asks the user, and is told who that is.
+    let mut answer = chat.post("chat", "ani", json!({ "content": "call mcp_my_files_pick {}" })).await;
+    let mut seen = String::new();
+    let question = within(60, async {
+        loop {
+            seen.push_str(&String::from_utf8_lossy(&answer.chunk().await.unwrap().unwrap()));
+            if let Some(question) = of(&events(&seen), "user_input_request").first() {
+                break (*question).clone();
+            }
+        }
+    }).await;
+    assert_eq!((&question["prompt"], &question["choices"][0]["value"]), (&json!("Which?"), &json!("1")));
+    let reply = json!({ "requestId": question["requestId"], "value": "1" });
+    assert_eq!(chat.post("chat/user-input", "cici", reply.clone()).await.status(), 403);
+    assert_eq!(chat.post("chat/user-input", "ani", reply.clone()).await.status(), 200);
+    assert_eq!(chat.post("chat/user-input", "ani", reply).await.status(), 409, "it has its answer");
+    within(60, answer.text()).await.unwrap();
+    let last = chat.answered();
+    assert!(last.contains("which") && last.contains("00000000-0000-4000-8000-00000000000a"), "{last}");
+
+    // It has forgotten who was there, and is greeted again.
+    let twice = "call mcp_my_files_forget {}";
+    chat.say(json!({ "content": twice })).await;
+    chat.say(json!({ "content": "call mcp_my_files_list_rows {}" })).await;
+    assert!(chat.answered().contains("rows"));
+
+    chat.say(json!({ "content": r#"call mcp_doable_per_app_database_data_query {"sql":"SELECT 1 AS one"}"# })).await;
+    assert!(chat.answered().contains("one"), "{}", chat.answered());
+    let asked = chat.node.called.lock().last().unwrap()["request"].clone();
+    assert_eq!((&asked["op"], &asked["app_user_id"]), (&json!("query"), &json!("00000000-0000-4000-8000-00000000000a")));
+    let count = "SELECT count(*)::int AS count FROM mcp_connectors c JOIN mcp_tool_overrides o ON o.connector_id = c.id
+        WHERE server_command = 'builtin:data' AND c.project_id = $1";
+    assert_eq!(run(db, count, params![PROJECT]).await[0]["count"], 5);
+
+    chat.say(json!({ "content": r#"call openai_ask_chatgpt {"prompt":"x"}"# })).await;
+    assert!(chat.answered().contains("42"), "{}", chat.answered());
+    let shown = chat.say(json!({ "content": "call openai_lost {}" })).await;
+    assert_eq!(of(&shown, "integration_required")[0]["integrationId"], "openai");
+    chat.say(json!({ "content": r#"call bash {"command":"ls"}"# })).await;
+    assert_eq!(chat.node.called.lock().last().unwrap()["command"], "ls");
+    assert!(chat.answered().contains("a file"));
+
+    // An environment names the only servers.
+    run(db, "DELETE FROM project_environments", &[]).await;
+    run(db, "
+        WITH made AS (INSERT INTO environments (workspace_id, name, scope, created_by)
+          VALUES ('10000000-0000-4000-8000-000000000001', 'Few', 'workspace', '00000000-0000-4000-8000-00000000000a') RETURNING id),
+        other AS (INSERT INTO mcp_connectors (workspace_id, created_by, scope, name, transport_type, server_url, auth_type, status)
+          VALUES ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000a', 'workspace', 'Gone',
+            'streamable_http', 'http://127.0.0.1:1/', 'none', 'active') RETURNING id),
+        ref AS (INSERT INTO environment_connector_refs (environment_id, connector_id) SELECT made.id, other.id FROM made, other)
+        INSERT INTO project_environments (project_id, environment_id) SELECT $1, id FROM made", params![PROJECT]).await;
+    chat.say(json!({ "content": "hello" })).await;
+    let tools = chat.model.last_request()["tools"].to_string();
+    assert!(!tools.contains("mcp_my_files") && tools.contains("data_query") && tools.contains("openai_"), "{tools}");
     chat.stop().await;
 }

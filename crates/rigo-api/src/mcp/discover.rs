@@ -10,7 +10,7 @@ use crate::limits::{DISCOVERY_TIMEOUT, MCP_TIMEOUT};
 /// Never fails: what went wrong is in the answer.
 pub async fn discover(mcp: &Mcp, url: &str) -> Value {
     let none = |error: String| json!({ "success": false, "method": "none", "error": error });
-    let at = match mcp.check(url) {
+    let at = match mcp.reach.check(url) {
         Ok(at) => at,
         Err(error) => return none(error.reason),
     };

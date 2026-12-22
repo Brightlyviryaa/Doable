@@ -16,6 +16,11 @@ pub fn hash(text: &str) -> String {
     hex::encode(digest(&SHA256, text.as_bytes()))
 }
 
+/// A limit that the environment may set.
+pub fn number(name: &str, usual: u64) -> u64 {
+    std::env::var(name).ok().and_then(|value| value.trim().parse().ok()).unwrap_or(usual)
+}
+
 /// A name in a query, whatever is in it.
 pub fn quoted(name: &str) -> String {
     format!("\"{}\"", name.replace('"', "\"\""))

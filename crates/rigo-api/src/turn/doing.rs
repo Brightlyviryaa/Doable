@@ -13,7 +13,7 @@ use crate::{
     App, Shared, files,
     http::{Failure, fail},
     integrations,
-    limits::{INSTALL_TIMEOUT, MAX_FILE, MAX_PACKAGES, MAX_QUESTIONS},
+    limits::{INSTALL_TIMEOUT, MAX_FILE, MAX_PACKAGES, MAX_QUESTIONS, TOOL_TIMEOUT},
     params,
     routes::{previews, project_files::{checked, shown}},
     run::run_with,
@@ -141,6 +141,15 @@ impl Doing {
             "create_file" | "edit_file" => self.write(app, tool == "create_file", given).await,
             "read_file" => self.read(given).await,
             "list_files" => self.list(given).await,
+            // Node still has the programs that keep it apart.
+            "bash" => {
+                let asked = json!({
+                    "project": self.place.project.to_string(), "workspace": self.place.workspace,
+                    "user": self.place.user.to_string(), "command": text(given, "command")?,
+                });
+                let done = app.gateway.ask_for("/internal/bash", &app.internal_secret, &asked, TOOL_TIMEOUT).await;
+                done.or_else(|why| fail(502, &why))
+            }
             "install_package" => self.install(app, given).await,
             "deploy_preview" => self.address(app).await,
             "ask_clarification" => {

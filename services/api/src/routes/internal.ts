@@ -3,18 +3,15 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { Hono } from "hono";
 import { stream } from "hono/streaming";
-import { connectorQueries } from "@doable/db";
-import { sql } from "../db/index.js";
 import { INTERNAL_SECRET } from "../lib/secrets.js";
+import { runBash } from "../ai/tools/bash.js";
 import { getIntegrationActions, runAction } from "../integrations/runner.js";
 import { runOnProject } from "../data-worker/pool.js";
 import type { WorkerRequest } from "../data-worker/types.js";
 import { runPipeline, type PipelineInput } from "../deploy/pipeline.js";
-import { getConnectorManager } from "../mcp/connector-manager.js";
 import type { RunActionParams } from "../integrations/types.js";
 import { internalPreviewRoutes } from "./internal-preview.js";
 import { internalStateRoutes } from "./internal-state.js";
-import { internalTurnRoutes } from "./internal-turn.js";
 
 export const internalRoutes = new Hono({ strict: false });
 
@@ -44,8 +41,12 @@ internalRoutes.post("/actions", async (c) => {
 });
 
 internalRoutes.route("/preview", internalPreviewRoutes);
-internalRoutes.route("/turn", internalTurnRoutes);
 internalRoutes.route("/", internalStateRoutes);
+
+internalRoutes.post("/bash", async (c) => {
+  const { command, ...about } = await c.req.json<{ project: string; workspace: string; user: string; command: string }>();
+  return c.json(await runBash(about, command));
+});
 
 internalRoutes.post("/database", async (c) => {
   const { project, request } = await c.req.json<{ project: string; request: Omit<WorkerRequest, "id"> }>();
@@ -65,29 +66,4 @@ internalRoutes.post("/deploy", async (c) => {
       await say({ result: { status: "failed", error: error instanceof Error ? error.message : String(error) } });
     }
   });
-});
-
-internalRoutes.post("/tool", async (c) => {
-  const asked = await c.req.json<{ connector: string; tool: string; arguments: Record<string, unknown> }>();
-  const row = await connectorQueries(sql).getConnector(asked.connector);
-  if (!row || row.server_command !== "builtin:data") return c.json({ error: "Connector not found" }, 404);
-  const result = await getConnectorManager().callTool(
-    {
-      id: row.id,
-      workspaceId: row.workspace_id,
-      projectId: row.project_id ?? undefined,
-      scope: row.scope,
-      name: row.name,
-      transportType: "stdio",
-      serverCommand: "builtin:data",
-      authType: "none",
-      status: "active",
-      createdBy: row.created_by,
-      createdAt: new Date(row.created_at),
-      updatedAt: new Date(row.updated_at),
-    },
-    asked.tool,
-    asked.arguments,
-  );
-  return c.json(result);
 });

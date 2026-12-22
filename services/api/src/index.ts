@@ -63,7 +63,6 @@ import { sql } from "./db/index.js";
 import { handleWebSocketUpgrade } from "./routes/preview-proxy/ws-proxy.js";
 import { handleLovableChatBridge } from "./routes/preview-proxy/proxy-handler.js";
 import { rateLimiter, getTrustedClientIp } from "./middleware/rate-limit.js";
-import { getConnectorManager } from "./mcp/connector-manager.js";
 import { mountRoutes } from "./routes.js";
 import { tracingMiddleware } from "./tracing/middleware.js";
 import { startTracingRetention } from "./tracing/retention.js";
@@ -95,11 +94,9 @@ process.on("uncaughtException", (err: NodeJS.ErrnoException) => {
     console.warn(`[api] swallowed async socket error: ${err.code} — ${err.message}`);
     return;
   }
-  // Spawn errors from MCP connectors (e.g. bad command path, missing binary)
-  // should never kill the API. They are logged and surfaced to the user via
-  // connector status, not as fatal crashes.
+  // A program that is missing should never kill the API.
   if (err.code === "ENOENT" && err.syscall?.startsWith("spawn")) {
-    console.error(`[api] swallowed spawn ENOENT (bad MCP command?): ${err.message} — path: ${err.path}`);
+    console.error(`[api] swallowed spawn ENOENT: ${err.message} — path: ${err.path}`);
     return;
   }
   // Any other uncaught exception is a real bug — rethrow so the process
@@ -535,13 +532,6 @@ sql.listen("project_environment", async (change) => {
   console.warn("[startup] cannot listen for connected services:", err);
 });
 
-// It changed or removed an MCP server, with other credentials perhaps.
-sql.listen("connector_changed", (id) => {
-  void getConnectorManager().disconnect(id).catch(() => {});
-}).catch((err: unknown) => {
-  console.warn("[startup] cannot listen for changed MCP servers:", err);
-});
-
 // Bootstrap the setup wizard from env vars when the admin exported a key
 // before starting the API (e.g. MINIMAX_API_KEY=... docker compose up). Never
 // overwrites an existing platform_config.setup.ai_provider_key.
@@ -583,10 +573,7 @@ async function gracefulShutdown(signal: string): Promise<void> {
   console.log(`[Server] ${signal} received, shutting down...`);
   try {
     const { shutdownDataPool } = await import("./data-worker/pool.js");
-    await Promise.all([
-      getConnectorManager().shutdown(),
-      shutdownDataPool(),
-    ]);
+    await shutdownDataPool();
   } catch (err) {
     console.error("[Server] Error during shutdown:", err);
   }

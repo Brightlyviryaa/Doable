@@ -265,3 +265,32 @@ pub const MAX_PROBED: usize = 80;
 pub const MAX_PROBES: usize = 8;
 pub const MAX_PAGE: usize = 2 * 1024 * 1024;
 pub const PROBE_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Servers of the Model Context Protocol in a turn of the AI: how many, how many
+/// are connected to at once, for how long that may take, and their tools.
+pub const MAX_TURN_SERVERS: usize = 50;
+pub const MAX_OPENING: usize = 8;
+pub const OPENING_TIMEOUT: Duration = Duration::from_secs(60);
+pub const MAX_TURN_TOOLS: usize = 1000;
+
+/// Their tools are remembered for so long, and of so many.
+pub const TOOLS_AGE: Duration = Duration::from_secs(10 * 60);
+pub const MAX_KNOWN: usize = 200;
+pub const MAX_KNOWN_SIZE: usize = 512 * 1024;
+
+/// Tools that are tried out, to see what they answer.
+pub const MAX_SAMPLED: usize = 60;
+pub const SAMPLE_TIMEOUT: Duration = Duration::from_secs(15);
+pub const SAMPLES_TIMEOUT: Duration = Duration::from_secs(45);
+/// Characters about the answer of one.
+pub const MAX_SHAPE: usize = 2200;
+
+/// Questions of tools that wait for the user in a project, for how long, and how
+/// often a tool may ask before it has to answer.
+pub const MAX_ASKED: usize = 8;
+pub const ANSWER_TIMEOUT: Duration = Duration::from_secs(10 * 60);
+pub const MAX_ASKED_AGAIN: usize = 4;
+
+/// Of an answer that is a list, the AI reads so many when it is long.
+pub const MAX_READ: usize = 12_000;
+pub const MAX_READ_ITEMS: usize = 25;

@@ -16,6 +16,7 @@ use crate::{
     context::{self, Owner},
     http::Failure,
     integrations,
+    mcp::{full_name, plain},
     params,
     routes::{environments, project_files},
 };
@@ -215,11 +216,6 @@ async fn chosen(app: &App, workspace: &str, project: Uuid) -> Result<String, Fai
     Ok(text)
 }
 
-/// The name of a tool as the AI knows it.
-fn plain(name: &str) -> String {
-    name.chars().map(|one| if one.is_ascii_alphanumeric() { one.to_ascii_lowercase() } else { '_' }).collect()
-}
-
 /// The services that are connected, with names of variables but no values.
 async fn services(app: &App, workspace: &str, project: Uuid, user: Uuid) -> Result<Option<String>, Failure> {
     const CONNECTED: &str = "
@@ -308,7 +304,7 @@ async fn servers(app: &App, workspace: &str, project: Uuid, user: Uuid) -> Resul
         for tool in tools.iter().take(MAX_TOOLS) {
             let text = |field: &str| tool[field].as_str().filter(|text| !text.is_empty());
             let about = text("description").map(|about| format!(" — {}", short(about, 140))).unwrap_or_default();
-            lines.push(format!("    - `mcp_{}_{}`{about}", plain(name), plain(text("name").unwrap_or_default())));
+            lines.push(format!("    - `{}`{about}", full_name(name, text("name").unwrap_or_default())));
             if let Some(shape) = text("outputShape").filter(|_| left > 0) {
                 let shape = short(shape, 1800);
                 left = left.saturating_sub(shape.len());

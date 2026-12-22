@@ -1,5 +1,4 @@
-//! The tools that the AI has in a turn. Node runs some of them; what all answer in
-//! full is kept here until the event that says that they are done.
+//! The tools that the AI has in a turn. What they answer in full is kept here until the event that says that they are done.
 
 use std::{
     collections::HashMap,
@@ -9,21 +8,25 @@ use std::{
 use parking_lot::Mutex;
 use rigo_agent::{SdkError, Tool, ToolInvocation, ToolResult, ToolResultExpanded, tool::ToolHandler};
 use serde_json::{Value, json};
-use tokio::sync::watch;
+use tokio::{sync::watch, time::timeout};
 
-use super::doing::Doing;
-use crate::{App, limits::{MAX_TRACED_EVENTS, TOOL_TIMEOUT}};
+use super::{Running, connected::Connected, doing::Doing, guards::Place, services::Services};
+use crate::{App, http::Failure, limits::{MAX_TRACED_EVENTS, TOOL_TIMEOUT}};
 
 /// What a tool answered, by the id of the call: `result` and `resources`.
 pub type Results = Arc<Mutex<HashMap<String, Value>>>;
 
-struct Runner {
-    doing: Doing,
+/// Everything that can be done in a turn.
+pub struct Runner {
+    pub doing: Doing,
+    pub services: Services,
+    pub connected: Connected,
+    pub place: Place,
     /// The runtime has these, which the app has.
-    app: Weak<App>,
-    turn: String,
-    results: Results,
-    stop: watch::Receiver<bool>,
+    pub app: Weak<App>,
+    pub running: Weak<Running>,
+    pub results: Results,
+    pub stop: watch::Receiver<bool>,
 }
 
 /// What the AI reads of it.
@@ -40,20 +43,33 @@ fn answer(result: &Value) -> (String, bool) {
 }
 
 impl Runner {
+    /// What it is told that it can do.
+    pub async fn listed(&self, app: &App) -> Result<Vec<Value>, Failure> {
+        let mut all = self.doing.listed(app).await?;
+        all.extend(self.services.listed.iter().chain(&self.connected.listed).cloned());
+        Ok(all)
+    }
+
+    async fn go(&self, tool: &str, given: &Value) -> Result<Value, String> {
+        if Doing::has(tool) {
+            return Ok(json!({ "result": self.doing.run(tool, given).await }));
+        }
+        let (app, running) = self.app.upgrade().zip(self.running.upgrade()).ok_or("The server is stopping")?;
+        if self.services.has(tool) {
+            Ok(json!({ "result": self.services.run(&app, &self.place, &running.trace, tool, given).await }))
+        } else if self.connected.has(tool) {
+            Ok(self.connected.run(&app, &self.place, &running, tool, given).await)
+        } else {
+            Err(format!("Tool '{tool}' does not exist"))
+        }
+    }
+
     async fn run(&self, call: &ToolInvocation) -> Result<Value, String> {
         let mut stop = self.stop.clone();
-        if Doing::has(&call.tool_name) {
-            return tokio::select! {
-                result = self.doing.run(&call.tool_name, &call.arguments) => Ok(json!({ "result": result })),
-                _ = stop.wait_for(|stop| *stop) => Err("The user has stopped this".into()),
-            };
-        }
-        let app = self.app.upgrade().ok_or("The server is stopping")?;
-        let body = json!({
-            "turn": self.turn, "tool": call.tool_name, "arguments": call.arguments, "id": call.tool_call_id,
-        });
         tokio::select! {
-            answer = app.gateway.ask_for("/internal/turn/call", &app.internal_secret, &body, TOOL_TIMEOUT) => answer,
+            found = timeout(TOOL_TIMEOUT, self.go(&call.tool_name, &call.arguments)) => {
+                found.unwrap_or_else(|_| Err("It took too long".into()))
+            }
             _ = stop.wait_for(|stop| *stop) => Err("The user has stopped this".into()),
         }
     }
@@ -76,15 +92,8 @@ impl ToolHandler for Runner {
 }
 
 /// From what is said of them.
-pub fn tools(
-    app: &Arc<App>,
-    doing: Doing,
-    turn: &str,
-    listed: &[Value],
-    results: &Results,
-    stop: &watch::Receiver<bool>,
-) -> Vec<Tool> {
-    let runner = Arc::new(Runner { doing, app: Arc::downgrade(app), turn: turn.into(), results: results.clone(), stop: stop.clone() });
+pub fn tools(runner: Runner, listed: &[Value]) -> Vec<Tool> {
+    let runner = Arc::new(runner);
     let read = |listed: &Value| {
         let name = listed["name"].as_str()?;
         let mut tool = Tool::new(name)

@@ -2,7 +2,6 @@ import { REGISTRY, getIntegration } from "./registry/index.js";
 import { credentialVault } from "./credential-vault.js";
 import { buildActionContext } from "./context-builder.js";
 import type { RunActionParams, RunActionResult } from "./types.js";
-import { getActiveTrace } from "../ai/trace-infra.js";
 import { xray } from "./xray.js";
 import { fetchCtx, createTracedFetch, type HttpTraceEntry } from "./runner-fetch.js";
 import {
@@ -184,9 +183,6 @@ export async function runAction(params: RunActionParams): Promise<RunActionResul
 
     // 5. Execute the action with per-call isolated HTTP tracing
     console.log(`[Integration] RUN ${params.integrationId}/${params.actionName} props=${JSON.stringify(params.props).slice(0, 300)}`);
-    let activeTrace: ReturnType<typeof getActiveTrace> = null;
-    try { activeTrace = params.projectId ? getActiveTrace(params.projectId) : null; } catch { /* tracing must not break tools */ }
-    try { activeTrace?.pushRaw("integration_start", { integrationId: params.integrationId, actionName: params.actionName, props: params.props }); } catch { /* tracing must not break tools */ }
 
     const httpTraces: HttpTraceEntry[] = [];
 
@@ -206,7 +202,6 @@ export async function runAction(params: RunActionParams): Promise<RunActionResul
     logUsage({ workspaceId: params.workspaceId, userId: params.userId, integrationId: params.integrationId, actionName: params.actionName, success: true, durationMs });
 
     console.log(`[Integration] DONE ${params.integrationId}/${params.actionName} ${durationMs}ms httpCalls=${httpTraces.length} output=${JSON.stringify(output).slice(0, 300)}`);
-    try { activeTrace?.pushRaw("integration_end", { integrationId: params.integrationId, actionName: params.actionName, durationMs, httpCallCount: httpTraces.length, output }); } catch { /* tracing must not break tools */ }
 
     return { success: true, output, httpTraces: httpTraces.length > 0 ? httpTraces : undefined };
   } catch (err) {
@@ -214,10 +209,6 @@ export async function runAction(params: RunActionParams): Promise<RunActionResul
     const errorMsg = err instanceof Error ? err.message : String(err);
     console.error(`[Integration] FAILED ${params.integrationId}/${params.actionName} ${durationMs}ms: ${errorMsg}`);
     xr.end("error", errorMsg);
-    try {
-      const activeTrace = params.projectId ? getActiveTrace(params.projectId) : null;
-      activeTrace?.pushRaw("integration_error", { integrationId: params.integrationId, actionName: params.actionName, durationMs, error: errorMsg, stack: err instanceof Error ? err.stack : undefined });
-    } catch { /* tracing must not break tools */ }
 
     logUsage({ workspaceId: params.workspaceId, userId: params.userId, integrationId: params.integrationId, actionName: params.actionName, success: false, durationMs, errorMessage: errorMsg });
 

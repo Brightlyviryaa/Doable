@@ -35,7 +35,7 @@ mod analytics;
 mod api_keys;
 mod app_accounts;
 mod app_ai;
-mod app_calls;
+pub(crate) mod app_calls;
 mod app_data;
 pub mod artifacts;
 mod audit;

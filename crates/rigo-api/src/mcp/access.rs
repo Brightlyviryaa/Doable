@@ -7,7 +7,7 @@ use reqwest::{Method, Url};
 use serde_json::{Map, Value, json};
 use uuid::Uuid;
 
-use super::{Error, Server, Way, read};
+use super::{Error, Server, Way, data, read};
 use crate::{
     App,
     http::Failure,
@@ -23,7 +23,7 @@ const EARLY: i64 = 60;
 /// access even if there seems to be some.
 pub async fn way(app: &App, id: &str, renew: bool) -> Result<Result<Way, Error>, Failure> {
     const QUERY: &str = "
-        SELECT transport_type::text AS kind, server_url, server_command, server_args, auth_type::text AS auth,
+        SELECT project_id, created_by, transport_type::text AS kind, server_url, server_command, server_args, auth_type::text AS auth,
           CASE WHEN transport_type = 'stdio' THEN pgp_sym_decrypt(server_env_encrypted, $2) END AS env,
           CASE WHEN auth_type <> 'none' THEN pgp_sym_decrypt(credentials_encrypted, $2) END AS credentials
         FROM mcp_connectors WHERE id = $1";
@@ -35,7 +35,8 @@ pub async fn way(app: &App, id: &str, renew: bool) -> Result<Result<Way, Error>,
     // Only this platform adds programs.
     if row["kind"] == "stdio" {
         if text("server_command") == "builtin:data" {
-            return Ok(Ok(Way::Data));
+            let project = Uuid::parse_str(text("project_id")).ok();
+            return Ok(Ok(Way::Data { project, owner: text("created_by").to_owned() }));
         }
         let args = row["server_args"].as_array().into_iter().flatten().filter_map(Value::as_str);
         let env = secret("env");
@@ -64,14 +65,14 @@ pub async fn way(app: &App, id: &str, renew: bool) -> Result<Result<Way, Error>,
     Ok(Ok(if row["kind"] == "http_sse" { Way::Events { url, headers } } else { Way::Http { url, headers } }))
 }
 
-/// Connects to a saved server.
-pub async fn open<'a>(app: &'a App, id: &str) -> Result<Result<Server<'a>, Error>, Failure> {
-    let opened = match way(app, id, false).await? {
+/// Connects to a saved server, `renew` with new access.
+pub async fn open(app: &App, id: &str, renew: bool) -> Result<Result<Server, Error>, Failure> {
+    let opened = match way(app, id, renew).await? {
         Ok(way) => Server::open(&app.mcp, way, "doable").await,
         Err(error) => return Ok(Err(error)),
     };
     // Access may have ended before it was said to.
-    if opened.as_ref().is_err_and(|error| error.status == Some(401))
+    if !renew && opened.as_ref().is_err_and(|error| error.status == Some(401))
         && let Ok(way @ (Way::Http { .. } | Way::Events { .. })) = way(app, id, true).await?
     {
         return Ok(Server::open(&app.mcp, way, "doable").await);
@@ -98,9 +99,8 @@ pub async fn call(app: &App, id: &str, tool: &str, arguments: &Value) -> Result<
             Ok(way) => way,
             Err(error) => return Ok(Err(error)),
         };
-        if matches!(way, Way::Data) {
-            let asked = json!({ "connector": id, "tool": tool, "arguments": arguments });
-            return Ok(app.gateway.ask("/internal/tool", &app.internal_secret, &asked).await.map_err(Error::from));
+        if let Way::Data { project, owner } = way {
+            return Ok(data::call(app, project, &owner, tool, arguments).await);
         }
         let again = !renew && !matches!(way, Way::Program { .. });
         let answer = async { Server::open(&app.mcp, way, "doable").await?.call(tool, arguments).await }.await;
@@ -317,7 +317,7 @@ pub async fn check(app: &App, id: &str) -> Result<Result<Vec<Value>, Error>, Fai
         SET status = $2::text, error_message = $3, capabilities_cache = $4, updated_at = now(),
           last_connected_at = CASE WHEN $2 = 'active' THEN now() ELSE last_connected_at END
         WHERE id = $1";
-    let found = match open(app, id).await? {
+    let found = match open(app, id, false).await? {
         Ok(mut server) => server.tools().await,
         Err(error) => Err(error),
     };

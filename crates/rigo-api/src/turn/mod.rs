@@ -2,13 +2,16 @@
 //! leaves, and any number of browsers can follow it. There is one at a time in a
 //! project.
 
+mod asked;
 pub mod attached;
 mod broken;
+mod connected;
 mod doing;
 mod guards;
 pub mod plan;
 pub mod rules;
 mod run;
+mod services;
 mod skills;
 mod speech;
 pub mod shown;
@@ -34,6 +37,7 @@ use crate::{
     limits::{MAX_TURNS, SHOWN_AGE, TURN_STOP},
     params,
 };
+use asked::Asked;
 use shown::Shown;
 use trace::Trace;
 
@@ -64,6 +68,8 @@ pub struct Running {
     pub mode: String,
     pub shown: Arc<Shown>,
     pub trace: Trace,
+    /// What tools want to know from the user.
+    pub asked: Asked,
     stop: watch::Sender<bool>,
 }
 
@@ -82,7 +88,7 @@ pub struct Turns {
     policies: Arc<PolicyStore>,
     /// Whether what is said is encrypted in the database.
     pub(crate) encrypt: bool,
-    app_db: bool,
+    pub(crate) app_db: bool,
 }
 
 /// Why no turn was started.
@@ -184,11 +190,13 @@ impl Drop for End {
 
 /// Starts it. One that was just stopped is waited for.
 pub async fn start(app: &Shared, task: Task) -> Result<Arc<Running>, Refused> {
+    let (asked, questions) = Asked::new();
     let running = Arc::new(Running {
         id: Uuid::new_v4(),
         mode: task.mode.clone(),
         shown: Arc::default(),
         trace: Trace::default(),
+        asked,
         stop: watch::Sender::new(false),
     });
     if let Err((why, before)) = app.turns.enter(task.project, &running) {
@@ -199,7 +207,7 @@ pub async fn start(app: &Shared, task: Task) -> Result<Arc<Running>, Refused> {
     let end = End { app: app.clone(), project: task.project, running: running.clone() };
     let (app, inside) = (app.clone(), running.clone());
     tokio::spawn(async move {
-        run::run(&app, &inside, task).await;
+        run::run(&app, &inside, task, questions).await;
         drop(end);
     });
     Ok(running)
@@ -268,7 +276,7 @@ mod tests {
     fn one() -> Arc<Running> {
         Arc::new(Running {
             id: Uuid::new_v4(), mode: "agent".into(), shown: Arc::default(), trace: Trace::default(),
-            stop: watch::Sender::new(false),
+            asked: Asked::new().0, stop: watch::Sender::new(false),
         })
     }
 

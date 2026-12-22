@@ -12,23 +12,25 @@ use rigo_agent::{Attachment, Error, Event, Lease, Mode, Sandbox, Session, Sessio
 use serde_json::{Value, json};
 use tokio::{
     fs,
-    sync::watch,
+    sync::{mpsc, watch},
     time::{MissedTickBehavior, interval, sleep, timeout},
 };
 use uuid::Uuid;
 
 use super::{
     broken,
+    connected::Connected,
     doing::Doing,
     guards::Place,
     Running, Task,
     attached::{Attached, attached},
     plan,
     rules::{self, Next, Rounds},
+    services::Services,
     skills::Skills,
     speech::{Pieces, Speech},
     told::{self, About},
-    tools::{self, Results},
+    tools::{self, Results, Runner},
     usage::{Payer, Usage},
     viewers,
     words::{self, text_of},
@@ -37,7 +39,6 @@ use crate::{
     Shared, context,
     credits,
     engine::{Wish, engine_for},
-    gateway::Lines,
     gemini::{Busy, now},
     git,
     http::Failure,
@@ -117,8 +118,8 @@ struct Work<'a> {
     config: SessionConfig,
     token: Option<String>,
     session: Option<(Arc<Session>, Lease)>,
-    /// What Node says while the turn lasts.
-    lines: Option<Lines>,
+    /// Of tools, for the user.
+    questions: mpsc::Receiver<Value>,
     prompt: String,
     files: Vec<Attachment>,
     /// Kept for as long as the AI may look at its pictures.
@@ -177,22 +178,11 @@ fn patience(silent: Duration, deck: bool, doing: Option<&str>, busy: Option<&Bus
     }
 }
 
-/// The next thing Node says. Waits forever when there is nothing more.
-async fn note(lines: &mut Option<Lines>) -> Value {
-    if let Some(open) = lines {
-        if let Ok(Some(line)) = open.next().await {
-            return line;
-        }
-        *lines = None;
-    }
-    std::future::pending().await
-}
-
 async fn stopped(stop: &mut watch::Receiver<bool>) {
     let _ = stop.wait_for(|stop| *stop).await;
 }
 
-pub async fn run(app: &Shared, running: &Arc<Running>, task: Task) {
+pub async fn run(app: &Shared, running: &Arc<Running>, task: Task, questions: mpsc::Receiver<Value>) {
     let user = task.user.to_string();
     let project = task.project.to_string();
     let mut work = Work {
@@ -220,7 +210,7 @@ pub async fn run(app: &Shared, running: &Arc<Running>, task: Task) {
         config: SessionConfig::default(),
         token: None,
         session: None,
-        lines: None,
+        questions,
         prompt: task.content.clone(),
         files: Vec::new(),
         attached: Attached::default(),
@@ -487,38 +477,26 @@ impl Work<'_> {
             let names = self.task.attachments.iter().map(|one| one["name"].as_str().unwrap_or("file"));
             self.status("thinking", &format!("Analyzing {}...", names.collect::<Vec<_>>().join(", ")));
         }
-        let asked = json!({
-            "project": self.project, "workspace": self.task.workspace, "user": self.task.user.to_string(),
-        });
-        let node = async {
-            let mut lines = app.gateway.listen("/internal/turn/open", &app.internal_secret, &asked).await?;
-            let first = lines.next().await?.ok_or("The connection to the Node API ended")?;
-            match first["error"].as_str() {
-                Some(error) => Err(error.to_owned()),
-                None => Ok((lines, first)),
-            }
-        };
-        let (lines, ready) = node.await.map_err(|error| {
-            tracing::error!("project {} has no tools: {error}", self.project);
-            Halt::Failed(format!("The AI could not be prepared: {}", words::clean(&error)))
-        })?;
-        self.lines = Some(lines);
-
         let trace = &self.running.trace;
         trace.push("user_message", json!({ "prompt": self.prompt, "length": self.prompt.chars().count() }));
         let place = Place { project: self.task.project, workspace: self.task.workspace.clone(), user: self.task.user };
-        let doing = Doing::new(app, place).await?;
-        let mut all = doing.listed(app).await?;
-        all.extend(ready["tools"].as_array().into_iter().flatten().filter(|tool| {
-            tool["name"].as_str().is_some_and(|name| !Doing::has(name))
-        }).cloned());
+        let (doing, services, connected) =
+            tokio::try_join!(Doing::new(app, place.clone()), Services::open(app, &place), Connected::open(app, &place))?;
+        let runner = Runner {
+            doing, services, connected, place,
+            app: Arc::downgrade(app),
+            running: Arc::downgrade(self.running),
+            results: self.results.clone(),
+            stop: self.running.stop.subscribe(),
+        };
+        let all = runner.listed(app).await?;
         let tools = told::tools(app, &self.task.mode, &all).await?;
         let names: Vec<_> = tools.iter().map(|tool| &tool["name"]).collect();
         trace.push("tool_manifest", json!({
             "mode": self.task.mode, "totalToolCount": all.len(),
             "filteredToolCount": names.len(), "tools": names,
         }));
-        // After `/open`, which asks new MCP servers what they can do.
+        // After the servers were asked what they can do.
         let about = About {
             mode: &self.task.mode, project: self.task.project, workspace: &self.task.workspace, user: self.task.user,
         };
@@ -547,9 +525,7 @@ impl Work<'_> {
             }
         });
         let user = self.task.user.to_string();
-        let turn = ready["turn"].as_str().unwrap_or_default();
-        let stop = self.running.stop.subscribe();
-        self.config.tools = tools::tools(app, doing, turn, &tools, &self.results, &stop);
+        self.config.tools = tools::tools(runner, &tools);
         self.config.sandbox = Some(Arc::new(Sandbox::new(user, &root, app.turns.policies.clone(), Some(audit))));
         self.config.directory = Some(root);
         self.config.app_db = app.turns.app_db;
@@ -624,12 +600,8 @@ impl Work<'_> {
             let event = tokio::select! {
                 () = stopped(&mut stop) => return Err(Halt::Stopped),
                 event = turn.next() => event,
-                line = note(&mut self.lines) => {
-                    if line["question"].is_object() {
-                        self.show("user_input_request", line["question"].clone());
-                    } else if let Some(kind) = line["trace"]["type"].as_str() {
-                        self.running.trace.note(kind, &line["trace"]["data"]);
-                    }
+                Some(question) = self.questions.recv() => {
+                    self.show("user_input_request", question);
                     self.heard_at = Instant::now();
                     continue;
                 }
@@ -827,7 +799,7 @@ impl Work<'_> {
                 "resource": one["resource"],
             }));
         }
-        if success {
+        if success || plan::hint(&result, "integration_required").is_some() {
             self.follow_up(&name, &arguments, &result).await;
         }
     }
@@ -1058,8 +1030,7 @@ impl Work<'_> {
 
     async fn finish(&mut self, outcome: Result<(), Halt>) {
         let app = self.app;
-        // Node forgets the turn, and the runtime what it had in memory.
-        self.lines = None;
+        // The runtime forgets what it had in memory.
         if let Some((session, lease)) = self.session.take() {
             lease.close_session(session.id()).await;
         }

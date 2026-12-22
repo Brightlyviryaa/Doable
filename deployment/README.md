@@ -482,8 +482,7 @@ kernel-exploit escalation. May break weird debugger workflows
   `cd services/api && pnpm db:migrate`. Re-run any AI / scaffold flow
   that failed.
 - **Pre-existing `tsc --noEmit` warnings** in
-  `services/api/src/routes/runtime.ts:62` and
-  `services/api/src/mcp/ssrf-guard.ts`. Not introduced by Waves 12–22
+  `services/api/src/routes/runtime.ts:62`. Not introduced by Waves 12–22
   and not blocking boot or tests; safe to ignore until separately
   triaged.
 

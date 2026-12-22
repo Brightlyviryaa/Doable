@@ -47,7 +47,7 @@ async fn call(app: &App, token: &str, method: Method, path: &str, body: Option<V
 }
 
 /// Of a project. It becomes part of addresses.
-fn is_reference(id: &str) -> bool {
+pub fn is_reference(id: &str) -> bool {
     (1..=64).contains(&id.len()) && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
 }
 

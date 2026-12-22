@@ -1,5 +1,21 @@
 [
   {
+    "name": "bash",
+    "description": "Execute a shell command in the project sandbox. All commands run inside the configured isolation backend (psroot / bubblewrap / systemd / sandbox-exec / dovault); the host filesystem and network are not directly accessible.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "command": {
+          "type": "string",
+          "description": "The shell command to run. Executed as `/bin/sh -c <command>` inside the sandbox."
+        }
+      },
+      "required": [
+        "command"
+      ]
+    }
+  },
+  {
     "name": "create_file",
     "description": "Create or overwrite a file in the project. Required fields are `path` (RELATIVE, e.g. 'index.html', 'src/App.tsx') and `content` (the full file body as a string). Do NOT use `file_text` — this tool uses `content`. Do NOT pass `command`. Do NOT use absolute paths or `/app/...` prefixes.",
     "parameters": {

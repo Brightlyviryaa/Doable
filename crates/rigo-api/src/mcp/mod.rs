@@ -2,12 +2,13 @@
 //! users add, over HTTP, and programs that come with this platform.
 
 use std::{
+    collections::HashMap,
     env::{var, var_os},
     fmt,
     net::{IpAddr, Ipv4Addr, SocketAddr},
     process::Stdio,
     sync::{Arc, LazyLock},
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use reqwest::{
@@ -24,16 +25,28 @@ use tokio::{
     time::timeout,
 };
 use url::Host;
+use uuid::Uuid;
 
 use crate::limits::{MAX_MCP_ANSWER, MAX_MCP_CHECKS, MCP_CONNECT_TIMEOUT, MCP_PROGRAM_TIMEOUT, MCP_TIMEOUT};
 
 pub mod access;
+pub mod data;
 pub mod discover;
+pub mod shapes;
 
-/// The tools of the database that each app has, which the Node API runs.
+/// The tools of the database that each app has. See `data`.
 static DATA_TOOLS: LazyLock<Value> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../../../services/api/src/mcp/builtin/data/tools.json")).expect("tools")
+    serde_json::from_str(include_str!("data.json")).expect("tools")
 });
+
+/// The name of a tool, as the AI and apps know it.
+pub fn full_name(server: &str, tool: &str) -> String {
+    format!("mcp_{}_{}", plain(server), plain(tool))
+}
+
+pub fn plain(name: &str) -> String {
+    name.chars().map(|one| if one.is_ascii_alphanumeric() { one.to_ascii_lowercase() } else { '_' }).collect()
+}
 
 /// Why a server did not do what it was asked.
 #[derive(Debug, Default)]
@@ -140,10 +153,16 @@ impl Resolve for Public {
     }
 }
 
-pub struct Mcp {
+/// Asks servers, but not all.
+#[derive(Clone)]
+pub struct Reach {
     client: Client,
     /// Whether servers in the same network may be used.
     private: bool,
+}
+
+pub struct Mcp {
+    reach: Reach,
     /// Where someone who gave access to a server is sent back to.
     returns: String,
     /// New servers that are tried out at once. Others wait for someone to ask.
@@ -151,6 +170,16 @@ pub struct Mcp {
     /// Access is renewed by one at a time, as some servers take back all of it
     /// when they are asked twice with the same token.
     renewals: [Mutex<()>; 16],
+    /// The tools of servers that turns of the AI used not long ago, so that not
+    /// each turn has to connect to all of them.
+    pub(crate) known: parking_lot::Mutex<HashMap<String, Known>>,
+}
+
+pub(crate) struct Known {
+    /// When the server was changed.
+    pub version: String,
+    pub since: Instant,
+    pub tools: Arc<Vec<Value>>,
 }
 
 impl Mcp {
@@ -171,7 +200,8 @@ impl Mcp {
             client = client.dns_resolver(Arc::new(Public));
         }
         let checks = Arc::new(Semaphore::new(MAX_MCP_CHECKS));
-        Ok(Self { client: client.build()?, private, returns, checks, renewals: Default::default() })
+        let reach = Reach { client: client.build()?, private };
+        Ok(Self { reach, returns, checks, renewals: Default::default(), known: Default::default() })
     }
 
     pub fn from_env(production: bool) -> Result<Self, reqwest::Error> {
@@ -184,6 +214,12 @@ impl Mcp {
         Self::new(private, returns)
     }
 
+    pub fn request(&self, method: Method, url: &str) -> Result<RequestBuilder, Error> {
+        self.reach.request(method, url)
+    }
+}
+
+impl Reach {
     fn check(&self, url: &str) -> Result<Url, Error> {
         let url = Url::parse(url).map_err(|_| "Invalid URL")?;
         if !matches!(url.scheme(), "http" | "https") {
@@ -212,8 +248,8 @@ pub enum Way {
     /// As it was before `Http`: answers come in one that never ends.
     Events { url: String, headers: Vec<(String, String)> },
     Program { command: String, args: Vec<String>, env: Vec<(String, String)> },
-    /// The database of an app.
-    Data,
+    /// The database of an app: its project, and who made it.
+    Data { project: Option<Uuid>, owner: String },
 }
 
 enum Wire {
@@ -224,25 +260,26 @@ enum Wire {
 }
 
 /// A server that said hello. Nothing of it is left when this is dropped.
-pub struct Server<'a> {
-    mcp: &'a Mcp,
+pub struct Server {
+    reach: Reach,
     wire: Wire,
     last: u32,
     pub capabilities: Value,
 }
 
-impl<'a> Server<'a> {
-    pub async fn open(mcp: &'a Mcp, way: Way, name: &str) -> Result<Self, Error> {
+impl Server {
+    pub async fn open(mcp: &Mcp, way: Way, name: &str) -> Result<Self, Error> {
+        let reach = mcp.reach.clone();
         let wire = match way {
             Way::Http { url, headers } => Wire::Http { url, headers, session: None },
             Way::Events { url, headers } => {
-                let (url, events) = subscribe(mcp, &url, &headers).await?;
+                let (url, events) = subscribe(&reach, &url, &headers).await?;
                 Wire::Events { url, headers, events }
             }
             Way::Program { command, args, env } => start(&command, &args, env)?,
-            Way::Data => Wire::Data,
+            Way::Data { .. } => Wire::Data,
         };
-        let mut server = Self { mcp, wire, last: 0, capabilities: Value::Null };
+        let mut server = Self { reach, wire, last: 0, capabilities: Value::Null };
         if matches!(server.wire, Wire::Data) {
             server.capabilities = json!({ "tools": { "listChanged": false } });
             return Ok(server);
@@ -292,7 +329,7 @@ impl<'a> Server<'a> {
         let question = json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params });
         match &mut self.wire {
             Wire::Http { url, headers, session } => {
-                let answer = send(self.mcp, url, headers, session.as_deref(), &question).await?;
+                let answer = send(&self.reach, url, headers, session.as_deref(), &question).await?;
                 if let Some(given) = answer.headers().get("mcp-session-id").and_then(|id| id.to_str().ok()) {
                     *session = Some(given.to_owned());
                 }
@@ -302,7 +339,7 @@ impl<'a> Server<'a> {
                 Ok(serde_json::from_slice(&read(answer).await?).map_err(|_| "the server did not answer with JSON")?)
             }
             Wire::Events { url, headers, events } => {
-                let answer = send(self.mcp, url, headers, None, &question).await?;
+                let answer = send(&self.reach, url, headers, None, &question).await?;
                 // Some answer there.
                 let direct = read(answer).await.ok().and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
                 if let Some(answer) = direct.filter(|answer| answer["id"] == id) {
@@ -315,7 +352,7 @@ impl<'a> Server<'a> {
                 let answer = timeout(MCP_PROGRAM_TIMEOUT, heard(output, id)).await;
                 answer.map_err(|_| "the program did not answer in time")?
             }
-            Wire::Data => Err("only the Node API can do this".into()),
+            Wire::Data => Err("its database is asked in another way".into()),
         }
     }
 
@@ -324,10 +361,10 @@ impl<'a> Server<'a> {
         match &mut self.wire {
             // Not all of them want to know.
             Wire::Http { url, headers, session } => {
-                let _ = send(self.mcp, url, headers, session.as_deref(), &message).await;
+                let _ = send(&self.reach, url, headers, session.as_deref(), &message).await;
             }
             Wire::Events { url, headers, .. } => {
-                let _ = send(self.mcp, url, headers, None, &message).await;
+                let _ = send(&self.reach, url, headers, None, &message).await;
             }
             Wire::Program { input, .. } => write(input, &message).await?,
             Wire::Data => {}
@@ -347,13 +384,13 @@ fn is_events(answer: &Response) -> bool {
 }
 
 async fn send(
-    mcp: &Mcp,
+    reach: &Reach,
     url: &str,
     headers: &[(String, String)],
     session: Option<&str>,
     message: &Value,
 ) -> Result<Response, Error> {
-    let mut request = mcp.request(Method::POST, url)?.header("accept", "application/json, text/event-stream");
+    let mut request = reach.request(Method::POST, url)?.header("accept", "application/json, text/event-stream");
     for (name, value) in headers {
         request = request.header(name, value);
     }
@@ -463,9 +500,9 @@ impl Events {
 }
 
 /// Starts listening to a server of the older kind, which says where to write to.
-async fn subscribe(mcp: &Mcp, url: &str, headers: &[(String, String)]) -> Result<(String, Events), Error> {
-    let base = mcp.check(url)?;
-    let mut request = mcp.request(Method::GET, url)?.timeout(MCP_PROGRAM_TIMEOUT).header("accept", "text/event-stream");
+async fn subscribe(reach: &Reach, url: &str, headers: &[(String, String)]) -> Result<(String, Events), Error> {
+    let base = reach.check(url)?;
+    let mut request = reach.request(Method::GET, url)?.timeout(MCP_PROGRAM_TIMEOUT).header("accept", "text/event-stream");
     for (name, value) in headers {
         request = request.header(name, value);
     }
@@ -558,7 +595,7 @@ mod tests {
             assert!(!is_private(address.parse().unwrap()), "{address}");
         }
         let mcp = Mcp::new(false, String::new()).unwrap();
-        let refused = |url: &str| mcp.check(url).err().map(|error| error.reason);
+        let refused = |url: &str| mcp.reach.check(url).err().map(|error| error.reason);
         for url in ["http://localhost/a", "http://2130706433/", "http://0x7f.1/", "http://[::1]:80/", "https://db.internal./"] {
             assert_eq!(refused(url).as_deref(), Some(PRIVATE), "{url}");
         }

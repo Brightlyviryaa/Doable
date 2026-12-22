@@ -202,12 +202,12 @@ pub async fn reply(State(app): State<Shared>, User(user): User, Path(project): P
     let Some(request) = body["requestId"].as_str().filter(|id| !id.is_empty()) else {
         return no(400, "requestId required");
     };
-    let asked = json!({
-        "project": check_project(&project)?.to_string(), "request": request,
-        "value": body["value"].as_str().unwrap_or_default(), "freeform": body["freeform"] == true,
-    });
-    let found = app.gateway.ask("/internal/turn/answer", &app.internal_secret, &asked).await?;
-    if found["found"] == true { answer(200, json!({ "ok": true })) } else { no(409, "no matching pending request") }
+    let running = app.turns.now(check_project(&project)?);
+    if running.is_some_and(|running| running.asked.answer(request, body["value"].as_str().unwrap_or_default())) {
+        answer(200, json!({ "ok": true }))
+    } else {
+        no(409, "no matching pending request")
+    }
 }
 
 pub async fn status(State(app): State<Shared>, User(user): User, Path(project): Path<String>) -> Answer {

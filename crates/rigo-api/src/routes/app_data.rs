@@ -13,17 +13,13 @@ use super::{app_accounts::session, projects::find};
 use crate::{
     Shared,
     apps::Caller,
-    database::{Database, hash, is_migration, is_table, quoted},
+    database::{Database, hash, is_migration, is_table, number, quoted},
     http::{Answer, Failure, Json, User, answer, data, fail, refuse},
     limits::MAX_ARGUMENTS,
     params,
 };
 
 type Asked = Json<MAX_ARGUMENTS>;
-
-fn number(name: &str, usual: u64) -> u64 {
-    var(name).ok().and_then(|value| value.trim().parse().ok()).unwrap_or(usual)
-}
 
 fn deny<T>(status: u16, code: &str, message: &str) -> Result<T, Failure> {
     refuse(status, json!({ "ok": false, "error": { "code": code, "message": message } }))

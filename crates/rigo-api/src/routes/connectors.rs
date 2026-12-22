@@ -14,7 +14,7 @@ use uuid::Uuid;
 
 use super::{check_member, edit_project, find_project};
 use crate::{
-    App, Shared,
+    Shared,
     http::{Answer, Failure, Json, User, answer, data, fail},
     mcp::{
         self,
@@ -101,13 +101,6 @@ async fn find_to_change(app: &Shared, path: &(String, String), user: Uuid) -> Re
     let scope = found["scope"].as_str().unwrap_or_default();
     may_change(app, &path.0, scope, found["project_id"].as_str(), user).await?;
     Ok(found)
-}
-
-/// Tells the Node API, which may still be connected.
-async fn changed(app: &App, id: &str) {
-    if let Err(error) = app.db.all("SELECT pg_notify('connector_changed', $1)::text AS told", params![id]).await {
-        tracing::warn!("cannot tell that connector {id} changed: {error:#}");
-    }
 }
 
 fn project(query: &HashMap<String, String>) -> Result<Option<&str>, Failure> {
@@ -316,7 +309,6 @@ pub async fn update(State(app): State<Shared>, User(user): User, Path(path): One
         body.get("credentials").map(Value::to_string), &app.vault.passphrase, elsewhere,
     ];
     app.db.all(QUERY, values).await?;
-    changed(&app, &path.1).await;
     data(show(&app, &path.1).await?)
 }
 
@@ -326,7 +318,6 @@ pub async fn remove(State(app): State<Shared>, User(user): User, Path(path): One
         return fail(403, "Cannot delete built-in connector");
     }
     app.db.all("DELETE FROM mcp_connectors WHERE id = $1", params![&path.1]).await?;
-    changed(&app, &path.1).await;
     data(json!({ "id": path.1, "deleted": true }))
 }
 
@@ -351,7 +342,7 @@ pub async fn tools(State(app): State<Shared>, User(user): User, Path(path): One)
         }
         return answer(if count > 0 { 200 } else { 503 }, shown);
     }
-    let found = match access::open(&app, &path.1).await? {
+    let found = match access::open(&app, &path.1, false).await? {
         Ok(mut server) => server.tools().await,
         Err(error) => Err(error),
     };
@@ -456,8 +447,7 @@ pub async fn finish(State(app): State<Shared>, User(user): User, body: Json) -> 
     let row = match &consent.connector {
         Some(id) => {
             access::keep(&app, id, &credentials).await?;
-            changed(&app, id).await;
-            show(&app, id).await?
+                    show(&app, id).await?
         }
         None => {
             check_url(&consent.url)?;

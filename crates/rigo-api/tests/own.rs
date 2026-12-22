@@ -1979,8 +1979,8 @@ async fn apps_use_what_is_connected() {
             })
         }))
         .route("/internal/actions", post(|| async { Json(json!([{ "name": "ask", "displayName": "Ask", "description": "" }])) }))
-        .route("/internal/tool", post(|Json(asked): Json<Value>| async move {
-            Json(json!({ "content": [{ "type": "text", "text": asked["tool"] }] }))
+        .route("/internal/database", post(|Json(asked): Json<Value>| async move {
+            Json(json!({ "ok": true, "rows": [asked["request"]["sql"]], "rowCount": 1 }))
         }));
     let Some(service) = Service::with(None, node).await else { return };
     service.seed().await;
@@ -2018,8 +2018,8 @@ async fn apps_use_what_is_connected() {
     assert_eq!((code, &body["error"]["loginUrl"]), (200, &json!("https://sign.example/in")), "{body}");
     assert_eq!(ask("mcp/mcp_lost_send", &app, "", json!({})).await.1["error"]["code"], "AUTH_REQUIRED");
     assert_eq!(ask("mcp/mcp_of_cici_too_send", &app, "", json!({})).await.0, 404, "it is only for cici");
-    let (_, body, _) = ask("mcp/mcp_doable_per_app_database_query", &app, "", json!({})).await;
-    assert_eq!(body["data"], "query", "{body}");
+    let (_, body, _) = ask("mcp/mcp_doable_per_app_database_data_query", &app, "", json!({ "sql": "SELECT 1" })).await;
+    assert_eq!(body["data"]["rows"], json!(["SELECT 1"]), "{body}");
 
     let (code, body, _) = ask("openai/ask", &app, "", json!({ "b": 2 })).await;
     let given = &body["data"];

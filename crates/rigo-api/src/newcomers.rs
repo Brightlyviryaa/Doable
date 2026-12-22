@@ -39,8 +39,8 @@ fn rigo_mcp() -> PathBuf {
     found.unwrap_or_else(|| "/usr/local/bin/rigo-mcp".into())
 }
 
-/// The names are also in `services/api/src/mcp/builtin-connectors.ts`. An id is
-/// never used again for something else.
+/// The names are also in `turn/connected.rs` and `turn/told.rs`. An id is never
+/// used again for something else.
 pub fn builtins(program: PathBuf, notebook: PathBuf) -> Vec<Builtin> {
     let ours = |id, name, app: &str, description| Builtin {
         id,

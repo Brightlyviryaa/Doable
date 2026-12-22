@@ -24,17 +24,12 @@ use crate::{
     http::{Answer, Failure, Json, User, answer, data, fail},
     integrations::find as service,
     limits::MAX_ARGUMENTS,
-    mcp::access::{call, usable},
+    mcp::{access::{call, usable}, full_name, plain},
     params,
     zod::{Schema, is_uuid, object, text},
 };
 
 type Arguments = Json<MAX_ARGUMENTS>;
-
-/// As in the names of tools that the AI knows.
-fn plain(name: &str) -> String {
-    name.chars().map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_lowercase() } else { '_' }).collect()
-}
 
 fn tools(connector: &Value) -> impl Iterator<Item = (&str, &Value)> {
     let tools = connector["tools"].as_array().into_iter().flatten();
@@ -60,7 +55,7 @@ pub async fn list_tools(State(app): State<Shared>, caller: Caller) -> Answer {
             let name = connector["name"].as_str().unwrap_or_default();
             tools(connector).map(move |(tool, about)| {
                 let mut found = json!({
-                    "fullName": format!("mcp_{}_{}", plain(name), plain(tool)), "connectorName": name, "toolName": tool,
+                    "fullName": full_name(name, tool), "connectorName": name, "toolName": tool,
                 });
                 if about["description"].is_string() {
                     found["description"] = about["description"].clone();
@@ -321,7 +316,7 @@ pub async fn chat_call(
         return answer(200, json!({ "success": false, "error": text, "content": result["content"] }));
     }
     if matches!(access, Access::Edit)
-        && matches!(tool, "generate_infographic" | "check_infographic_status")
+        && makes_pictures(tool)
         && let Err(error) = keep_picture(&app, check_project(&project)?, &mut result["content"]).await
     {
         tracing::warn!("cannot keep a picture for project {project}: {error}");
@@ -329,9 +324,13 @@ pub async fn chat_call(
     answer(200, json!({ "success": true, "content": result["content"] }))
 }
 
+pub(crate) fn makes_pictures(tool: &str) -> bool {
+    matches!(tool, "generate_infographic" | "check_infographic_status")
+}
+
 /// The server of NotebookLM has a picture for some minutes, on this machine. It
 /// goes into the project, so that its app can show it for good.
-async fn keep_picture(app: &App, project: Uuid, content: &mut Value) -> Result<(), String> {
+pub(crate) async fn keep_picture(app: &App, project: Uuid, content: &mut Value) -> Result<(), String> {
     let Some(parts) = content.as_array_mut() else { return Ok(()) };
     let bytes = parts.iter().find(|part| part["type"] == "image").and_then(|part| part["data"].as_str());
     let bytes = bytes.and_then(|data| STANDARD.decode(data).ok()).filter(|bytes| !bytes.is_empty());

@@ -1,5 +1,4 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { getActiveTrace } from "../ai/trace-infra.js";
 import type { XrayCallHandle } from "./xray.js";
 
 // ─── Per-call fetch isolation via AsyncLocalStorage ─────
@@ -124,9 +123,6 @@ export function createTracedFetch(
       console.log(`[Integration:HTTP] ── REQUEST ──\n  ${method} ${url}\n  Headers: ${JSON.stringify(reqHeaders)}\n  Body: ${requestBody ?? "(none)"}`);
       console.log(`[Integration:HTTP] ── RESPONSE ${res.status} (${durationMs}ms) ──\n  Headers: ${JSON.stringify(resHeaders)}\n  Body: ${bodyText ?? "(empty)"}`);
 
-      const trace = projectId ? getActiveTrace(projectId) : null;
-      trace?.pushRaw("integration_http", entry);
-
       if (xrayHttp) xrayHandle?.httpEnd(xrayHttp, res.status, durationMs, bodyText);
 
       return res;
@@ -140,9 +136,6 @@ export function createTracedFetch(
       traces.push(entry);
       console.error(`[Integration:HTTP] ── REQUEST ──\n  ${method} ${url}\n  Headers: ${JSON.stringify(reqHeaders)}\n  Body: ${requestBody ?? "(none)"}`);
       console.error(`[Integration:HTTP] ── FAILED (${durationMs}ms) ──\n  Error: ${errMsg}\n  Stack: ${err instanceof Error ? err.stack : "n/a"}`);
-
-      const trace = projectId ? getActiveTrace(projectId) : null;
-      trace?.pushRaw("integration_http_error", entry);
 
       if (xrayHttp) xrayHandle?.httpEnd(xrayHttp, null, durationMs, null, errMsg);
 

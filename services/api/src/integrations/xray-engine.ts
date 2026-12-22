@@ -1,4 +1,3 @@
-import { getActiveTrace } from "../ai/trace-infra.js";
 import type {
   CallKind,
   XrayPhase,
@@ -38,15 +37,6 @@ function createCallHandle(
     }
     call.phases.push({ name, startedAt: now, endedAt: null, durationMs: null });
     call.currentPhase = name;
-
-    try {
-      const trace = call.projectId ? getActiveTrace(call.projectId) : null;
-      trace?.pushRaw("xray_phase", {
-        callId: call.id, kind: call.kind, integrationId: call.integrationId,
-        actionName: call.actionName, phase: name, elapsedMs: now - call.startedAt,
-        priorPhase: prev?.name ?? null, priorPhaseDurationMs: prev?.durationMs ?? null,
-      });
-    } catch { /* tracing must not break calls */ }
   }
 
   function httpStart(method: string, url: string, requestBody?: string | null): XrayHttpCall {
@@ -75,17 +65,6 @@ function createCallHandle(
     httpEntry.error = error ?? null;
     httpEntry.responseBody = responseBody ? (responseBody.length > 2048 ? responseBody.slice(0, 2048) + `...[${responseBody.length - 2048}c]` : responseBody) : null;
     if (currentActiveHttp === httpEntry) currentActiveHttp = null;
-
-    try {
-      const trace = call.projectId ? getActiveTrace(call.projectId) : null;
-      trace?.pushRaw("xray_http", {
-        callId: call.id, kind: call.kind, integrationId: call.integrationId,
-        actionName: call.actionName, phase: httpEntry.phase,
-        method: httpEntry.method, url: httpEntry.url,
-        statusCode, durationMs, error: error ?? null,
-        requestBody: httpEntry.requestBody, responseBody: httpEntry.responseBody,
-      });
-    } catch { /* tracing must not break calls */ }
   }
 
   function end(status: "success" | "error", error?: string): void {
@@ -99,20 +78,6 @@ function createCallHandle(
     call.durationMs = now - call.startedAt;
     call.status = status;
     call.error = error ?? null;
-
-    try {
-      const trace = call.projectId ? getActiveTrace(call.projectId) : null;
-      trace?.pushRaw("xray_complete", {
-        callId: call.id, kind: call.kind, integrationId: call.integrationId,
-        actionName: call.actionName, status, durationMs: call.durationMs,
-        error: error ?? null,
-        phases: call.phases.map(p => ({ name: p.name, durationMs: p.durationMs })),
-        httpCalls: call.httpCalls.map(h => ({
-          seq: h.seq, method: h.method, url: h.url, phase: h.phase,
-          statusCode: h.statusCode, durationMs: h.durationMs, error: h.error,
-        })),
-      });
-    } catch { /* tracing must not break calls */ }
 
     const phases = call.phases.map(p => `${p.name}:${p.durationMs ?? "?"}ms`).join(" → ");
     const httpSummary = call.httpCalls.map(h =>
@@ -199,11 +164,6 @@ function start(opts: {
 
   const handle = createCallHandle(call, () => { activeCalls.delete(id); recordCompletion(call); });
   activeCalls.set(id, handle);
-
-  try {
-    const trace = opts.projectId ? getActiveTrace(opts.projectId) : null;
-    trace?.pushRaw("xray_start", { callId: id, kind: opts.kind, integrationId: opts.integrationId, actionName: opts.actionName, args: opts.args });
-  } catch { /* tracing must not break calls */ }
 
   return handle;
 }
