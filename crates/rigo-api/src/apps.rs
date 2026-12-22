@@ -34,6 +34,8 @@ pub struct Caller {
     pub workspace: Uuid,
     /// Who has the preview open or made the key, whose connections it may use.
     pub user: Option<Uuid>,
+    /// Whether it is a server of its own, which can say who uses it.
+    pub server: bool,
     /// The only tools that it may use, if it has a key that says so.
     tools: Option<Vec<String>>,
     /// Calls in a minute. `None` when the project is not limited.
@@ -105,7 +107,7 @@ impl FromRequestParts<Shared> for Caller {
             }
             let tools = strings(&key["allowed_tools"]);
             let tools = tools.map(|tools| tools.into_iter().map(str::to_owned).collect());
-            return Self::new(&key, &key["created_by"], tools, if server { SERVER_CALLS } else { CALLS });
+            return Self::new(&key, &key["created_by"], tools, server);
         }
 
         let claims = app.project_tokens.read(token).filter(|claims| claims["kind"] == "connector-proxy");
@@ -115,7 +117,7 @@ impl FromRequestParts<Shared> for Caller {
                 SELECT id AS project_id, workspace_id, connector_settings FROM projects
                 WHERE id = $1 AND deleted_at IS NULL";
             if let Some(found) = app.db.one(QUERY, params![project]).await? {
-                return Self::new(&found, &claims["userId"], None, CALLS);
+                return Self::new(&found, &claims["userId"], None, false);
             }
         }
         deny(401, UNAUTHORIZED, "Invalid or expired token")
@@ -123,7 +125,7 @@ impl FromRequestParts<Shared> for Caller {
 }
 
 impl Caller {
-    fn new(row: &Value, user: &Value, tools: Option<Vec<String>>, usual: u32) -> Result<Self, Failure> {
+    fn new(row: &Value, user: &Value, tools: Option<Vec<String>>, server: bool) -> Result<Self, Failure> {
         let id = |value: &Value| value.as_str().and_then(|text| text.parse::<Uuid>().ok());
         let (Some(project), Some(workspace)) = (id(&row["project_id"]), id(&row["workspace_id"])) else {
             return Err("a project without an id".into());
@@ -131,9 +133,9 @@ impl Caller {
         let limit = match row["connector_settings"]["rateLimitPerMinute"].as_f64() {
             Some(limit) if limit <= 0.0 => None,
             Some(limit) => Some(limit as u32),
-            None => Some(usual),
+            None => Some(if server { SERVER_CALLS } else { CALLS }),
         };
-        Ok(Self { project, workspace, user: id(user), tools, limit })
+        Ok(Self { project, workspace, user: id(user), server, tools, limit })
     }
 
     pub fn may_use(&self, tool: &str) -> bool {
@@ -141,21 +143,30 @@ impl Caller {
     }
 
     /// Counts a call, unless there were too many.
+    pub fn has_turn(&self, app: &App) -> bool {
+        let Some(limit) = self.limit else { return true };
+        !matches!(app.calls.take_of(self.project.to_string(), limit, Instant::now()), Budget::Spent(_))
+    }
+
     pub fn count(&self, app: &App) -> Result<(), Failure> {
-        let Some(limit) = self.limit else { return Ok(()) };
-        match app.calls.take_of(self.project.to_string(), limit, Instant::now()) {
-            Budget::Spent(_) => deny(429, "RATE_LIMITED", "Too many requests. Try again shortly."),
-            _ => Ok(()),
+        if self.has_turn(app) {
+            return Ok(());
         }
+        deny(429, "RATE_LIMITED", "Too many requests. Try again shortly.")
     }
 
     /// Writes down what it did. `status` is `ok`, `denied` or `error`.
     pub async fn note(&self, app: &App, what: &str, action: &str, status: &str, start: Instant) {
+        self.note_error(app, what, action, status, None, start).await;
+    }
+
+    /// With the code of an error.
+    pub async fn note_error(&self, app: &App, what: &str, action: &str, status: &str, error: Option<&str>, start: Instant) {
         const QUERY: &str = "
-            INSERT INTO connector_audit (project_id, integration, action, user_id, status, duration_ms)
-            VALUES ($1, left($2, 200), left($3, 200), $4, $5, $6::bigint::int)";
+            INSERT INTO connector_audit (project_id, integration, action, user_id, status, duration_ms, error_code)
+            VALUES ($1, left($2, 200), left($3, 200), $4, $5, $6::bigint::int, $7)";
         let duration = i64::try_from(start.elapsed().as_millis()).unwrap_or(0);
-        let written = app.db.all(QUERY, params![self.project, what, action, self.user, status, duration]).await;
+        let written = app.db.all(QUERY, params![self.project, what, action, self.user, status, duration, error]).await;
         if let Err(error) = written {
             tracing::warn!("cannot write down what project {} did: {error:#}", self.project);
         }

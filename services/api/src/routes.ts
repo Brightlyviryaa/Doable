@@ -16,11 +16,8 @@ import { directSaveRoutes } from "./direct-save/index.js";
 import artifactsRoutes from "./routes/artifacts.js";
 // Per-app database (PRD per-app-db). Mounted only when the feature flag is on.
 import { appDataRoutes } from "./routes/app-data.js";
-import { appAuthRoutes } from "./routes/app-auth.js";
 import { dataTokenRoutes } from "./routes/projects/data-token.js";
 import { DOABLE_APP_DB_ENABLED } from "./data-worker/config.js";
-// Runtime AI data-plane (PRD ChatBotInfra). Mounted only when the feature flag is on.
-import { aiProxyRoutes } from "./routes/ai-proxy.js";
 import { embeddingsRoutes as projectEmbeddingsRoutes } from "./routes/projects/embeddings.js";
 import { DOABLE_APP_AI_ENABLED } from "./ai/runtime-config.js";
 import { geminiProxyRoutes } from "./routes/gemini-proxy.js";
@@ -42,11 +39,6 @@ app.route("/internal", internalRoutes);
 // flag off there is no /__doable/data/* surface at all (PRD 08 §6 kill switch).
 if (DOABLE_APP_DB_ENABLED) {
   app.route("/", appDataRoutes);
-  // Per-app end-user auth plane (/__doable/auth/{signup,login,me,logout}).
-  // Credentials live in the platform DB (never the per-app DB); the issued
-  // session token drives app.user_id so per-user RLS works for the app's own
-  // end-users without exposing any password hash. See routes/app-auth.ts.
-  app.route("/", appAuthRoutes);
   // own prefix, NOT at "/", or the {.+} wildcard swallows every GET request
   // (/workspaces, /projects, …) and 404s the whole app.
   // NOTE: dataTokenRoutes is mounted further down — AFTER chatRoutes — because
@@ -55,13 +47,6 @@ if (DOABLE_APP_DB_ENABLED) {
   // single-connection transaction, which deadlocked the chat handler's
   // concurrent Promise.all() DB queries (AI turns hung 180s, "no tools, no
   // content"). See the mount below.
-}
-// Runtime AI proxy (/__doable/ai/*) — gated behind DOABLE_APP_AI_ENABLED.
-// Mirrors the appDataRoutes pattern exactly: an unauthenticated POST surface
-// that resolves identity from the project-scoped token, calls the workspace's
-// configured AI model server-side, and never exposes the provider key.
-if (DOABLE_APP_AI_ENABLED) {
-  app.route("/", aiProxyRoutes);
 }
 // Per-project build-event SSE stream (PRD 03 §4.3)
 app.route("/", buildStreamRoutes);

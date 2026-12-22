@@ -224,7 +224,7 @@ pub async fn ensure_workspace(app: &Shared, user: &Value) -> Result<(), Failure>
 
 /// Copies the AI that is set for a plan into a workspace, and makes it the usual
 /// one there.
-async fn give_ai(app: &Shared, workspace: &str, owner: &str, plan: &str) -> Result<(), Failure> {
+pub(crate) async fn give_ai(app: &Shared, workspace: &str, owner: &str, plan: &str) -> Result<(), Failure> {
     const QUERY: &str = "
         SELECT source, copilot_account_id, copilot_model, provider_id, provider_model FROM platform_ai_defaults
         WHERE plan = $1";
@@ -267,14 +267,19 @@ async fn provider_of_setup(
     };
     let url = setting(app, "setup.ai_provider_base_url").await?;
     const QUERY: &str = "
-        WITH added AS (
+        WITH known AS (
+          SELECT id FROM ai_providers WHERE workspace_id = $1 AND base_url = $4 AND is_valid AND scope = 'workspace'
+            AND role <> 'embedding'
+          ORDER BY created_at LIMIT 1
+        ), added AS (
           INSERT INTO ai_providers (workspace_id, label, provider_type, base_url, encrypted_api_key, is_valid, added_by,
             scope)
-          VALUES ($1, $2, $3::text::ai_provider_type, $4, pgp_sym_encrypt($5, $6), true, $7, 'workspace') RETURNING id
+          SELECT $1, $2, $3::text::ai_provider_type, $4, pgp_sym_encrypt($5, $6), true, $7, 'workspace'
+          WHERE NOT EXISTS (SELECT FROM known) RETURNING id
         ), saved AS (
           UPDATE platform_ai_defaults SET provider_id = added.id FROM added WHERE plan = $8 AND provider_id IS NULL
         )
-        SELECT id FROM added";
+        SELECT id FROM known UNION ALL SELECT id FROM added";
     let values = params![
         workspace, model.as_str(), kind, url.as_deref().unwrap_or(usual), key, app.ai.passphrase.as_str(), owner, plan,
     ];

@@ -3,16 +3,20 @@
 
 use std::{
     cmp::Ordering,
+    collections::VecDeque,
     env::var,
-    sync::LazyLock,
+    sync::{Arc, LazyLock},
     time::{Duration, Instant},
 };
 
 use reqwest::{Client, RequestBuilder, Response, StatusCode, redirect::Policy};
 use rigo_agent::{Engines, engine::Error as EngineError};
 use serde_json::{Value, json};
+use tokio::{sync::Semaphore, time::timeout};
 
-use crate::limits::{CHECK_TIMEOUT, EMBEDDING_TIMEOUT, MAX_MODELS, MAX_MODELS_BODY};
+use crate::limits::{
+    CHAT_SILENCE, CHAT_TIMEOUT, CHECK_TIMEOUT, EMBEDDING_TIMEOUT, MAX_APP_CHATS, MAX_EMBEDDINGS, MAX_MODELS, MAX_MODELS_BODY,
+};
 
 /// The services that are known. The website has the same file.
 pub static CATALOG: LazyLock<Vec<Value>> = LazyLock::new(|| {
@@ -68,6 +72,8 @@ pub struct Ai {
     client: Client,
     github: String,
     pub engines: Engines,
+    /// Turns for apps that wait for a model.
+    pub chats: Arc<Semaphore>,
     /// What Postgres encrypts keys and tokens with. Without `ENCRYPTION_KEY`,
     /// in development, Node uses another one here than for variables.
     pub passphrase: String,
@@ -86,7 +92,7 @@ impl Ai {
             }
         });
         let client = Client::builder().user_agent("rigo-api").redirect(policy).build()?;
-        Ok(Self { client, github: github.into(), engines, passphrase })
+        Ok(Self { client, github: github.into(), engines, chats: Arc::new(Semaphore::new(MAX_APP_CHATS)), passphrase })
     }
 
     /// The GitHub user of a token.
@@ -97,7 +103,7 @@ impl Ai {
         if !status.is_success() {
             return Err(Denied::GitHub(Some(status.as_u16())));
         }
-        let user = read(response).await.and_then(|body| serde_json::from_slice::<Value>(&body).ok());
+        let user = read(response, MAX_MODELS_BODY).await.and_then(|body| serde_json::from_slice::<Value>(&body).ok());
         user.filter(|user| user["login"].is_string()).ok_or(Denied::GitHub(None))
     }
 
@@ -141,7 +147,7 @@ impl Ai {
         };
         let status = answer.status();
         if !status.is_success() {
-            let body = read(answer).await.and_then(|body| serde_json::from_slice::<Value>(&body).ok());
+            let body = read(answer, MAX_MODELS_BODY).await.and_then(|body| serde_json::from_slice::<Value>(&body).ok());
             let error = match body {
                 Some(body) => reason(&body).unwrap_or_else(|| format!("HTTP {}", status.as_u16())),
                 None => format!("HTTP {status}"),
@@ -166,32 +172,68 @@ impl Ai {
 
     /// How long the vectors of a model for embeddings are, or why it cannot be used.
     pub async fn embedding_size(&self, url: &str, key: &str, model: &str) -> Result<usize, String> {
-        let url = format!("{}/embeddings", url.trim_end_matches('/'));
+        let service = Service { kind: "openai", url, key: Some(key), bearer: None, version: None, preset: None };
+        let body = self.embed(&service, model, &json!("doable embedding self-test")).await?;
+        let vector = body["data"][0]["embedding"].as_array().map(Vec::len);
+        vector.filter(|size| *size > 0).ok_or_else(|| "Provider returned no embedding vector".into())
+    }
+
+    /// The answer of a service with the vectors of a text or of several.
+    pub async fn embed(&self, service: &Service<'_>, model: &str, input: &Value) -> Result<Value, String> {
+        let url = format!("{}/embeddings", service.url.trim_end_matches('/'));
         let ask = |size: Option<usize>| {
-            let mut body = json!({ "model": model, "input": "doable embedding self-test" });
+            let mut body = json!({ "model": model, "input": input });
             if let Some(size) = size {
                 body["dimensions"] = size.into();
             }
-            self.client.post(&url).bearer_auth(key).timeout(EMBEDDING_TIMEOUT).json(&body).send()
+            signed(self.client.post(&url), service).timeout(EMBEDDING_TIMEOUT).json(&body).send()
         };
-        // As long as apps want them. Not every model can shorten its own.
-        let wanted = var("DOABLE_APP_AI_DEFAULT_EMBED_DIMS").ok().and_then(|size| size.parse().ok()).unwrap_or(1536);
-        let mut answer = ask(Some(wanted).filter(|size| *size > 0)).await;
+        // Not every model can shorten its own.
+        let mut answer = ask(Some(vector_size()).filter(|size| *size > 0)).await;
         if answer.as_ref().is_ok_and(|answer| matches!(answer.status().as_u16(), 400 | 422)) {
             answer = ask(None).await;
         }
-        let answer = answer.map_err(|error| {
-            if error.is_timeout() { "Request timed out" } else { "Cannot reach provider: fetch failed" }.to_owned()
-        })?;
+        let answer = answer.map_err(|error| unreachable(&error))?;
         let status = answer.status();
-        let body = read(answer).await.unwrap_or_default();
+        let body = read(answer, MAX_EMBEDDINGS).await.unwrap_or_default();
         if !status.is_success() {
-            let text: String = String::from_utf8_lossy(&body).chars().take(200).collect();
-            return Err(format!("HTTP {}: {text}", status.as_u16()));
+            return Err(format!("HTTP {}: {}", status.as_u16(), start_of(&body)));
         }
-        let body: Value = serde_json::from_slice(&body).unwrap_or_default();
-        let vector = body["data"][0]["embedding"].as_array().map(Vec::len);
-        vector.filter(|size| *size > 0).ok_or_else(|| "Provider returned no embedding vector".into())
+        Ok(serde_json::from_slice(&body).unwrap_or_default())
+    }
+
+    /// Asks a model to go on with a conversation. `messages` have a `role` and a
+    /// `content`, `most` is how many tokens it may write.
+    pub async fn chat(&self, service: &Service<'_>, model: &str, messages: &[Value], most: u64, live: bool) -> Result<Chat, String> {
+        let url = service.url.trim_end_matches('/');
+        let mut body = json!({ "model": model, "max_tokens": most, "stream": live, "messages": messages });
+        let anthropic = service.kind == "anthropic";
+        let mut request = if anthropic {
+            let (rules, messages): (Vec<_>, Vec<_>) = messages.iter().partition(|message| message["role"] == "system");
+            body["messages"] = messages.into_iter().cloned().collect();
+            let rules: Vec<_> = rules.iter().filter_map(|rule| rule["content"].as_str()).collect();
+            if !rules.is_empty() {
+                body["system"] = rules.join("\n\n").into();
+            }
+            self.client.post(format!("{url}/v1/messages"))
+        } else {
+            self.client.post(format!("{url}/chat/completions"))
+        };
+        if service.kind == "azure" {
+            let version = service.version.filter(|version| !version.is_empty());
+            request = request.query(&version.map(|version| [("api-version", version)]));
+        }
+        let request = signed(request, service).timeout(CHAT_TIMEOUT).json(&body).send();
+        let answer = match timeout(CHAT_SILENCE, request).await {
+            Ok(answer) => answer.map_err(|error| unreachable(&error))?,
+            Err(_) => return Err("Request timed out".into()),
+        };
+        let status = answer.status();
+        if !status.is_success() {
+            let body = read(answer, MAX_MODELS_BODY).await.unwrap_or_default();
+            return Err(format!("Provider HTTP {}: {}", status.as_u16(), start_of(&body)));
+        }
+        Ok(Chat { answer: Some(answer), anthropic, live, line: Vec::new(), told: VecDeque::new(), failed: None, usage: [0; 2] })
     }
 
     fn models_request(&self, service: &Service) -> RequestBuilder {
@@ -225,11 +267,117 @@ fn signed(request: RequestBuilder, service: &Service) -> RequestBuilder {
     }
 }
 
+/// How long apps want vectors to be.
+pub fn vector_size() -> usize {
+    var("DOABLE_APP_AI_DEFAULT_EMBED_DIMS").ok().and_then(|size| size.parse().ok()).unwrap_or(1536)
+}
+
+fn unreachable(error: &reqwest::Error) -> String {
+    if error.is_timeout() { "Request timed out" } else { "Cannot reach provider: fetch failed" }.to_owned()
+}
+
+fn start_of(body: &[u8]) -> String {
+    String::from_utf8_lossy(body).chars().take(200).collect()
+}
+
+/// What a model says, while it does.
+pub struct Chat {
+    /// `None` at the end.
+    answer: Option<Response>,
+    anthropic: bool,
+    live: bool,
+    /// The one that is not complete yet.
+    line: Vec<u8>,
+    told: VecDeque<String>,
+    /// What went wrong after that.
+    failed: Option<String>,
+    /// Tokens that it read and wrote, if the service says so.
+    pub usage: [u64; 2],
+}
+
+impl Chat {
+    /// The next part of the answer. `None` at the end.
+    pub async fn next(&mut self) -> Result<Option<String>, String> {
+        loop {
+            if let Some(text) = self.told.pop_front() {
+                return Ok(Some(text));
+            }
+            if let Some(why) = self.failed.take() {
+                self.answer = None;
+                return Err(why);
+            }
+            let Some(answer) = &mut self.answer else { return Ok(None) };
+            let part = match timeout(CHAT_SILENCE, answer.chunk()).await {
+                Ok(part) => part.map_err(|_| "The provider stopped halfway".to_owned())?,
+                Err(_) => return Err("Request timed out".into()),
+            };
+            match part {
+                Some(part) if self.live => {
+                    for piece in part.split_inclusive(|byte| *byte == b'\n') {
+                        self.line.extend_from_slice(piece);
+                        if piece.ends_with(b"\n") {
+                            self.read_line();
+                        }
+                    }
+                }
+                Some(part) => self.line.extend_from_slice(&part),
+                None => {
+                    self.answer = None;
+                    if self.live {
+                        self.read_line();
+                    } else {
+                        let body = serde_json::from_slice(&std::mem::take(&mut self.line)).unwrap_or_default();
+                        self.read_whole(&body);
+                    }
+                }
+            }
+            if self.line.len() > MAX_MODELS_BODY {
+                return Err("The provider said too much at once".into());
+            }
+        }
+    }
+
+    fn read_whole(&mut self, body: &Value) {
+        self.count(&body["usage"]);
+        if self.anthropic {
+            let parts = body["content"].as_array().into_iter().flatten().filter(|part| part["type"] == "text");
+            self.told.push_back(parts.filter_map(|part| part["text"].as_str()).collect());
+        } else if let Some(text) = body["choices"][0]["message"]["content"].as_str() {
+            self.told.push_back(text.to_owned());
+        }
+    }
+
+    fn read_line(&mut self) {
+        let line = std::mem::take(&mut self.line);
+        let Some(line) = line.trim_ascii().strip_prefix(b"data:") else { return };
+        let Ok(event) = serde_json::from_slice::<Value>(line) else { return };
+        // Something can still go wrong when it has begun.
+        if event["error"].is_object() {
+            self.failed = Some(reason(&event).unwrap_or_else(|| "The provider failed".into()));
+            return;
+        }
+        // Anthropic says at the start how much it read.
+        self.count(&event["message"]["usage"]);
+        self.count(&event["usage"]);
+        let text = if self.anthropic { &event["delta"]["text"] } else { &event["choices"][0]["delta"]["content"] };
+        self.told.extend(text.as_str().filter(|text| !text.is_empty()).map(str::to_owned));
+    }
+
+    fn count(&mut self, usage: &Value) {
+        let names = [["prompt_tokens", "input_tokens"], ["completion_tokens", "output_tokens"]];
+        for (count, names) in self.usage.iter_mut().zip(names) {
+            if let Some(known) = names.iter().filter_map(|name| usage[*name].as_u64()).find(|known| *known > 0) {
+                *count = known;
+            }
+        }
+    }
+}
+
 /// `None` when it is too long or stops halfway.
-async fn read(mut response: Response) -> Option<Vec<u8>> {
+async fn read(mut response: Response, most: usize) -> Option<Vec<u8>> {
     let mut body = Vec::new();
     while let Some(chunk) = response.chunk().await.ok()? {
-        if body.len() + chunk.len() > MAX_MODELS_BODY {
+        if body.len() + chunk.len() > most {
             return None;
         }
         body.extend_from_slice(&chunk);
@@ -244,7 +392,7 @@ fn reason(body: &Value) -> Option<String> {
 }
 
 async fn listed_models(response: Response) -> Vec<Value> {
-    let body = read(response).await.and_then(|body| serde_json::from_slice(&body).ok());
+    let body = read(response, MAX_MODELS_BODY).await.and_then(|body| serde_json::from_slice(&body).ok());
     body.map(|body| parse_models(&body)).unwrap_or_default()
 }
 

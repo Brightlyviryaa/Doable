@@ -1,6 +1,5 @@
 /**
- * Who calls the data plane of an app (see app-data.ts, app-auth.ts and
- * ai-proxy.ts): a preview with a project JWT, or a published app with a key.
+ * Who calls the database of an app (see app-data.ts): a preview with a project JWT, or a published app with a key.
  * The connectors themselves are in crates/rigo-api/src/routes/app_calls.rs.
  */
 

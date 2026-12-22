@@ -290,7 +290,7 @@ async fn open(app: &Shared, id: &str) -> Result<Value, Failure> {
     }
 }
 
-fn service(row: &Value) -> Service<'_> {
+pub(crate) fn service(row: &Value) -> Service<'_> {
     Service {
         kind: row["provider_type"].as_str().unwrap_or_default(),
         url: row["base_url"].as_str().unwrap_or_default(),

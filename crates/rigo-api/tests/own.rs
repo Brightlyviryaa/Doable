@@ -2102,3 +2102,187 @@ async fn a_browser_brings_cookies_to_notebooklm() {
     assert_eq!(heard.text().await.unwrap(), "data: a b\n\n");
     service.stop().await;
 }
+
+#[tokio::test]
+async fn apps_talk_to_the_ai_of_their_workspace() {
+    use axum::{Json, Router, http::{HeaderMap, StatusCode}, response::IntoResponse, routing::post};
+    let model = Router::new()
+        .route("/v1/chat/completions", post(|headers: HeaderMap, Json(asked): Json<Value>| async move {
+            assert_eq!(headers["authorization"], "Bearer sk-shop");
+            let last = asked["messages"].as_array().unwrap().last().unwrap()["content"].as_str().unwrap().to_owned();
+            if last == "fail" {
+                return (StatusCode::PAYMENT_REQUIRED, "no money").into_response();
+            }
+            if asked["stream"] == false {
+                let said = format!("<think>secret</think> {}", asked["messages"]);
+                let usage = json!({ "prompt_tokens": 7, "completion_tokens": asked["max_tokens"] });
+                return Json(json!({ "choices": [{ "message": { "content": said } }], "usage": usage })).into_response();
+            }
+            let mut body = String::new();
+            for part in ["Ha", "lo <th", "ink>sec", "ret</think>", "dunia é"] {
+                body.push_str(&format!("data: {}\r\n\r\n", json!({ "choices": [{ "delta": { "content": part } }] })));
+            }
+            if last == "break" {
+                body.push_str("data: {\"error\":{\"message\":\"overloaded\"}}\n\n");
+            }
+            body.push_str("data: [DONE]\n\n");
+            ([("content-type", "text/event-stream")], body).into_response()
+        }))
+        .route("/v1/embeddings", post(|Json(asked): Json<Value>| async move {
+            if asked["dimensions"].is_number() {
+                return StatusCode::BAD_REQUEST.into_response();
+            }
+            let count = asked["input"].as_array().unwrap().len();
+            let list = vec![json!({ "embedding": [0.5, 1, 2] }); count];
+            Json(json!({ "data": list, "usage": { "prompt_tokens": 3 } })).into_response()
+        }))
+        .route("/claude/v1/messages", post(|headers: HeaderMap, Json(asked): Json<Value>| async move {
+            assert_eq!((&headers["x-api-key"], &headers["anthropic-version"]), (&"sk-shop".parse().unwrap(), &"2023-06-01".parse().unwrap()));
+            let events = [
+                json!({ "type": "message_start", "message": { "usage": { "input_tokens": 11, "output_tokens": 1 } } }),
+                json!({ "type": "content_block_delta", "delta": { "type": "thinking_delta", "thinking": "hm" } }),
+                json!({ "type": "content_block_delta", "delta": { "type": "text_delta", "text": asked["system"] } }),
+                json!({ "type": "message_delta", "delta": { "stop_reason": "end_turn" }, "usage": { "output_tokens": 5 } }),
+            ];
+            events.map(|event| format!("event: x\ndata: {event}\n\n")).concat()
+        }));
+    let Some(service) = seeded().await else { return };
+    let host = format!("http://{}", common::listen("127.0.0.1:0", model).await);
+    let run = async |query: &'static str, params: &[rigo_api::db::Param]| service.db.all(query, params).await.unwrap();
+    const PROVIDER: &str = "e2000000-0000-4000-8000-000000000001";
+    run("UPDATE ai_providers SET role = 'both', base_url = $1, encrypted_api_key = pgp_sym_encrypt('sk-shop', 'doable-dev-encryption-key') WHERE id = $2",
+        rigo_api::params![format!("{host}/v1/"), PROVIDER]).await;
+    run("INSERT INTO workspace_ai_settings (workspace_id, default_source, default_provider_id, default_provider_model, default_embedding_provider_id)
+         VALUES ('10000000-0000-4000-8000-000000000001', 'custom', $1, 'gpt-x', $1) ON CONFLICT (workspace_id) DO UPDATE SET
+         default_source = 'custom', default_provider_id = $1, default_provider_model = 'gpt-x', default_embedding_provider_id = $1",
+        rigo_api::params![PROVIDER]).await;
+    run("DELETE FROM user_ai_preferences", &[]).await;
+    run("DELETE FROM ai_usage_log", &[]).await;
+    run("INSERT INTO project_ai_settings (project_id, workspace_id, system_prompt) VALUES ($1, '10000000-0000-4000-8000-000000000001', 'Be kind')
+         ON CONFLICT (project_id) DO UPDATE SET system_prompt = 'Be kind', model_allowlist = NULL, enabled = true",
+        rigo_api::params![PROJECT]).await;
+    let ask = async |token: &str, op: &str, body: Value| {
+        let request = service.request(Method::POST, &format!("/__doable/ai/{op}")).bearer_auth(token);
+        let answer = request.header("x-doable-app-user", "tamu").json(&body).send().await.unwrap();
+        (answer.status().as_u16(), answer.text().await.unwrap())
+    };
+    let events = |text: &str| -> Vec<Value> {
+        let lines = text.split("\n\n").filter_map(|line| line.strip_prefix("data: ")).filter(|line| *line != "[DONE]");
+        lines.map(|line| serde_json::from_str(line).unwrap()).collect()
+    };
+    let say = |text: &str| json!({ "messages": [{ "role": "user", "content": text }] });
+    let app = common::token("app");
+
+    let (code, body) = ask(&app, "chat", say("Hi")).await;
+    assert!(code == 200 && body.ends_with("data: [DONE]\n\n"), "{body}");
+    let told = events(&body);
+    let text: String = told.iter().filter(|event| event["type"] == "text_delta").map(|event| event["data"].as_str().unwrap()).collect();
+    assert_eq!((&told[0]["type"], &*text), (&json!("status"), "Halo dunia é"));
+    // "Be kind Hi" and all that was said, which the service did not count.
+    assert_eq!(told.last().unwrap()["data"]["usage"], json!({ "prompt_tokens": 3, "completion_tokens": 9 }));
+    let mut whole = say("Hi");
+    whole["stream"] = false.into();
+    whole["max_tokens"] = 5.into();
+    let (_, body) = ask(&app, "chat", whole.clone()).await;
+    let body: Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(body["usage"], json!({ "prompt_tokens": 7, "completion_tokens": 5 }));
+    let sent: Value = serde_json::from_str(body["content"].as_str().unwrap()).unwrap();
+    assert_eq!(sent[0], json!({ "role": "system", "content": "Be kind" }));
+    let failed = events(&ask(&app, "chat", say("fail")).await.1);
+    assert_eq!(failed.last().unwrap()["data"], "Provider HTTP 402: no money");
+    let broken = events(&ask(&app, "chat", say("break")).await.1);
+    assert_eq!(broken.last().unwrap()["data"], "overloaded");
+    let (code, body) = ask(&app, "embed", json!({ "texts": ["a", "b"] })).await;
+    let body: Value = serde_json::from_str(&body).unwrap();
+    assert_eq!((code, &body["vectors"], &body["dimensions"]), (200, &json!([[0.5, 1, 2], [0.5, 1, 2]]), &json!(3)), "{body}");
+
+    // Only a server can say who uses the app, and only then there is a limit for each.
+    let keys = format!("/projects/{PROJECT}/api-keys");
+    let new = async |body: Value| service.send(Method::POST, &keys, "ani", body).await.1["key"].as_str().unwrap().to_owned();
+    let server = new(json!({ "tier": "server" })).await;
+    let narrow = new(json!({ "tier": "server", "allowed_tools": ["ai.embed"] })).await;
+    assert_eq!(ask(&server, "chat", whole.clone()).await.0, 200);
+    let used = run("SELECT mode, app_user_id, total_tokens, embed_dims, is_flagged_abuse FROM ai_usage_log ORDER BY created_at", &[]).await;
+    let used: Vec<_> = used.iter().map(|row| (row["mode"].as_str().unwrap(), row["app_user_id"].as_str(), row["total_tokens"].as_i64().unwrap())).collect();
+    assert_eq!(used, [
+        ("runtime-chat", None, 12), ("runtime-chat", None, 12), ("runtime-chat", None, 13), ("runtime-embed", None, 3),
+        ("runtime-chat", Some("tamu"), 12),
+    ]);
+    run("UPDATE project_ai_settings SET per_user_budget_tokens = 19 WHERE project_id = $1", rigo_api::params![PROJECT]).await;
+    let (code, body) = ask(&server, "chat", whole.clone()).await;
+    assert!(code == 402 && body.contains("Per-user"), "{body}");
+    assert_eq!(ask(&app, "chat", whole.clone()).await.0, 200);
+    run("UPDATE project_ai_settings SET budget_tokens = 40 WHERE project_id = $1", rigo_api::params![PROJECT]).await;
+    let (code, body) = ask(&app, "chat", whole.clone()).await;
+    assert!(code == 402 && body.contains("Project token"), "{body}");
+    run("UPDATE project_ai_settings SET budget_tokens = NULL, model_allowlist = '[\"other\"]' WHERE project_id = $1", rigo_api::params![PROJECT]).await;
+    assert!(ask(&app, "chat", whole.clone()).await.1.contains("MODEL_NOT_ALLOWED"));
+    assert!(ask(&narrow, "chat", whole.clone()).await.1.contains("TOOL_NOT_ALLOWED"));
+
+    run("UPDATE project_ai_settings SET model_allowlist = NULL, thinking_visibility = 'auto' WHERE project_id = $1", rigo_api::params![PROJECT]).await;
+    run("UPDATE ai_providers SET provider_type = 'anthropic', base_url = $1 WHERE id = $2", rigo_api::params![format!("{host}/claude"), PROVIDER]).await;
+    let told = events(&ask(&app, "chat", say("Hi")).await.1);
+    assert_eq!((&told[1]["data"], &told[2]["data"]["usage"]), (&json!("Be kind"), &json!({ "prompt_tokens": 11, "completion_tokens": 5 })));
+    run("UPDATE project_ai_settings SET enabled = false WHERE project_id = $1", rigo_api::params![PROJECT]).await;
+    assert!(ask(&app, "chat", whole).await.1.contains("AI_DISABLED"));
+    service.stop().await;
+}
+
+#[tokio::test]
+async fn the_key_of_the_setup_is_used_when_nothing_else_is() {
+    let Some(service) = seeded().await else { return };
+    let app = service.app.clone().unwrap();
+    let workspace = "10000000-0000-4000-8000-000000000001".parse().unwrap();
+    let find = async || rigo_api::engine::engine(&app, workspace, None).await.map_err(|_| "failed").unwrap();
+    service.db.all("DELETE FROM workspace_ai_settings", &[]).await.unwrap();
+    assert!(find().await.model.is_none());
+    service.db.all("UPDATE platform_ai_defaults SET source = 'custom', provider_id = NULL, provider_model = 'gpt-s'", &[]).await.unwrap();
+    let key = app.vault.seal("sk-setup").unwrap();
+    service.db.all("INSERT INTO platform_config (key, value) VALUES ('setup.ai_provider_key', $1)", rigo_api::params![rigo_api::db::json(&key.into())]).await.unwrap();
+    for _ in 0..2 {
+        let found = find().await;
+        assert_eq!((found.model.as_deref(), &found.provider.unwrap()["key"]), (Some("gpt-s"), &json!("sk-setup")));
+    }
+    let added = service.db.all("SELECT id FROM ai_providers WHERE label = 'gpt-s'", &[]).await.unwrap();
+    assert_eq!(added.len(), 1);
+    drop(app);
+    service.stop().await;
+}
+
+#[tokio::test]
+async fn apps_have_accounts_of_their_own() {
+    let Some(service) = seeded().await else { return };
+    let app = common::token("app");
+    let ask = async |op: &str, email: &str, password: &str| {
+        let request = service.request(Method::POST, &format!("/__doable/auth/{op}")).bearer_auth(&app);
+        let answer = request.json(&json!({ "email": email, "password": password })).send().await.unwrap();
+        let cookie = answer.headers().get("set-cookie").map(|cookie| cookie.to_str().unwrap().split(';').next().unwrap().to_owned());
+        (answer.status().as_u16(), answer.json::<Value>().await.unwrap(), cookie)
+    };
+    // One of those who come at once owns the app.
+    let (a, b, c) = tokio::join!(
+        ask("signup", "a@example.com", "Rahasia123"), ask("signup", "b@example.com", "Rahasia123"),
+        ask("signup", "a@example.com", "Rahasia123"),
+    );
+    let mut codes = [a.0, b.0, c.0];
+    codes.sort();
+    assert_eq!(codes, [200, 200, 409]);
+    let admins = "SELECT count(*)::int AS count FROM app_end_users WHERE is_admin";
+    assert_eq!(service.db.one(admins, &[]).await.unwrap().unwrap()["count"], 1);
+
+    let (_, body, cookie) = ask("login", "b@example.com", "Rahasia123").await;
+    let token = body["token"].as_str().unwrap();
+    let me = async |name: &str, value: &str| {
+        let request = service.request(Method::GET, "/__doable/auth/me").bearer_auth(&app).header(name, value);
+        request.send().await.unwrap().json::<Value>().await.unwrap()["user"]["email"].clone()
+    };
+    assert_eq!(me("cookie", &format!("a=b; {}", cookie.unwrap())).await, "b@example.com");
+    assert_eq!(me("x-doable-app-session", token).await, "b@example.com");
+    assert_eq!(me("x-doable-app-session", &common::token("ani")).await, Value::Null);
+    // It is no key to the platform, whatever address they gave.
+    let folders = "/folders?workspaceId=10000000-0000-4000-8000-000000000001";
+    assert_eq!(service.request(Method::GET, folders).bearer_auth(token).send().await.unwrap().status(), 401);
+    service.db.all("DELETE FROM projects WHERE id = $1", rigo_api::params![PROJECT]).await.unwrap();
+    assert!(service.db.all("SELECT id FROM app_end_users", &[]).await.unwrap().is_empty());
+    service.stop().await;
+}

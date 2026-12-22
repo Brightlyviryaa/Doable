@@ -30,7 +30,7 @@ import {
   type ResolvedAuth,
 } from "./connector-proxy.js";
 import { runOnProject } from "../data-worker/pool.js";
-import { verifyAppSession, readAppSessionToken } from "./app-auth.js";
+import { verifyAppSession, readAppSessionToken } from "../lib/app-session.js";
 import { introspectSchema } from "../data-worker/schema.js";
 import { applyMigration, MIGRATION_ID_RE } from "../data-worker/migrate.js";
 import {
@@ -124,7 +124,7 @@ export function toolNotAllowed(auth: ResolvedAuth, op: DataOp): boolean {
 async function appUserId(c: Context, auth: ResolvedAuth): Promise<string> {
   // RLS scopes every row to this identity, so who may ASSERT it is security-critical.
   //
-  // (1) Per-app end-user auth (routes/app-auth.ts): if the request carries a
+  // (1) Per-app end-user auth (lib/app-session.ts): if the request carries a
   // VALID app-session token — a JWT signed with JWT_SECRET and bound to THIS
   // project — the identity is that authenticated end-user. This is safe to honour
   // from the browser because the token can only ever assert its own `sub`: a user

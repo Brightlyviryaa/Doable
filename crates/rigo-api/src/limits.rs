@@ -29,8 +29,17 @@ pub const PAYMENT_TIMEOUT: Duration = Duration::from_secs(30);
 pub const CHECK_TIMEOUT: Duration = Duration::from_secs(5);
 pub const MAX_MODELS_BODY: usize = 8 * 1024 * 1024;
 pub const MAX_MODELS: usize = 5_000;
-/// For a service to make an embedding.
-pub const EMBEDDING_TIMEOUT: Duration = Duration::from_secs(10);
+/// For a service to make embeddings, and how much they may be.
+pub const EMBEDDING_TIMEOUT: Duration = Duration::from_secs(60);
+pub const MAX_EMBEDDINGS: usize = 32 * 1024 * 1024;
+/// For a model to answer, and to say anything at all.
+pub const CHAT_TIMEOUT: Duration = Duration::from_secs(10 * 60);
+pub const CHAT_SILENCE: Duration = Duration::from_secs(120);
+/// Answers of models that apps wait for at once, and how long one may be.
+pub const MAX_APP_CHATS: usize = 512;
+pub const MAX_SAID: usize = 4 * 1024 * 1024;
+/// A conversation or the texts for embeddings.
+pub const MAX_SPOKEN: usize = 8 * 1024 * 1024;
 /// That the server of a project may reach.
 pub const MAX_HOSTS: usize = 500;
 /// For one question to Cloudflare.

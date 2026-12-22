@@ -83,6 +83,8 @@ fn settle(value: &Value, ids: &mut HashMap<String, usize>) -> Value {
     let text = duration.replace_all(&text, "\"duration\":0");
     let latency = Regex::new(r#""(latencyMs|health_latency_ms)":\d+"#).unwrap();
     let text = latency.replace_all(&text, "\"$1\":0");
+    let elapsed = Regex::new(r#""elapsed_ms":\d+"#).unwrap();
+    let text = elapsed.replace_all(&text, "\"elapsed_ms\":0");
     let today = chrono::Utc::now().format("\"%Y-%m-%d\"").to_string();
     let text = text.replace(&today, "\"<today>\"");
     // In a CSV file.

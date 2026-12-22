@@ -33,6 +33,8 @@ mod ai_providers;
 mod ai_settings;
 mod analytics;
 mod api_keys;
+mod app_accounts;
+mod app_ai;
 mod app_calls;
 mod audit;
 mod auth;
@@ -97,6 +99,17 @@ pub fn router(app: Shared) -> Router {
     route("/__doable/connector-proxy/mcp/available", get(app_calls::list_tools));
     route("/__doable/connector-proxy/mcp/{tool}", post(app_calls::use_tool));
     route("/__doable/connector-proxy/{service}/{action}", post(app_calls::use_service));
+    let is_on = |name: &str| std::env::var(name).map_or(true, |value| value != "0");
+    if is_on("DOABLE_APP_AI_ENABLED") {
+        route("/__doable/ai/chat", post(app_ai::chat));
+        route("/__doable/ai/embed", post(app_ai::embed));
+    }
+    if is_on("DOABLE_APP_DB_ENABLED") {
+        route("/__doable/auth/signup", post(app_accounts::sign_up));
+        route("/__doable/auth/login", post(app_accounts::sign_in));
+        route("/__doable/auth/me", get(app_accounts::me));
+        route("/__doable/auth/logout", post(app_accounts::sign_out));
+    }
     route("/files/integration/{name}", get(app_calls::made));
     route("/projects/{project}/chat/mcp-tools", get(app_calls::chat_tools));
     route("/projects/{project}/chat/mcp-call", post(app_calls::chat_call));

@@ -1900,9 +1900,6 @@ importers:
       '@activepieces/shared':
         specifier: ^0.50.0
         version: 0.50.0(bufferutil@4.1.0)
-      '@doable/ai':
-        specifier: workspace:*
-        version: link:../../packages/doable-ai
       '@doable/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -1954,9 +1951,6 @@ importers:
       '@opentelemetry/semantic-conventions':
         specifier: ^1.28.0
         version: 1.40.0
-      argon2:
-        specifier: ^0.41.1
-        version: 0.41.1
       docore:
         specifier: workspace:*
         version: link:../../packages/docore
@@ -6494,10 +6488,6 @@ packages:
   '@oxc-project/types@0.70.0':
     resolution: {integrity: sha512-ngyLUpUjO3dpqygSRQDx7nMx8+BmXbWOU4oIwTJFV2MVIDG7knIZwgdwXlQWLg3C3oxg1lS7ppMtPKqKFb7wzw==}
 
-  '@phc/format@1.0.0':
-    resolution: {integrity: sha512-m7X9U6BG2+J+R1lSOdCiITLLrxm+cWlNI3HUFA92oLO77ObGNzaKdh8pMLqdZcshtkKuV84olNNXDfMc4FezBQ==}
-    engines: {node: '>=10'}
-
   '@pinecone-database/pinecone@6.1.4':
     resolution: {integrity: sha512-wkipvpkBYNGYDeYj4azVVyCzSrekJE3Pgo0HImkbw80SGnTo9gz5kSbDCXCfVvFnhqC2q4nGikdTUvFCDiuruA==}
     engines: {node: '>=18.0.0'}
@@ -7805,10 +7795,6 @@ packages:
 
   apify-client@2.22.2:
     resolution: {integrity: sha512-fqBi84kmbpsU7Rcmr3Oq0dxAcQls0sBnDeVCX5nWohvK0ELRk1pcaLjqp1CGtwyUGyQ9ZpWjEoi+QXxGY/92tw==}
-
-  argon2@0.41.1:
-    resolution: {integrity: sha512-dqCW8kJXke8Ik+McUcMDltrbuAWETPyU6iq+4AhxqKphWi7pChB/Zgd/Tp/o8xRLbg8ksMj46F/vph9wnxpTzQ==}
-    engines: {node: '>=16.17.0'}
 
   argparse@1.0.10:
     resolution: {integrity: sha512-o5Roy6tNG4SL/FOkCAN6RzjiakZS25RLYFrcMttJqbdd8BWrnA+fGz57iN5Pb06pvBGvl5gQ0B48dJlslXvoTg==}
@@ -28458,8 +28444,6 @@ snapshots:
 
   '@oxc-project/types@0.70.0': {}
 
-  '@phc/format@1.0.0': {}
-
   '@pinecone-database/pinecone@6.1.4': {}
 
   '@pinojs/redact@0.4.0': {}
@@ -30175,12 +30159,6 @@ snapshots:
     transitivePeerDependencies:
       - debug
       - supports-color
-
-  argon2@0.41.1:
-    dependencies:
-      '@phc/format': 1.0.0
-      node-addon-api: 8.6.0
-      node-gyp-build: 4.8.4
 
   argparse@1.0.10:
     dependencies:

@@ -12,7 +12,7 @@ import { SignJWT } from "jose";
 
 // Must be set BEFORE importing modules that read secrets at load time.
 process.env.PROJECT_JWT_SECRET = process.env.PROJECT_JWT_SECRET ?? "test-secret-for-app-data-routes";
-// app-auth signs/verifies app-session tokens with JWT_SECRET at module load.
+// lib/app-session.ts verifies app-session tokens with JWT_SECRET at module load.
 process.env.JWT_SECRET = process.env.JWT_SECRET ?? "test-secret-for-app-session";
 
 const PID = "11111111-1111-1111-1111-111111111111";
@@ -34,7 +34,7 @@ before(async () => {
 });
 after(() => __setExecutorForTest(null));
 
-/** Mint an app end-user session token the way routes/app-auth.ts does. */
+/** Mint an app end-user session token the way crates/rigo-api does. */
 function appSession(opts: { sub?: string; adm?: boolean; projectId?: string }): Promise<string> {
   return new SignJWT({ projectId: opts.projectId ?? PID, email: "u@app.dev", adm: opts.adm === true, kind: "app-session" })
     .setProtectedHeader({ alg: "HS256" })
