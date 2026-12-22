@@ -78,7 +78,6 @@ packages/db/_users.mjs
 services/api/projects/
 services/api/thumbnails/
 services/api/services/
-services/ws/projects/
 
 # Logs
 *.log

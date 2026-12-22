@@ -1,13 +1,12 @@
 // Checks that viewers can follow a project but not change it, and that nobody
 // can reach .git or .env through the shared editor.
-//   DATABASE_URL=... node crates/rigo-ws/tests/live/access.mjs [--original]
+//   DATABASE_URL=... node crates/rigo-ws/tests/live/access.mjs
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ROOT, Y, connect, internal, mockApi, project, sleep, start, token, user } from "./lib.mjs";
 
-const original = process.argv.includes("--original");
-const [port, apiPort] = original ? [4471, 4470] : [4481, 4480];
+const [port, apiPort] = [4481, 4480];
 const dir = mkdtempSync(join(tmpdir(), "rigo-access-"));
 const root = join(dir, project(1));
 mkdirSync(join(root, ".git/hooks"), { recursive: true });
@@ -18,9 +17,7 @@ writeFileSync(join(root, ".env"), "KEY=live-test-value\n");
 let failed = 0;
 const check = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); ok || failed++; };
 const api = await mockApi(apiPort);
-const { child, base } = original
-  ? await start(process.execPath, ["dist/services/ws/src/index.js"], port, apiPort, dir)
-  : await start(process.env.RIGO_WS ?? ROOT + "target/release/rigo-ws", [], port, apiPort, dir);
+const { child, base } = await start(process.env.RIGO_WS ?? ROOT + "target/release/rigo-ws", [], port, apiPort, dir);
 
 async function join1(n) {
   const c = connect(base, token(user(n)));

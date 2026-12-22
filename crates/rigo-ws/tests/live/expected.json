@@ -1,0 +1,936 @@
+{
+ "http": {
+  "health": [
+   200,
+   "*",
+   {
+    "status": "ok",
+    "rooms": 0,
+    "users": 0
+   }
+  ],
+  "missing": [
+   404,
+   "*",
+   "Not Found"
+  ],
+  "options": [
+   204,
+   "*",
+   ""
+  ],
+  "noSecret": [
+   403,
+   "*",
+   "Forbidden"
+  ],
+  "noSecretPresence": [
+   403,
+   "*",
+   "Forbidden"
+  ],
+  "wrongMethod": 404,
+  "badJson": [
+   400,
+   "*",
+   "Invalid JSON"
+  ],
+  "inactive": {
+   "active": false,
+   "users": 0
+  },
+  "unhandled": {
+   "handled": false
+  }
+ },
+ "rejected": {
+  "none": 4001,
+  "garbage": 4002,
+  "wrongKey": 4002,
+  "expired": 4002,
+  "wrongIssuer": 4002,
+  "origin": 1006
+ },
+ "join aaaaaaaa-0000-4000-8000-000000000003": [
+  {
+   "type": "error",
+   "code": "FORBIDDEN_ROOM",
+   "message": "Not authorized to join this room"
+  }
+ ],
+ "join not-a-uuid": [
+  {
+   "type": "error",
+   "code": "FORBIDDEN_ROOM",
+   "message": "Not authorized to join this room"
+  }
+ ],
+ "presence": {
+  "users": [
+   {
+    "userId": "cccccccc-0000-4000-8000-000000000001",
+    "displayName": "u1",
+    "avatarUrl": null,
+    "status": "active",
+    "currentFile": null,
+    "currentView": "preview",
+    "joinedAt": "<time>",
+    "lastActiveAt": "<time>",
+    "color": "#FFD54F"
+   },
+   {
+    "userId": "cccccccc-0000-4000-8000-000000000002",
+    "displayName": "u2",
+    "avatarUrl": null,
+    "status": "active",
+    "currentFile": "b.ts",
+    "currentView": "code",
+    "joinedAt": "<time>",
+    "lastActiveAt": "<time>",
+    "color": "#AED581"
+   }
+  ]
+ },
+ "active": {
+  "active": true,
+  "users": 2
+ },
+ "a": [
+  {
+   "type": "connected",
+   "userId": "cccccccc-0000-4000-8000-000000000001",
+   "resumeToken": ""
+  },
+  {
+   "type": "error",
+   "code": "PARSE_ERROR",
+   "message": "Invalid JSON"
+  },
+  {
+   "type": "room:joined",
+   "projectId": "aaaaaaaa-0000-4000-8000-000000000001",
+   "members": [
+    {
+     "userId": "cccccccc-0000-4000-8000-000000000001",
+     "displayName": "u1",
+     "avatarUrl": null,
+     "status": "active",
+     "currentFile": null,
+     "currentView": "code",
+     "joinedAt": "<time>",
+     "lastActiveAt": "<time>",
+     "color": "#FFD54F"
+    }
+   ]
+  },
+  {
+   "type": "chat:history",
+   "messages": [
+    {
+     "id": "m1",
+     "projectId": "p",
+     "userId": "u",
+     "displayName": "Old",
+     "avatarUrl": null,
+     "content": "hi",
+     "messageType": "user",
+     "mentions": [],
+     "parentId": null,
+     "createdAt": "<time>"
+    }
+   ]
+  },
+  {
+   "type": "presence:user_joined",
+   "user": {
+    "userId": "cccccccc-0000-4000-8000-000000000002",
+    "displayName": "u2",
+    "avatarUrl": null,
+    "status": "active",
+    "currentFile": null,
+    "currentView": "code",
+    "joinedAt": "<time>",
+    "lastActiveAt": "<time>",
+    "color": "#AED581"
+   }
+  },
+  {
+   "type": "presence:user_updated",
+   "user": {
+    "userId": "cccccccc-0000-4000-8000-000000000001",
+    "displayName": "u1",
+    "avatarUrl": null,
+    "status": "active",
+    "currentFile": null,
+    "currentView": "code",
+    "joinedAt": "<time>",
+    "lastActiveAt": "<time>",
+    "color": "#FFD54F"
+   }
+  },
+  {
+   "type": "awareness:files_open",
+   "data": {
+    "cccccccc-0000-4000-8000-000000000002": [
+     "app.ts"
+    ]
+   }
+  },
+  {
+   "type": "awareness:files_open",
+   "data": {
+    "cccccccc-0000-4000-8000-000000000002": [
+     "app.ts",
+     "b.ts"
+    ]
+   }
+  },
+  {
+   "type": "awareness:files_open",
+   "data": {
+    "cccccccc-0000-4000-8000-000000000002": [
+     "b.ts"
+    ]
+   }
+  },
+  {
+   "type": "awareness:user_selection",
+   "userId": "cccccccc-0000-4000-8000-000000000002",
+   "data": {
+    "filePath": "b.ts",
+    "startLine": 1,
+    "endLine": 2,
+    "startCol": 0,
+    "endCol": 4
+   }
+  },
+  {
+   "type": "cursor:move",
+   "userId": "cccccccc-0000-4000-8000-000000000002",
+   "displayName": "u2",
+   "color": "#AED581",
+   "filePath": "b.ts",
+   "line": 3,
+   "column": 7
+  },
+  {
+   "type": "chat:user_typing",
+   "userId": "cccccccc-0000-4000-8000-000000000002",
+   "typing": true
+  },
+  {
+   "type": "chat:message",
+   "message": {
+    "id": "<uuid>",
+    "projectId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "userId": "cccccccc-0000-4000-8000-000000000002",
+    "displayName": "u2",
+    "avatarUrl": null,
+    "content": "halo 😀",
+    "messageType": "user",
+    "mentions": [
+     "x"
+    ],
+    "parentId": "p1",
+    "createdAt": "<time>"
+   }
+  },
+  {
+   "type": "chat:message",
+   "message": {
+    "id": "<uuid>",
+    "projectId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "userId": "cccccccc-0000-4000-8000-000000000002",
+    "displayName": "u2",
+    "avatarUrl": null,
+    "content": "again",
+    "messageType": "user",
+    "mentions": [],
+    "parentId": null,
+    "createdAt": "<time>"
+   }
+  },
+  {
+   "type": "ai:typing",
+   "userId": "cccccccc-0000-4000-8000-000000000002",
+   "displayName": "u2",
+   "isTyping": true
+  },
+  {
+   "type": "visual-edit:select",
+   "userId": "cccccccc-0000-4000-8000-000000000002",
+   "displayName": "u2",
+   "color": "#AED581",
+   "selector": "#x",
+   "boundingRect": {
+    "x": 1.5,
+    "y": 2,
+    "width": 3,
+    "height": 4
+   }
+  },
+  {
+   "type": "error",
+   "code": "VISUAL_EDIT_CONFLICT",
+   "message": "u2 is already editing this element"
+  },
+  {
+   "type": "visual-edit:deselect",
+   "userId": "cccccccc-0000-4000-8000-000000000002"
+  },
+  {
+   "type": "design-comment:added",
+   "comment": {
+    "id": "c1",
+    "projectId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "userId": "cccccccc-0000-4000-8000-000000000001",
+    "displayName": "u1",
+    "userColor": "#FFD54F",
+    "xPercent": 1.5,
+    "yPercent": 2,
+    "selector": null,
+    "pagePath": "/",
+    "content": "c",
+    "parentId": null,
+    "resolved": false,
+    "createdAt": "<time>"
+   }
+  },
+  {
+   "type": "design-comment:resolved",
+   "commentId": "c1",
+   "resolvedBy": "cccccccc-0000-4000-8000-000000000001"
+  },
+  {
+   "type": "design-comment:unresolved",
+   "commentId": "c1"
+  },
+  {
+   "type": "design-comment:deleted",
+   "commentId": "c1"
+  },
+  {
+   "type": "ai:status",
+   "messageId": "1",
+   "data": {
+    "n": 1
+   }
+  }
+ ],
+ "a2": [
+  {
+   "type": "presence:user_updated",
+   "user": {
+    "userId": "cccccccc-0000-4000-8000-000000000001",
+    "displayName": "u1",
+    "avatarUrl": null,
+    "status": "active",
+    "currentFile": null,
+    "currentView": "code",
+    "joinedAt": "<time>",
+    "lastActiveAt": "<time>",
+    "color": "#FFD54F"
+   }
+  },
+  {
+   "type": "heartbeat_ack"
+  },
+  {
+   "type": "awareness:files_open",
+   "data": {
+    "cccccccc-0000-4000-8000-000000000002": [
+     "app.ts"
+    ]
+   }
+  },
+  {
+   "type": "awareness:files_open",
+   "data": {
+    "cccccccc-0000-4000-8000-000000000002": [
+     "app.ts",
+     "b.ts"
+    ]
+   }
+  },
+  {
+   "type": "awareness:files_open",
+   "data": {
+    "cccccccc-0000-4000-8000-000000000002": [
+     "b.ts"
+    ]
+   }
+  },
+  {
+   "type": "awareness:user_selection",
+   "userId": "cccccccc-0000-4000-8000-000000000002",
+   "data": {
+    "filePath": "b.ts",
+    "startLine": 1,
+    "endLine": 2,
+    "startCol": 0,
+    "endCol": 4
+   }
+  },
+  {
+   "type": "cursor:move",
+   "userId": "cccccccc-0000-4000-8000-000000000002",
+   "displayName": "u2",
+   "color": "#AED581",
+   "filePath": "b.ts",
+   "line": 3,
+   "column": 7
+  },
+  {
+   "type": "chat:user_typing",
+   "userId": "cccccccc-0000-4000-8000-000000000002",
+   "typing": true
+  },
+  {
+   "type": "chat:message",
+   "message": {
+    "id": "<uuid>",
+    "projectId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "userId": "cccccccc-0000-4000-8000-000000000002",
+    "displayName": "u2",
+    "avatarUrl": null,
+    "content": "halo 😀",
+    "messageType": "user",
+    "mentions": [
+     "x"
+    ],
+    "parentId": "p1",
+    "createdAt": "<time>"
+   }
+  },
+  {
+   "type": "chat:message",
+   "message": {
+    "id": "<uuid>",
+    "projectId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "userId": "cccccccc-0000-4000-8000-000000000002",
+    "displayName": "u2",
+    "avatarUrl": null,
+    "content": "again",
+    "messageType": "user",
+    "mentions": [],
+    "parentId": null,
+    "createdAt": "<time>"
+   }
+  },
+  {
+   "type": "ai:typing",
+   "userId": "cccccccc-0000-4000-8000-000000000002",
+   "displayName": "u2",
+   "isTyping": true
+  },
+  {
+   "type": "visual-edit:select",
+   "userId": "cccccccc-0000-4000-8000-000000000002",
+   "displayName": "u2",
+   "color": "#AED581",
+   "selector": "#x",
+   "boundingRect": {
+    "x": 1.5,
+    "y": 2,
+    "width": 3,
+    "height": 4
+   }
+  },
+  {
+   "type": "visual-edit:deselect",
+   "userId": "cccccccc-0000-4000-8000-000000000002"
+  },
+  {
+   "type": "visual-edit:select",
+   "userId": "cccccccc-0000-4000-8000-000000000001",
+   "displayName": "u1",
+   "color": "#FFD54F",
+   "selector": "#x",
+   "boundingRect": {
+    "x": 1,
+    "y": 2,
+    "width": 3,
+    "height": 4
+   }
+  },
+  {
+   "type": "visual-edit:style-change",
+   "userId": "cccccccc-0000-4000-8000-000000000001",
+   "selector": "#x",
+   "property": "color",
+   "value": "red"
+  },
+  {
+   "type": "visual-edit:text-change",
+   "userId": "cccccccc-0000-4000-8000-000000000001",
+   "selector": "#x",
+   "newText": "t"
+  },
+  {
+   "type": "visual-edit:cursor-move",
+   "userId": "cccccccc-0000-4000-8000-000000000001",
+   "displayName": "u1",
+   "color": "#FFD54F",
+   "x": 10.25,
+   "y": 20
+  },
+  {
+   "type": "visual-edit:cursor-move",
+   "userId": "cccccccc-0000-4000-8000-000000000001",
+   "displayName": "u1",
+   "color": "#FFD54F",
+   "x": 1,
+   "y": 1
+  },
+  {
+   "type": "visual-edit:preview-refresh"
+  },
+  {
+   "type": "design-comment:added",
+   "comment": {
+    "id": "c1",
+    "projectId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "userId": "cccccccc-0000-4000-8000-000000000001",
+    "displayName": "u1",
+    "userColor": "#FFD54F",
+    "xPercent": 1.5,
+    "yPercent": 2,
+    "selector": null,
+    "pagePath": "/",
+    "content": "c",
+    "parentId": null,
+    "resolved": false,
+    "createdAt": "<time>"
+   }
+  },
+  {
+   "type": "design-comment:resolved",
+   "commentId": "c1",
+   "resolvedBy": "cccccccc-0000-4000-8000-000000000001"
+  },
+  {
+   "type": "design-comment:unresolved",
+   "commentId": "c1"
+  },
+  {
+   "type": "design-comment:deleted",
+   "commentId": "c1"
+  },
+  {
+   "type": "ai:status",
+   "messageId": "1",
+   "data": {
+    "n": 1
+   }
+  }
+ ],
+ "b": [
+  {
+   "type": "connected",
+   "userId": "cccccccc-0000-4000-8000-000000000002",
+   "resumeToken": ""
+  },
+  {
+   "type": "room:joined",
+   "projectId": "aaaaaaaa-0000-4000-8000-000000000001",
+   "members": [
+    {
+     "userId": "cccccccc-0000-4000-8000-000000000001",
+     "displayName": "u1",
+     "avatarUrl": null,
+     "status": "active",
+     "currentFile": null,
+     "currentView": "code",
+     "joinedAt": "<time>",
+     "lastActiveAt": "<time>",
+     "color": "#FFD54F"
+    },
+    {
+     "userId": "cccccccc-0000-4000-8000-000000000002",
+     "displayName": "u2",
+     "avatarUrl": null,
+     "status": "active",
+     "currentFile": null,
+     "currentView": "code",
+     "joinedAt": "<time>",
+     "lastActiveAt": "<time>",
+     "color": "#AED581"
+    }
+   ]
+  },
+  {
+   "type": "chat:history",
+   "messages": [
+    {
+     "id": "m1",
+     "projectId": "p",
+     "userId": "u",
+     "displayName": "Old",
+     "avatarUrl": null,
+     "content": "hi",
+     "messageType": "user",
+     "mentions": [],
+     "parentId": null,
+     "createdAt": "<time>"
+    }
+   ]
+  },
+  {
+   "type": "presence:user_updated",
+   "user": {
+    "userId": "cccccccc-0000-4000-8000-000000000001",
+    "displayName": "u1",
+    "avatarUrl": null,
+    "status": "active",
+    "currentFile": null,
+    "currentView": "code",
+    "joinedAt": "<time>",
+    "lastActiveAt": "<time>",
+    "color": "#FFD54F"
+   }
+  },
+  {
+   "type": "presence:user_updated",
+   "user": {
+    "userId": "cccccccc-0000-4000-8000-000000000001",
+    "displayName": "u1",
+    "avatarUrl": null,
+    "status": "active",
+    "currentFile": "app.ts",
+    "currentView": "preview",
+    "joinedAt": "<time>",
+    "lastActiveAt": "<time>",
+    "color": "#FFD54F"
+   }
+  },
+  {
+   "type": "presence:user_updated",
+   "user": {
+    "userId": "cccccccc-0000-4000-8000-000000000001",
+    "displayName": "u1",
+    "avatarUrl": null,
+    "status": "active",
+    "currentFile": null,
+    "currentView": "preview",
+    "joinedAt": "<time>",
+    "lastActiveAt": "<time>",
+    "color": "#FFD54F"
+   }
+  },
+  {
+   "type": "awareness:files_open",
+   "data": {
+    "cccccccc-0000-4000-8000-000000000002": [
+     "app.ts"
+    ]
+   }
+  },
+  {
+   "type": "awareness:files_open",
+   "data": {
+    "cccccccc-0000-4000-8000-000000000002": [
+     "app.ts",
+     "b.ts"
+    ]
+   }
+  },
+  {
+   "type": "awareness:files_open",
+   "data": {
+    "cccccccc-0000-4000-8000-000000000002": [
+     "b.ts"
+    ]
+   }
+  },
+  {
+   "type": "chat:message",
+   "message": {
+    "id": "<uuid>",
+    "projectId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "userId": "cccccccc-0000-4000-8000-000000000002",
+    "displayName": "u2",
+    "avatarUrl": null,
+    "content": "halo 😀",
+    "messageType": "user",
+    "mentions": [
+     "x"
+    ],
+    "parentId": "p1",
+    "createdAt": "<time>"
+   }
+  },
+  {
+   "type": "chat:message",
+   "message": {
+    "id": "<uuid>",
+    "projectId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "userId": "cccccccc-0000-4000-8000-000000000002",
+    "displayName": "u2",
+    "avatarUrl": null,
+    "content": "again",
+    "messageType": "user",
+    "mentions": [],
+    "parentId": null,
+    "createdAt": "<time>"
+   }
+  },
+  {
+   "type": "visual-edit:select",
+   "userId": "cccccccc-0000-4000-8000-000000000001",
+   "displayName": "u1",
+   "color": "#FFD54F",
+   "selector": "#x",
+   "boundingRect": {
+    "x": 1,
+    "y": 2,
+    "width": 3,
+    "height": 4
+   }
+  },
+  {
+   "type": "visual-edit:style-change",
+   "userId": "cccccccc-0000-4000-8000-000000000001",
+   "selector": "#x",
+   "property": "color",
+   "value": "red"
+  },
+  {
+   "type": "visual-edit:text-change",
+   "userId": "cccccccc-0000-4000-8000-000000000001",
+   "selector": "#x",
+   "newText": "t"
+  },
+  {
+   "type": "visual-edit:cursor-move",
+   "userId": "cccccccc-0000-4000-8000-000000000001",
+   "displayName": "u1",
+   "color": "#FFD54F",
+   "x": 10.25,
+   "y": 20
+  },
+  {
+   "type": "visual-edit:cursor-move",
+   "userId": "cccccccc-0000-4000-8000-000000000001",
+   "displayName": "u1",
+   "color": "#FFD54F",
+   "x": 1,
+   "y": 1
+  },
+  {
+   "type": "visual-edit:preview-refresh"
+  },
+  {
+   "type": "design-comment:added",
+   "comment": {
+    "id": "c1",
+    "projectId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "userId": "cccccccc-0000-4000-8000-000000000001",
+    "displayName": "u1",
+    "userColor": "#FFD54F",
+    "xPercent": 1.5,
+    "yPercent": 2,
+    "selector": null,
+    "pagePath": "/",
+    "content": "c",
+    "parentId": null,
+    "resolved": false,
+    "createdAt": "<time>"
+   }
+  },
+  {
+   "type": "design-comment:resolved",
+   "commentId": "c1",
+   "resolvedBy": "cccccccc-0000-4000-8000-000000000001"
+  },
+  {
+   "type": "design-comment:unresolved",
+   "commentId": "c1"
+  },
+  {
+   "type": "design-comment:deleted",
+   "commentId": "c1"
+  }
+ ],
+ "stranger": [
+  {
+   "type": "room:joined",
+   "projectId": "aaaaaaaa-0000-4000-8000-000000000002",
+   "members": [
+    {
+     "userId": "cccccccc-0000-4000-8000-000000000003",
+     "displayName": "u3",
+     "avatarUrl": null,
+     "status": "active",
+     "currentFile": null,
+     "currentView": "code",
+     "joinedAt": "<time>",
+     "lastActiveAt": "<time>",
+     "color": "#81C784"
+    }
+   ]
+  },
+  {
+   "type": "chat:history",
+   "messages": [
+    {
+     "id": "m1",
+     "projectId": "p",
+     "userId": "u",
+     "displayName": "Old",
+     "avatarUrl": null,
+     "content": "hi",
+     "messageType": "user",
+     "mentions": [],
+     "parentId": null,
+     "createdAt": "<time>"
+    }
+   ]
+  }
+ ],
+ "sync": {
+  "type": "yjs:sync-response",
+  "data": "",
+  "filePath": "app.ts"
+ },
+ "edits": [
+  [
+   200,
+   {
+    "handled": true,
+    "success": true,
+    "occurrences": 1
+   }
+  ],
+  [
+   200,
+   {
+    "handled": true,
+    "success": false,
+    "occurrences": 0
+   }
+  ],
+  [
+   200,
+   {
+    "handled": true,
+    "success": false,
+    "occurrences": 2
+   }
+  ],
+  [
+   200,
+   {
+    "handled": true,
+    "success": true,
+    "occurrences": 2
+   }
+  ],
+  [
+   200,
+   {
+    "handled": true
+   }
+  ],
+  [
+   200,
+   {
+    "handled": true
+   }
+  ],
+  [
+   200,
+   {
+    "handled": true
+   }
+  ],
+  [
+   400,
+   "Invalid operation"
+  ],
+  [
+   500,
+   "Internal error"
+  ]
+ ],
+ "text": [
+  [
+   "app.ts",
+   " a = 'é😀😀'; //\tconst b = 22; //\t",
+   " a = 'é😀😀'; //\tconst b = 22; //\t",
+   " a = 'é😀😀'; //\tconst b = 22; //\t"
+  ],
+  [
+   "new/dir/n.ts",
+   "baru lagi 😀\n",
+   "baru lagi 😀\n",
+   "baru lagi 😀\n"
+  ]
+ ],
+ "converged": true,
+ "afterOneTab": [],
+ "afterLeave": [
+  {
+   "type": "presence:user_left",
+   "userId": "cccccccc-0000-4000-8000-000000000001"
+  },
+  {
+   "type": "visual-edit:deselect",
+   "userId": "cccccccc-0000-4000-8000-000000000001"
+  }
+ ],
+ "saved": [
+  {
+   "url": "/team-chat/aaaaaaaa-0000-4000-8000-000000000001/internal",
+   "secret": "live-test-internal-secret",
+   "body": {
+    "id": "<uuid>",
+    "projectId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "userId": "cccccccc-0000-4000-8000-000000000002",
+    "displayName": "u2",
+    "avatarUrl": null,
+    "content": "halo 😀",
+    "messageType": "user",
+    "mentions": [
+     "x"
+    ],
+    "parentId": "p1",
+    "createdAt": "<time>"
+   }
+  },
+  {
+   "url": "/team-chat/aaaaaaaa-0000-4000-8000-000000000001/internal",
+   "secret": "live-test-internal-secret",
+   "body": {
+    "id": "<uuid>",
+    "projectId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "userId": "cccccccc-0000-4000-8000-000000000002",
+    "displayName": "u2",
+    "avatarUrl": null,
+    "content": "again",
+    "messageType": "user",
+    "mentions": [],
+    "parentId": null,
+    "createdAt": "<time>"
+   }
+  },
+  {
+   "url": "/design-comments/aaaaaaaa-0000-4000-8000-000000000001/internal",
+   "secret": "live-test-internal-secret",
+   "body": {
+    "id": "c1",
+    "projectId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "userId": "cccccccc-0000-4000-8000-000000000001",
+    "displayName": "u1",
+    "userColor": "#FFD54F",
+    "xPercent": 1.5,
+    "yPercent": 2,
+    "selector": null,
+    "pagePath": "/",
+    "content": "c",
+    "parentId": null,
+    "resolved": false,
+    "createdAt": "<time>"
+   }
+  }
+ ]
+}

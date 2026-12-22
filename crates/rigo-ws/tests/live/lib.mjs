@@ -1,15 +1,13 @@
-// Shared by parity.mjs and leak.mjs. Uses the packages of the original service:
-//   pnpm install --filter @doable/ws --filter @doable/shared
-import { createRequire } from "node:module";
+// Shared by the live tests. Needs `npm install` in this directory.
 import { createHmac } from "node:crypto";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import WebSocket from "ws";
+import * as Y from "yjs";
 
 export const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
-const require = createRequire(ROOT + "services/ws/package.json");
-export const { WebSocket } = require("ws");
-export const Y = require("yjs");
+export { WebSocket, Y };
 export const SECRET = "live-test-jwt-secret";
 export const INTERNAL = "live-test-internal-secret";
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -45,7 +43,6 @@ export function mockApi(port) {
 
 export async function start(command, args, port, apiPort, projects, extra = {}) {
   const child = spawn(command, args, {
-    cwd: ROOT + "services/ws",
     stdio: ["ignore", "ignore", process.env.VERBOSE ? "inherit" : "ignore"],
     env: {
       PATH: process.env.PATH, HOME: process.env.HOME, DATABASE_URL: process.env.DATABASE_URL,

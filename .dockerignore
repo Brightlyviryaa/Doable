@@ -63,7 +63,7 @@ app.json
 # Runtime data dirs (mounted as volumes in real deploys)
 services/api/projects
 services/api/thumbnails
-services/ws/projects
+target
 data
 sites
 

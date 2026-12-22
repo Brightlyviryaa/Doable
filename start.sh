@@ -52,6 +52,12 @@ if [ -f "$SCRIPT_DIR/.env" ]; then
     || echo "[start.sh] WARN: could not chown .env — api/ws may fail to read it"
 fi
 
+# Before the session exists: a half-started one would block the next attempt.
+[ -x "$SCRIPT_DIR/target/release/rigo-ws" ] || {
+  echo "[start.sh] ERROR: target/release/rigo-ws missing — run 'cargo build --release --locked -p rigo-ws' in $SCRIPT_DIR" >&2
+  exit 1
+}
+
 tmux new-session -d -s "$SESSION" -n api -x 200 -y 50
 tmux send-keys -t "${SESSION}:api" "bash run-service.sh api http://127.0.0.1:4000/health 'pnpm --filter @doable/api dev'" C-m
 
@@ -71,7 +77,7 @@ tmux new-window -t "$SESSION" -n web
 tmux send-keys -t "${SESSION}:web" "bash run-service.sh web http://127.0.0.1:3000/ 'cd apps/web/.next/standalone && HOSTNAME=127.0.0.1 PORT=3000 NODE_ENV=production node apps/web/server.js'" C-m
 
 tmux new-window -t "$SESSION" -n ws
-tmux send-keys -t "${SESSION}:ws" "bash run-service.sh ws - 'pnpm --filter @doable/ws dev'" C-m
+tmux send-keys -t "${SESSION}:ws" "bash run-service.sh ws http://127.0.0.1:4001/health target/release/rigo-ws" C-m
 
 tmux new-window -t "$SESSION" -n notebooklm
 tmux send-keys -t "${SESSION}:notebooklm" "bash run-service.sh notebooklm http://127.0.0.1:3001/health 'node mcp-servers/notebooklm/server/dist/server.js'" C-m

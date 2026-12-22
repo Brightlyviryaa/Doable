@@ -5,10 +5,11 @@
   "packageManager": "pnpm@9.15.4",
   "scripts": {
     "build": "turbo run build",
-    "dev": "turbo run dev",
+    "dev": "pnpm run \"/^dev:(apps|ws)$/\"",
+    "dev:apps": "turbo run dev",
     "dev:web": "turbo run dev --filter=@doable/web",
     "dev:api": "turbo run dev --filter=@doable/api",
-    "dev:ws": "turbo run dev --filter=@doable/ws",
+    "dev:ws": "cargo run -p rigo-ws",
     "lint": "turbo run lint",
     "test": "turbo run test",
     "test:contracts": "node scripts/run-contract-tests.mjs",

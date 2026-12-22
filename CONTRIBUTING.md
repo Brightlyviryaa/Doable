@@ -99,7 +99,7 @@ refactor: simplify OAuth token refresh logic
 doable/
 ├── apps/web/           # Next.js frontend
 ├── services/api/       # Hono REST API
-├── services/ws/        # WebSocket server (Yjs CRDT)
+├── crates/rigo-ws/     # WebSocket server (Yjs CRDT, Rust)
 ├── packages/db/        # Database schema & migrations
 ├── packages/shared/    # Shared utilities
 ├── packages/docore/    # Agent engine (Copilot SDK wrapper)

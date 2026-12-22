@@ -8,9 +8,9 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 
 | Part | Lines of TypeScript | State |
 |---|---:|---|
-| `services/ws`, real-time collaboration | 2,100 | **Ported**: `crates/rigo-ws`. Not yet in the Docker images. |
+| `services/ws`, real-time collaboration | 2,100 | **Replaced** by `crates/rigo-ws`; the original is gone. |
 | `doable-cli` | – | Was already Rust |
-| `packages/dovault`, `packages/docore`, sandboxing | 11,600 | Next |
+| `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. The originals stay until the API that imports them is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the first API module that needs them |
 | `services/api` | 107,200 | Module by module, behind the same routes |
 | `mcp-servers/*` | 9,600 | Independent of the rest; any time |
@@ -80,12 +80,16 @@ directory. New, optional: `WS_MAX_CONNECTIONS` (10000), `WS_ROOM_GRACE_SECS` (30
 cargo test
 ```
 
-The live tests need a Postgres with `crates/rigo-ws/tests/live/schema.sql` loaded, and
+Published images named `ghcr.io/doable-me/doable-ws` are the project this one was forked from, and
+still contain the TypeScript server. `docker-compose.prod.yml` and the files in
+`deployment/platforms` point at them; build and publish your own image, and change the name there,
+before deploying with those.
+
+The live tests need `npm install` in `crates/rigo-ws/tests/live`, a Postgres with `crates/rigo-ws/tests/live/schema.sql` loaded, and
 `DATABASE_URL` pointing at it:
 
-- `node crates/rigo-ws/tests/live/parity.mjs` runs one scenario against both servers and compares
-  every message.
-- `node crates/rigo-ws/tests/live/access.mjs` checks what viewers and members can do. With
-  `--original` it shows the gaps in the original.
+- `node crates/rigo-ws/tests/live/parity.mjs` runs one scenario and compares every message with
+  what the TypeScript server answered, recorded in `expected.json`.
+- `node crates/rigo-ws/tests/live/access.mjs` checks what viewers and members can do.
 - `node crates/rigo-ws/tests/live/leak.mjs` checks memory over 3,200 sessions, a stalled client, a
   vanished one, and shutdown.

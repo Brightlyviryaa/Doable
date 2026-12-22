@@ -1,7 +1,7 @@
-// Runs one scenario against the TypeScript server and the Rust one, and fails
-// if clients could tell them apart (other than the differences noted below).
-// Build the original first (its own build script emits nothing):
-//   cd services/ws && npx tsc --noEmit false --incremental false && npx tsc-alias
+// Runs one scenario and fails if clients could tell the server from the
+// TypeScript one it replaced (other than the differences noted below).
+// expected.json holds what that server answered, recorded just before it was
+// removed.
 //   DATABASE_URL=... node crates/rigo-ws/tests/live/parity.mjs
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -194,10 +194,9 @@ const run = async (name, command, args, port) => {
   }
 };
 try {
-  const [ts, rust] = await Promise.all([
-    run("ts", process.execPath, ["dist/services/ws/src/index.js"], 4151),
-    run("rust", process.env.RIGO_WS ?? ROOT + "target/release/rigo-ws", [], 4152),
-  ]);
+  const ts = JSON.parse(readFileSync(new URL("expected.json", import.meta.url), "utf8"));
+  // Through JSON, as the recording went: it drops undefined fields.
+  const rust = JSON.parse(JSON.stringify(await run("rust", process.env.RIGO_WS ?? ROOT + "target/release/rigo-ws", [], 4152)));
   let failed = 0;
   for (const key of Object.keys(ts)) {
     if (isDeepStrictEqual(ts[key], rust[key])) { console.log(`same  ${key}`); continue; }

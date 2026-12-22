@@ -29,7 +29,6 @@ FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
 COPY services/api/package.json services/api/
-COPY services/ws/package.json services/ws/
 COPY packages/db/package.json packages/db/
 COPY packages/shared/package.json packages/shared/
 COPY packages/docore/package.json packages/docore/
@@ -183,21 +182,33 @@ EXPOSE 4000
 ENTRYPOINT ["tmux-entrypoint"]
 CMD ["api", "npx", "tsx", "services/api/src/index.ts"]
 
+# --- Rust services ---
+FROM rust:1.97-slim-bookworm AS rust
+WORKDIR /src
+COPY Cargo.toml Cargo.lock clippy.toml ./
+COPY crates crates
+RUN --mount=type=cache,id=cargo,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=cargo-target,target=/src/target \
+  cargo build --release --locked -p rigo-ws \
+  && install -D target/release/rigo-ws /out/rigo-ws
+
 # --- WebSocket service ---
-FROM base AS ws
+FROM debian:bookworm-slim AS ws
+# `curl` backs the compose healthchecks.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates curl \
+  && rm -rf /var/lib/apt/lists/*
+# Same uid as the Node images, so volumes written by the earlier version stay
+# writable. Both mount points in use exist beforehand, or Docker would create
+# them owned by root and every save would fail.
+RUN useradd --uid 1000 --create-home doable \
+  && install -d -o doable -g doable /app /app/projects /app/services/ws/projects
+COPY --from=rust /out/rigo-ws /usr/local/bin/rigo-ws
 WORKDIR /app
-COPY --from=build --chown=node:node /app .
-# Pre-create + chown the volume mount target so USER node can write yjs
-# persistence files. Without this, the named volume mounts over an unowned
-# dir created root:root on first `docker compose up`, every persistAll mkdir
-# fails EACCES, and the WS healthcheck stays "healthy" because it only probes
-# the listener — silent collaborative-edit data loss.
-RUN mkdir -p /app/services/ws/projects \
-  && chown -R node:node /app/services/ws/projects
-USER node
+USER doable
+ENV WS_HOST=0.0.0.0
 EXPOSE 4001
-ENTRYPOINT ["tmux-entrypoint"]
-CMD ["ws", "npx", "tsx", "services/ws/src/index.ts"]
+CMD ["rigo-ws"]
 
 # --- Web (Next.js standalone) ---
 FROM base AS web

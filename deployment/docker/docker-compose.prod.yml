@@ -178,7 +178,7 @@ services:
     # → ws:4001) and by api over docker internal DNS. Healthcheck uses
     # the container's own 127.0.0.1:4001.
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:4001/health"]
       interval: 10s
       timeout: 5s
       retries: 6
@@ -191,7 +191,8 @@ services:
       DATABASE_URL: postgres://doable_app:${DOABLE_APP_PASSWORD:?DOABLE_APP_PASSWORD is required — run ./deployment/docker/setup.sh to generate}@postgres:5432/${POSTGRES_DB:-doable}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in deployment/docker/.env}
       WS_PORT: 4001
-      WS_HOST: 127.0.0.1
+      # The network is private to the containers; Caddy and api connect from it.
+      WS_HOST: 0.0.0.0
       INTERNAL_SECRET: ${INTERNAL_SECRET:?Set INTERNAL_SECRET in deployment/docker/.env}
       API_URL: http://api:4000
       NODE_ENV: ${NODE_ENV:-production}

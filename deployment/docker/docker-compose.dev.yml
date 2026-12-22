@@ -157,6 +157,7 @@ services:
       API_URL: http://api:4000
       NODE_ENV: ${NODE_ENV:-production}
       REDIS_URL: ${REDIS_URL:-}
+      DOABLE_PROJECTS_DIR: /app/services/ws/projects
     volumes:
       - ws_projects:/app/services/ws/projects
 

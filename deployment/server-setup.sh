@@ -918,7 +918,7 @@ if [ -f "${INSTALL_DIR}/.env" ]; then
 
   # R14 BUG-R14-WS-ORIGIN-BLOCK: pre-onboarding-v1 .env files (or any .env
   # carried over from .env.example before this knob was added) are missing
-  # WS_ALLOWED_ORIGINS. The WS server (services/ws/src/index.ts:259-275)
+  # WS_ALLOWED_ORIGINS. The WS server (crates/rigo-ws)
   # falls back to a localhost-only allowlist in non-prod, which 403s every
   # browser WS upgrade from the public hostname. Collab/cursors/chat-stream
   # all silently break. Same defensive back-fill for CORS_ORIGINS.
@@ -1018,7 +1018,7 @@ WS_INTERNAL_URL=http://127.0.0.1:${WS_PORT:-4001}
 API_URL=http://127.0.0.1:${API_PORT:-4000}
 # CSWSH guard — the ws server rejects upgrades from origins not on this list.
 # Without it, the browser-side Yjs collab fails with handshake 403 on every
-# editor load. Source: services/ws/src/index.ts isOriginAllowed().
+# editor load. Source: crates/rigo-ws/src/http.rs.
 WS_ALLOWED_ORIGINS=https://${DOMAIN}
 
 # ─── Next.js Web bind (used by start.sh) ────────────────────
@@ -1291,6 +1291,15 @@ ok "Dependencies installed & database migrated"
 # the dist/ stays empty.
 info "Building workspace packages (docore, dovault)..."
 cd "$INSTALL_DIR"
+# The WebSocket server is Rust. Distro toolchains are too old for it.
+export PATH="/root/.cargo/bin:${PATH}"
+if ! command -v cargo >/dev/null 2>&1; then
+  info "Installing the Rust toolchain..."
+  command -v cc >/dev/null 2>&1 || apt-get install -y build-essential
+  curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
+fi
+(cd "${INSTALL_DIR}" && cargo build --release --locked -p rigo-ws) \
+  || err "Could not build the WebSocket server (crates/rigo-ws)"
 pnpm --filter=docore run build || warn "docore build emitted errors — API may fail to start"
 pnpm --filter=dovault run build || warn "dovault build emitted errors — sandbox features may degrade"
 
@@ -2173,7 +2182,7 @@ After=doable.service
 # its OWN PrivateTmp (systemd default for User= units) and can never see
 # the tmux socket — every \`tmux has-session\` returns false and the WS
 # auto-restart path is dead. This caused dev-ws.doable.me 502 on 2026-05-13
-# after the inner pnpm dev:ws was OOM-killed and never restarted.
+# after the inner ws process was OOM-killed and never restarted.
 JoinsNamespaceOf=doable.service
 
 [Service]
@@ -2803,7 +2812,7 @@ stat -c '%a %U:%G %n' "${INSTALL_DIR}/.env" 2>/dev/null || \
   echo "  (${INSTALL_DIR}/.env not found)"
 echo ""
 echo "  ── Runtime process users ──"
-ps -eo user,cmd 2>/dev/null | grep -E '(tsx|next-server|node).*(services/(api|web|ws))' | \
+ps -eo user,cmd 2>/dev/null | grep -E '(tsx|next-server|node).*(services/(api|web))|rigo-ws' | \
   grep -v grep | head -5 || echo "  (services not started yet)"
 echo ""
 echo "  ── Summary ──"
