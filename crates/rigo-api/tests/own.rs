@@ -94,3 +94,103 @@ async fn bodies_that_cannot_be_used() {
     assert_eq!(service.send(Method::POST, &chat, "ani", json!({ "content": 5 })).await.0, 400);
     service.stop().await;
 }
+
+/// Being in one workspace was enough to change the variables of every other.
+#[tokio::test]
+async fn variables_and_rules_are_only_reached_through_their_owner() {
+    let Some(service) = seeded().await else { return };
+    let one = "/workspaces/10000000-0000-4000-8000-000000000001";
+    let variable = |last: u8| format!("70000000-0000-4000-8000-00000000000{last}");
+    let shop = format!("/projects/{PROJECT}/env-vars");
+    let rule = format!("{one}/rules/90000000-0000-4000-8000-000000000009");
+    for path in [
+        format!("{one}/env-vars/{}", variable(9)),
+        // Of the project, not the workspace, and the other way around.
+        format!("{one}/env-vars/{}", variable(3)),
+        format!("{shop}/{}", variable(1)),
+        format!("{shop}/{}", variable(9)),
+        format!("{one}/env-vars/x"),
+        rule,
+        format!("{one}/rules/x"),
+        format!("{one}/skills/x"),
+    ] {
+        let body = json!({ "value": "stolen", "content": "stolen" });
+        assert_eq!(service.send(Method::PUT, &path, "ani", body).await.0, 404, "{path}");
+        assert_eq!(service.send(Method::DELETE, &path, "ani", Value::Null).await.0, 404, "{path}");
+    }
+    let (_, value) = service.send(Method::GET, &format!("/env-vars/{}/value", variable(9)), "budi", Value::Null).await;
+    assert_eq!(value["data"], "of others");
+    assert_eq!(service.send(Method::GET, "/env-vars/x/value", "ani", Value::Null).await.0, 404);
+    assert_eq!(service.send(Method::GET, "/workspaces/x/skills", "ani", Value::Null).await.0, 403);
+    service.stop().await;
+}
+
+#[tokio::test]
+async fn a_variable_cannot_get_the_name_of_another() {
+    let Some(service) = seeded().await else { return };
+    let path = "/workspaces/10000000-0000-4000-8000-000000000001/env-vars/70000000-0000-4000-8000-000000000002";
+    let same = json!({ "key": "URL", "target": "all" });
+    assert_eq!(service.send(Method::PUT, path, "ani", same).await.0, 409);
+    service.stop().await;
+}
+
+#[tokio::test]
+async fn files_of_two_million_characters_fit() {
+    let Some(service) = seeded().await else { return };
+    let path = "/workspaces/10000000-0000-4000-8000-000000000001/skills/80000000-0000-4000-8000-000000000001/files";
+    let file = |size: usize| json!({ "filePath": "big.txt", "content": "é".repeat(size) });
+    assert_eq!(service.send(Method::POST, path, "ani", file(2 * 1024 * 1024)).await.0, 201);
+    assert_eq!(service.send(Method::POST, path, "ani", file(2 * 1024 * 1024 + 1)).await.0, 400);
+    let (_, files) = service.send(Method::GET, path, "ani", Value::Null).await;
+    assert_eq!(files["data"][0]["size"], 2 * 1024 * 1024);
+    service.stop().await;
+}
+
+/// The key and the variable were encrypted by the original.
+#[tokio::test]
+async fn envelopes_are_those_of_the_original() {
+    let Some(service) = Service::with_envelopes().await else { return };
+    service.seed().await;
+    let connection = service.db.pool().get().await.unwrap();
+    connection
+        .batch_execute(
+            "INSERT INTO workspace_keys (workspace_id, key_version, wrapped_dek, wrapped_iv, wrapped_tag) VALUES
+               ('10000000-0000-4000-8000-000000000001', 1,
+                decode('l4HTollTKbJqS/6K9OUIWHhucd+7QZ5F+I64xgn48zM=', 'base64'),
+                decode('UjW8s+M3Fz0IbXo5', 'base64'), decode('CLoTz5x69Q7PHJq7Tdsv1w==', 'base64'));
+             UPDATE env_vars SET credentials_format = 'envelope_v1', value_encrypted =
+                decode('AQAAAAGWdb669PD5NIfx52msCGaJKQ9X7FGtYZjgDywbo0/997B8b8PMVhgJ', 'base64')
+             WHERE id = '70000000-0000-4000-8000-000000000001'",
+        )
+        .await
+        .unwrap();
+    let value = async |id: &str, user| {
+        service.send(Method::GET, &format!("/env-vars/{id}/value"), user, Value::Null).await.1["data"].clone()
+    };
+    let first = "70000000-0000-4000-8000-000000000001";
+    assert_eq!(value(first, "ani").await, "rahasia 🔑");
+
+    // The first workspace has a key, the second gets one.
+    let long = "é".repeat(5000);
+    for (workspace, user) in [("1", "ani"), ("2", "budi")] {
+        let path = format!("/workspaces/10000000-0000-4000-8000-00000000000{workspace}/env-vars");
+        let (create, change) = (json!({ "key": "NEW", "value": long }), json!({ "value": "" }));
+        // At the same time, as if two people did it.
+        let other = json!({ "key": "OTHER", "value": "b" });
+        let (new, other) =
+            tokio::join!(service.send(Method::POST, &path, user, create), service.send(Method::POST, &path, user, other));
+        let id = new.1["data"]["id"].as_str().unwrap();
+        assert_eq!(value(id, user).await, long.as_str());
+        assert_eq!(value(other.1["data"]["id"].as_str().unwrap(), user).await, "b");
+        assert_eq!(service.send(Method::PUT, &format!("{path}/{id}"), user, change).await.0, 200);
+        assert_eq!(value(id, user).await, "");
+    }
+    const FORMATS: &str = "SELECT DISTINCT credentials_format FROM env_vars WHERE key IN ('NEW', 'OTHER')";
+    assert_eq!(service.db.all(FORMATS, &[]).await.unwrap(), [json!({ "credentials_format": "envelope_v1" })]);
+
+    let path = format!("/projects/{PROJECT}/env-vars/resolved?target=production");
+    let (_, all) = service.send(Method::GET, &path, "ani", Value::Null).await;
+    assert_eq!(all["data"], json!({ "KEY": "only here", "NEW": "", "OTHER": "b", "URL": "of the project" }));
+    drop(connection);
+    service.stop().await;
+}

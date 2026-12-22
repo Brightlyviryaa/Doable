@@ -4,14 +4,13 @@ use std::sync::LazyLock;
 
 use axum::extract::{Path, State};
 use serde_json::json;
-use uuid::Uuid;
 
-use super::whole_number;
+use super::{check_member, whole_number};
 use crate::{
     Shared, db,
     http::{Answer, Failure, Json, User, answer, data, fail, refuse},
     params,
-    zod::{self, Any, Bool, Schema, object, text},
+    zod::{Any, Bool, Schema, object, text},
 };
 
 static DENY: LazyLock<Schema> = LazyLock::new(|| object([("pattern", text().min(1)), ("token", text().min(1))]));
@@ -28,13 +27,6 @@ static CREATE: LazyLock<Schema> = LazyLock::new(|| {
 
 static UPDATE: LazyLock<Schema> =
     LazyLock::new(|| object([("enabled", Bool.optional()), ("config", Any.optional())]));
-
-async fn check_member(app: &Shared, workspace: &str, user: Uuid) -> Result<(), Failure> {
-    if zod::is_uuid(workspace) && app.db.member(workspace, user).await?.is_some() {
-        return Ok(());
-    }
-    fail(403, "Not a member of this workspace")
-}
 
 fn number(id: &str) -> Result<i64, Failure> {
     whole_number(id).map_or_else(|| fail(400, "Invalid id"), Ok)

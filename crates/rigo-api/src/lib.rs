@@ -13,6 +13,7 @@ pub mod migrate;
 pub mod node;
 pub mod rate;
 pub mod routes;
+pub mod vault;
 pub mod zod;
 
 use std::sync::Arc;
@@ -25,6 +26,7 @@ pub struct App {
     pub gateway: gateway::Gateway,
     pub cors: http::Cors,
     pub limiter: Option<rate::Limiter>,
+    pub vault: vault::Vault,
     pub production: bool,
 }
 

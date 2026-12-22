@@ -11,7 +11,7 @@ use crate::{
     Shared,
     http::{Answer, Failure, Internal, Json, User, answer, data, fail, refuse},
     params,
-    zod::{self, Rule, Schema, object, text, uuid},
+    zod::{Rule, Schema, is_color, object, self, text, uuid},
 };
 
 static CREATE: LazyLock<Schema> = LazyLock::new(|| {
@@ -24,7 +24,7 @@ static CREATE: LazyLock<Schema> = LazyLock::new(|| {
         ("selector", text().max(2048).nullish()),
         ("parentId", uuid().nullish()),
         ("displayName", text().max(120).nullish()),
-        ("userColor", text().rule(Rule::Color).nullish()),
+        ("userColor", text().rule(Rule::Pattern(is_color, "Invalid")).nullish()),
         // Only for the internal route.
         ("id", uuid().optional()),
         ("userId", uuid().optional()),

@@ -105,15 +105,15 @@ impl FromRequestParts<Shared> for Internal {
 }
 
 /// The body, with why it could not be read.
-pub struct Json(Result<Value, Failure>, bool);
+pub struct Json<const LIMIT: usize = MAX_BODY>(Result<Value, Failure>, bool);
 
-impl FromRequest<Shared> for Json {
+impl<const LIMIT: usize> FromRequest<Shared> for Json<LIMIT> {
     type Rejection = Failure;
 
     async fn from_request(request: Request, _: &Shared) -> Result<Self, Failure> {
         let kind = request.headers().get(header::CONTENT_TYPE).and_then(|value| value.to_str().ok());
         let declared = kind.is_some_and(is_json);
-        let Ok(body) = to_bytes(request.into_body(), MAX_BODY).await else {
+        let Ok(body) = to_bytes(request.into_body(), LIMIT).await else {
             return fail(413, "Payload Too Large");
         };
         let body = serde_json::from_slice(&body).map(plain);
@@ -127,7 +127,7 @@ fn is_json(kind: &str) -> bool {
     kind == "json" || kind.strip_suffix("+json").is_some_and(|vendor| !vendor.is_empty())
 }
 
-impl Json {
+impl<const LIMIT: usize> Json<LIMIT> {
     pub fn value(self) -> Result<Value, Failure> {
         self.0
     }

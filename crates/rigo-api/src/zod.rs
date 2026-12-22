@@ -14,7 +14,11 @@ pub enum Schema {
     Text(Vec<Rule>),
     Number { whole: bool, min: Option<f64>, max: Option<f64> },
     Object(Vec<(&'static str, Schema)>),
+    List(Box<Schema>),
+    OneOf(&'static [&'static str]),
     Optional(Box<Schema>),
+    /// What a missing value is.
+    Default(Box<Schema>, Value),
     Nullable(Box<Schema>),
     /// The object whose field has this value.
     Tagged(&'static str, Vec<(&'static str, Schema)>),
@@ -27,8 +31,8 @@ pub enum Rule {
     Min(usize, Option<&'static str>),
     Max(usize),
     Uuid,
-    /// `#` and six hexadecimal digits.
-    Color,
+    /// A regular expression, and what to say when it does not match.
+    Pattern(fn(&str) -> bool, &'static str),
 }
 
 pub use Schema::{Any, Bool};
@@ -43,6 +47,14 @@ pub fn uuid() -> Schema {
 
 pub fn object<const N: usize>(fields: [(&'static str, Schema); N]) -> Schema {
     Schema::Object(fields.into())
+}
+
+pub fn one_of(names: &'static [&'static str]) -> Schema {
+    Schema::OneOf(names)
+}
+
+pub fn list(items: Schema) -> Schema {
+    Schema::List(items.into())
 }
 
 /// A whole number that is not negative.
@@ -71,6 +83,10 @@ impl Schema {
 
     pub fn optional(self) -> Self {
         Self::Optional(self.into())
+    }
+
+    pub fn default(self, value: impl Into<Value>) -> Self {
+        Self::Default(self.into(), value.into())
     }
 
     pub fn nullable(self) -> Self {
@@ -144,6 +160,31 @@ impl Schema {
                 }
                 Some(parsed.into())
             }
+            Self::List(schema) => {
+                let Some(Value::Array(given)) = value else { return wrong("array") };
+                let mut items = Vec::with_capacity(given.len());
+                for (index, item) in given.iter().enumerate() {
+                    path.push(index.into());
+                    items.extend(schema.check(Some(item), path, issues));
+                    path.pop();
+                }
+                Some(items.into())
+            }
+            Self::OneOf(names) => {
+                let expected = format!("'{}'", names.join("' | '"));
+                let Some(Value::String(given)) = value else { return wrong(&expected) };
+                if !names.contains(&given.as_str()) {
+                    issues.push(json!({
+                        "code": "invalid_enum_value", "received": given, "options": names, "path": path,
+                        "message": format!("Invalid enum value. Expected {expected}, received '{given}'"),
+                    }));
+                }
+                Some(given.as_str().into())
+            }
+            Self::Default(schema, default) => match value {
+                None => Some(default.clone()),
+                _ => schema.check(value, path, issues),
+            },
             Self::Optional(schema) => value.and_then(|value| schema.check(Some(value), path, issues)),
             Self::Nullable(schema) => match value {
                 Some(Value::Null) => Some(Value::Null),
@@ -222,8 +263,8 @@ fn check_text(text: &str, rules: &[Rule], path: &[Value], issues: &mut Vec<Value
             Rule::Uuid if !is_uuid(&text) => issues.push(json!({
                 "validation": "uuid", "code": "invalid_string", "message": "Invalid uuid", "path": path,
             })),
-            Rule::Color if !is_color(&text) => issues.push(json!({
-                "validation": "regex", "code": "invalid_string", "message": "Invalid", "path": path,
+            Rule::Pattern(matches, message) if !matches(&text) => issues.push(json!({
+                "validation": "regex", "code": "invalid_string", "message": message, "path": path,
             })),
             _ => {}
         }
@@ -244,7 +285,8 @@ pub fn is_uuid(text: &str) -> bool {
         })
 }
 
-fn is_color(text: &str) -> bool {
+/// `#` and six hexadecimal digits.
+pub fn is_color(text: &str) -> bool {
     text.len() == 7 && text.starts_with('#') && text[1..].bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 

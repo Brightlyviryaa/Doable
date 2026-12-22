@@ -13,12 +13,14 @@ use std::{
 use axum::{Json, Router, extract::State, http::HeaderMap, routing::post};
 use jsonwebtoken::{EncodingKey, Header, encode};
 use reqwest::{Client, Method, RequestBuilder};
-use rigo_api::{App, db::Db, gateway::Gateway, http::Cors, live::Live, migrate, rate::Limiter, routes};
+use rigo_api::{App, db::Db, gateway::Gateway, http::Cors, live::Live, migrate, rate::Limiter, routes, vault::Vault};
 use rigo_common::{auth::Tokens, db};
 use serde_json::{Value, json};
 use tokio::{net::TcpListener, sync::mpsc};
 
 const JWT_SECRET: &str = "0123456789abcdef0123456789abcdef0123";
+/// `0123456789abcdef` twice.
+const KEK: &str = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=";
 const INTERNAL_SECRET: &str = "internal-test-secret";
 
 /// A token for one of the people in `seed.sql`, or one that must not work.
@@ -75,8 +77,17 @@ impl Service {
         Self::with(None, Router::new()).await
     }
 
+    /// Writes secrets as `envelope_v1`.
+    pub async fn with_envelopes() -> Option<Self> {
+        Self::build(None, Router::new(), true).await
+    }
+
     /// With a stand-in for Node. `None` when there is no database to use.
     pub async fn with(limiter: Option<Limiter>, node: Router) -> Option<Self> {
+        Self::build(limiter, node, false).await
+    }
+
+    async fn build(limiter: Option<Limiter>, node: Router, envelope: bool) -> Option<Self> {
         let Ok(server) = var("TEST_DATABASE_URL") else {
             assert!(var("CI").is_err(), "TEST_DATABASE_URL is not set");
             eprintln!("skipped: TEST_DATABASE_URL is not set");
@@ -116,6 +127,8 @@ impl Service {
             gateway: Gateway::new(node.to_string()),
             cors: Cors::new("", false),
             limiter,
+            // As in `seed.sql`.
+            vault: Vault::new("doable-dev-encryption-key".into(), Some(KEK), envelope).unwrap(),
             production: false,
         };
         let api = listen("127.0.0.1:0", routes::router(Arc::new(app))).await;

@@ -4,6 +4,8 @@ use std::time::Duration;
 
 /// A request body that is read here. Bodies for Node are streamed.
 pub const MAX_BODY: usize = 1024 * 1024;
+/// For skills and their files, of up to 2 million characters.
+pub const MAX_SKILL_BODY: usize = 8 * 1024 * 1024;
 /// For a query, including the wait for a connection.
 pub const QUERY_TIMEOUT: Duration = Duration::from_secs(30);
 

@@ -9,6 +9,7 @@ use serde_json::{Map, Value};
 use tokio::time::timeout;
 use tokio_postgres::{
     Row,
+    error::SqlState,
     types::{Format, FromSql, IsNull, Kind, ToSql, Type, private::BytesMut, to_sql_checked},
 };
 use uuid::Uuid;
@@ -87,6 +88,12 @@ pub fn plain(value: Value) -> Value {
         Value::Object(fields) => fields.into_iter().map(|(name, value)| (name, plain(value))).collect(),
         _ => value,
     }
+}
+
+/// Whether a row was refused because there is one like it.
+pub fn is_duplicate(error: &Error) -> bool {
+    let error = error.downcast_ref::<tokio_postgres::Error>();
+    error.and_then(tokio_postgres::Error::code) == Some(&SqlState::UNIQUE_VIOLATION)
 }
 
 /// A time as `Date.toISOString()` writes it.

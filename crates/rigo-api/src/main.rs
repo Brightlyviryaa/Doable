@@ -22,6 +22,7 @@ use rigo_api::{
     node::Node,
     rate::Limiter,
     routes,
+    vault::Vault,
 };
 use rigo_common::{auth::Tokens, db, secrets};
 use tokio::{
@@ -72,6 +73,17 @@ async fn update(folders: &[OsString]) -> Outcome {
     Ok(ExitCode::SUCCESS)
 }
 
+fn vault(production: bool) -> Result<Vault, Box<dyn Error + Send + Sync>> {
+    let passphrase = match or("ENCRYPTION_KEY", "") {
+        key if !key.is_empty() => key,
+        _ if production => return Err("ENCRYPTION_KEY is required".into()),
+        // Of the Node API, which reads the same rows.
+        _ => "doable-dev-encryption-key".into(),
+    };
+    let kek = var("DOABLE_KEK").ok().filter(|kek| !kek.is_empty());
+    Vault::new(passphrase, kek.as_deref(), or("DOABLE_ENVELOPE_ENCRYPTION", "0") == "1")
+}
+
 async fn serve(command: &[OsString]) -> Outcome {
     let production = var("NODE_ENV").is_ok_and(|value| value == "production");
     let number = |name: &str, default: &str| {
@@ -90,6 +102,7 @@ async fn serve(command: &[OsString]) -> Outcome {
         gateway: Gateway::new(format!("127.0.0.1:{node_port}")),
         cors: Cors::from_env(production),
         limiter: Limiter::from_env(),
+        vault: vault(production)?,
         production,
     });
 

@@ -3,7 +3,7 @@
 use axum::{
     Router,
     middleware::from_fn_with_state,
-    routing::{MethodRouter, delete, get, patch, post},
+    routing::{MethodRouter, delete, get, patch, post, put},
 };
 
 use rigo_common::db::{Access, project_access};
@@ -13,21 +13,27 @@ use uuid::Uuid;
 use crate::{
     Shared, gateway,
     http::{self, Failure, fail},
+    params,
     zod,
 };
 
 mod design_comments;
+mod env_vars;
 mod folders;
 mod log_filters;
 mod notifications;
+mod skills;
 mod team_chat;
 
 pub fn router(app: Shared) -> Router {
     let mut router = Router::new();
     let mut route = |path: &str, methods: MethodRouter<Shared>| {
         let methods = methods.layer(from_fn_with_state(app.clone(), http::shared)).fallback(gateway::pass);
-        // A slash at the end makes no difference.
-        router = std::mem::take(&mut router).route(path, methods.clone()).route(&format!("{path}/"), methods);
+        router = std::mem::take(&mut router).route(path, methods.clone());
+        // A slash at the end makes no difference. `{*rest}` has it in the rest.
+        if !path.contains("{*") {
+            router = std::mem::take(&mut router).route(&format!("{path}/"), methods);
+        }
     };
 
     route("/folders", get(folders::list).post(folders::create));
@@ -50,6 +56,24 @@ pub fn router(app: Shared) -> Router {
     route("/design-comments/{project}/{comment}/resolve", patch(design_comments::resolve));
     route("/design-comments/{project}/{comment}/unresolve", patch(design_comments::unresolve));
 
+    route("/workspaces/{workspace}/env-vars", get(env_vars::list_workspace).post(env_vars::create_workspace));
+    route(
+        "/workspaces/{workspace}/env-vars/{id}",
+        put(env_vars::update_workspace).delete(env_vars::remove_workspace),
+    );
+    route("/projects/{project}/env-vars", get(env_vars::list_project).post(env_vars::create_project));
+    route("/projects/{project}/env-vars/resolved", get(env_vars::resolved));
+    route("/projects/{project}/env-vars/{id}", put(env_vars::update_project).delete(env_vars::remove_project));
+    route("/env-vars/{id}/value", get(env_vars::value));
+
+    route("/workspaces/{workspace}/skills", get(skills::list).post(skills::create));
+    route("/workspaces/{workspace}/skills/manifest", get(skills::manifest));
+    route("/workspaces/{workspace}/skills/{id}", put(skills::update).delete(skills::remove));
+    route("/workspaces/{workspace}/skills/{id}/files", get(skills::list_files).post(skills::write_file));
+    route("/workspaces/{workspace}/skills/{id}/files/{*path}", get(skills::read_file).delete(skills::remove_file));
+    route("/workspaces/{workspace}/rules", get(skills::list_rules).post(skills::create_rule));
+    route("/workspaces/{workspace}/rules/{id}", put(skills::update_rule).delete(skills::remove_rule));
+
     router.fallback(gateway::pass).with_state(app)
 }
 
@@ -65,6 +89,23 @@ fn whole_number(text: &str) -> Option<i64> {
         return None;
     }
     Some(sign * digits[..end].parse().unwrap_or(i64::MAX))
+}
+
+async fn check_member(app: &Shared, workspace: &str, user: Uuid) -> Result<(), Failure> {
+    if zod::is_uuid(workspace) && app.db.member(workspace, user).await?.is_some() {
+        return Ok(());
+    }
+    fail(403, "Not a member of this workspace")
+}
+
+/// The workspace of a project.
+async fn find_project(app: &Shared, id: &str) -> Result<String, Failure> {
+    const QUERY: &str = "SELECT workspace_id FROM projects WHERE id = $1 AND deleted_at IS NULL";
+    let project = app.db.one(QUERY, params![id]).await?;
+    match project.as_ref().and_then(|project| project["workspace_id"].as_str()) {
+        Some(workspace) => Ok(workspace.to_owned()),
+        None => fail(404, "Project not found"),
+    }
 }
 
 /// Refuses what is not an id, which Postgres would call an error.

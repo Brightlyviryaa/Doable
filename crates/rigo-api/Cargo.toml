@@ -10,7 +10,9 @@ description = "The API: ported routes, and a gateway to the Node API for the res
 workspace = true
 
 [dependencies]
+aws-lc-rs = "1.20.0"
 axum = "0.8.9"
+base64 = "0.23.1"
 bytes = "1.12.2"
 chrono = "0.4.46"
 deadpool-postgres = "0.15.0"

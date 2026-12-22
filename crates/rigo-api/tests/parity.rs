@@ -9,7 +9,8 @@
 //!
 //! To record the answers of a running API instead, which sends its messages to
 //! port 4998, set `RECORD_URL` to its address and `TEST_DATABASE_URL` to its
-//! database, whose contents are deleted.
+//! database, whose contents are deleted. `RECORD_ONLY=skills,rules` leaves the
+//! answers of other groups, whose routes the original may not have any more.
 
 mod common;
 
@@ -58,8 +59,12 @@ fn settle(value: &Value, ids: &mut HashMap<String, usize>) -> Value {
 async fn answers_like_the_original() {
     let Some(mut service) = Service::start().await else { return };
     let cases: Value = serde_json::from_str(include_str!("cases.json")).unwrap();
+    let only = std::env::var("RECORD_ONLY").ok().filter(|_| service.recording());
     let mut found = Map::new();
     for (group, cases) in cases.as_object().unwrap() {
+        if only.as_ref().is_some_and(|only| !only.split(',').any(|name| name == group)) {
+            continue;
+        }
         service.seed().await;
         let mut ids = HashMap::new();
         let mut answers = Vec::new();
@@ -77,6 +82,8 @@ async fn answers_like_the_original() {
             } else if let Some(body) = case.get("body") {
                 request = request.json(body);
             }
+            // Reading sends nothing.
+            let wait = Duration::from_millis(if case["method"] == "GET" { 0 } else { 60 });
             let response = request.send().await.unwrap();
             let mut answer = json!({ "status": response.status().as_u16(), "headers": headers(&response) });
             let body = response.text().await.unwrap();
@@ -84,7 +91,7 @@ async fn answers_like_the_original() {
                 answer["headers"].as_object_mut().unwrap().remove("content-type");
             }
             answer["body"] = serde_json::from_str(&body).unwrap_or(Value::from(body));
-            if let Ok(Some(message)) = tokio::time::timeout(Duration::from_millis(60), service.messages.recv()).await {
+            if let Ok(Some(message)) = tokio::time::timeout(wait, service.messages.recv()).await {
                 answer["message"] = message;
             }
             answers.push(settle(&answer, &mut ids));
@@ -94,11 +101,12 @@ async fn answers_like_the_original() {
 
     let recording = service.recording();
     service.stop().await;
+    let mut expected: Value = serde_json::from_str(&std::fs::read_to_string(FILE).unwrap()).unwrap();
     if recording {
-        std::fs::write(FILE, serde_json::to_string_pretty(&found).unwrap() + "\n").unwrap();
+        expected.as_object_mut().unwrap().extend(found);
+        std::fs::write(FILE, serde_json::to_string_pretty(&expected).unwrap() + "\n").unwrap();
         return;
     }
-    let expected: Value = serde_json::from_str(&std::fs::read_to_string(FILE).unwrap()).unwrap();
     let mut wrong = 0;
     for (group, answers) in &found {
         for (index, answer) in answers.as_array().unwrap().iter().enumerate() {
