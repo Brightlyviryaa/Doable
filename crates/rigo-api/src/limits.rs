@@ -49,6 +49,16 @@ pub const MAX_REMIX_FILE: u64 = 1024 * 1024;
 pub const MAX_REMIX_FILES: usize = 10_000;
 pub const MAX_REMIX: usize = 256 * 1024 * 1024;
 pub const REMIX_TIMEOUT: Duration = Duration::from_secs(120);
+
+/// A file in the editor, and the JSON that it comes in.
+pub const MAX_FILE: usize = 10 * 1024 * 1024;
+pub const MAX_FILE_BODY: usize = 24 * 1024 * 1024;
+/// The files of a project that are shown.
+pub const MAX_LISTED: usize = 20_000;
+/// A project as a zip, before it is packed. Others wait for their turn.
+pub const MAX_DOWNLOAD: u64 = 1024 * 1024 * 1024;
+pub const MAX_DOWNLOADS: usize = 2;
+
 /// For taking a project out of the database.
 pub const DELETE_TIMEOUT: Duration = Duration::from_secs(60);
 

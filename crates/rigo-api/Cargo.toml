@@ -30,7 +30,9 @@ rigo-agent = { path = "../rigo-agent", features = ["bundled"] }
 rigo-common = { path = "../rigo-common" }
 rustix = { version = "1", features = ["process"] }
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
+tempfile = "3"
 tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "net", "time", "sync", "signal", "process", "io-util", "fs"] }
+tokio-util = { version = "0.7.20", features = ["io"] }
 tokio-postgres = { version = "0.7.19", features = ["with-uuid-1", "with-serde_json-1", "with-chrono-0_4"] }
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }

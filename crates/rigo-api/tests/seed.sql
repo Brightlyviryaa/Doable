@@ -1,5 +1,5 @@
 SET client_min_messages = warning;
-TRUNCATE users, ai_sessions, email_queue, email_config CASCADE;
+TRUNCATE users, ai_sessions, email_queue, email_config, plans CASCADE;
 ALTER SEQUENCE workspace_log_filters_id_seq RESTART;
 -- ani owns the first workspace, cici is a member of it, budi owns another.
 INSERT INTO users (id, email, display_name) VALUES
@@ -254,3 +254,6 @@ UPDATE user_mfa_factors SET secret_ciphertext = 'EDJBWHfhg+7Fq2r1QQdRQ0WeDHOYSl+
   WHERE user_id = '00000000-0000-4000-8000-00000000000b';
 INSERT INTO mfa_recovery_codes (user_id, code_hash) VALUES
   ('00000000-0000-4000-8000-00000000000b', '3f3ca7d0c3da794e94f9b663af89ec93566b1ec3bb117818eacf40187a0e54ab');
+INSERT INTO plans (id, project_id, summary, complexity, original_prompt, clarification_answers, created_at) VALUES
+  ('plan-1', '20000000-0000-4000-8000-000000000001', 'A shop', 'simple', 'Make a shop', '{"colour":"red"}', '2026-01-02 03:04:05+00');
+INSERT INTO plan_steps (id, plan_id, "order", title, description) VALUES ('s1', 'plan-1', 1, 'Begin', 'Do it');

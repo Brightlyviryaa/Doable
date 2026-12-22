@@ -1,18 +1,12 @@
 /**
- * Project Files API Routes
- *
- * Real filesystem-backed endpoints for project scaffolding,
- * file CRUD, and dev server preview URLs. These power the
- * editor's live preview and file tree.
- *
- * All routes require JWT authentication via authMiddleware.
+ * Setting up the files of a project, and the server of its preview. The files
+ * themselves are read and written by crates/rigo-api.
  */
 
 import { Hono } from "hono";
 import { authMiddleware, type AuthEnv } from "../middleware/auth.js";
 import { sql } from "../db/index.js";
 import { scaffoldRoutes } from "./project-files/scaffold.js";
-import { fileCrudRoutes } from "./project-files/file-crud.js";
 import { devServerFileRoutes } from "./project-files/dev-server-routes.js";
 
 export const projectFileRoutes = new Hono<AuthEnv>({ strict: false });
@@ -166,5 +160,4 @@ projectFileRoutes.use("/projects/:id/*", async (c, next) => {
 
 // ─── Mount sub-routers ──────────────────────────────────────
 projectFileRoutes.route("/", scaffoldRoutes);
-projectFileRoutes.route("/", fileCrudRoutes);
 projectFileRoutes.route("/", devServerFileRoutes);

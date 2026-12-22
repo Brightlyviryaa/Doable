@@ -50,7 +50,9 @@ mod marketplace;
 mod moderation;
 mod mfa;
 mod notifications;
+mod plans;
 mod project_ai;
+mod project_files;
 mod projects;
 mod sandbox;
 mod security;
@@ -139,6 +141,14 @@ pub fn router(app: Shared) -> Router {
         "/workspaces/{workspace}/env-vars/{id}",
         put(env_vars::update_workspace).delete(env_vars::remove_workspace),
     );
+    route("/projects/{project}/plan", get(plans::read));
+    route("/projects/{project}/plan/approve", post(plans::approve));
+    route("/projects/{project}/plan/update", post(plans::update));
+    route("/projects/{project}/plan/abandon", post(plans::abandon));
+    route("/projects/{project}/files", get(project_files::list).post(project_files::create));
+    let file = get(project_files::read).put(project_files::write).delete(project_files::remove);
+    route("/projects/{project}/files/{*path}", file);
+    route("/projects/{project}/download", post(project_files::download));
     route("/projects/{project}/env-vars", get(env_vars::list_project).post(env_vars::create_project));
     route("/projects/{project}/env-vars/resolved", get(env_vars::resolved));
     route("/projects/{project}/env-vars/{id}", put(env_vars::update_project).delete(env_vars::remove_project));

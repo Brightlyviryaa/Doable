@@ -67,6 +67,12 @@ pub fn is_secret(name: &str) -> bool {
     name.starts_with(".env") && !name.ends_with(".example")
 }
 
+/// Where a file really is, if that is in the project.
+pub fn inside(root: &Path, name: &str) -> Option<PathBuf> {
+    let (root, path) = (root.canonicalize().ok()?, root.join(name).canonicalize().ok()?);
+    path.starts_with(root).then_some(path)
+}
+
 /// Writes a file, unless its name or a link leads out of the project.
 pub fn write(root: &Path, name: &str, content: &str) -> Result<(), String> {
     let inside = !name.is_empty() && Path::new(name).components().all(|part| matches!(part, Component::Normal(_)));
@@ -101,6 +107,10 @@ mod tests {
         symlink(top.join("other/new"), root.join("new")).unwrap();
         for name in ["../x", "/x", "", "out/x", "out/deep/x", "new", "a/../../x"] {
             assert!(write(&root, name, "x").is_err(), "{name}");
+        }
+        assert!(inside(&root, "b.txt").is_some());
+        for name in ["../project", "../other", "out", "/", "none"] {
+            assert!(name == "../project" || inside(&root, name).is_none(), "{name}");
         }
         assert_eq!(fs::read_dir(top.join("other")).unwrap().count(), 0);
         let names: Vec<_> = Files::of(&root, |name| name == "skipped").map(|file| file.name).collect();

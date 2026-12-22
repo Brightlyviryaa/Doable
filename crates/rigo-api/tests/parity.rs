@@ -137,7 +137,7 @@ async fn answers_like_the_original() {
             continue;
         }
         service.seed().await;
-        if ["security", "versions"].contains(&group.as_str()) {
+        if ["security", "versions", "files"].contains(&group.as_str()) {
             write_shop(&service);
         }
         let mut ids = HashMap::new();

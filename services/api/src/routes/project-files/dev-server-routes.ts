@@ -3,8 +3,6 @@ import type { AuthEnv } from "../../middleware/auth.js";
 import {
   isProjectScaffolded,
   ensureDependencies,
-  listFiles,
-  readFile,
 } from "../../projects/file-manager.js";
 import {
   startDevServer,
@@ -12,7 +10,6 @@ import {
   getDevServerUrl,
   isRunning,
 } from "../../projects/dev-server.js";
-import { buildZipBuffer } from "../../lib/zip.js";
 
 export const devServerFileRoutes = new Hono<AuthEnv>({ strict: false });
 
@@ -80,51 +77,4 @@ devServerFileRoutes.post("/projects/:id/dev-server/restart", async (c) => {
   }
 
   return c.json({ error: "Project not scaffolded" }, 400);
-});
-
-// ─── POST /projects/:id/download ─ Download ZIP of all project files ──
-
-devServerFileRoutes.post("/projects/:id/download", async (c) => {
-  const projectId = c.req.param("id");
-
-  if (!isProjectScaffolded(projectId)) {
-    return c.json({ error: "Project not scaffolded" }, 400);
-  }
-
-  try {
-    const files = await listFiles(projectId);
-
-    // Read all file contents
-    const entries: Array<{ path: string; content: Buffer }> = [];
-    for (const filePath of files) {
-      try {
-        const content = await readFile(projectId, filePath);
-        entries.push({
-          path: filePath,
-          content: Buffer.from(content, "utf-8"),
-        });
-      } catch {
-        // Skip files that can't be read (binary, etc.)
-        continue;
-      }
-    }
-
-    if (entries.length === 0) {
-      return c.json({ error: "No files to download" }, 404);
-    }
-
-    const zipBuffer = buildZipBuffer(entries);
-
-    c.header("Content-Type", "application/zip");
-    c.header(
-      "Content-Disposition",
-      `attachment; filename="project-${projectId.slice(0, 8)}.zip"`
-    );
-    c.header("Content-Length", String(zipBuffer.length));
-
-    return c.body(zipBuffer as unknown as ArrayBuffer);
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    return c.json({ error: `Failed to create download: ${msg}` }, 500);
-  }
 });

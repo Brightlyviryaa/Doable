@@ -1,7 +1,6 @@
 import type { Hono } from "hono";
 import { healthRoutes } from "./routes/health.js";
 import { projectRoutes } from "./routes/projects/speed-audit.js";
-import { editorRoutes } from "./routes/editor.js";
 import { chatRoutes } from "./routes/chat/index.js";
 import { deployRoutes } from "./routes/deploy.js";
 import { githubRoutes, githubProjectRoutes } from "./routes/github.js";
@@ -19,7 +18,6 @@ import { connectorRoutes, mcpOAuthCallbackRoute } from "./routes/connectors.js";
 import { integrationRoutes } from "./routes/integrations.js";
 import { supabaseProvisionRoutes } from "./routes/integrations/supabase/provision.js";
 import { notebooklmRoutes } from "./routes/notebooklm.js";
-import { planRoutes } from "./routes/plan.js";
 import { directSaveRoutes } from "./direct-save/index.js";
 import artifactsRoutes from "./routes/artifacts.js";
 import { setupRoutes } from "./routes/setup.js";
@@ -85,14 +83,13 @@ app.route("/", runtimeRoutes);
 app.route("/workspaces", workspaceRuntimeRoutes);
 // Per-project build-event SSE stream (PRD 03 §4.3)
 app.route("/", buildStreamRoutes);
-// Project file routes (no auth — filesystem-backed, powers live preview)
+// Setting up a project and its preview. Checks who may open a project, also for
+// the routes below that begin with /projects/:id. Its files are in crates/rigo-api.
 app.route("/", projectFileRoutes);
 // Direct save — AST-based visual edit saves (no AI, no auth — filesystem-backed)
 app.route("/", directSaveRoutes);
-// Chat & editor routes BEFORE project routes (projectRoutes has wildcard auth middleware)
+// Chat routes BEFORE project routes (projectRoutes has wildcard auth middleware)
 app.route("/", chatRoutes);
-app.route("/", planRoutes);
-app.route("/", editorRoutes);
 // Per-app DB data-token routes mount AFTER chat/editor: their
 // authMiddlewareWithRls "/projects/*" wildcard must NOT wrap the streaming
 // /projects/:id/chat route, or the chat handler's concurrent Promise.all() DB

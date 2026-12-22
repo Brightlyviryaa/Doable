@@ -1179,3 +1179,55 @@ async fn limits_of_a_project_are_kept_as_numbers() {
     assert_eq!(request.send().await.unwrap().status(), 401);
     service.stop().await;
 }
+
+#[tokio::test]
+async fn files_of_a_project_are_for_those_who_can_change_it() {
+    let Some(service) = seeded().await else { return };
+    let path = |rest: &str| format!("/projects/{PROJECT}{rest}");
+    let root = service.write(PROJECT, &[("package.json", b"{}"), ("logo.png", b"\x89PNG\xff\0"), (".env", b"KEY=1")]);
+    std::os::unix::fs::symlink("/etc/passwd", root.join("link")).unwrap();
+
+    // It was kept in memory, where nothing found it.
+    let made = json!({ "path": "src/a.ts", "content": "a" });
+    assert_eq!(service.send(Method::POST, &path("/files"), "ani", made.clone()).await.0, 201);
+    assert_eq!(std::fs::read(root.join("src/a.ts")).unwrap(), b"a");
+    assert_eq!(service.send(Method::GET, &path("/files/link"), "ani", Value::Null).await.0, 404);
+    assert_eq!(service.send(Method::PUT, &path("/files/link"), "ani", json!({ "content": "x" })).await.0, 403);
+    let large = json!({ "content": "x".repeat(10 * 1024 * 1024 + 1) });
+    assert_eq!(service.send(Method::PUT, &path("/files/large"), "ani", large).await.0, 403);
+    let same = json!({ "planId": "plan-1", "steps": [
+        { "id": "a", "order": 1, "title": "a", "description": "a" },
+        { "id": "a", "order": 2, "title": "b", "description": "b" },
+    ] });
+    assert_eq!(service.send(Method::POST, &path("/plan/update"), "ani", same).await.0, 400);
+    // The steps from before are still there.
+    let (_, plan) = service.send(Method::GET, &path("/plan"), "ani", Value::Null).await;
+    assert_eq!(plan["data"]["steps"][0]["id"], "s1");
+
+    // Cici can only view the workspace.
+    for (method, rest, body) in [
+        (Method::POST, "/files", json!({ "path": "b", "content": "" })),
+        (Method::PUT, "/files/src%2Fa.ts", json!({ "content": "b" })),
+        (Method::DELETE, "/files/src%2Fa.ts", Value::Null),
+        (Method::POST, "/plan/approve", json!({ "planId": "plan-1" })),
+        (Method::POST, "/plan/update", json!({ "planId": "plan-1", "steps": [] })),
+        (Method::POST, "/plan/abandon", json!({ "planId": "plan-1" })),
+    ] {
+        assert_eq!(service.send(method, &path(rest), "cici", body).await.0, 403, "{rest}");
+    }
+    assert_eq!(service.send(Method::POST, &path("/plan/abandon"), "ani", json!({ "planId": "plan-1" })).await.0, 200);
+    assert_eq!(std::fs::read(root.join(".doable/plan.md")).unwrap(), b"");
+
+    let request = service.request(Method::POST, &path("/download")).bearer_auth(token("cici"));
+    let answer = request.send().await.unwrap();
+    assert_eq!(answer.headers()["content-type"], "application/zip");
+    let bytes = answer.bytes().await.unwrap();
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(&bytes)).unwrap();
+    let mut names: Vec<_> = zip.file_names().map(|name| name.unwrap().into_owned()).collect();
+    names.sort();
+    assert_eq!(names, [".doable/plan.md", "logo.png", "package.json", "src/a.ts"]);
+    let mut logo = Vec::new();
+    std::io::Read::read_to_end(&mut zip.by_name("logo.png").unwrap(), &mut logo).unwrap();
+    assert_eq!(logo, b"\x89PNG\xff\0");
+    service.stop().await;
+}
