@@ -191,3 +191,11 @@ UPDATE marketplace_listings SET updated_at = published_at WHERE id::text LIKE 'e
 INSERT INTO public_projects (id, project_id, title, description, category, remix_count, view_count, featured, published_at, shared_by, updated_at) VALUES
   ('e7000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000009', 'Rahasia', 'Toko % kecil', 'shop', 1, 5, true, '2026-01-02+00', '00000000-0000-4000-8000-00000000000b', '2026-01-02+00');
 INSERT INTO project_files (project_id, file_path, content) VALUES ('20000000-0000-4000-8000-000000000009', 'index.html', '<h1>'), ('20000000-0000-4000-8000-000000000009', 'src/a.ts', 'a');
+INSERT INTO credit_usage_log (id, user_id, workspace_id, project_id, credits_consumed, action_type, model, created_at) VALUES
+  ('e8000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000a', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 2, 'chat', 'm', now() - interval '1 second'),
+  ('e8000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-00000000000c', '10000000-0000-4000-8000-000000000001', NULL, 3, 'chat', NULL, now() - interval '2 seconds'),
+  ('e8000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-00000000000a', '10000000-0000-4000-8000-000000000001', NULL, 4, 'chat', NULL, '2026-01-05+00');
+UPDATE projects SET subdomain = 'toko-dua' WHERE id = '20000000-0000-4000-8000-000000000009';
+INSERT INTO custom_domains (id, project_id, domain, status, cname_target, created_by, created_at) VALUES
+  ('e9000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000009', 'toko.example.com', 'active', 'test.cfargotunnel.com', '00000000-0000-4000-8000-00000000000b', '2026-01-02+00'),
+  ('e9000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000001', 'ani.invalid', 'pending', 'test.cfargotunnel.com', '00000000-0000-4000-8000-00000000000a', '2026-01-02+00');

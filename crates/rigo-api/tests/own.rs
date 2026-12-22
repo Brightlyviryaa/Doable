@@ -636,3 +636,135 @@ async fn remixes_copy_the_files_but_not_the_secrets() {
     assert_eq!(service.send(Method::POST, share, "cici", json!({ "title": "x" })).await.0, 404);
     service.stop().await;
 }
+
+#[tokio::test]
+async fn payments_count_once_and_only_when_paid() {
+    use std::sync::{Arc, Mutex};
+
+    use axum::{Router, body::Bytes, extract::{Request, State}};
+
+    const W: &str = "10000000-0000-4000-8000-000000000001";
+    type Seen = Arc<Mutex<Vec<String>>>;
+    async fn answer(State(seen): State<Seen>, request: Request) -> axum::Json<Value> {
+        assert_eq!(request.headers()["authorization"], "Bearer sk_test");
+        let path = format!("{} {}", request.method(), request.uri().path());
+        let body: Bytes = axum::body::to_bytes(request.into_body(), 10_000).await.unwrap();
+        seen.lock().unwrap().push(format!("{path} {}", String::from_utf8_lossy(&body)));
+        axum::Json(json!({ "id": "cus_1", "url": "https://pay.example/1" }))
+    }
+    let seen = Seen::default();
+    let Some(service) = Service::with_stripe(Router::new().fallback(answer).with_state(seen.clone())).await else {
+        return;
+    };
+    service.seed().await;
+
+    let body = json!({ "workspaceId": W, "planId": "pro" });
+    let (status, answer) = service.send(Method::POST, "/billing/subscribe", "ani", body).await;
+    assert_eq!((status, &answer["data"]["url"]), (200, &json!("https://pay.example/1")));
+    {
+        let seen = seen.lock().unwrap();
+        assert!(seen[0].starts_with("POST /v1/customers email=ani%40"), "{seen:?}");
+        assert!(seen[1].contains("customer=cus_1&mode=subscription&line_items%5B0%5D%5Bprice%5D=price_pro"));
+        assert!(seen[1].contains(&format!("subscription_data%5Bmetadata%5D%5BworkspaceId%5D={W}")));
+    }
+    let yearly = json!({ "workspaceId": W, "planId": "pro", "interval": "yearly" });
+    assert_eq!(service.send(Method::POST, "/billing/subscribe", "ani", yearly).await.0, 400);
+
+    let event = |kind: &str, object: Value| {
+        let body = json!({ "type": kind, "data": { "object": object } }).to_string();
+        let time = std::time::SystemTime::UNIX_EPOCH.elapsed().unwrap().as_secs();
+        let key = aws_lc_rs::hmac::Key::new(aws_lc_rs::hmac::HMAC_SHA256, common::STRIPE_SECRET.as_bytes());
+        let sum = hex::encode(aws_lc_rs::hmac::sign(&key, format!("{time}.{body}").as_bytes()));
+        let request = service.request(Method::POST, "/billing/webhook");
+        let request = request.header("stripe-signature", format!("t={time},v1={sum}")).body(body);
+        async move { assert_eq!(request.send().await.unwrap().status(), 200) }
+    };
+    let state = async || {
+        let path = format!("/billing/balance?workspaceId={W}");
+        let balance = service.send(Method::GET, &path, "ani", Value::Null).await.1;
+        let path = format!("/billing/subscription?workspaceId={W}");
+        let subscription = service.send(Method::GET, &path, "ani", Value::Null).await.1;
+        json!([
+            balance["data"]["topupRemaining"], balance["data"]["planType"],
+            subscription["data"]["plan"], subscription["data"]["status"],
+        ])
+    };
+    let before = state().await[0].as_i64().unwrap();
+
+    let session = |paid: &str| {
+        let metadata = json!({ "workspaceId": W, "type": "top_up", "credits": "100" });
+        json!({ "id": "cs_1", "payment_status": paid, "metadata": metadata })
+    };
+    event("checkout.session.completed", session("unpaid")).await;
+    assert_eq!(state().await[0], before);
+    event("checkout.session.async_payment_succeeded", session("paid")).await;
+    event("checkout.session.async_payment_succeeded", session("paid")).await;
+    assert_eq!(state().await[0], before + 100);
+    let path = format!("/billing/topup/history?workspaceId={W}");
+    assert_eq!(service.send(Method::GET, &path, "ani", Value::Null).await.1["total"], 1);
+
+    let subscription = |id: &str, status: &str| {
+        let period = json!({ "price": { "id": "price_pro" }, "current_period_start": 1, "current_period_end": 2 });
+        json!({
+            "id": id, "customer": "cus_1", "status": status, "items": { "data": [period] },
+            "metadata": { "workspaceId": W }, "cancel_at": null, "canceled_at": null,
+        })
+    };
+    event("customer.subscription.created", subscription("sub_1", "incomplete")).await;
+    assert_eq!(state().await.as_array().unwrap()[1..], [json!("free"), json!("free"), json!("incomplete")]);
+    event("customer.subscription.updated", subscription("sub_1", "active")).await;
+    assert_eq!(state().await.as_array().unwrap()[1..], [json!("pro"), json!("pro"), json!("active")]);
+    // The end of an older one changes nothing.
+    event("customer.subscription.deleted", subscription("sub_0", "canceled")).await;
+    assert_eq!(state().await[2], "pro");
+    assert_eq!(service.send(Method::POST, "/billing/cancel", "ani", json!({ "workspaceId": W })).await.0, 200);
+    assert!(seen.lock().unwrap().last().unwrap().starts_with("DELETE /v1/subscriptions/sub_1"));
+    event("customer.subscription.deleted", subscription("sub_1", "canceled")).await;
+    assert_eq!(state().await.as_array().unwrap()[1..], [json!("free"), json!("free"), json!("canceled")]);
+
+    let forged = service.request(Method::POST, "/billing/webhook").header("stripe-signature", "t=1,v1=00");
+    assert_eq!(forged.body("{}").send().await.unwrap().status(), 400);
+    service.stop().await;
+}
+
+#[tokio::test]
+async fn domains_are_served_once_they_are_found() {
+    let Some(service) = seeded().await else { return };
+    service.db.all("UPDATE workspaces SET plan = 'business'", &[]).await.unwrap();
+    let own = "/domains/project/20000000-0000-4000-8000-000000000009";
+    let add = |user, domain: &str| service.send(Method::POST, own, user, json!({ "domain": domain }));
+    assert_eq!(add("ani", "a.example.com").await.0, 403);
+    for (domain, status) in [
+        ("a b.example.com", 400),
+        ("x.sites.example", 400),
+        ("toko.example.com", 409),
+        (" LocalHost.localdomain ", 201),
+        ("localhost.localdomain", 409),
+    ] {
+        assert_eq!(add("budi", domain).await.0, status, "{domain}");
+    }
+    let config = || std::fs::read_to_string(&service.caddyfile).unwrap_or_default();
+
+    // Not published yet, so nothing to serve.
+    let unpublished = "/domains/project/20000000-0000-4000-8000-000000000001";
+    let body = json!({ "domain": "a.example.com" });
+    assert_eq!(service.send(Method::POST, unpublished, "ani", body).await.0, 400);
+    let missing = "/domains/e9000000-0000-4000-8000-000000000002/verify";
+    let (status, answer) = service.send(Method::POST, missing, "ani", Value::Null).await;
+    assert_eq!((status, &answer["data"]["status"]), (200, &json!("pending")));
+    assert_eq!(service.send(Method::POST, missing, "budi", Value::Null).await.0, 403);
+    assert_eq!(config(), "");
+
+    // Whether it can be found depends on the machine, so take a sure one.
+    const SURE: &str = "
+        UPDATE custom_domains SET domain = 'localhost' WHERE domain = 'localhost.localdomain' RETURNING id";
+    let id = service.db.one(SURE, &[]).await.unwrap().unwrap()["id"].as_str().unwrap().to_owned();
+    let (_, answer) = service.send(Method::POST, &format!("/domains/{id}/verify"), "budi", Value::Null).await;
+    assert_eq!(answer["data"]["status"], "active");
+    assert!(config().contains("@cd_localhost host localhost\n") && config().contains("host toko.example.com\n"));
+    assert!(config().contains("root * /sites/toko-dua/live"));
+    assert!(config().contains(r"^([a-z0-9][-a-z0-9]*)\.sites\.example$"));
+    assert_eq!(service.send(Method::DELETE, &format!("/domains/{id}"), "budi", Value::Null).await.0, 200);
+    assert!(!config().contains("host localhost") && config().contains("host toko.example.com"));
+    service.stop().await;
+}

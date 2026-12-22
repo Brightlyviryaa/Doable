@@ -5,7 +5,6 @@ export * from "./queries/workspaces.js";
 export * from "./queries/stars.js";
 export * from "./queries/auth.js";
 export * from "./queries/github.js";
-export * from "./queries/billing.js";
 export * from "./queries/deployments.js";
 export * from "./queries/templates.js";
 export * from "./queries/chat.js";

@@ -22,13 +22,15 @@ use rigo_api::{
     node::Node,
     rate::Limiter,
     routes,
+    sites::Sites,
+    stripe::Stripe,
     vault::Vault,
 };
 use rigo_common::{auth::Tokens, db, secrets};
 use tokio::{
     net::TcpListener,
     signal::unix::{SignalKind, signal},
-    sync::watch,
+    sync::{Mutex, watch},
     time::timeout,
 };
 use tracing_subscriber::EnvFilter;
@@ -84,6 +86,24 @@ fn vault(production: bool) -> Result<Vault, Box<dyn Error + Send + Sync>> {
     Vault::new(passphrase, kek.as_deref(), or("DOABLE_ENVELOPE_ENCRYPTION", "0") == "1")
 }
 
+/// Without a key, plans and credits are free.
+fn stripe() -> Result<Option<Stripe>, reqwest::Error> {
+    let key = or("STRIPE_SECRET_KEY", "");
+    if key.is_empty() {
+        return Ok(None);
+    }
+    let prices = [("pro", "monthly"), ("pro", "yearly"), ("business", "monthly"), ("business", "yearly")];
+    let price = |(plan, interval): (&'static str, &'static str)| {
+        let name = format!("STRIPE_{plan}_{interval}_PRICE_ID").to_uppercase();
+        (plan, interval, or(&name, ""))
+    };
+    let secret = or("STRIPE_WEBHOOK_SECRET", "");
+    if secret.is_empty() {
+        tracing::warn!("STRIPE_WEBHOOK_SECRET is not set, so payments are not noticed");
+    }
+    Stripe::new("https://api.stripe.com", key, secret, prices.map(price).into()).map(Some)
+}
+
 async fn serve(command: &[OsString]) -> Outcome {
     let production = var("NODE_ENV").is_ok_and(|value| value == "production");
     let number = |name: &str, default: &str| {
@@ -110,6 +130,16 @@ async fn serve(command: &[OsString]) -> Outcome {
         vault: vault(production)?,
         production,
         projects: projects.clone(),
+        sites: Sites {
+            target: var("CLOUDFLARE_TUNNEL_ID").ok().filter(|id| !id.is_empty()).map(|id| format!("{id}.cfargotunnel.com")),
+            folder: or("SITES_DIR", "/data/sites"),
+            domain: or("DOABLE_DOMAIN", "doable.me"),
+            api_port: port,
+            caddyfile: or("CADDYFILE_PATH", "/etc/caddy/Caddyfile").into(),
+            reload: ["systemctl", "reload", "caddy"].map(str::to_owned).into(),
+            lock: Mutex::default(),
+        },
+        stripe: stripe()?,
     });
 
     let listener = TcpListener::bind((or("API_HOST", "127.0.0.1"), port)).await?;

@@ -1987,9 +1987,6 @@ importers:
       puppeteer:
         specifier: ^25.0.4
         version: 25.0.4(bufferutil@4.1.0)(typescript@5.9.3)
-      stripe:
-        specifier: ^20.4.1
-        version: 20.4.1(@types/node@22.19.15)
       ts-morph:
         specifier: ^27.0.2
         version: 27.0.2
@@ -11259,15 +11256,6 @@ packages:
     engines: {node: '>=12.*'}
     peerDependencies:
       '@types/node': '>=12.x.x'
-    peerDependenciesMeta:
-      '@types/node':
-        optional: true
-
-  stripe@20.4.1:
-    resolution: {integrity: sha512-axCguHItc8Sxt0HC6aSkdVRPffjYPV7EQqZRb2GkIa8FzWDycE7nHJM19C6xAIynH1Qp1/BHiopSi96jGBxT0w==}
-    engines: {node: '>=16'}
-    peerDependencies:
-      '@types/node': '>=16'
     peerDependenciesMeta:
       '@types/node':
         optional: true
@@ -34240,10 +34228,6 @@ snapshots:
   stripe@18.2.1(@types/node@22.19.15):
     dependencies:
       qs: 6.15.0
-    optionalDependencies:
-      '@types/node': 22.19.15
-
-  stripe@20.4.1(@types/node@22.19.15):
     optionalDependencies:
       '@types/node': 22.19.15
 

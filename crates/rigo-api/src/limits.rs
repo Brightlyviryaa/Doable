@@ -23,6 +23,13 @@ pub const BROADCAST_TIMEOUT: Duration = Duration::from_secs(5);
 /// Clients the rate limiter remembers at once.
 pub const MAX_RATE_KEYS: usize = 50_000;
 
+/// For an answer of Stripe.
+pub const PAYMENT_TIMEOUT: Duration = Duration::from_secs(30);
+/// For finding a domain.
+pub const LOOKUP_TIMEOUT: Duration = Duration::from_secs(10);
+/// For Caddy to read its configuration again.
+pub const RELOAD_TIMEOUT: Duration = Duration::from_secs(10);
+
 /// A bundle of the marketplace, packed and unpacked.
 pub const MAX_BUNDLE: usize = 16 * 1024 * 1024;
 /// The files in a zip, also those that are not looked at.

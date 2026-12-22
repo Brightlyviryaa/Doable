@@ -192,7 +192,7 @@ impl Cors {
         Self { local: allowed.is_empty() && !production, allowed }
     }
 
-    fn allows(&self, origin: &str) -> bool {
+    pub fn allows(&self, origin: &str) -> bool {
         if self.allowed.iter().any(|site| site == origin) {
             return true;
         }

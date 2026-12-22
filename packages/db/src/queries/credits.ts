@@ -205,79 +205,6 @@ export function creditQueries(sql: postgres.Sql) {
     },
 
     /**
-     * Reset daily credits for all users whose reset time has passed.
-     * Intended to be called by a cron job or on-demand.
-     */
-    async resetDailyCredits(): Promise<number> {
-      const result = await sql`
-        UPDATE credit_balances
-        SET daily_credits_used = 0,
-            daily_reset_at = now() + interval '1 day'
-        WHERE daily_reset_at <= now()
-      `;
-      return result.count;
-    },
-
-    /**
-     * Reset monthly credits for all users whose reset time has passed.
-     * Intended to be called by a cron job or on-demand.
-     */
-    async resetMonthlyCredits(): Promise<number> {
-      const result = await sql`
-        UPDATE credit_balances
-        SET monthly_credits_used = 0,
-            monthly_reset_at = date_trunc('month', now()) + interval '1 month'
-        WHERE monthly_reset_at <= now()
-      `;
-      return result.count;
-    },
-
-    /**
-     * Get credit usage history for a user in a workspace.
-     */
-    async getCreditUsageHistory(
-      userId: string,
-      workspaceId: string,
-      days: number = 30
-    ): Promise<{ rows: CreditUsageLogRow[]; total: number; dailyBreakdown: { date: string; total: number }[] }> {
-      const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-
-      const [countResult] = await sql<[{ count: string }]>`
-        SELECT count(*)::text FROM credit_usage_log
-        WHERE user_id = ${userId}
-          AND workspace_id = ${workspaceId}
-          AND created_at >= ${since}
-      `;
-
-      const rows = await sql<CreditUsageLogRow[]>`
-        SELECT * FROM credit_usage_log
-        WHERE user_id = ${userId}
-          AND workspace_id = ${workspaceId}
-          AND created_at >= ${since}
-        ORDER BY created_at DESC
-        LIMIT 100
-      `;
-
-      const dailyBreakdown = await sql<{ date: string; total: number }[]>`
-        SELECT
-          to_char(created_at, 'YYYY-MM-DD') as date,
-          sum(credits_consumed)::int as total
-        FROM credit_usage_log
-        WHERE user_id = ${userId}
-          AND workspace_id = ${workspaceId}
-          AND created_at >= ${since}
-        GROUP BY to_char(created_at, 'YYYY-MM-DD')
-        ORDER BY date DESC
-      `;
-
-      return {
-        rows,
-        total: parseInt(countResult!.count, 10),
-        dailyBreakdown,
-      };
-    },
-
-    /**
      * Initialize a credit balance row for a user in a workspace.
      */
     async initializeCreditBalance(
@@ -312,42 +239,6 @@ export function creditQueries(sql: postgres.Sql) {
       `;
 
       return row!;
-    },
-
-    /**
-     * Update all credit balances for a workspace when the plan changes.
-     */
-    async updateWorkspacePlanCredits(
-      workspaceId: string,
-      planType: WorkspacePlan
-    ): Promise<void> {
-      const limits = PLAN_LIMITS[planType];
-      // Postgres integer columns cap at int32; clamp Infinity (enterprise).
-      const MAX_INT = 2147483647;
-      const daily = Number.isFinite(limits.dailyCredits) ? limits.dailyCredits : MAX_INT;
-      const monthly = Number.isFinite(limits.monthlyCredits) ? limits.monthlyCredits : MAX_INT;
-
-      await sql`
-        UPDATE credit_balances
-        SET daily_credits = ${daily},
-            monthly_credits = ${monthly},
-            plan_type = ${planType}
-        WHERE workspace_id = ${workspaceId}
-      `;
-    },
-
-    /**
-     * Add rollover credits to a workspace (e.g., from a top-up purchase).
-     */
-    async addRolloverCredits(
-      workspaceId: string,
-      amount: number
-    ): Promise<void> {
-      await sql`
-        UPDATE credit_balances
-        SET rollover_credits = rollover_credits + ${amount}
-        WHERE workspace_id = ${workspaceId}
-      `;
     },
 
     // ─── Internal helpers ─────────────────────────────────────

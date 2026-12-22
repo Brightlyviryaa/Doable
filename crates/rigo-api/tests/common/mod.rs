@@ -5,7 +5,7 @@
 use std::{
     env::var,
     net::SocketAddr,
-    path::Path,
+    path::{Path, PathBuf},
     sync::Arc,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
@@ -13,14 +13,15 @@ use std::{
 use axum::{Json, Router, extract::State, http::HeaderMap, routing::post};
 use jsonwebtoken::{EncodingKey, Header, encode};
 use reqwest::{Client, Method, RequestBuilder};
-use rigo_api::{App, db::Db, gateway::Gateway, http::Cors, live::Live, migrate, rate::Limiter, routes, vault::Vault};
+use rigo_api::{App, db::Db, gateway::Gateway, http::Cors, live::Live, migrate, rate::Limiter, routes, sites::Sites, stripe::Stripe, vault::Vault};
 use rigo_common::{auth::Tokens, db};
 use serde_json::{Value, json};
-use tokio::{net::TcpListener, sync::mpsc};
+use tokio::{net::TcpListener, sync::{Mutex, mpsc}};
 
 const JWT_SECRET: &str = "0123456789abcdef0123456789abcdef0123";
 /// `0123456789abcdef` twice.
 const KEK: &str = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=";
+pub const STRIPE_SECRET: &str = "whsec_test";
 const INTERNAL_SECRET: &str = "internal-test-secret";
 
 /// A token for one of the people in `seed.sql`, or one that must not work.
@@ -55,6 +56,8 @@ pub struct Service {
     pub db: Db,
     /// The server's address and the database to remove, unless it was given.
     own: Option<(String, String)>,
+    /// What Caddy would read.
+    pub caddyfile: PathBuf,
     /// What the WebSocket server was told.
     pub messages: mpsc::Receiver<Value>,
 }
@@ -79,15 +82,22 @@ impl Service {
 
     /// Writes secrets as `envelope_v1`.
     pub async fn with_envelopes() -> Option<Self> {
-        Self::build(None, Router::new(), true).await
+        Self::build(None, Router::new(), true, None).await
+    }
+
+    pub async fn with_stripe(stripe: Router) -> Option<Self> {
+        let url = format!("http://{}", listen("127.0.0.1:0", stripe).await);
+        let prices = vec![("pro", "monthly", "price_pro".into()), ("business", "yearly", "price_business".into())];
+        let stripe = Stripe::new(&url, "sk_test".into(), STRIPE_SECRET.into(), prices).unwrap();
+        Self::build(None, Router::new(), false, Some(stripe)).await
     }
 
     /// With a stand-in for Node. `None` when there is no database to use.
     pub async fn with(limiter: Option<Limiter>, node: Router) -> Option<Self> {
-        Self::build(limiter, node, false).await
+        Self::build(limiter, node, false, None).await
     }
 
-    async fn build(limiter: Option<Limiter>, node: Router, envelope: bool) -> Option<Self> {
+    async fn build(limiter: Option<Limiter>, node: Router, envelope: bool, stripe: Option<Stripe>) -> Option<Self> {
         let Ok(server) = var("TEST_DATABASE_URL") else {
             assert!(var("CI").is_err(), "TEST_DATABASE_URL is not set");
             eprintln!("skipped: TEST_DATABASE_URL is not set");
@@ -99,7 +109,7 @@ impl Service {
         if let Ok(url) = var("RECORD_URL") {
             listen("127.0.0.1:4998", ws).await;
             let db = Db::new(db::pool(&server, 2).unwrap());
-            return Some(Self { client, url, db, own: None, messages });
+            return Some(Self { client, url, db, own: None, messages, caddyfile: "/dev/null".into() });
         }
 
         let name = format!("rigo_test_{}", uuid::Uuid::new_v4().simple());
@@ -119,6 +129,7 @@ impl Service {
         let ws = listen("127.0.0.1:0", ws).await;
         let node = listen("127.0.0.1:0", node).await;
         let db = Db::new(pool);
+        let caddyfile = std::env::temp_dir().join(&name);
         let app = App {
             db: db.clone(),
             tokens: Tokens::new(JWT_SECRET, "doable").unwrap(),
@@ -131,9 +142,19 @@ impl Service {
             vault: Vault::new("doable-dev-encryption-key".into(), Some(KEK), envelope).unwrap(),
             production: false,
             projects: root.join("target/test-projects"),
+            sites: Sites {
+                target: Some("test.cfargotunnel.com".into()),
+                folder: "/sites".into(),
+                domain: "sites.example".into(),
+                api_port: 4000,
+                caddyfile: caddyfile.clone(),
+                reload: vec!["test".into(), "-f".into(), caddyfile.to_str().unwrap().into()],
+                lock: Mutex::default(),
+            },
+            stripe,
         };
         let api = listen("127.0.0.1:0", routes::router(Arc::new(app))).await;
-        Some(Self { client, url: format!("http://{api}"), db, own: Some((server, name)), messages })
+        Some(Self { client, url: format!("http://{api}"), db, own: Some((server, name)), messages, caddyfile })
     }
 
     pub fn recording(&self) -> bool {
@@ -161,6 +182,9 @@ impl Service {
 
     pub async fn stop(self) {
         self.db.pool().close();
+        if self.own.is_some() {
+            let _ = std::fs::remove_file(&self.caddyfile);
+        }
         if let Some((server, name)) = &self.own {
             let admin = db::pool(server, 1).unwrap().get().await.unwrap();
             admin.batch_execute(&format!("DROP DATABASE {name} WITH (FORCE)")).await.unwrap();

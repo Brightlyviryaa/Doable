@@ -4,9 +4,9 @@
  * Per devframeworkPRD/06-runtime-and-publish.md §6. Inserts and removes
  * per-project reverse-proxy routes via the local Caddy admin API at
  * 127.0.0.1:2019 (already enabled in setup-server.sh and the existing
- * caddy-domains.ts generated config).
+ * sites.rs in rigo-api generated config).
  *
- * Why this exists: today caddy-domains.ts regenerates the entire
+ * Why this exists: today sites.rs in rigo-api regenerates the entire
  * Caddyfile + `systemctl reload caddy` on every custom-domain change.
  * That works for rare events (custom domains) but is too slow per
  * publish. The admin API supports incremental config patches —

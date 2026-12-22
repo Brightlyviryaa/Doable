@@ -314,7 +314,10 @@ pub async fn set_of_project(State(app): State<Shared>, User(user): User, Path(pr
     let Some(id) = body["environmentId"].as_str().filter(|id| !id.is_empty()) else {
         return fail(400, "environmentId required");
     };
-    find(&app, &find_project(&app, &project).await?, id).await?;
+    let workspace = find_project(&app, &project).await?;
+    // Others may be able to edit it, but not to choose for the workspace.
+    check_member(&app, &workspace, user).await?;
+    find(&app, &workspace, id).await?;
     const QUERY: &str = "
         INSERT INTO project_environments (project_id, environment_id) VALUES ($1, $2)
         ON CONFLICT (project_id) DO UPDATE SET environment_id = excluded.environment_id, created_at = now()
@@ -324,6 +327,7 @@ pub async fn set_of_project(State(app): State<Shared>, User(user): User, Path(pr
 
 pub async fn clear_of_project(State(app): State<Shared>, User(user): User, Path(project): One) -> Answer {
     edit_project(&app, &project, user).await?;
+    check_member(&app, &find_project(&app, &project).await?, user).await?;
     const QUERY: &str = "DELETE FROM project_environments WHERE project_id = $1 RETURNING id";
     match app.db.one(QUERY, params![&project]).await? {
         Some(_) => data(json!({ "cleared": true })),

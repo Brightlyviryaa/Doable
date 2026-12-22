@@ -129,18 +129,6 @@ export interface AiMessageRow {
   created_at: Date;
 }
 
-/** Computed workspace-level credit summary (aggregated from credit_balances) */
-export interface CreditsRow {
-  id: string;
-  workspace_id: string;
-  daily_remaining: number;
-  daily_total: number;
-  monthly_remaining: number;
-  rollover_credits: number;
-  last_daily_reset: Date | null;
-  last_monthly_reset: Date | null;
-}
-
 export interface ApiKeyRow {
   id: string;
   project_id: string;

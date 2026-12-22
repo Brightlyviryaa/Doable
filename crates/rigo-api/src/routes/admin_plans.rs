@@ -28,7 +28,7 @@ static UPDATE: LazyLock<Schema> = LazyLock::new(|| {
     ])
 });
 
-fn usual(plan: &str) -> Value {
+pub(super) fn usual(plan: &str) -> Value {
     let limits = limits(plan);
     json!({
         "maxProjects": limits.projects,

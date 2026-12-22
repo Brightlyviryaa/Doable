@@ -14,7 +14,7 @@ use uuid::Uuid;
 use crate::{
     Shared, gateway,
     http::{self, Failure, fail},
-    limits::MAX_BUNDLE,
+    limits::{MAX_BODY, MAX_BUNDLE},
     params,
     zod,
 };
@@ -26,9 +26,11 @@ mod admin_users;
 mod ai_extras;
 mod analytics;
 mod api_keys;
+mod billing;
 mod community;
 mod design_comments;
 mod env_vars;
+mod domains;
 mod environments;
 mod features;
 mod folders;
@@ -224,6 +226,29 @@ pub fn router(app: Shared) -> Router {
     route("/projects/{project}/trace-stats", get(traces::stats));
     route("/admin/traces/search", get(traces::search));
     route("/admin/traces/{trace}", get(traces::bundle));
+
+    route("/billing/plans", get(billing::plans));
+    route("/billing/webhook", post(billing::webhook).layer(DefaultBodyLimit::max(MAX_BODY)));
+    route("/billing/balance", get(billing::balance));
+    route("/billing/credits", get(billing::read_credits));
+    route("/billing/credits/usage", get(billing::spent));
+    route("/billing/usage", get(billing::usage));
+    route("/billing/invoices", get(billing::invoices));
+    route("/billing/subscription", get(billing::subscription));
+    route("/billing/limits", get(billing::read_limits));
+    route("/billing/subscribe", post(billing::subscribe));
+    route("/billing/portal", post(billing::portal));
+    route("/billing/cancel", post(billing::cancel));
+    route("/billing/top-up", post(billing::top_up));
+    route("/billing/topup", post(billing::buy_package));
+    route("/billing/topup/packages", get(billing::packages));
+    route("/billing/topup/history", get(billing::purchases));
+    route("/billing/grant", post(billing::grant));
+    route("/billing/revoke", post(billing::revoke));
+
+    route("/domains/project/{project}", get(domains::list).post(domains::add));
+    route("/domains/{id}", delete(domains::remove));
+    route("/domains/{id}/verify", post(domains::verify));
 
     route("/community/discover", get(community::discover));
     route("/community/featured", get(community::featured));

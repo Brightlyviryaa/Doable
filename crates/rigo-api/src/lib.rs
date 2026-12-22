@@ -17,6 +17,8 @@ pub mod node;
 pub mod plans;
 pub mod rate;
 pub mod routes;
+pub mod sites;
+pub mod stripe;
 pub mod vault;
 pub mod zod;
 
@@ -34,6 +36,9 @@ pub struct App {
     pub production: bool,
     /// Where the files of projects are, each in a folder named after its id.
     pub projects: std::path::PathBuf,
+    pub sites: sites::Sites,
+    /// Without it, plans and credits are free.
+    pub stripe: Option<stripe::Stripe>,
 }
 
 pub type Shared = Arc<App>;
