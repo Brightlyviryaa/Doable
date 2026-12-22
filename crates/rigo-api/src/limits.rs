@@ -188,11 +188,23 @@ pub const MAX_LISTENERS: usize = 512;
 
 /// To build a project and copy it to where visitors reach it.
 pub const DEPLOY_TIMEOUT: Duration = Duration::from_secs(30 * 60);
+/// The part of it that runs the code of the project.
+pub const BUILD_TIMEOUT: Duration = Duration::from_secs(600);
+/// What is kept of what a build says, of its start and of its end.
+pub const MAX_LOG: usize = 512 * 1024;
+/// All files of a site.
+pub const MAX_SITE: u64 = 2 << 30;
+pub const MAX_SITE_FILES: usize = 100_000;
+/// For the server of a published project to answer the first time.
+pub const SERVER_START: Duration = Duration::from_secs(30);
+pub const SERVER_CHECK: Duration = Duration::from_secs(30);
+/// How often a server is started again before it stays stopped.
+pub const MAX_RESTARTS: i64 = 5;
+/// What such a server said, until it is cut.
+pub const MAX_SERVER_LOG: u64 = 8 << 20;
 /// For who follows that and reads slowly.
 pub const LISTENER_TIMEOUT: Duration = Duration::from_secs(20);
 pub const CADDY_TIMEOUT: Duration = Duration::from_secs(10);
-/// The file in which a server says how it runs.
-pub const MAX_STATE: u64 = 4096;
 
 /// For the server of a preview to start.
 pub const RESTART_TIMEOUT: Duration = Duration::from_secs(60);

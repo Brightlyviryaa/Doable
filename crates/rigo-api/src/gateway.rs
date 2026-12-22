@@ -3,11 +3,10 @@
 use std::time::Duration;
 
 use axum::{
-    body::{Body, BodyDataStream, to_bytes},
+    body::{Body, to_bytes},
     extract::Request,
     http::{HeaderMap, header},
 };
-use futures_util::StreamExt;
 use hyper_util::{
     client::legacy::{Client, connect::HttpConnector},
     rt::{TokioExecutor, TokioTimer},
@@ -56,16 +55,6 @@ impl Gateway {
         matches!(timeout(CONNECT_TIMEOUT, TcpStream::connect(&self.node)).await, Ok(Ok(_)))
     }
 
-    /// Has Node do something that takes a while: it tells what happens, one value
-    /// per line.
-    pub async fn listen(&self, path: &str, secret: &str, body: &Value) -> Result<Lines, String> {
-        let response = self.send(path, secret, body).await?;
-        if !response.status().is_success() {
-            return Err(format!("the Node API answered {}", response.status()));
-        }
-        Ok(Lines { parts: Body::new(response.into_body()).into_data_stream(), rest: Vec::new(), seen: 0 })
-    }
-
     async fn send(&self, path: &str, secret: &str, body: &Value) -> Result<hyper::Response<hyper::body::Incoming>, String> {
         let request = Request::post(format!("http://{}{path}", self.node))
             .header(header::CONTENT_TYPE, "application/json")
@@ -96,34 +85,5 @@ impl Gateway {
             Err(answer["error"].as_str().unwrap_or("Unknown error").to_owned())
         };
         timeout(limit, work).await.map_err(|_| "It took too long".to_owned())?
-    }
-}
-
-pub struct Lines {
-    parts: BodyDataStream,
-    /// What came after the last line.
-    rest: Vec<u8>,
-    /// How much of it has no end of a line.
-    seen: usize,
-}
-
-impl Lines {
-    pub async fn next(&mut self) -> Result<Option<Value>, String> {
-        loop {
-            if let Some(end) = self.rest[self.seen..].iter().position(|byte| *byte == b'\n') {
-                let line: Vec<_> = self.rest.drain(..=self.seen + end).collect();
-                self.seen = 0;
-                return serde_json::from_slice(&line).map(Some).map_err(|error| error.to_string());
-            }
-            self.seen = self.rest.len();
-            match self.parts.next().await {
-                None => return Ok(None),
-                Some(Err(_)) => return Err("The connection to the Node API ended".into()),
-                Some(Ok(part)) if self.rest.len() + part.len() > MAX_ACTION_ANSWER => {
-                    return Err("The answer is too large".into());
-                }
-                Some(Ok(part)) => self.rest.extend_from_slice(&part),
-            }
-        }
     }
 }

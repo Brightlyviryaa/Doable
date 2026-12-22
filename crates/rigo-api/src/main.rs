@@ -16,6 +16,7 @@ use rigo_api::{
     auth::Auth,
     cloudflare::Cloudflare,
     db::Db,
+    deploy::{self, Publishing},
     gateway::Gateway,
     gemini::Gemini,
     http::Cors,
@@ -197,6 +198,9 @@ async fn serve(command: &[OsString]) -> Outcome {
                 url: or("CADDY_ADMIN_URL", "http://127.0.0.1:2019").trim_end_matches('/').into(),
             }),
             lock: Mutex::default(),
+            publishing: Publishing::from_env(&or("DOABLE_DOMAIN", "doable.me"), port),
+            servers: Mutex::default(),
+            logs: data.join("servers"),
         },
         integrations: Integrations::from_env()?,
         mcp: Mcp::from_env(production)?,
@@ -229,6 +233,7 @@ async fn serve(command: &[OsString]) -> Outcome {
     tokio::spawn(newcomers::check_builtins(app.clone()));
     tokio::spawn(routes::artifacts::forget_old(app.artifacts.clone()));
     tokio::spawn(routes::picture_new(app.clone()));
+    tokio::spawn(deploy::server::watch(app.clone()));
     let letters = tokio::spawn(mail::work(app.clone()));
 
     let (stop, mut stopping) = watch::channel(false);

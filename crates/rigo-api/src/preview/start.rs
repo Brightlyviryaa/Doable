@@ -1,8 +1,6 @@
 //! One server of a project, from what it needs before it starts to its end.
 
 use std::{
-    collections::VecDeque,
-    env::var,
     path::PathBuf,
     process::ExitStatus,
     sync::Arc,
@@ -11,7 +9,7 @@ use std::{
 
 use indexmap::IndexMap;
 use parking_lot::Mutex as Lock;
-use rigo_vault::{Host, JailedProcess, ResourceLimits, SpawnOptions, StdioMode, Vault, VaultOptions, sandbox::SpawnPlan};
+use rigo_vault::JailedProcess;
 use tokio::{
     sync::{mpsc, watch},
     task::JoinSet,
@@ -22,14 +20,15 @@ use uuid::Uuid;
 
 use super::{
     State, events,
+    owners::Part,
     packages::{self, npm},
+    program::{Heard, Program},
     setup, styles, variables,
 };
 use crate::{
     Shared,
-    limits::{ADD_TIMEOUT, NEEDS_TIMEOUT, PREVIEW_STOP},
+    limits::{ADD_TIMEOUT, NEEDS_TIMEOUT},
     params, redact,
-    sandbox::About,
 };
 
 /// The frameworks that can be shown.
@@ -54,41 +53,6 @@ impl Kind {
             Self::Vite => (&["Local:", "ready in"], Duration::from_secs(90)),
             Self::Next => (&["Ready in", "started server on", "Local:"], Duration::from_secs(120)),
         }
-    }
-}
-
-/// What a server said, the start and the end of it.
-#[derive(Default)]
-struct Heard {
-    first: String,
-    last: VecDeque<String>,
-    size: usize,
-    left_out: usize,
-}
-
-impl Heard {
-    fn add(&mut self, line: &str) {
-        if self.first.len() + line.len() < 1500 {
-            self.first.push_str(line);
-            self.first.push('\n');
-            return;
-        }
-        let end = (0..=line.len().min(1500)).rev().find(|end| line.is_char_boundary(*end)).unwrap_or(0);
-        self.left_out += line.len() - end;
-        self.size += end + 1;
-        self.last.push_back(line[..end].to_owned());
-        while self.size > 1500 && self.last.len() > 1 {
-            let gone = self.last.pop_front().map_or(0, |line| line.len() + 1);
-            (self.size, self.left_out) = (self.size - gone, self.left_out + gone);
-        }
-    }
-
-    fn text(&self) -> String {
-        let last = self.last.iter().map(String::as_str).collect::<Vec<_>>().join("\n");
-        if self.left_out == 0 {
-            return format!("{}{last}", self.first);
-        }
-        format!("{}…[truncated {} chars]…\n{last}", self.first, self.left_out)
     }
 }
 
@@ -124,9 +88,9 @@ pub async fn keep(
         why = job.run(&mut process) => why,
     };
     if let Some(process) = process {
-        let _ = process.shutdown(PREVIEW_STOP).await;
+        job.app.previews.owners.end(process, project).await;
     }
-    job.app.previews.owners.release(project);
+    job.app.previews.owners.release(project, Part::Preview);
     job.app.previews.servers.lock().remove(&project);
     job.state.send_replace(State::Ended(why));
 }
@@ -147,7 +111,7 @@ impl Job {
         loop {
             let next = self.serve(process).await;
             if let Some(process) = process.take() {
-                let _ = process.shutdown(PREVIEW_STOP).await;
+                self.app.previews.owners.end(process, self.project).await;
             }
             self.app.previews.change(self.project, |server| server.pid = None);
             match next {
@@ -243,70 +207,6 @@ impl Job {
         (args, env)
     }
 
-    async fn open(&self, workspace: &str, owner: Option<u32>, args: Vec<String>, env: IndexMap<String, String>) -> Result<JailedProcess, String> {
-        let folder = &self.folder;
-        let on = |name: &str, value: &str| var(name).is_ok_and(|is| is == value);
-        if on("DOABLE_SANDBOX_VITE", "1") {
-            let root = folder.to_string_lossy();
-            let inside = |text: &str| match text.strip_prefix(&*root) {
-                Some(rest) if rest.is_empty() || rest.starts_with('/') => format!("/work{rest}"),
-                _ => text.to_owned(),
-            };
-            let args: Vec<_> = args.iter().map(|arg| inside(arg)).collect();
-            let extra = env.into_iter().map(|(name, value)| (name, value.replace(&format!("{root}/"), "/work/"))).collect();
-            let about = About { root: folder.clone(), owner, extra };
-            return self.app.sandbox.open(&self.app, workspace, "vite-preview", &about, "node", &args).await;
-        }
-        let kept = ["PATH", "HOME", "USER", "LANG", "LC_ALL", "TZ", "TERM", "SHELL"];
-        let kept = kept.iter().filter_map(|name| Some(((*name).to_owned(), var(name).ok().filter(|value| !value.is_empty())?)));
-        let mut all: IndexMap<_, _> = kept.collect();
-        all.extend(env);
-        if let Some(proxy) = var("BUILD_HTTP_PROXY").ok().filter(|proxy| !proxy.is_empty()) {
-            for name in ["HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "npm_config_proxy", "npm_config_https_proxy", "PIP_PROXY"] {
-                all.insert(name.into(), proxy.clone());
-            }
-            for name in ["NO_PROXY", "no_proxy"] {
-                all.insert(name.into(), "127.0.0.1,localhost,::1".into());
-            }
-        }
-        let (mut program, mut args) = ("node".to_owned(), args);
-        if let Some(owner) = owner {
-            (program, args) = self.app.previews.owners.command(owner, self.project, &program, &args).await;
-        }
-        if on("DOABLE_DEV_SECCOMP", "on") {
-            let limits = [
-                "--scope", "--quiet", "--collect=yes", "--property=SystemCallFilter=~@debug @module @mount @raw-io @reboot @swap @privileged",
-                "--property=NoNewPrivileges=yes", "--property=RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6", "--", &program,
-            ];
-            args = limits.iter().map(|limit| (*limit).to_owned()).chain(args).collect();
-            program = "systemd-run".into();
-        }
-        let bare = |args: &[String], env| {
-            SpawnPlan::unconfined(&program, args, env).start(folder, StdioMode::Pipe).map_err(|error| error.to_string())
-        };
-        if on("DOABLE_HARDENING", "off") {
-            return bare(&args, all);
-        }
-        let limit = |name: &str, usual: &str| var(name).ok().filter(|value| !value.is_empty()).unwrap_or_else(|| usual.into());
-        let vault = self.app.previews.vault.get_or_init(|| Vault::new(Host::current(), VaultOptions::default())).await;
-        let mut options = SpawnOptions::new(folder);
-        options.jail = Some(folder.clone());
-        (options.lock_configs, options.block_child_process, options.block_outbound_net) = (false, false, false);
-        options.env = all.clone();
-        options.resource_limits = Some(ResourceLimits {
-            memory_max: limit("VITE_MEMORY_MAX", "256M"),
-            cpu_quota: limit("VITE_CPU_QUOTA", "50%"),
-            tasks_max: limit("VITE_TASKS_MAX", "128").parse().unwrap_or(128),
-        });
-        match vault.spawn(&program, &args, &options).await {
-            Ok(process) => Ok(process),
-            Err(error) => {
-                tracing::warn!("the server of project {} has no limits: {error}", self.project);
-                bare(&args, all)
-            }
-        }
-    }
-
     /// Runs it once, until its end or until something in the project is new.
     async fn serve(&mut self, held: &mut Option<JailedProcess>) -> Result<Next, String> {
         let (app, project) = (Arc::clone(&self.app), self.project);
@@ -322,7 +222,7 @@ impl Job {
         };
         self.prepare(kind).await;
 
-        let mut owner = previews.owners.of(project, &self.folder).await;
+        let mut owner = previews.owners.of(project, &self.folder, Part::Preview).await;
         if let Some(uid) = owner
             && let Err(error) = previews.owners.give(&self.folder, uid).await
         {
@@ -331,21 +231,22 @@ impl Job {
             }
             // It still runs apart from this program, but not from other projects.
             tracing::error!("project {project} has no user of its own: {error}");
-            previews.owners.release(project);
+            previews.owners.release(project, Part::Preview);
             owner = None;
         }
-        let env = variables::read(&app, workspace, project, self.user, kind == Kind::Next).await.unwrap_or_else(|error| {
+        let env = variables::read(&app, workspace, project, self.user, "development", kind == Kind::Next).await.unwrap_or_else(|error| {
             tracing::warn!("the variables of project {project} cannot be read: {error:?}");
             IndexMap::new()
         });
         let secrets = env.values().cloned();
         let filter = Arc::new(events::Filter::read(&app, workspace, &self.folder.to_string_lossy(), secrets).await);
         let (args, env) = self.command(kind, env);
-        let process = held.insert(self.open(workspace, owner, args, env).await.map_err(|error| format!("Dev server failed to start: {error}"))?);
+        let program = Program { part: Part::Preview, project, folder: &self.folder, workspace, owner, args, env };
+        let process = held.insert(program.start(&app).await.map_err(|error| format!("Dev server failed to start: {error}"))?);
         let pid = process.pid();
         previews.change(project, |server| server.pid = pid);
 
-        let heard = Arc::new(Lock::new(Heard::default()));
+        let heard = Arc::new(Lock::new(Heard::new(1500)));
         let (ready, mut is_ready) = watch::channel(false);
         let ready = Arc::new(ready);
         let (words, limit) = kind.ready();
@@ -463,22 +364,4 @@ async fn check(process: &mut JailedProcess, url: &str) -> Option<ExitStatus> {
     }
     // A page of an app may be broken; its server is not.
     None
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_start_and_the_end_are_kept() {
-        let mut heard = Heard::default();
-        heard.add("first");
-        assert_eq!(heard.text(), "first\n");
-        for number in 0..10_000 {
-            heard.add(&format!("line {number}"));
-        }
-        let text = heard.text();
-        assert!(text.starts_with("first\nline 0\n") && text.ends_with("line 9999") && text.contains("[truncated"));
-        assert!(text.len() < 3200);
-    }
 }

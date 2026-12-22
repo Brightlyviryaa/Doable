@@ -3,16 +3,14 @@
 use std::path::Path;
 
 use reqwest::Method;
-use rigo_common::db::Error;
 use serde_json::Value;
 use tokio::fs;
 use uuid::Uuid;
 
 use crate::{
-    App, cloudflare,
-    limits::{MAX_STATE, SYSTEM_TIMEOUT},
-    params,
-    run::run,
+    App, Shared, cloudflare,
+    deploy::server::{self, Server},
+    http::Failure,
     sites::Sites,
 };
 
@@ -37,8 +35,7 @@ impl Sites {
 pub struct Site {
     project: Uuid,
     subdomain: String,
-    /// What runs, for apps that have a server of their own.
-    unit: Option<String>,
+    server: Server,
 }
 
 /// What went wrong while a site was taken down.
@@ -50,14 +47,9 @@ pub struct Left {
 
 impl Site {
     /// None if the project was never published.
-    pub async fn find(app: &App, project: Uuid) -> Result<Option<Self>, Error> {
-        const QUERY: &str = "
-            SELECT p.subdomain, r.systemd_unit AS unit
-            FROM projects p LEFT JOIN project_runtime r ON r.project_id = p.id AND r.runtime_kind = 'process'
-            WHERE p.id = $1 AND p.subdomain <> ''";
-        let text = |value: &Value| value.as_str().map(str::to_owned);
-        let row = app.db.one(QUERY, params![project]).await?;
-        Ok(row.and_then(|row| Some(Self { project, subdomain: text(&row["subdomain"])?, unit: text(&row["unit"]) })))
+    pub async fn find(app: &Shared, project: Uuid) -> Result<Option<Self>, Failure> {
+        let server = Server::find(app, project).await?;
+        Ok(server.map(|server| Self { project, subdomain: server.subdomain.clone(), server }))
     }
 
     pub fn subdomain(&self) -> &str {
@@ -65,9 +57,9 @@ impl Site {
     }
 
     /// Stops what runs and removes what visitors could see. Does as much as it can.
-    pub async fn take_down(&self, app: &App) -> Left {
+    pub async fn take_down(&self, app: &Shared) -> Left {
         let mut left = Left::default();
-        if let Err(why) = self.stop(app).await {
+        if let Err(why) = self.server.remove(app).await {
             tracing::warn!("cannot stop the server of project {}: {why}", self.project);
         }
         if let Err(why) = app.sites.forget(&self.subdomain).await {
@@ -118,40 +110,11 @@ impl Site {
         errors.dedup();
         if errors.is_empty() { Ok(()) } else { Err(errors.join("; ")) }
     }
-
-    async fn stop(&self, app: &App) -> Result<(), String> {
-        let system = async |program: &str, args: &[&str]| {
-            let output = run("/".as_ref(), program, args, SYSTEM_TIMEOUT).await?;
-            if output.ok { Ok(()) } else { Err(output.error) }
-        };
-        match &self.unit {
-            Some(unit) if unit.starts_with("doable-app@") => system("systemctl", &["disable", "--now", "--", unit]).await,
-            Some(unit) if unit.starts_with("doable-proc:") => {
-                let folder = app.projects.join(self.project.to_string()).join("dist-server");
-                let Some(process) = process_in(&folder).await else { return Ok(()) };
-                system("kill", &["-TERM", "--", &format!("-{process}")]).await
-            }
-            _ => Ok(()),
-        }
-    }
-}
-
-/// The server that runs in a folder. The app can write the file with its number,
-/// so the number only counts if that process really runs there.
-async fn process_in(folder: &Path) -> Option<u32> {
-    let file = folder.join(".doable-runtime.json");
-    if fs::metadata(&file).await.ok()?.len() > MAX_STATE {
-        return None;
-    }
-    let state: Value = serde_json::from_slice(&fs::read(&file).await.ok()?).ok()?;
-    let process = state["pid"].as_u64().and_then(|id| u32::try_from(id).ok()).filter(|id| *id > 1)?;
-    let runs_in = fs::read_link(format!("/proc/{process}/cwd")).await.ok()?;
-    (runs_in == fs::canonicalize(folder).await.ok()?).then_some(process)
 }
 
 impl Sites {
     /// Caddy no longer passes requests on to the server of an app.
-    async fn forget(&self, subdomain: &str) -> Result<(), String> {
+    pub(crate) async fn forget(&self, subdomain: &str) -> Result<(), String> {
         let Some(caddy) = self.caddy.as_ref().filter(|_| is_label(subdomain)) else { return Ok(()) };
         let request = caddy.client.request(Method::DELETE, format!("{}/id/doable-app-{subdomain}", caddy.url));
         // It refuses requests that do not say where they come from.
@@ -163,30 +126,41 @@ impl Sites {
             Err(error) => Err(error.to_string()),
         }
     }
+
+    /// Caddy passes requests on to the server of an app. False if there is no Caddy.
+    pub(crate) async fn route(&self, subdomain: &str, host: &str, port: u16) -> Result<bool, String> {
+        self.forget(subdomain).await?;
+        let Some(caddy) = self.caddy.as_ref().filter(|_| is_label(subdomain)) else { return Ok(false) };
+        let route = server::route(subdomain, host, port, &self.publishing.api);
+        let request = caddy.client.put(format!("{}{ROUTES}/0", caddy.url)).header("origin", &caddy.url).json(&route);
+        match request.send().await {
+            Ok(answer) if answer.status().is_success() => Ok(true),
+            Ok(answer) => Err(format!("Caddy answered {}", answer.status())),
+            Err(error) if error.is_connect() => Ok(false),
+            Err(error) => Err(error.to_string()),
+        }
+    }
+
+    /// The names of the routes that Caddy has, if it can be asked.
+    pub(crate) async fn routes(&self) -> Option<Vec<String>> {
+        let caddy = self.caddy.as_ref()?;
+        let answer = caddy.client.get(format!("{}{ROUTES}", caddy.url)).header("origin", &caddy.url).send().await.ok()?;
+        let routes: Value = answer.error_for_status().ok()?.json().await.ok()?;
+        Some(routes.as_array()?.iter().filter_map(|route| route["@id"].as_str().map(str::to_owned)).collect())
+    }
 }
+
+const ROUTES: &str = "/config/apps/http/servers/srv0/routes";
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[tokio::test]
-    async fn only_servers_in_their_folder_are_stopped() {
+    #[test]
+    fn names_of_sites() {
         for name in ["", "..", "a/b", "A", "a.b"] {
             assert!(!is_label(name), "{name}");
         }
         assert!(is_label("portfolio-page-x7k2m"));
-
-        let folder = std::env::temp_dir().join(format!("rigo-{}", Uuid::new_v4()));
-        std::fs::create_dir(&folder).unwrap();
-        let mut child = std::process::Command::new("sleep").arg("30").current_dir(&folder).spawn().unwrap();
-        let write = |id: u32| std::fs::write(folder.join(".doable-runtime.json"), format!("{{\"pid\":{id}}}")).unwrap();
-        write(child.id());
-        assert_eq!(process_in(&folder).await, Some(child.id()));
-        // That is this test, somewhere else.
-        write(std::process::id());
-        assert_eq!(process_in(&folder).await, None);
-        child.kill().unwrap();
-        child.wait().unwrap();
-        std::fs::remove_dir_all(&folder).unwrap();
     }
 }

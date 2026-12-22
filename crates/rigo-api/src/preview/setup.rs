@@ -46,6 +46,15 @@ fn with_plugin(config: &str) -> String {
     config
 }
 
+/// Writes the plugin if the settings of a project want it.
+pub fn plugin(folder: &Path) -> Result<(), String> {
+    let uses = |name: &str| std::fs::read_to_string(folder.join(name)).is_ok_and(|config| config.contains("vite-plugin-source-annotations"));
+    if ["vite.config.ts", "vite.config.js", "vite.config.mjs"].into_iter().any(uses) {
+        put(folder, ".doable/vite-plugin-source-annotations.js", PLUGIN)?;
+    }
+    Ok(())
+}
+
 pub fn annotations(folder: &Path) -> Result<(), String> {
     put(folder, ".doable/vite-plugin-source-annotations.js", PLUGIN)?;
     let Ok(config) = std::fs::read_to_string(folder.join("vite.config.ts")) else { return Ok(()) };

@@ -2347,34 +2347,12 @@ async fn apps_reach_their_database_through_node() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn projects_are_published_one_at_a_time() {
-    use axum::{Json, Router, body::Body, extract::State, routing::post};
-    use rigo_api::{db::Db, params};
-    use std::sync::OnceLock;
-    // Builds what is asked: well in production, badly for the preview, and it stops in the middle for `doable-path`.
-    static NODE_DB: OnceLock<Db> = OnceLock::new();
-    async fn build(State(()): State<()>, Json(asked): Json<Value>) -> Body {
-        let id = asked["deploymentId"].as_str().unwrap().to_owned();
-        let db = NODE_DB.get().unwrap();
-        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
-        let result = match (asked["environment"].as_str(), asked["adapterName"].as_str()) {
-            (_, Some("doable-path")) => return "{\"log\":\"a\"}\n{\"lo".into(),
-            (Some("preview"), _) => json!({ "status": "failed", "error": "bad", "errorCode": "build_failed_compile" }),
-            _ => {
-                const LIVE: &str = "
-                    WITH shown AS (UPDATE projects SET subdomain = 'shop', published_url = 'https://t-shop' WHERE id = $2)
-                    UPDATE deployments SET status = 'live', url = 'https://t-shop', build_log = 'ok', build_time_ms = 5
-                    WHERE id = $1";
-                db.all(LIVE, params![&id, PROJECT]).await.unwrap();
-                json!({ "status": "live" })
-            }
-        };
-        let said = [json!({ "log": "one\n" }), json!({ "log": "Deploying...\n" }), json!({ "result": result })];
-        said.map(|line| format!("{line}\n")).concat().into()
-    }
-    let node = Router::new().route("/internal/deploy", post(build)).with_state(());
-    let Some(service) = Service::with(None, node).await else { return };
+    let Some(service) = Service::start().await else { return };
     service.seed().await;
-    NODE_DB.set(service.db.clone()).ok().unwrap();
+    let forget = "WITH gone AS (DELETE FROM project_runtime) UPDATE projects SET subdomain = NULL, published_url = NULL WHERE id = $1";
+    service.db.all(forget, rigo_api::params![PROJECT]).await.unwrap();
+    let folder = service.write_vite(PROJECT);
+    let sites = std::path::PathBuf::from(&service.app.as_ref().unwrap().sites.folder);
     let path = |end: &str| format!("/deploy/{PROJECT}{end}");
     let send = async |method: Method, end: &str, user: &str, body: Value| service.send(method, &path(end), user, body).await;
 
@@ -2385,54 +2363,172 @@ async fn projects_are_published_one_at_a_time() {
     assert_eq!(send(Method::POST, "", "ani", json!({ "environment": "x" })).await.0, 400);
     let (a, b) = tokio::join!(send(Method::POST, "", "ani", json!({})), send(Method::POST, "/publish", "ani", json!({})));
     let (done, busy) = if a.0 == 200 { (a, b) } else { (b, a) };
-    assert_eq!((done.0, busy.0), (200, 409));
+    assert_eq!((done.0, busy.0), (200, 409), "{done:?}");
     let first = done.1["data"]["deploymentId"].clone();
     assert_eq!(busy.1["deploymentId"], first);
-    assert_eq!((&done.1["data"]["url"], &done.1["data"]["buildTimeMs"]), (&json!("https://t-shop"), &json!(5)));
 
-    // The stream says the same.
+    // Without names of their own, sites are under the address of the server.
+    let (_, shown) = send(Method::GET, "/status", "ani", Value::Null).await;
+    let name = shown["subdomain"].as_str().unwrap().to_owned();
+    assert!(name.starts_with("shop-") && name.len() == 10, "{name}");
+    assert_eq!((&done.1["data"]["url"], &shown["publishedUrl"]), (&json!(format!("http://app.test/sites/{name}/")), &done.1["data"]["url"]));
+    let read = |path: std::path::PathBuf| std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+    let page = read(sites.join(&name).join("index.html"));
+    let code: Value = serde_json::from_str(&read(sites.join(&name).join("assets/a.js"))).unwrap();
+    let key = code["key"].as_str().unwrap();
+    assert!(page.contains(&format!("TOKEN=\"{key}\"")) && page.ends_with(&format!("/sites/{name}/")), "{page}");
+    assert_eq!((&code["mode"], &code["database"]), (&json!("production"), &Value::Null));
+    let made = "SELECT allowed_origins[1] AS origin FROM project_api_keys WHERE key_prefix = $1";
+    assert_eq!(service.db.one(made, rigo_api::params![&key[..8]]).await.unwrap().unwrap()["origin"], "http://app.test");
+    let noted = "SELECT count(*)::int AS count FROM deployment_artifacts a JOIN deployments d ON d.id = a.deployment_id WHERE d.id = $1";
+    let id = first.as_str().unwrap();
+    assert_eq!(service.db.one(noted, rigo_api::params![id]).await.unwrap().unwrap()["count"], 2);
+
+    // The stream says the same, and nobody sees what is secret.
+    std::fs::write(folder.join("broken"), "").unwrap();
     let request = service.request(Method::POST, &path("/stream")).bearer_auth(common::token("ani"));
     let text = request.json(&json!({ "environment": "preview" })).send().await.unwrap().text().await.unwrap();
-    let kinds: Vec<_> = text.lines().filter_map(|line| line.strip_prefix("event: ")).collect();
-    assert_eq!(kinds, ["status", "log", "status", "log", "error", "done"], "{text}");
+    let mut kinds: Vec<_> = text.lines().filter_map(|line| line.strip_prefix("event: ")).collect();
+    kinds.dedup();
+    assert_eq!(kinds, ["status", "log", "error", "done"], "{text}");
+    assert!(text.contains("Error: it is broken") && text.contains("Build exited with code 3"), "{text}");
     let failed = send(Method::POST, "/publish/preview", "ani", json!({})).await;
     assert_eq!((failed.0, &failed.1["errorCode"]), (422, &json!("build_failed_compile")));
-    // One that nobody ends is not in the way of the next.
-    let ended = send(Method::POST, "", "ani", json!({ "adapter": "doable-path" })).await;
-    assert_eq!(ended.0, 500);
-    assert!(ended.1["data"]["errorMessage"].as_str().unwrap().contains("Try again"), "{ended:?}");
+    assert!(sites.join(&name).join("index.html").is_file() && !sites.join(format!("p-{name}")).exists());
+    std::fs::remove_file(folder.join("broken")).unwrap();
 
-    let (_, history) = send(Method::GET, "/history", "cici", Value::Null).await;
-    let states: Vec<_> = history["data"].as_array().unwrap().iter().map(|one| one["status"].as_str().unwrap()).collect();
-    assert_eq!(states, ["failed", "failed", "failed", "live"]);
-    let back = format!("/rollback/{}", first.as_str().unwrap());
+    let back = format!("/rollback/{id}");
     let (status, again) = send(Method::POST, &back, "ani", json!({})).await;
-    assert_eq!((status, &again["data"]["rolledBackTo"]), (200, &first));
+    assert_eq!((status, &again["data"]["rolledBackTo"]), (200, &first), "{again}");
+    let (_, history) = send(Method::GET, "/history", "cici", Value::Null).await;
+    let states: Vec<_> = history["data"].as_array().unwrap().iter().take(4).map(|one| one["status"].as_str().unwrap()).collect();
+    assert_eq!(states, ["live", "failed", "failed", "live"]);
+    // The second time it has the same key.
+    assert_eq!(read(sites.join(&name).join("index.html")), page);
 
     // Only its own folders go.
-    let sites = service.app.as_ref().unwrap().sites.folder.clone();
-    for name in ["t-shop/live", "t-p-shop/live", "shop", "p-shop", "t-other/live"] {
-        std::fs::create_dir_all(format!("{sites}/{name}")).unwrap();
+    let own = [format!("t-{name}/live"), format!("t-p-{name}/live"), name.clone(), format!("p-{name}"), "t-other/live".to_owned()];
+    for name in &own {
+        std::fs::create_dir_all(sites.join(name)).unwrap();
     }
     let (status, gone) = send(Method::DELETE, "/publish", "ani", json!({})).await;
     assert_eq!((status, &gone["data"]["filesError"], &gone["data"]["dnsError"]), (200, &Value::Null, &Value::Null));
-    assert_eq!(gone["data"]["removedHostnames"], json!(["t-shop.sites.example", "t-p-shop.sites.example"]));
+    assert_eq!(gone["data"]["removedHostnames"], json!([format!("t-{name}.sites.example"), format!("t-p-{name}.sites.example")]));
     let left: Vec<_> = std::fs::read_dir(&sites).unwrap().map(|one| one.unwrap().file_name()).collect();
     assert_eq!(left, ["t-other"]);
     let (_, shown) = send(Method::GET, "/status", "ani", Value::Null).await;
-    assert_eq!((&shown["publishedUrl"], &shown["subdomain"]), (&Value::Null, &json!("shop")));
+    assert_eq!((&shown["publishedUrl"], &shown["subdomain"]), (&Value::Null, &json!(name)));
 
     // A site goes with its project.
-    std::fs::create_dir_all(format!("{sites}/t-shop/live")).unwrap();
+    let site = sites.join(format!("t-{name}"));
+    std::fs::create_dir_all(site.join("live")).unwrap();
     assert_eq!(service.send(Method::DELETE, &format!("/projects/{PROJECT}"), "ani", json!({})).await.0, 200);
     for _ in 0..50 {
         tokio::time::sleep(std::time::Duration::from_millis(50)).await;
-        if !std::path::Path::new(&format!("{sites}/t-shop")).exists() {
+        if !site.exists() {
             break;
         }
     }
-    assert!(!std::path::Path::new(&format!("{sites}/t-shop")).exists());
+    assert!(!site.exists());
     service.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn projects_with_a_server_are_published() {
+    let Some(service) = Service::start().await else { return };
+    service.seed().await;
+    let change = "
+        WITH gone AS (DELETE FROM project_runtime)
+        UPDATE projects SET subdomain = NULL, published_url = NULL, framework_id = 'nextjs-app' WHERE id = $1";
+    service.db.all(change, rigo_api::params![PROJECT]).await.unwrap();
+    let folder = service.write(PROJECT, &[
+        ("package.json", br#"{"name":"shop"}"#), ("version", b"one"), ("node_modules/next/package.json", b"{}"),
+        ("node_modules/next/dist/bin/next", include_bytes!("next.cjs")),
+    ]);
+    let publish = async |end: &str| service.send(Method::POST, &format!("/deploy/{PROJECT}{end}"), "ani", json!({})).await;
+    let runtime = async || service.send(Method::GET, &format!("/projects/{PROJECT}/runtime"), "ani", Value::Null).await.1["data"].clone();
+    let ask = async |runtime: &Value| {
+        let url = format!("http://{}/", runtime["listen_addr"].as_str().unwrap());
+        let said: Value = reqwest::get(url).await.unwrap().json().await.unwrap();
+        said
+    };
+
+    let (status, done) = publish("").await;
+    assert_eq!(status, 200, "{done}");
+    let url = done["data"]["url"].as_str().unwrap();
+    assert!(url.starts_with("https://t-shop-") && url.ends_with(".sites.example"), "{url}");
+    let first = runtime().await;
+    assert_eq!((&first["state"], &first["runtime_kind"]), (&json!("running"), &json!("process")));
+    let said = ask(&first).await;
+    assert_eq!((&said["version"], &said["env"]["NODE_ENV"]), (&json!("one"), &json!("production")));
+    assert_eq!(said["env"]["DATABASE_URL"], Value::Null);
+    if rustix_is_root() {
+        assert!(said["user"].as_u64().unwrap() >= 10_001, "{said}");
+    }
+    let (_, logs) = service.send(Method::GET, &format!("/projects/{PROJECT}/runtime/logs"), "ani", Value::Null).await;
+    assert_eq!(logs["data"], json!(["listening"]));
+
+    // The new server has the port of the old one.
+    std::fs::write(folder.join("version"), "two").unwrap();
+    assert_eq!(publish("").await.0, 200);
+    let second = runtime().await;
+    assert_eq!((&second["listen_addr"], second["systemd_unit"] == first["systemd_unit"]), (&first["listen_addr"], false));
+    assert_eq!(ask(&second).await["version"], "two");
+    // There is only one, which is not that of a preview.
+    let (status, refused) = publish("/publish/preview").await;
+    assert_eq!(status, 500);
+    assert!(refused["data"]["errorMessage"].as_str().unwrap().contains("there can only be one"), "{refused}");
+    // One that does not start leaves the old one.
+    std::fs::write(folder.join("silent"), "").unwrap();
+    let (status, failed) = publish("").await;
+    assert_eq!(status, 500);
+    assert!(failed["data"]["errorMessage"].as_str().unwrap().contains("it is broken"), "{failed}");
+    let third = runtime().await;
+    assert_eq!((&third["state"], ask(&third).await["version"].clone()), (&json!("running"), json!("two")));
+
+    // It is started again when it ends, but not when somebody stopped it.
+    let watch = tokio::spawn(rigo_api::deploy::server::watch(service.app.clone().unwrap()));
+    let end = format!("http://{}/end", third["listen_addr"].as_str().unwrap());
+    assert!(reqwest::get(&end).await.is_err());
+    watch.abort();
+    let watch = tokio::spawn(rigo_api::deploy::server::watch(service.app.clone().unwrap()));
+    let mut again = Value::Null;
+    for _ in 0..100 {
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        again = runtime().await;
+        if again["systemd_unit"] != third["systemd_unit"] {
+            break;
+        }
+    }
+    assert_eq!((&again["state"], &again["fail_count"]), (&json!("running"), &json!(1)));
+    assert_eq!(ask(&again).await["version"], "two");
+    watch.abort();
+    let stop = format!("/admin/runtime/{PROJECT}/stop");
+    let (status, stopped) = service.send(Method::POST, &stop, "dodi", json!({})).await;
+    assert_eq!(status, 200, "{stopped}");
+    assert!(reqwest::get(&end).await.is_err());
+    assert_eq!(runtime().await["state"], "stopped");
+    let (status, started) = service.send(Method::POST, &format!("/projects/{PROJECT}/runtime/restart"), "ani", json!({})).await;
+    assert_eq!(status, 200, "{started}");
+    let last = runtime().await;
+    assert_eq!(ask(&last).await["version"], "two");
+
+    // It goes with its project.
+    assert_eq!(service.send(Method::DELETE, &format!("/projects/{PROJECT}"), "ani", json!({})).await.0, 200);
+    let mut gone = false;
+    for _ in 0..100 {
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        gone = reqwest::get(&end).await.is_err() && !folder.exists();
+        if gone {
+            break;
+        }
+    }
+    assert!(gone);
+    service.stop().await;
+}
+
+fn rustix_is_root() -> bool {
+    std::os::unix::fs::MetadataExt::uid(&std::fs::metadata("/proc/self").unwrap()) == 0
 }
 
 #[tokio::test(flavor = "multi_thread")]

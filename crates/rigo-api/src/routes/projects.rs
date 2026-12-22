@@ -442,8 +442,6 @@ pub async fn delete(State(app): State<Shared>, User(user): User, Path(id): One) 
         if execute(&work, "DELETE FROM projects WHERE id = $1", params![project]).await? == 0 {
             return fail(404, MISSING);
         }
-        // Node removes its picture.
-        execute(&work, "SELECT pg_notify('project_deleted', $1)", params![project]).await?;
         Ok(work.commit().await?)
     };
     timeout(DELETE_TIMEOUT, work).await??;
@@ -451,13 +449,13 @@ pub async fn delete(State(app): State<Shared>, User(user): User, Path(id): One) 
     let folder = app.projects.join(project.to_string());
     tokio::spawn(async move {
         app.ai.engines.evict(&project.to_string()).await;
-        // Its server says in its folder which process it is.
         if let Some(site) = site {
             site.take_down(&app).await;
         }
         // The second time for what its server still wrote.
         for wait in [0, 10] {
             sleep(Duration::from_secs(wait)).await;
+            app.previews.owners.take_back(&folder).await;
             if let Err(error) = tokio::fs::remove_dir_all(&folder).await
                 && error.kind() != std::io::ErrorKind::NotFound
             {

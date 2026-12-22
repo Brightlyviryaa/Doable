@@ -30,33 +30,16 @@ if (process.env.NODE_ENV !== "test") {
   }
 }
 
-// Register framework adapters into the process-wide registry BEFORE any
-// module that resolves a framework by id is imported. Idempotent.
-import { initFrameworks } from "./frameworks/init.js";
 import { startDataPoolSweeper } from "./data-worker/pool.js";
 import { DOABLE_APP_DB_ENABLED } from "./data-worker/config.js";
-initFrameworks();
 // Per-app DB worker pool idle reaper (PRD per-app-db 07). No-op unless enabled.
 if (DOABLE_APP_DB_ENABLED) startDataPoolSweeper();
-
-// Per-app runtime supervisor (Phase 5 — PRD 06 §4.4). Subscribes to
-// systemd journal so project_runtime.state reflects real unit health.
-// No-op on Windows/macOS dev hosts.
-import { startSupervisor, startHealthCheckLoop, startIdleDetection } from "./runtime/supervisor.js";
-const _supervisor = startSupervisor();
-const _healthLoop = startHealthCheckLoop();
-const _idleDetector = startIdleDetection();
 
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { seedAiProviderFromEnv } from "./lib/seedAiProviderFromEnv.js";
 import { sql } from "./db/index.js";
-import { getProjectPath } from "./ai/project-files.js";
-import { clearBuffer } from "./build-events/index.js";
-import { watchEnabledFrameworks } from "./frameworks/enabled.js";
-import { invalidateTanStackStartCache } from "./projects/detect-tanstack-start.js";
 import { internalRoutes } from "./routes/internal.js";
-import { sandboxBootProbe } from "./sandbox/boot-probe.js";
 import { tracingMiddleware } from "./tracing/middleware.js";
 import { startTracingRetention } from "./tracing/retention.js";
 
@@ -115,25 +98,6 @@ async function ensureProjectFilesTableExists(): Promise<void> {
   `;
 }
 
-// ─── Sandbox boot probe (PRD ch 10 — observability) ────────
-// Logs the resolved sandbox matrix and fail-closes in prod/staging
-// when no isolating backend is available. In dev/off the throw is
-// caught so local devs without bubblewrap/psroot can still boot.
-const _hardening = (process.env.DOABLE_HARDENING_LEVEL ?? "dev").trim().toLowerCase();
-if (_hardening === "prod" || _hardening === "staging") {
-  await sandboxBootProbe();
-} else {
-  try {
-    await sandboxBootProbe();
-  } catch (err) {
-    console.warn(
-      `[sandbox] WARNING: boot probe threw in dev/off mode: ${
-        err instanceof Error ? err.message : String(err)
-      }`,
-    );
-  }
-}
-
 const app = new Hono({ strict: false });
 app.use("*", tracingMiddleware);
 app.route("/internal", internalRoutes);
@@ -161,22 +125,6 @@ console.log(`Doable API starting on ${host}:${port}`);
 
 await ensureProjectFilesTableExists().catch((err) => {
   console.warn("[startup] ensure project_files table failed:", err);
-});
-
-await watchEnabledFrameworks();
-
-// rigo-api says when a project got other files, for example from GitHub.
-sql.listen("project_context", (project) => {
-  invalidateTanStackStartCache(getProjectPath(project));
-}).catch((err: unknown) => {
-  console.warn("[startup] cannot listen for changed projects:", err);
-});
-// It also removes the files of a deleted project.
-sql.listen("project_deleted", (project) => {
-  invalidateTanStackStartCache(getProjectPath(project));
-  clearBuffer(project);
-}).catch((err: unknown) => {
-  console.warn("[startup] cannot listen for deleted projects:", err);
 });
 
 // Bootstrap the setup wizard from env vars when the admin exported a key

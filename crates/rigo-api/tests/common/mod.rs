@@ -198,6 +198,9 @@ impl Service {
                 caddyfile: caddyfile.clone(),
                 reload: vec!["test".into(), "-f".into(), caddyfile.to_str().unwrap().into()],
                 lock: Mutex::default(),
+                publishing: rigo_api::deploy::Publishing::new("", "http://app.test", "", "127.0.0.1:4000".into()),
+                servers: Mutex::default(),
+                logs: projects.join("servers"),
             },
             integrations: {
                 let stand_in = Some(github.to_owned()).filter(|url| !url.is_empty());

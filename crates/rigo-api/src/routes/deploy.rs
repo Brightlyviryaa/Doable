@@ -1,6 +1,6 @@
-//! Publishing projects. Node builds them; this starts it and says how it goes.
+//! Publishing projects, and what was published before.
 
-use std::{collections::HashMap, convert::Infallible, time::{Duration, Instant}};
+use std::{collections::HashMap, convert::Infallible, sync::Arc, time::{Duration, Instant}};
 
 use axum::{
     extract::{Path, Query, State},
@@ -13,6 +13,7 @@ use uuid::Uuid;
 use super::{check_project, community::execute, projects::{Found, find}, whole_number};
 use crate::{
     Shared, activity,
+    deploy::{self, Log, Publish, Refused},
     http::{Answer, Failure, Json, User, answer, data, fail, refuse},
     limits::{DEPLOY_TIMEOUT, LISTENER_TIMEOUT},
     params,
@@ -61,6 +62,13 @@ async fn tell(listener: &mut Listener, kind: &'static str, value: Value) {
     }
 }
 
+async fn say(listener: &mut Listener, line: String) {
+    if line == "Deploying...\n" {
+        tell(listener, "status", json!({ "step": "deploying", "message": "Deploying..." })).await;
+    }
+    tell(listener, "log", json!({ "text": line })).await;
+}
+
 impl Work {
     /// Only one at a time: they share a folder.
     async fn begin(app: Shared, id: &str, user: Uuid, preview: bool, adapter: &str) -> Result<Self, Failure> {
@@ -94,39 +102,27 @@ impl Work {
 
     /// Goes on when nobody listens any more.
     async fn run(self, mut listener: Listener) -> Result<Outcome, Failure> {
-        let body = json!({
-            "projectId": self.project.to_string(), "userId": self.user.to_string(), "deploymentId": self.id.to_string(),
-            "environment": self.environment(), "adapterName": self.adapter,
-        });
-        let build = async {
-            let mut lines = self.app.gateway.listen("/internal/deploy", &self.app.internal_secret, &body).await?;
-            while let Some(mut line) = lines.next().await? {
-                if line["log"].is_string() {
-                    if line["log"] == "Deploying...\n" {
-                        tell(&mut listener, "status", json!({ "step": "deploying", "message": "Deploying..." })).await;
-                    }
-                    tell(&mut listener, "log", json!({ "text": line["log"].take() })).await;
-                } else if line["result"].is_object() {
-                    return Ok(line["result"].take());
+        let publish = Publish {
+            id: self.id, project: self.project, user: self.user, preview: self.preview, by_path: self.adapter == "doable-path",
+        };
+        let (log, mut lines) = Log::new();
+        let log = Arc::new(log);
+        let result = {
+            let publishing = timeout(DEPLOY_TIMEOUT, deploy::run(&self.app, &publish, &log));
+            tokio::pin!(publishing);
+            loop {
+                tokio::select! {
+                    biased;
+                    Some(line) = lines.recv() => say(&mut listener, line).await,
+                    ended = &mut publishing => break ended,
                 }
             }
-            Err("The server stopped before it was published. Try again.".to_owned())
         };
-        // What Node says about the build, for those who have the project open.
-        let told = async {
-            let ask = json!({ "project": self.project.to_string(), "after": null });
-            if let Ok(mut lines) = self.app.gateway.listen("/internal/events", &self.app.internal_secret, &ask).await {
-                while let Ok(Some(mut event)) = lines.next().await {
-                    if let Some(kind) = event["type"].as_str().map(str::to_owned) {
-                        self.app.previews.events.tell(self.project, &kind, event["data"].take());
-                    }
-                }
-            }
-            std::future::pending().await
-        };
-        let build = async { tokio::select! { ended = build => ended, () = told => unreachable!("it has no end") } };
-        let ended = timeout(DEPLOY_TIMEOUT, build).await.unwrap_or_else(|_| Err("It took too long".into()));
-        let result = ended.unwrap_or_else(|why| json!({ "status": "failed", "error": why }));
+        while let Ok(line) = lines.try_recv() {
+            say(&mut listener, line).await;
+        }
+        let late = || Err(Refused { why: "It took too long".into(), code: None });
+        let refused = result.unwrap_or_else(|_| late()).err();
 
         // What nobody ended, this does.
         const END: &str = "
@@ -134,15 +130,15 @@ impl Work {
               UPDATE deployments SET status = 'failed', error_message = $2, completed_at = now()
               WHERE id = $1 AND status IN ('queued', 'building', 'deploying'))
             SELECT url, build_log, build_time_ms, deploy_time_ms FROM deployments WHERE id = $1";
-        let error = result["error"].as_str();
+        let error = refused.as_ref().map(|refused| &*refused.why);
         let row = self.app.db.one(END, params![self.id, error.or(Some("Unknown error"))]).await?.unwrap_or_default();
         let mut said = json!({
-            "deploymentId": self.id.to_string(), "url": row["url"], "status": result["status"],
+            "deploymentId": self.id.to_string(), "url": row["url"], "status": if error.is_some() { "failed" } else { "live" },
             "buildTimeMs": row["build_time_ms"].as_i64().unwrap_or(0),
             "deployTimeMs": row["deploy_time_ms"].as_i64().unwrap_or(0),
             "durationMs": self.start.elapsed().as_millis() as u64,
         });
-        if result["status"] == "live" {
+        let Some(refused) = refused else {
             let url = row["url"].as_str().unwrap_or_default();
             let summary = format!("published {}to {url}", if self.preview { "preview " } else { "" });
             let more = json!({ "url": url, "environment": self.environment() });
@@ -153,9 +149,8 @@ impl Work {
             tell(&mut listener, "complete", said.clone()).await;
             tell(&mut listener, "done", json!({})).await;
             return Ok((said, None));
-        }
-        let code = &result["errorCode"];
-        let why = match code.as_str() {
+        };
+        let why = match refused.code {
             Some("sites_dir_unwritable") => (503, "Publishing temporarily unavailable"),
             // Something is wrong with the project, not the server.
             Some("build_failed_compile") => (422, "Deployment failed"),
@@ -164,9 +159,9 @@ impl Work {
         if let Some(said) = said.as_object_mut() {
             said.retain(|name, _| !matches!(&**name, "url" | "status"));
             said.insert("buildLog".into(), row["build_log"].as_str().unwrap_or_default().into());
-            said.insert("errorMessage".into(), error.unwrap_or("Unknown error").into());
-            if code.is_string() {
-                said.insert("errorCode".into(), code.clone());
+            said.insert("errorMessage".into(), refused.why.into());
+            if let Some(code) = refused.code {
+                said.insert("errorCode".into(), code.into());
             }
         }
         tell(&mut listener, "error", said.clone()).await;

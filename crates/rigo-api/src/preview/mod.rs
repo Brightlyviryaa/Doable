@@ -2,15 +2,16 @@
 //! that somebody looks at.
 
 pub mod events;
-mod owners;
-mod packages;
+pub(crate) mod owners;
+pub(crate) mod packages;
 mod page;
+pub(crate) mod program;
 mod proxy;
-mod setup;
+pub(crate) mod setup;
 mod socket;
 mod start;
 mod styles;
-mod variables;
+pub(crate) mod variables;
 
 use std::{
     collections::{HashMap, HashSet},
@@ -76,7 +77,7 @@ pub struct Previews {
     first: u16,
     servers: Lock<HashMap<Uuid, Server>>,
     pub events: events::Events,
-    owners: owners::Owners,
+    pub(crate) owners: owners::Owners,
     /// Packages that were installed for a project, or could not be.
     tried: Lock<HashMap<Uuid, (Instant, HashSet<String>)>>,
     /// Servers that could not start a moment ago. Pages ask again and again.

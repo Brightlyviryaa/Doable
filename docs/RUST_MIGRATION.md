@@ -12,7 +12,7 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `doable-cli` | – | Was already Rust |
 | `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. `docore` is gone; `dovault` stays until the API code that imports it is ported. |
 | `packages/shared`, `packages/db` | 12,400 | With the API routes that use them |
-| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, connects services such as Slack and Supabase, finds, tests and signs in to MCP servers, gives the apps that users make connected services, an AI, a database and accounts of their own, publishes projects, starts and measures their previews, writes what the visual editor changes, runs the turns of the AI with all of its tools, looks whether the preview works, keeps conversations and suggests what to say next, shows admins what Node does, sends email and runs migrations. These are all public routes. Node still runs the code of services, the databases of apps and the build of what is published; only `rigo-api` can ask it. |
+| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, connects services such as Slack and Supabase, finds, tests and signs in to MCP servers, gives the apps that users make connected services, an AI, a database and accounts of their own, builds and publishes projects, runs the servers of those that need one, starts and measures their previews, writes what the visual editor changes, runs the turns of the AI with all of its tools, looks whether the preview works, keeps conversations and suggests what to say next, shows admins what Node does, sends email and runs migrations. These are all public routes. Node still runs the code of services and the databases of apps; only `rigo-api` can ask it. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
 | `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
@@ -84,7 +84,7 @@ Differences from the original:
 - Statistics of AI usage are added up by Postgres. The original read every request of a user into
   memory for the summary.
 - Decisions about a listing of the marketplace change its status and the log together or not at all.
-- Node keeps the limits of plans and the enabled frameworks for a minute, so changes to them take up to that long.
+- Node keeps the limits of plans for a minute, so changes to them take up to that long.
 - Traces of the AI need access to the project. The original showed those of any project to anyone signed in.
 - Viewers get a 403 when they try to make or change an API key, where the database refused with a 500.
 - An invite to a workspace never lowers a role. An owner who opened a link for viewers became a viewer.
@@ -224,11 +224,30 @@ Differences from the original:
   more rows or more time than the settings of the server allow.
 - Only those who can change a project can publish it or take it down, and only its members see its deployments
   and their logs; in the original, anyone signed in could do all of that to any project. Two people cannot
-  publish at the same moment, also not with the stream. Node still builds and copies the files.
+  publish at the same moment, also not with the stream.
 - A deployment whose server stopped counts as failed at once, not after 30 minutes. Going back to a version
   publishes the files of now, as before, but the old one only counts as replaced once that worked.
 - Taking a site down, or deleting its project, also stops its server and removes its route and files. The
   original left the servers running, and everything when a project was deleted.
+- A build and the installs before it do not see the secrets of the server, and npm runs no scripts of packages. What
+  the project wrote into the output of its build cannot bring files from outside of its folder to visitors: links
+  are left out, or kept only when they stay inside. The log of a build, the log of a server and the size of a site
+  have limits, and the log leaves out secrets.
+- New files take the place of the old ones at once, not file by file. A new server that does not start leaves the old
+  one running. In the original, publishing again removed the file with the number of the old server, which then went on
+  answering with the old version on the same port.
+- Published servers run as the user of their project, not as the user of the API, with or without systemd. Their unit
+  has the name of the address of the site. The original used the short name of the project, which two workspaces can
+  both have, so one could take the place of the other. They also get the variables of the project now.
+- A server that ends or does not answer is started again, up to five times, and works again after the API or the
+  computer started again. The original stopped sites half an hour after they were published, as nothing said that they
+  were used, and lost the way to them whenever Caddy read its file again.
+- A project with a server has only one. Publishing its preview while the site is live is refused; before, the
+  preview silently took the place of the site.
+- Next.js projects need `output: "standalone"` (new ones have it) or `output: "export"`. Publishing says so.
+- `.env.production.local`, which the API wrote for Vite, is removed: the build gets the variables directly, so those
+  of a service that is not connected any more do not stay.
+- The folder of a project cannot be read by the users of other projects.
 - Domains of their own find the files of a site also when `PUBLISH_SUBDOMAIN_PREFIX` is set.
 - Only those who can change a project can stop or restart its preview or have a new picture made of it. Anyone
   signed in could have pictures made of any project. A picture of the page that says that the preview starts no
@@ -295,7 +314,7 @@ Differences from the original:
   the server. Both happened outside of any sandbox.
 - A new project does not get the npm package `path` any more. It was installed because `vite.config.ts` uses the
   module of Node with that name.
-- The user of a stopped project is not given to another one while files belong to it. Builds and databases take users
+- The user of a stopped project is not given to another one while files belong to it. Databases take users
   from the end of the range.
 - When the server runs as root, commands of the AI run as the user of the project, who owns the files since the first
   preview.

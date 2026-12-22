@@ -7,16 +7,17 @@ use serde_json::{Value, json};
 use uuid::Uuid;
 
 use super::{
-    admin_projects::{error_of, measure, system},
-    check_member,
+    admin_projects::measure,
+    check_member, check_project,
     projects::find,
     whole_number,
 };
 use crate::{
     Shared,
+    deploy::server,
     http::{Answer, Failure, Json, User, answer, data, fail, refuse},
     limits::{MAX_HOSTS, MAX_INSTANCES},
-    params,
+    params, redact,
 };
 
 type One = Path<String>;
@@ -54,10 +55,10 @@ async fn unit(app: &Shared, id: &str) -> Result<Option<(String, bool)>, Failure>
 pub async fn metrics(State(app): State<Shared>, User(user): User, Path(id): One) -> Answer {
     let id = check(&app, &id, user, false).await?;
     const QUERY: &str = "
-        SELECT p.slug FROM project_runtime r JOIN projects p ON p.id = r.project_id WHERE r.project_id = $1";
+        SELECT systemd_unit FROM project_runtime WHERE project_id = $1";
     let row = app.db.one(QUERY, params![id]).await?;
-    let Some(name) = row.as_ref().and_then(|row| row["slug"].as_str()) else { return data(unknown()) };
-    data(measure(&[name.to_owned()]).await.pop())
+    let Some(row) = row else { return data(unknown()) };
+    data(measure(&[row["systemd_unit"].as_str().unwrap_or_default().to_owned()]).await.pop())
 }
 
 fn unknown() -> Value {
@@ -72,17 +73,9 @@ pub async fn restart(State(app): State<Shared>, User(user): User, Path(id): One)
     if !process {
         return fail(400, "static runtime cannot be restarted");
     }
-    // It may have failed too often to be started again.
-    if let Err(error) = error_of(system("systemctl", &["reset-failed", "--", &unit]).await) {
-        tracing::debug!("cannot forget that {unit} failed: {error}");
+    if let Err(error) = server::restart(&app, check_project(&id)?).await {
+        return refuse(500, json!({ "ok": false, "reason": format!("{unit} does not start again: {error}") }));
     }
-    if let Err(error) = error_of(system("systemctl", &["restart", "--", &unit]).await) {
-        return refuse(500, json!({ "ok": false, "reason": format!("systemctl restart failed: {error}") }));
-    }
-    const QUERY: &str = "
-        UPDATE project_runtime SET state = 'starting', last_started_at = now(), updated_at = now()
-        WHERE project_id = $1";
-    app.db.all(QUERY, params![id]).await?;
     answer(200, json!({ "ok": true }))
 }
 
@@ -119,10 +112,9 @@ pub async fn logs(
     let Some((unit, _)) = unit(&app, &id).await? else {
         return answer(200, json!({ "data": [], "reason": "no runtime registered" }));
     };
-    let lines = asked.get("lines").and_then(|lines| whole_number(lines)).unwrap_or(200).clamp(1, 1000).to_string();
-    let args = ["-u", &unit, "-n", &lines, "--no-pager", "-o", "short-iso"];
-    match error_of(system("journalctl", &args).await) {
-        Ok(text) => data(text.lines().filter(|line| !line.is_empty()).collect::<Vec<_>>()),
+    let lines = asked.get("lines").and_then(|lines| whole_number(lines)).unwrap_or(200).clamp(1, 1000);
+    match server::lines(&app, check_project(&id)?, &unit, lines as usize).await {
+        Ok(lines) => data(lines.iter().map(|line| redact::text(line)).collect::<Vec<_>>()),
         Err(error) => answer(200, json!({ "data": [], "reason": format!("journalctl failed: {error}") })),
     }
 }
@@ -134,7 +126,7 @@ pub async fn instances(State(app): State<Shared>, User(user): User, Path(workspa
         SELECT p.id AS "projectId", p.name AS "projectName", p.slug AS "projectSlug",
           coalesce(r.state, 'running') AS "dbState", coalesce(r.fail_count, 0) AS "failCount",
           coalesce(r.last_active_at, d.completed_at, d.created_at) AS "lastActiveAt",
-          r.project_id IS NOT NULL AS has_runtime
+          r.project_id IS NOT NULL AS has_runtime, coalesce(r.systemd_unit, '') AS unit
         FROM projects p LEFT JOIN project_runtime r ON r.project_id = p.id
         LEFT JOIN LATERAL (
           SELECT completed_at, created_at FROM deployments WHERE project_id = p.id AND status = 'live'
@@ -144,12 +136,12 @@ pub async fn instances(State(app): State<Shared>, User(user): User, Path(workspa
         ORDER BY p.name, p.id LIMIT $2"#;
     let mut projects = app.db.all(QUERY, params![workspace, MAX_INSTANCES]).await?;
     let runs = |project: &Value| project["has_runtime"] == true;
-    let names: Vec<_> = projects
+    let units: Vec<_> = projects
         .iter()
         .filter(|project| runs(project))
-        .map(|project| project["projectSlug"].as_str().unwrap_or_default().to_owned())
+        .map(|project| project["unit"].as_str().unwrap_or_default().to_owned())
         .collect();
-    let mut measured = measure(&names).await.into_iter();
+    let mut measured = measure(&units).await.into_iter();
     for project in &mut projects {
         let measured = if runs(project) { measured.next() } else { None };
         let mut measured = measured.filter(|measured| measured["state"] != "unknown").unwrap_or_else(unknown);
@@ -159,6 +151,7 @@ pub async fn instances(State(app): State<Shared>, User(user): User, Path(workspa
         }
         if let (Some(project), Value::Object(measured)) = (project.as_object_mut(), measured) {
             project.shift_remove("has_runtime");
+            project.shift_remove("unit");
             project.extend(measured);
         }
     }

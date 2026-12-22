@@ -1,6 +1,6 @@
 // Stands in for Vite in the tests: a page, some code, and a WebSocket.
 import { createHash } from "node:crypto";
-import { existsSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 
 const option = (name) => process.argv[process.argv.indexOf(name) + 1];
@@ -8,6 +8,14 @@ const base = option("--base");
 if (existsSync("broken")) {
   console.error("Error: it is broken, key " + process.env.SECRET_KEY);
   process.exit(3);
+}
+if (process.argv[2] === "build") {
+  await new Promise((done) => setTimeout(done, 300));
+  console.log("built, key " + process.env.SECRET_KEY);
+  mkdirSync(option("--outDir") + "/assets", { recursive: true });
+  writeFileSync("dist/index.html", `<html><head></head><p>${process.argv.includes("--base") ? base : "/"}`);
+  writeFileSync("dist/assets/a.js", JSON.stringify({ mode: process.env.NODE_ENV, key: process.env.VITE_DOABLE_PROJECT_KEY, database: process.env.DATABASE_URL }));
+  process.exit(0);
 }
 let slow = 2;
 const page = `<!doctype html><html><head><title>Shop</title></head><body><p>hello</p>

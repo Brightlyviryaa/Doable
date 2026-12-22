@@ -75,9 +75,9 @@ fn alias(found: &mut IndexMap<String, String>, next: bool) {
     }
 }
 
-pub async fn read(app: &Shared, workspace: &str, project: Uuid, user: Option<Uuid>, next: bool) -> Result<IndexMap<String, String>, Failure> {
+pub async fn read(app: &Shared, workspace: &str, project: Uuid, user: Option<Uuid>, target: &str, next: bool) -> Result<IndexMap<String, String>, Failure> {
     let mut found = services(app, workspace, project, user).await?;
-    for (name, value) in variables(app, workspace, Some(&project.to_string()), "development").await? {
+    for (name, value) in variables(app, workspace, Some(&project.to_string()), target).await? {
         if let Value::String(value) = value {
             found.insert(name, value);
         }

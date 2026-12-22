@@ -4,17 +4,23 @@
 use std::{
     collections::{HashMap, HashSet},
     env::var,
-    fs::read_dir,
-    os::unix::fs::MetadataExt,
+    fs::{Permissions, read_dir},
+    os::unix::fs::{MetadataExt, PermissionsExt},
     path::{Path, PathBuf},
     time::Duration,
 };
 
+use indexmap::IndexMap;
 use parking_lot::Mutex as Lock;
+use rigo_vault::JailedProcess;
 use tokio::{sync::OnceCell, task::spawn_blocking};
 use uuid::Uuid;
 
-use crate::{limits::OWN_TIMEOUT, run::run, sandbox::{CHANGES_USER, OWNERS}};
+use crate::{
+    limits::{OWN_TIMEOUT, PREVIEW_STOP, SYSTEM_TIMEOUT},
+    run::run,
+    sandbox::{CHANGES_USER, OWNERS},
+};
 
 /// How this program may start others as another user.
 #[derive(Clone, Copy, PartialEq)]
@@ -25,12 +31,29 @@ enum Way {
     Not,
 }
 
+/// What of a project runs as its user.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Part {
+    Preview,
+    Build,
+    /// The server of a published project.
+    Site,
+}
+
 #[derive(Default)]
 pub struct Owners {
     way: OnceCell<Way>,
-    /// Of projects whose server runs.
-    used: Lock<HashMap<Uuid, u32>>,
+    /// Of projects of which something runs.
+    used: Lock<HashMap<Uuid, (u32, Vec<Part>)>>,
 }
+
+/// The only program that the helper starts, by this name.
+const NODE: &str = "/usr/bin/node";
+/// `sudo` passes on no environment, and everybody can see arguments, so it is in
+/// a file that is gone as soon as it was read.
+const WITH_ENVIRONMENT: &str = "const f=process.argv.splice(1,1)[0],s=require('fs');\
+    Object.assign(process.env,JSON.parse(s.readFileSync(f,'utf8')));s.rmSync(f);\
+    process.execArgv.length=0;import(require('url').pathToFileURL(process.argv[1]))";
 
 async fn way() -> Way {
     if var("DOABLE_DEV_UID_DISABLED").is_ok_and(|value| value == "1") {
@@ -57,28 +80,60 @@ impl Owners {
     }
 
     /// The user of a project, the same as before if it had one.
-    pub async fn of(&self, project: Uuid, folder: &Path) -> Option<u32> {
+    pub async fn of(&self, project: Uuid, folder: &Path, part: Part) -> Option<u32> {
         if self.way().await == Way::Not {
             return None;
         }
-        if let Some(owner) = self.used.lock().get(&project) {
-            return Some(*owner);
+        let known = |used: &mut HashMap<Uuid, (u32, Vec<Part>)>| {
+            let (owner, parts) = used.get_mut(&project)?;
+            if !parts.contains(&part) {
+                parts.push(part);
+            }
+            Some(*owner)
+        };
+        if let Some(owner) = known(&mut self.used.lock()) {
+            return Some(owner);
         }
         let before = crate::sandbox::owner(folder);
         let projects: PathBuf = folder.parent()?.into();
         let taken = spawn_blocking(move || taken(&projects)).await.unwrap_or_default();
         let mut used = self.used.lock();
-        let mut is_free = |owner: &u32| !used.values().any(|other| other == owner);
+        if let Some(owner) = known(&mut used) {
+            return Some(owner);
+        }
+        // This program can have such a number too.
+        let own = rustix::process::geteuid().as_raw();
+        let mut is_free = |owner: &u32| *owner != own && !used.values().any(|(other, _)| other == owner);
         let owner = before
             .filter(&mut is_free)
             .or_else(|| OWNERS.clone().find(|owner| !taken.contains(owner) && is_free(owner)))
             .or_else(|| OWNERS.clone().find(&mut is_free))?;
-        used.insert(project, owner);
+        used.insert(project, (owner, vec![part]));
         Some(owner)
     }
 
-    pub fn release(&self, project: Uuid) {
-        self.used.lock().remove(&project);
+    /// Something of an earlier run of this program still runs as this user.
+    pub fn found(&self, project: Uuid, owner: u32, part: Part) {
+        let mut used = self.used.lock();
+        let (_, parts) = used.entry(project).or_insert((owner, Vec::new()));
+        if !parts.contains(&part) {
+            parts.push(part);
+        }
+    }
+
+    pub fn release(&self, project: Uuid, part: Part) {
+        let mut used = self.used.lock();
+        if let Some((_, parts)) = used.get_mut(&project) {
+            parts.retain(|other| *other != part);
+            if parts.is_empty() {
+                used.remove(&project);
+            }
+        }
+    }
+
+    /// The user of a project of which something runs.
+    pub fn now(&self, project: Uuid) -> Option<u32> {
+        self.used.lock().get(&project).map(|(owner, _)| *owner)
     }
 
     async fn change(&self, program: &str, args: &[&str]) -> Result<(), String> {
@@ -108,6 +163,8 @@ impl Owners {
     pub async fn give(&self, folder: &Path, owner: u32) -> Result<(), String> {
         let group = rustix::process::getegid().as_raw();
         let path = folder.to_string_lossy();
+        // Other projects have nothing to read there. It fails if it was given before.
+        let _ = std::fs::set_permissions(folder, Permissions::from_mode(0o2770));
         self.change("chown", &["-R", &format!("{owner}:{group}"), &path]).await?;
         if self.way().await == Way::Allowed {
             let shared = async {
@@ -125,17 +182,63 @@ impl Owners {
         }
     }
 
-    /// The command that starts another one as this user.
-    pub async fn command(&self, owner: u32, project: Uuid, program: &str, args: &[String]) -> (String, Vec<String>) {
+    /// The command that starts Node as this user, with some arguments.
+    pub async fn command(
+        &self, owner: u32, (project, folder, part): (Uuid, &Path, Part), args: &[String], env: &IndexMap<String, String>,
+    ) -> Result<(String, Vec<String>), String> {
         let id = owner.to_string();
-        let (first, mut all) = if self.way().await == Way::Allowed {
-            ("sudo", vec!["-n".to_owned(), CHANGES_USER.into(), id, project.to_string(), program.into()])
-        } else {
-            let how = ["--reuid", &id, "--regid", &id, "--clear-groups", "--", program];
-            ("setpriv", how.map(str::to_owned).into())
+        if self.way().await != Way::Allowed {
+            let how = ["--reuid", &id, "--regid", &id, "--clear-groups", "--", "node"];
+            return Ok(("setpriv".into(), how.map(str::to_owned).into_iter().chain(args.iter().cloned()).collect()));
+        }
+        let name = match part {
+            Part::Preview => "preview",
+            Part::Build => "build",
+            Part::Site => "site",
         };
+        let file = folder.join(format!(".env.{name}.json"));
+        let text = serde_json::to_vec(env).map_err(|error| error.to_string())?;
+        let write = || {
+            use std::{io::Write, os::unix::fs::OpenOptionsExt};
+            let _ = std::fs::remove_file(&file);
+            let mut out = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&file)?;
+            out.write_all(&text)
+        };
+        write().map_err(|error| format!("{}: {error}", file.display()))?;
+        self.change("chown", &["-R", &format!("{id}:{id}"), &file.to_string_lossy()]).await?;
+        let mut all = vec!["-n".to_owned(), CHANGES_USER.into(), id, project.to_string(), NODE.into()];
+        // These are for the start of Node, which is before the file is read.
+        all.extend(env.get("NODE_OPTIONS").into_iter().flat_map(|own| own.split_whitespace()).map(str::to_owned));
+        all.extend(["-e", WITH_ENVIRONMENT, &file.to_string_lossy()].map(str::to_owned));
         all.extend_from_slice(args);
-        (first.into(), all)
+        Ok(("sudo".into(), all))
+    }
+
+    /// Asks a process and all that it started to stop, or stops them.
+    pub async fn signal(&self, owner: Option<u32>, project: Uuid, leader: u32, now: bool) {
+        use rustix::process::{Pid, Signal, kill_process_group};
+        if let Some(owner) = owner.filter(|_| *self.way.get().unwrap_or(&Way::Not) == Way::Allowed) {
+            // This program may not do that to another user.
+            let how = format!("process.kill(-{leader},'{}')", if now { "SIGKILL" } else { "SIGTERM" });
+            let args = ["-n", CHANGES_USER, &owner.to_string(), &project.to_string(), NODE, "-e", &how];
+            if let Err(error) = run(Path::new("/"), "sudo", &args, SYSTEM_TIMEOUT).await {
+                tracing::warn!("cannot stop what runs for project {project}: {error}");
+            }
+        }
+        if let Some(leader) = i32::try_from(leader).ok().filter(|leader| *leader > 1).and_then(Pid::from_raw) {
+            // Fails when nothing is left.
+            let _ = kill_process_group(leader, if now { Signal::KILL } else { Signal::TERM });
+        }
+    }
+
+    /// Ends a process with all that it started.
+    pub async fn end(&self, process: JailedProcess, project: Uuid) {
+        let pid = process.pid();
+        let _ = process.shutdown(PREVIEW_STOP).await;
+        if let (Some(pid), Some(owner), Some(Way::Allowed)) = (pid, self.now(project), self.way.get()) {
+            // When `sudo` is stopped, what it started may go on.
+            self.signal(Some(owner), project, pid, true).await;
+        }
     }
 }
 
@@ -149,10 +252,14 @@ mod tests {
         owners.way.set(Way::Root).ok().unwrap();
         let projects = tempfile::tempdir().unwrap();
         let ids = [Uuid::from_u128(1), Uuid::from_u128(2)];
-        let first = owners.of(ids[0], &projects.path().join("1")).await.unwrap();
-        assert_eq!(owners.of(ids[0], &projects.path().join("1")).await, Some(first));
-        assert_ne!(owners.of(ids[1], &projects.path().join("2")).await, Some(first));
-        owners.release(ids[0]);
-        assert_eq!(owners.used.lock().len(), 1);
+        let of = async |id: usize, part| owners.of(ids[id], &projects.path().join(id.to_string()), part).await;
+        let first = of(0, Part::Preview).await.unwrap();
+        assert_eq!(of(0, Part::Build).await, Some(first));
+        assert_ne!(of(1, Part::Build).await, Some(first));
+        owners.release(ids[0], Part::Preview);
+        // Something still runs as this user.
+        assert_eq!(owners.now(ids[0]), Some(first));
+        owners.release(ids[0], Part::Build);
+        assert_eq!((owners.now(ids[0]), owners.used.lock().len()), (None, 1));
     }
 }

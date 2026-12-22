@@ -134,14 +134,6 @@ async fn log(app: &Shared, project: &str, sha: &str, message: &str, author: &str
     Ok(())
 }
 
-/// The files changed behind the back of the AI.
-async fn tell(app: &Shared, project: &str) {
-    const QUERY: &str = "SELECT pg_notify('project_context', $1::uuid::text)::text AS told";
-    if let Err(error) = app.db.all(QUERY, params![project]).await {
-        tracing::warn!("cannot tell that {project} changed: {error:#}");
-    }
-}
-
 pub async fn status(State(app): State<Shared>, User(user): User, Path(id): One) -> Answer {
     let project = check(&app, &id, user, false).await?;
     let Some(one) = find(&app, &project).await? else {
@@ -410,7 +402,6 @@ async fn join(app: &Shared, project: &str, user: Uuid, side: Option<&str>, error
     const MESSAGE: &str = "Pull from GitHub";
     log(app, project, &sha, MESSAGE, "Doable", "pull").await?;
     mark(app, project, "synced").await?;
-    tell(app, project).await;
     Ok(result("pull", &sha, MESSAGE, files))
 }
 
@@ -483,7 +474,6 @@ pub async fn import(State(app): State<Shared>, User(user): User, Path(id): One, 
     save(&app, &project, user, &Connection { owner, name, branch: &branch, token: &way.token }).await?;
     log(&app, &project, &sha, MESSAGE, "Doable", "pull").await?;
     mark(&app, &project, "synced").await?;
-    tell(&app, &project).await;
 
     let look = move || (imported::uses_supabase(&folder), imported::persona(&folder));
     let (supabase, persona) = spawn_blocking(look).await?;

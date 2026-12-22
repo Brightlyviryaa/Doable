@@ -6,7 +6,7 @@ use std::{fmt::Write, path::PathBuf, process::Stdio};
 use serde_json::Value;
 use tokio::{fs, process::Command, sync::Mutex, time::timeout};
 
-use crate::limits::RELOAD_TIMEOUT;
+use crate::{deploy::Publishing, limits::RELOAD_TIMEOUT};
 
 pub struct Caddy {
     pub client: reqwest::Client,
@@ -29,6 +29,11 @@ pub struct Sites {
     pub caddy: Option<Caddy>,
     /// Held while the file is changed.
     pub lock: Mutex<()>,
+    pub publishing: Publishing,
+    /// Held while a server of a project is started or stopped.
+    pub servers: Mutex<()>,
+    /// What those servers say, if systemd does not keep it.
+    pub logs: PathBuf,
 }
 
 const HEADERS: &str = r#"
@@ -109,6 +114,19 @@ impl Sites {
             Ok(Ok(output)) => Err(format!("{program}: {}", String::from_utf8_lossy(&output.stderr).trim())),
             Ok(Err(error)) => Err(format!("{program}: {error}")),
             Err(_) => Err(format!("{program} took too long")),
+        }
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use super::*;
+
+    pub fn sites() -> Sites {
+        Sites {
+            target: None, folder: "/sites".into(), domain: "sites.example".into(), api_port: 4000, caddyfile: PathBuf::new(), reload: Vec::new(),
+            prefix: "t-".into(), caddy: None, lock: Mutex::default(), servers: Mutex::default(), logs: PathBuf::new(),
+            publishing: Publishing::new("", "", "", String::new()),
         }
     }
 }

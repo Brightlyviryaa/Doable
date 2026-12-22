@@ -15,6 +15,7 @@ pub mod context;
 pub mod credits;
 pub mod database;
 pub mod db;
+pub mod deploy;
 pub mod engine;
 pub mod files;
 pub mod gateway;

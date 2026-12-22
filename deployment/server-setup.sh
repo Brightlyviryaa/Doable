@@ -532,7 +532,7 @@ chmod 0700 /var/lib/doable/sandbox
 #
 # Per-project setpriv wrap lives in:
 #   - crates/rigo-api/src/preview/start.rs  (dev preview spawn)
-#   - services/api/src/deploy/builder.ts      (npm install + framework build)
+#   - crates/rigo-api/src/deploy/build.rs     (npm install + framework build)
 #
 # Egress is blocked by the nft rule below — Squid at 127.0.0.1:3128 handles
 # npm/PyPI traffic. Idempotent.

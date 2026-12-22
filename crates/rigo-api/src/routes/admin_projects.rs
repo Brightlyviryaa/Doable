@@ -19,6 +19,7 @@ use crate::{
     Shared,
     audit::{Client, Target, record},
     db::iso,
+    deploy::server,
     http::{Answer, Failure, PlatformAdmin, answer, data, fail, refuse},
     limits::{CPU_SAMPLE, MAX_INSTANCES, SYSTEM_TIMEOUT},
     params, redact,
@@ -254,15 +255,14 @@ async fn processor_times(units: &[String]) -> Vec<Option<f64>> {
 }
 
 /// How the servers of projects are doing, by the names of the projects.
-pub(super) async fn measure(names: &[String]) -> Vec<Value> {
-    let units: Vec<_> = names.iter().map(|name| format!("doable-app@{}.service", name.replace('/', "-"))).collect();
-    let states = states(&units).await;
+pub(super) async fn measure(units: &[String]) -> Vec<Value> {
+    let states = states(units).await;
     // One wait for all of them.
-    let before = processor_times(&units).await;
+    let before = processor_times(units).await;
     if before.iter().any(Option::is_some) {
         sleep(CPU_SAMPLE).await;
     }
-    let after = processor_times(&units).await;
+    let after = processor_times(units).await;
     let now = Utc::now().timestamp_millis();
     let mut measured = Vec::with_capacity(units.len());
     for (index, unit) in units.iter().enumerate() {
@@ -294,10 +294,14 @@ pub async fn instances(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmi
           r.last_active_at DESC NULLS LAST, r.project_id
         LIMIT $1"#;
     let mut instances = app.db.all(QUERY, params![MAX_INSTANCES]).await?;
-    let names: Vec<_> = instances.iter().map(|one| one["projectSlug"].as_str().unwrap_or_default().to_owned()).collect();
+    let units: Vec<_> = instances.iter().map(|one| one["systemdUnit"].as_str().unwrap_or_default().to_owned()).collect();
     let mut memory = 0;
-    for (instance, measured) in instances.iter_mut().zip(measure(&names).await) {
+    for (instance, measured) in instances.iter_mut().zip(measure(&units).await) {
         memory += measured["memoryBytes"].as_i64().unwrap_or(0);
+        let folder = app.projects.join(instance["projectId"].as_str().unwrap_or_default());
+        if let Some(owner) = crate::sandbox::owner(&folder) {
+            instance["sandboxUser"] = owner.to_string().into();
+        }
         if let (Some(instance), Value::Object(measured)) = (instance.as_object_mut(), measured) {
             instance.extend(measured);
         }
@@ -325,15 +329,13 @@ fn unit(runtime: Option<&Value>) -> Option<&str> {
 pub async fn stop(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin, Path(id): One) -> Answer {
     let project = id.parse::<Uuid>().ok();
     let runtime = find_runtime(&app, project).await?;
-    let Some(unit) = unit(runtime.as_ref()) else { return fail(404, "no runtime registered") };
+    let Some((unit, project)) = unit(runtime.as_ref()).zip(project) else { return fail(404, "no runtime registered") };
     if runtime.as_ref().is_some_and(|runtime| runtime["runtime_kind"] != "process") {
         return fail(400, "static runtimes have no process to stop");
     }
-    if let Err(error) = error_of(system("systemctl", &["stop", "--", unit]).await) {
-        return refuse(500, json!({ "ok": false, "reason": format!("systemctl stop failed: {error}") }));
+    if let Err(error) = server::stop(&app, project).await {
+        return refuse(500, json!({ "ok": false, "reason": format!("{unit} does not stop: {error}") }));
     }
-    const QUERY: &str = "UPDATE project_runtime SET state = 'stopped', updated_at = now() WHERE project_id = $1";
-    app.db.all(QUERY, params![project]).await?;
     answer(200, json!({ "ok": true }))
 }
 
@@ -355,14 +357,11 @@ pub async fn logs(
         json!({ "systemdUnit": unit, "lines": count, "search": Some(&search).filter(|search| !search.is_empty()) });
     record(&app, me, &client, "view_project_logs", Target::Runtime(project), &details).await;
 
-    let count = count.to_string();
-    let args = ["-u", unit, "-n", &count, "--no-pager", "-o", "short-iso"];
-    let text = match error_of(system("journalctl", &args).await) {
-        Ok(text) => text,
+    let all = match server::lines(&app, project, unit, count as usize).await {
+        Ok(lines) => lines,
         Err(error) => return data(json!({ "lines": [], "note": format!("journalctl failed: {error}") })),
     };
     let search = search.to_lowercase();
-    let all: Vec<_> = text.lines().filter(|line| !line.is_empty()).collect();
     let found: Vec<_> =
         all.iter().filter(|line| line.to_lowercase().contains(&search)).map(|line| redact::text(line)).collect();
     data(json!({
