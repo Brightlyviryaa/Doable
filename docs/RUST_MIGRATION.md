@@ -37,7 +37,7 @@ Every crate follows these. `clippy.toml` rejects unbounded channels and `Box::le
 3. **Cleanup happens in `Drop`,** so errors, panics and cancelled tasks release what they held.
 4. **Everything that waits has a timeout.**
 5. **Each service has a leak test** that runs repeated rounds of real traffic and requires memory to
-   return to where it was.
+   return to where it was. That of `rigo-api` reads 1,456 addresses and has turns with the AI, ten times.
 
 One thing still grows by design: while people stay in a room, its Yjs document keeps a small record
 for each editing session, which every Yjs implementation needs. It is freed when the room has been

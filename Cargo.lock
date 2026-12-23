@@ -3131,6 +3131,7 @@ dependencies = [
  "rigo-vault",
  "rustix",
  "serde_json",
+ "stats_alloc",
  "tempfile",
  "tokio",
  "tokio-postgres",

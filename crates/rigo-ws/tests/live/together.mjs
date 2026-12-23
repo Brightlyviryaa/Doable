@@ -29,8 +29,11 @@ const api = spawn(join(ROOT, "target/release/rigo-api"), [], {
   env: {
     PATH: process.env.PATH, HOME: process.env.HOME, DATABASE_URL: process.env.DATABASE_URL, RUST_LOG: "warn",
     JWT_SECRET: SECRET, INTERNAL_SECRET: INTERNAL, API_PORT: "4971", WS_INTERNAL_URL: "http://127.0.0.1:4972",
+    DOABLE_KEK: Buffer.alloc(32, 7).toString("base64"), ENCRYPTION_KEY: "only for this test", PROJECTS_ROOT: dir,
   },
 });
+const answers = () => fetch("http://127.0.0.1:4971/health").then((answer) => answer.ok, () => false);
+for (let i = 0; i < 200 && !(await answers()); i++) await sleep(100);
 const { child, base } = await start(join(ROOT, "target/release/rigo-ws"), [], 4972, 4971, dir);
 const get = async (path, user) => {
   const answer = await fetch(`http://127.0.0.1:4971${path}/${PROJECT}`, { headers: { Authorization: `Bearer ${token(user)}` } });
