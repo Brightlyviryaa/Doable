@@ -342,7 +342,7 @@ pub async fn tools(State(app): State<Shared>, User(user): User, Path(path): One)
         }
         return answer(if count > 0 { 200 } else { 503 }, shown);
     }
-    let found = match access::open(&app, &path.1, false).await? {
+    let found = match access::open(&app, &path.1, Some(user), false).await? {
         Ok(mut server) => server.tools().await,
         Err(error) => Err(error),
     };

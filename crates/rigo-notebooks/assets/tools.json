@@ -1,0 +1,175 @@
+[
+  {
+    "name": "generate_summary",
+    "description": "Generates a comprehensive summary of a YouTube video or NotebookLM notebook content. Side-effect: Sets this as the active notebook. If the source already exists in more than one notebook, returns a disambiguation prompt instead of guessing — ask the user which one to use, wait for their answer, then call this tool again with the same url and notebook_id set to their choice.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL of the YouTube video OR a direct NotebookLM link."
+        },
+        "user_token": {
+          "type": "string",
+          "description": "Optional user token for multi-user mode."
+        },
+        "notebook_id": {
+          "type": "string",
+          "description": "Only set this after the user answered a 'this source exists in multiple notebooks' prompt from a previous call — pass the notebookId they chose. Omit on the first call."
+        }
+      },
+      "required": [
+        "url"
+      ]
+    }
+  },
+  {
+    "name": "get_active_notebook",
+    "description": "Returns the most recently used notebook in this session. Use this to resolve references like 'that notebook' or 'it'.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "user_token": {
+          "type": "string",
+          "description": "Optional user token for multi-user mode."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "list_sources",
+    "title": "List Sources",
+    "description": "Lists all sources in a NotebookLM notebook. Returns source IDs, titles, types, and original URLs. Side-effect: Sets this as the active notebook.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL of the NotebookLM notebook."
+        },
+        "user_token": {
+          "type": "string",
+          "description": "Optional user token for multi-user mode."
+        }
+      },
+      "required": [
+        "url"
+      ]
+    },
+    "_meta": {
+      "ui": {
+        "resourceUri": "ui://infographic/view.html"
+      }
+    }
+  },
+  {
+    "name": "list_notebooks",
+    "description": "Lists every notebook in the NotebookLM account, each with its title and sources. Use this to see what notebooks actually exist — e.g. to spot duplicates holding the same source, or to confirm a notebook wasn't actually deleted.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "user_token": {
+          "type": "string",
+          "description": "Optional user token for multi-user mode."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "ask_question",
+    "title": "Ask Question",
+    "description": "Asks a question about the active video/notebook. USE THIS TOOL for any follow-up questions about the content, even if no URL is provided (it will use the active session). Do not answer from general knowledge if the user is asking about the video's topic. If the source already exists in more than one notebook, returns a disambiguation prompt instead of guessing — ask the user which one to use, wait for their answer, then call this tool again with the same url and notebook_id set to their choice.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL of the YouTube video OR a direct NotebookLM link. Optional if an active notebook exists in the session."
+        },
+        "question": {
+          "type": "string",
+          "description": "The question to ask"
+        },
+        "source_id": {
+          "type": "string",
+          "description": "Optional: The specific Source ID to target (if known from list_sources)."
+        },
+        "user_token": {
+          "type": "string",
+          "description": "Optional user token for multi-user mode."
+        },
+        "notebook_id": {
+          "type": "string",
+          "description": "Only set this after the user answered a 'this source exists in multiple notebooks' prompt from a previous call — pass the notebookId they chose. Omit on the first call."
+        }
+      },
+      "required": [
+        "question"
+      ]
+    },
+    "_meta": {
+      "ui": {
+        "resourceUri": "ui://infographic/view.html"
+      }
+    }
+  },
+  {
+    "name": "generate_infographic",
+    "description": "Generates a visual infographic. Accepts a YouTube video URL OR a NotebookLM notebook URL. ALWAYS call this tool when the user asks to 'show', 'display', or 'embed' an infographic — do NOT use get_active_notebook as a substitute. When complete, returns JSON with image_url (a ready-to-use image URL — the server already downloaded and processed the image; this URL just serves those bytes). ALWAYS embed image_url directly and verbatim as <img src={image_url}> in the generated app. Do NOT fetch the URL yourself and inline it as base64 — the whole point of image_url is that the browser loads it directly, so nothing needs to pass through you. Do NOT use the raw Google CDN URL either, as it requires user authentication. If status is 'processing', call check_infographic_status with the job_id to poll until complete. If the source already exists in more than one notebook, or an infographic already exists for this source, this tool returns a prompt instead of guessing — ask the user, wait for their answer, then call this tool again with notebook_id and/or regenerate set accordingly.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "video_url": {
+          "type": "string",
+          "description": "YouTube video URL or NotebookLM notebook URL (e.g. https://notebooklm.google.com/notebook/xxx)"
+        },
+        "user_token": {
+          "type": "string",
+          "description": "Optional user token for multi-user mode."
+        },
+        "notebook_id": {
+          "type": "string",
+          "description": "Only set this after the user answered a 'this source exists in multiple notebooks' prompt from a previous call — pass the notebookId they chose. Omit on the first call."
+        },
+        "regenerate": {
+          "type": "boolean",
+          "description": "Only set this after the user answered an 'an infographic already exists' prompt from a previous call. false = reuse the existing infographic. true = generate a brand-new one even though one already exists. Omit on the first call for a given source."
+        }
+      },
+      "required": [
+        "video_url"
+      ]
+    }
+  },
+  {
+    "name": "check_infographic_status",
+    "title": "Check Infographic Status",
+    "description": "Polls a generate_infographic job. Returns {status, job_id, image_url, elapsed_s} when complete. Keep calling until status is 'completed' — the call itself will not return until the job ends or it's been at least 10s since the job was last polled, so just call it again immediately in a loop; no need to add your own delay. Then embed image_url directly and verbatim as <img src={image_url}> — do not fetch it and inline as base64, and never use the raw Google CDN URL.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "type": "string",
+          "description": "The job ID returned by generate_infographic"
+        },
+        "user_token": {
+          "type": "string",
+          "description": "Optional user token for multi-user mode."
+        }
+      },
+      "required": [
+        "job_id"
+      ]
+    },
+    "_meta": {
+      "ui": {
+        "resourceUri": "ui://infographic/view.html"
+      }
+    }
+  }
+]

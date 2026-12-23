@@ -1,0 +1,32 @@
+[package]
+name = "rigo-notebooks"
+description = "The MCP server of Google NotebookLM: summaries, questions and infographics"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+axum = "0.8.9"
+base64 = "0.23.1"
+dotenvy = "0.15.7"
+futures-util = "0.3.34"
+getrandom = "0.4.4"
+hex = "0.4.3"
+image = { version = "0.25.10", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
+parking_lot = "0.12"
+reqwest = { version = "0.13.5", features = ["json"] }
+rigo-chrome = { path = "../rigo-chrome" }
+rigo-common = { path = "../rigo-common" }
+serde_json = "1.0.157"
+tokio = { version = "1.55.0", features = ["fs", "io-std", "io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+uuid = "1.29.3"
+
+[dev-dependencies]
+tempfile = "3"
+axum = { version = "0.8.9", features = ["form"] }

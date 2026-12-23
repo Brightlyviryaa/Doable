@@ -20,8 +20,8 @@ use crate::{
 const EARLY: i64 = 60;
 
 /// How to reach a saved server, or why it cannot be reached. `renew` gets new
-/// access even if there seems to be some.
-pub async fn way(app: &App, id: &str, renew: bool) -> Result<Result<Way, Error>, Failure> {
+/// access even if there seems to be some. Programs hear who the user is.
+pub async fn way(app: &App, id: &str, user: Option<Uuid>, renew: bool) -> Result<Result<Way, Error>, Failure> {
     const QUERY: &str = "
         SELECT project_id, created_by, transport_type::text AS kind, server_url, server_command, server_args, auth_type::text AS auth,
           CASE WHEN transport_type = 'stdio' THEN pgp_sym_decrypt(server_env_encrypted, $2) END AS env,
@@ -41,10 +41,13 @@ pub async fn way(app: &App, id: &str, renew: bool) -> Result<Result<Way, Error>,
         let args = row["server_args"].as_array().into_iter().flatten().filter_map(Value::as_str);
         let env = secret("env");
         let env = env.as_object().into_iter().flatten();
+        let env = env.filter_map(|(name, value)| Some((name.clone(), value.as_str()?.to_owned())));
+        // `rigo-notebooks` uses it in place of whatever the AI or a page says.
+        let user = ("NOTEBOOKLM_USER".to_owned(), user.map(|user| user.to_string()).unwrap_or_default());
         return Ok(Ok(Way::Program {
             command: text("server_command").to_owned(),
             args: args.map(str::to_owned).collect(),
-            env: env.filter_map(|(name, value)| Some((name.clone(), value.as_str()?.to_owned()))).collect(),
+            env: env.chain([user]).collect(),
         }));
     }
     let known = secret("credentials");
@@ -66,14 +69,14 @@ pub async fn way(app: &App, id: &str, renew: bool) -> Result<Result<Way, Error>,
 }
 
 /// Connects to a saved server, `renew` with new access.
-pub async fn open(app: &App, id: &str, renew: bool) -> Result<Result<Server, Error>, Failure> {
-    let opened = match way(app, id, renew).await? {
+pub async fn open(app: &App, id: &str, user: Option<Uuid>, renew: bool) -> Result<Result<Server, Error>, Failure> {
+    let opened = match way(app, id, user, renew).await? {
         Ok(way) => Server::open(&app.mcp, way, "doable").await,
         Err(error) => return Ok(Err(error)),
     };
     // Access may have ended before it was said to.
     if !renew && opened.as_ref().is_err_and(|error| error.status == Some(401))
-        && let Ok(way @ (Way::Http { .. } | Way::Events { .. })) = way(app, id, true).await?
+        && let Ok(way @ (Way::Http { .. } | Way::Events { .. })) = way(app, id, user, true).await?
     {
         return Ok(Server::open(&app.mcp, way, "doable").await);
     }
@@ -92,10 +95,12 @@ pub async fn usable(app: &App, workspace: Uuid, project: Uuid, user: Option<Uuid
 }
 
 /// Uses a tool of a saved server.
-pub async fn call(app: &App, id: &str, tool: &str, arguments: &Value) -> Result<Result<Value, Error>, Failure> {
+pub async fn call(
+    app: &App, id: &str, user: Option<Uuid>, tool: &str, arguments: &Value,
+) -> Result<Result<Value, Error>, Failure> {
     let mut renew = false;
     loop {
-        let way = match way(app, id, renew).await? {
+        let way = match way(app, id, user, renew).await? {
             Ok(way) => way,
             Err(error) => return Ok(Err(error)),
         };
@@ -317,7 +322,7 @@ pub async fn check(app: &App, id: &str) -> Result<Result<Vec<Value>, Error>, Fai
         SET status = $2::text, error_message = $3, capabilities_cache = $4, updated_at = now(),
           last_connected_at = CASE WHEN $2 = 'active' THEN now() ELSE last_connected_at END
         WHERE id = $1";
-    let found = match open(app, id, false).await? {
+    let found = match open(app, id, None, false).await? {
         Ok(mut server) => server.tools().await,
         Err(error) => Err(error),
     };

@@ -23,7 +23,7 @@ FROM base AS deps
 
 # Copy workspace config + EVERY workspace package.json so `pnpm install` can
 # resolve the full dependency graph. Must list each member of pnpm-workspace.yaml
-# (apps/*, services/*, packages/*, mcp-servers/*) — pnpm fails at runtime with
+# (apps/*, services/*, packages/*) — pnpm fails at runtime with
 # ERR_MODULE_NOT_FOUND if a workspace member is missing here. When adding a new
 # workspace package, also add it below.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -31,20 +31,6 @@ COPY apps/web/package.json apps/web/
 COPY services/api/package.json services/api/
 COPY packages/shared/package.json packages/shared/
 COPY packages/doable-sdk/package.json packages/doable-sdk/
-# notebooklm/server is a workspace member (pnpm-workspace.yaml). Without
-# its package.json in this stage, `pnpm install --frozen-lockfile` errors
-# with "workspace package not found: notebooklm-mcp-server" and the whole
-# build fails. Docker deploys don't spawn NLM (only bare-metal does — the
-# notebooklm tmux window in start.sh), so we only need the resolution to
-# succeed here; no build target for it below.
-COPY mcp-servers/notebooklm/server/package.json mcp-servers/notebooklm/server/
-
-# notebooklm-mcp-server's postinstall runs
-# `playwright install chromium`, which would fetch ~180MB into the deps
-# layer for a service the Docker path never spawns. Skip it to keep the
-# image small; bare-metal server-setup.sh runs the postinstall unrestricted
-# because bare-metal actually launches NLM.
-ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 

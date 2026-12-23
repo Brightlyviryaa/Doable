@@ -523,7 +523,8 @@ kernel-exploit escalation. May break weird debugger workflows
   processes is captured by tmux scrollback (`Ctrl-b [` to enter
   copy mode); the systemd wrapper does not capture it separately.
 - **Updating Doable.** `cd /root/doable && git pull && pnpm install
-  && cargo build --release --locked -p rigo-ws -p rigo-mcp -p rigo-api
+  && cargo build --release --locked -p rigo-ws -p rigo-mcp
+  -p rigo-notebooks -p rigo-api
   && target/release/rigo-api migrate`, and `pnpm --filter web build` when
   the website changed. Then `systemctl restart doable.service`.
 

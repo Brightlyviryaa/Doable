@@ -7,6 +7,7 @@ use std::{collections::HashMap, sync::Arc, time::Instant};
 use futures_util::{FutureExt, StreamExt, stream};
 use serde_json::{Value, json};
 use tokio::{sync::Mutex, time::{Duration, sleep, timeout}};
+use uuid::Uuid;
 
 use super::{Running, asked::Question, guards::Place};
 use crate::{
@@ -204,9 +205,9 @@ async fn find(app: &App, place: &Place) -> Result<Vec<Found>, Failure> {
 }
 
 impl Source {
-    async fn open(&self, app: &App, id: &str, renew: bool) -> Result<Server, Error> {
+    async fn open(&self, app: &App, id: &str, user: Uuid, renew: bool) -> Result<Server, Error> {
         match self {
-            Self::Saved => match access::open(app, id, renew).await {
+            Self::Saved => match access::open(app, id, Some(user), renew).await {
                 Ok(opened) => opened,
                 Err(failure) => Err(failure.reason().into()),
             },
@@ -225,7 +226,7 @@ impl Source {
 
 /// The tools of a server, which is connected to if they are not known. Also saves
 /// what they answer, for programs that the AI writes.
-async fn tools(app: &App, found: &Found) -> Result<(Option<Server>, Arc<Vec<Value>>), Error> {
+async fn tools(app: &App, found: &Found, user: Uuid) -> Result<(Option<Server>, Arc<Vec<Value>>), Error> {
     if !found.is_new
         && let Some(known) = app.mcp.known.lock().get(&found.id)
         && known.version == found.version
@@ -234,7 +235,7 @@ async fn tools(app: &App, found: &Found) -> Result<(Option<Server>, Arc<Vec<Valu
         return Ok((None, known.tools.clone()));
     }
     let open = async {
-        let mut server = found.at.open(app, &found.id, false).await?;
+        let mut server = found.at.open(app, &found.id, user, false).await?;
         let tools = server.tools().await?;
         Ok::<_, Error>((server, tools))
     };
@@ -244,7 +245,7 @@ async fn tools(app: &App, found: &Found) -> Result<(Option<Server>, Arc<Vec<Valu
             Err(error) if error.status == Some(401) => Err(error),
             Err(_) => {
                 sleep(Duration::from_secs(1)).await;
-                let mut server = found.at.open(app, &found.id, false).await?;
+                let mut server = found.at.open(app, &found.id, user, false).await?;
                 let tools = server.tools().await?;
                 Ok((server, tools))
             }
@@ -287,9 +288,9 @@ impl Connected {
             add_database(app, place).await?;
         }
         let asked = find(app, place).await?.into_iter().map(|found| {
-            let app = app.clone();
+            let (app, user) = (app.clone(), place.user);
             async move {
-                let tools = tools(&app, &found).await;
+                let tools = tools(&app, &found, user).await;
                 (found, tools)
             }
             .boxed()
@@ -384,7 +385,7 @@ impl Connected {
         json!({ "results": found, "totalMatches": count, "message": message })
     }
 
-    async fn call(&self, app: &App, link: &Link, tool: &str, given: &Value) -> Result<Value, Error> {
+    async fn call(&self, app: &App, user: Uuid, link: &Link, tool: &str, given: &Value) -> Result<Value, Error> {
         // Taken out, so that one that was left in the middle of an answer is not used
         // again.
         let mut held = link.server.lock().await;
@@ -400,7 +401,7 @@ impl Connected {
                 Err(error) => return Err(error),
             }
         } else if matches!(link.at, Source::Saved) {
-            match access::way(app, &link.id, false).await {
+            match access::way(app, &link.id, Some(user), false).await {
                 Ok(Ok(Way::Data { project, owner })) => {
                     // It can do several things at once.
                     drop(held);
@@ -411,10 +412,10 @@ impl Connected {
                 Err(failure) => return Err(failure.reason().into()),
             }
         }
-        let mut server = link.at.open(app, &link.id, renew).await?;
+        let mut server = link.at.open(app, &link.id, user, renew).await?;
         let mut answer = server.call(tool, given).await;
         if !renew && answer.as_ref().is_err_and(|error| error.status == Some(401)) {
-            server = link.at.open(app, &link.id, true).await?;
+            server = link.at.open(app, &link.id, user, true).await?;
             answer = server.call(tool, given).await;
         }
         if answer.is_ok() {
@@ -433,7 +434,7 @@ impl Connected {
         }
         running.trace.note("mcp_call", &json!({ "connector": link.name, "tool": one.name, "args": given }));
         let start = Instant::now();
-        let mut answer = self.call(app, link, &one.name, &given).await;
+        let mut answer = self.call(app, place.user, link, &one.name, &given).await;
         for _ in 0..MAX_ASKED_AGAIN {
             let Some(question) = answer.as_ref().ok().and_then(Question::read) else { break };
             let Some(said) = running.asked.ask(place.project, &link.id, &question).await else {
@@ -448,7 +449,7 @@ impl Connected {
                 break;
             }
             question.put(&said, &mut given);
-            answer = self.call(app, link, &one.name, &given).await;
+            answer = self.call(app, place.user, link, &one.name, &given).await;
         }
         let failed = match &answer {
             Ok(answer) => (answer["isError"] == true).then(|| text(answer)),

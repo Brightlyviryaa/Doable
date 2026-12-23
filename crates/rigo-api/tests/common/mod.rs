@@ -258,7 +258,7 @@ impl Service {
                 auth
             },
             // Any file will do, as nobody starts them.
-            builtins: builtins("/bin/sh".into(), "/nowhere".into()),
+            builtins: builtins("/bin/sh".into(), "/nowhere".into(), "http://127.0.0.1:9"),
             mail: Mail::new(hosts, None, Some(("google-id".into(), "google-secret".into())), texts, INTERNAL_SECRET).unwrap(),
             stripe,
         };

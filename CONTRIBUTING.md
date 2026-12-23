@@ -102,11 +102,11 @@ doable/
 ├── services/api/       # What it needs: npm packages of services, migrations, templates
 ├── crates/rigo-ws/     # WebSocket server (Yjs CRDT, Rust)
 ├── crates/rigo-mcp/    # Builtin MCP Apps: slides, documents, PDFs (Rust)
+├── crates/rigo-notebooks/ # MCP server of Google NotebookLM (Rust)
 ├── packages/db/        # Database migrations
 ├── packages/shared/    # Shared utilities
 ├── crates/rigo-agent/  # Agent engine (Copilot runtime)
 ├── crates/rigo-vault/  # Runtime sandbox
-├── mcp-servers/        # MCP server implementations
 ├── deployment/        # Docker, Fly, K8s, server setup
 └── scripts/            # Utility scripts
 ```

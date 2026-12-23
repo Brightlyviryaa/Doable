@@ -14,7 +14,7 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 | `packages/shared`, `packages/db` | 12,400 | **Replaced**. `shared` keeps the types that the website uses, and `db` the migrations. |
 | `services/api` | 107,200 | **Replaced** by `crates/rigo-api`, which answers every request. The folder keeps what is not code of ours: the npm packages of services, their list, migrations and templates. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
-| `mcp-servers/notebooklm` | 4,800 | Not yet |
+| `mcp-servers/notebooklm` | 4,800 | **Replaced** by `crates/rigo-notebooks`; the original is gone. |
 | `apps/web` | 97,200 | Open decision, see below |
 
 ### Parts with no Rust equivalent
@@ -59,6 +59,26 @@ Differences from the originals:
 - A "stat" slide shows the number in its first point. The original showed a random percentage.
 - PowerPoint files are compressed, about a sixth of the size, and accept colors such as `#fff`.
 - `image` has the Gemini and Imagen models only. The code for Replicate and OpenAI was not in use.
+
+## `rigo-notebooks`
+
+The MCP server of Google NotebookLM, see [its README](../crates/rigo-notebooks/README.md). Connectors
+saved with the old path are pointed at it when the API starts.
+
+Differences from the original:
+
+- `/proxy-image` is gone. It sent someone's Google cookies to any address it was given.
+- It listens on this machine only and turns away other websites. The original was open to every network
+  and every website, and listed its users to anyone.
+- Doable says who uses a tool. Before, whoever wrote another `user_token` used the notebooks of someone
+  else. `/sync-cookies` still trusts the token that the extension sends, so tokens are to be kept secret.
+- A request to sign in again only goes to the person it is for, not to every connected browser.
+- Cookies are kept in memory, for an hour, and only those of Google. They were in readable files.
+- An infographic belongs to who asked for it, "make a new one" makes a new one, and one that takes longer
+  than ten minutes is not forgotten.
+- One server has the Chromes, five at most, which stop when idle. Every tool call could start its own.
+- Gone with their reasons: the sign-in window (`npm run setup`), the tools `sync_cookies` and `ping`, the
+  old SSE and WebSocket transports, `/view` and `/admin/users`.
 
 ## `rigo-api`
 

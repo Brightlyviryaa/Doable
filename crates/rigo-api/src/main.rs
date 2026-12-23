@@ -235,7 +235,7 @@ async fn serve() -> Outcome {
         pictures: Pictures::default(),
         mail: mail(&internal_secret)?,
         auth: Auth::from_env(production)?,
-        builtins: newcomers::builtins_from_env(),
+        builtins: newcomers::builtins_from_env(&or("NOTEBOOKLM_SERVICE_URL", "http://127.0.0.1:3001")),
         internal_secret,
         stripe: stripe()?,
     });

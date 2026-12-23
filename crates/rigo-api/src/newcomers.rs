@@ -5,7 +5,7 @@ use std::{env, path::PathBuf};
 
 use aws_lc_rs::digest::{SHA256, digest};
 use chrono::{DateTime, Utc};
-use rigo_common::{auth::secret_matches, db::Error, secrets::repo_root};
+use rigo_common::{auth::secret_matches, db::Error};
 use serde_json::{Map, Value, json};
 use uuid::{Builder, Uuid};
 
@@ -31,17 +31,18 @@ pub struct Builtin {
     file: PathBuf,
 }
 
-/// The program with the builtin apps, usually next to this one.
-fn rigo_mcp() -> PathBuf {
-    let given = env::var_os("RIGO_MCP_BIN").map(PathBuf::from);
-    let here = || env::current_exe().ok().map(|file| file.with_file_name("rigo-mcp"));
+/// A program with builtin apps, usually next to this one.
+fn program(name: &str, setting: &str) -> PathBuf {
+    let given = env::var_os(setting).map(PathBuf::from);
+    let here = || env::current_exe().ok().map(|file| file.with_file_name(name));
     let found = given.or_else(here).filter(|file| file.exists());
-    found.unwrap_or_else(|| "/usr/local/bin/rigo-mcp".into())
+    found.unwrap_or_else(|| PathBuf::from("/usr/local/bin").join(name))
 }
 
 /// The names are also in `turn/connected.rs` and `turn/told.rs`. An id is never
-/// used again for something else.
-pub fn builtins(program: PathBuf, notebook: PathBuf) -> Vec<Builtin> {
+/// used again for something else. `notebooks` is the address of the server that
+/// has the cookies of everyone.
+pub fn builtins(program: PathBuf, notebook: PathBuf, notebooks: &str) -> Vec<Builtin> {
     let ours = |id, name, app: &str, description| Builtin {
         id,
         name,
@@ -78,18 +79,16 @@ pub fn builtins(program: PathBuf, notebook: PathBuf) -> Vec<Builtin> {
             name: "NotebookLM",
             description: "Built-in MCP App. Summarizes YouTube videos, answers questions about notebook content, lists \
                 sources, and generates visual infographics — all powered by Google NotebookLM. Requires the NotebookLM \
-                Chrome extension to be installed and synced. See mcp-servers/notebooklm for setup instructions.",
-            command: "node".into(),
-            args: vec![notebook.to_string_lossy().into_owned(), "--stdio".into()],
+                Chrome extension to be installed and synced. See crates/rigo-notebooks for setup instructions.",
+            command: notebook.to_string_lossy().into_owned(),
+            args: vec!["--stdio".into(), notebooks.to_owned()],
             file: notebook,
         },
     ]
 }
 
-pub fn builtins_from_env() -> Vec<Builtin> {
-    let servers = env::var_os("DOABLE_MCP_SERVERS_DIR").map(PathBuf::from);
-    let servers = servers.unwrap_or_else(|| repo_root().join("mcp-servers"));
-    builtins(rigo_mcp(), servers.join("notebooklm/server/dist/server.js"))
+pub fn builtins_from_env(notebooks: &str) -> Vec<Builtin> {
+    builtins(program("rigo-mcp", "RIGO_MCP_BIN"), program("rigo-notebooks", "RIGO_NOTEBOOKS_BIN"), notebooks)
 }
 
 /// Adds the builtin apps that a workspace, or any, does not have. They cannot be
@@ -121,9 +120,15 @@ async fn move_builtins(app: &App) -> Result<(), Error> {
         UPDATE mcp_connectors SET server_command = $1, server_args = jsonb_build_array($2::text), updated_at = now()
         WHERE transport_type = 'stdio' AND (server_args::text LIKE '%mcp-servers/' || $3 || '/index.mjs%'
           OR server_command LIKE '%/rigo-mcp' AND server_command <> $1 AND server_args = jsonb_build_array($2::text))";
-    let Some(program) = app.builtins.iter().find(|builtin| builtin.command != "node" && builtin.file.exists()) else {
-        return Ok(());
-    };
+    const NOTEBOOKS: &str = "
+        UPDATE mcp_connectors SET server_command = $1, server_args = $2, updated_at = now()
+        WHERE transport_type = 'stdio' AND (server_args::text LIKE '%notebooklm/server/dist/server.js%'
+          OR server_command LIKE '%/rigo-notebooks' AND (server_command <> $1 OR server_args <> $2::jsonb))";
+    let of = |id: &str| app.builtins.iter().find(|builtin| builtin.id == id && builtin.file.exists());
+    if let Some(notebooks) = of("notebooklm@1") {
+        app.db.all(NOTEBOOKS, params![notebooks.command.as_str(), json(&json!(notebooks.args))]).await?;
+    }
+    let Some(program) = of("presentation-builder@1") else { return Ok(()) };
     for (name, folder) in [
         ("presentation", "presentation-builder"),
         ("markdown", "markdown-builder"),

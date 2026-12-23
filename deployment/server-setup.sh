@@ -1279,19 +1279,9 @@ if ! command -v cargo >/dev/null 2>&1; then
   curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
 fi
 apt-get install -y pkg-config libssl-dev
-(cd "${INSTALL_DIR}" && cargo build --release --locked -p rigo-ws -p rigo-mcp -p rigo-api) \
-  || err "Could not build the Rust services (crates/rigo-ws, crates/rigo-mcp, crates/rigo-api)"
+(cd "${INSTALL_DIR}" && cargo build --release --locked -p rigo-ws -p rigo-mcp -p rigo-notebooks -p rigo-api) \
+  || err "Could not build the Rust services (crates/rigo-ws, crates/rigo-mcp, crates/rigo-notebooks, crates/rigo-api)"
 
-# start.sh line 77 launches `node mcp-servers/notebooklm/server/dist/server.js`
-# in the notebooklm tmux window. That path is a build artifact — it doesn't
-# exist on a fresh clone, so without this step run-service.sh crash-loops on
-# ENOENT and voice/infographic features never come up. The package build
-# script is `vite build && tsc`, but vite is only used to bundle
-# src/mcp-app.html (the embeddable MCP-App UI). server.ts is compiled by tsc
-# alone, so we invoke tsc directly and skip vite — that also avoids adding a
-# vite install-time dependency to the setup path.
-pnpm --filter=notebooklm-mcp-server exec tsc \
-  || warn "notebooklm-mcp-server build failed — voice/infographic features unavailable"
 ok "Workspace packages built"
 
 info "Building Next.js..."

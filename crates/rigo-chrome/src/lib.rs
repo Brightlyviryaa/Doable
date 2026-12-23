@@ -42,13 +42,24 @@ pub struct Paper {
     pub margins: [f64; 4],
 }
 
+/// What an address led to.
+pub struct Found {
+    pub status: u64,
+    /// Where it was in the end.
+    pub url: String,
+    pub body: Vec<u8>,
+}
+
 /// A page that is open, with cookies and storage of its own.
 pub struct Tab {
+    target: String,
     context: String,
     session: String,
     frame: String,
     /// The empty page that it starts with.
     first: String,
+    /// What it calls itself, unless that is Chrome.
+    agent: Option<String>,
 }
 
 fn text(value: &Value) -> Result<String, String> {
@@ -101,6 +112,11 @@ fn program() -> Option<PathBuf> {
 impl Chrome {
     /// `apart` keeps pages that break out of Chrome away from the system.
     pub async fn start(apart: bool) -> Result<Self, String> {
+        Self::start_with(apart, &[]).await
+    }
+
+    /// With more arguments.
+    pub async fn start_with(apart: bool, more: &[&str]) -> Result<Self, String> {
         let program = program().ok_or("Chrome is not installed")?;
         let failed = |error: std::io::Error| format!("Chrome did not start: {error}");
         let profile = tempfile::Builder::new().prefix("rigo-chrome-").tempdir().map_err(failed)?;
@@ -121,6 +137,7 @@ impl Chrome {
                 "--mute-audio",
                 "--remote-debugging-pipe",
             ])
+            .args(more)
             .args(if apart { &[][..] } else { &["--no-sandbox", "--disable-setuid-sandbox"] })
             .arg(format!("--user-data-dir={}", profile.path().display()))
             // Chrome makes more folders, and has no time to remove them.
@@ -199,7 +216,10 @@ impl Chrome {
     /// not be used again, here and below.
     pub async fn open(&mut self) -> Result<Tab, String> {
         let context = self.call(None, "Target.createBrowserContext", json!({})).await?;
-        let context = text(&context["browserContextId"])?;
+        self.open_in(text(&context["browserContextId"])?).await
+    }
+
+    async fn open_in(&mut self, context: String) -> Result<Tab, String> {
         let target = json!({ "url": "about:blank", "browserContextId": context });
         let target = text(&self.call(None, "Target.createTarget", target).await?["targetId"])?;
         let session = json!({ "targetId": target, "flatten": true });
@@ -207,13 +227,116 @@ impl Chrome {
         self.call(Some(&session), "Page.enable", json!({})).await?;
         let frames = self.call(Some(&session), "Page.getFrameTree", json!({})).await?;
         let frame = &frames["frameTree"]["frame"];
-        let tab = Tab { context, frame: text(&frame["id"])?, first: text(&frame["loaderId"])?, session };
+        let tab = Tab { target, context, frame: text(&frame["id"])?, first: text(&frame["loaderId"])?, agent: None, session };
         self.call(Some(&tab.session), "Page.setLifecycleEventsEnabled", json!({ "enabled": true })).await?;
         Ok(tab)
     }
 
     pub async fn close(&mut self, tab: Tab) -> Result<(), String> {
         self.call(None, "Target.disposeBrowserContext", json!({ "browserContextId": tab.context })).await.map(|_| ())
+    }
+
+    /// Says that it is another browser.
+    pub async fn call_itself(&mut self, tab: &mut Tab, agent: &str) -> Result<(), String> {
+        tab.agent = Some(agent.to_owned());
+        self.call(Some(&tab.session), "Emulation.setUserAgentOverride", json!({ "userAgent": agent })).await.map(|_| ())
+    }
+
+    /// Gives a page cookies, each as Chrome wants it. Those that it refuses are
+    /// left out.
+    pub async fn give(&mut self, tab: &Tab, cookies: &[Value]) -> Result<(), String> {
+        for cookie in cookies {
+            let given = json!({ "cookies": [cookie], "browserContextId": tab.context });
+            let id = self.send(None, "Storage.setCookies", given).await?;
+            while self.message().await?["id"] != id {}
+        }
+        Ok(())
+    }
+
+    /// Goes to an address and waits until the document is there, but not for what
+    /// it loads. Returns where that was.
+    pub async fn go(&mut self, tab: &Tab, url: &str) -> Result<String, String> {
+        let wait = async {
+            let id = self.send(Some(&tab.session), "Page.navigate", json!({ "url": url })).await?;
+            loop {
+                let message = self.message().await?;
+                if message["id"] == id
+                    && let Some(error) = message["error"]["message"].as_str().or(message["result"]["errorText"].as_str())
+                {
+                    return Err(error.to_owned());
+                }
+                let of = &message["params"];
+                if message["method"] == "Page.lifecycleEvent"
+                    && of["name"] == "DOMContentLoaded"
+                    && of["frameId"] == *tab.frame
+                    && of["loaderId"] != *tab.first
+                {
+                    return Ok(());
+                }
+            }
+        };
+        let late = |_| format!("Navigation timeout of {} ms exceeded", LOAD_TIMEOUT.as_millis());
+        timeout(LOAD_TIMEOUT, wait).await.map_err(late)??;
+        text(&self.ask(tab, "location.href").await?)
+    }
+
+    /// Gets a file the way a link in this page does: with its cookies, from any
+    /// server.
+    pub async fn get(&mut self, tab: &Tab, url: &str, from: &str, accept: &str) -> Result<Found, String> {
+        let beside = self.open_in(tab.context.clone()).await?;
+        let page = Some(beside.session.as_str());
+        if let Some(agent) = &tab.agent {
+            self.call(page, "Emulation.setUserAgentOverride", json!({ "userAgent": agent })).await?;
+        }
+        // Requests are held to ask for what is wanted, and answers before Chrome
+        // shows or saves them.
+        let held = ["Request", "Response"].map(|stage| json!({ "resourceType": "Document", "requestStage": stage }));
+        self.call(page, "Fetch.enable", json!({ "patterns": held })).await?;
+        let wait = async {
+            let id = self.send(page, "Page.navigate", json!({ "url": url, "referrer": from })).await?;
+            loop {
+                let mut message = self.message().await?;
+                if message["id"] == id
+                    && let Some(error) = message["error"]["message"].as_str().or(message["result"]["errorText"].as_str())
+                {
+                    return Err(error.to_owned());
+                }
+                if message["method"] != "Fetch.requestPaused" || message["sessionId"] != *beside.session {
+                    continue;
+                }
+                let mut held = message["params"].take();
+                if let Some(error) = held["responseErrorReason"].as_str() {
+                    return Err(error.to_owned());
+                }
+                let mut request = json!({ "requestId": held["requestId"] });
+                let Some(status) = held["responseStatusCode"].as_u64() else {
+                    // Cookies are added after this.
+                    let headers = held["request"]["headers"].as_object().into_iter().flatten();
+                    let headers = headers.filter(|(name, _)| !name.eq_ignore_ascii_case("accept"));
+                    let headers = headers.map(|(name, value)| json!({ "name": name, "value": value }));
+                    let accept = json!({ "name": "Accept", "value": accept });
+                    request["headers"] = headers.chain([accept]).collect();
+                    self.send(page, "Fetch.continueRequest", request).await?;
+                    continue;
+                };
+                if matches!(status, 301 | 302 | 303 | 307 | 308) {
+                    self.send(page, "Fetch.continueRequest", request).await?;
+                    continue;
+                }
+                let body = self.call(page, "Fetch.getResponseBody", request).await?;
+                let said = text(&body["body"])?;
+                let body = if body["base64Encoded"] == true {
+                    STANDARD.decode(said).map_err(|error| error.to_string())?
+                } else {
+                    said.into_bytes()
+                };
+                return Ok(Found { status, url: text(&held["request"]["url"].take())?, body });
+            }
+        };
+        let late = |_| format!("Navigation timeout of {} ms exceeded", LOAD_TIMEOUT.as_millis());
+        let found = timeout(LOAD_TIMEOUT, wait).await.map_err(late)??;
+        self.call(None, "Target.closeTarget", json!({ "targetId": beside.target })).await?;
+        Ok(found)
     }
 
     /// Goes to an address and waits until the page is loaded and the network is
@@ -232,10 +355,21 @@ impl Chrome {
     /// What a script says. It must not trust the page, which may change what the
     /// script uses.
     pub async fn ask(&mut self, tab: &Tab, script: &str) -> Result<Value, String> {
-        let asked = json!({ "expression": script, "returnByValue": true });
+        self.run(tab, script, false).await
+    }
+
+    /// The same for a script that takes a while: what its promise becomes.
+    pub async fn wait_for(&mut self, tab: &Tab, script: &str) -> Result<Value, String> {
+        self.run(tab, script, true).await
+    }
+
+    async fn run(&mut self, tab: &Tab, script: &str, wait: bool) -> Result<Value, String> {
+        let asked = json!({ "expression": script, "returnByValue": true, "awaitPromise": wait });
         let mut answer = self.call(Some(&tab.session), "Runtime.evaluate", asked).await?;
         if !answer["exceptionDetails"].is_null() {
-            return Err("the script failed in the page".into());
+            let why = answer["exceptionDetails"]["exception"]["description"].as_str().unwrap_or_default();
+            let why = why.lines().next().unwrap_or_default();
+            return Err(format!("the script failed in the page: {why}"));
         }
         Ok(answer["result"]["value"].take())
     }

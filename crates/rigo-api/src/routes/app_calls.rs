@@ -110,7 +110,7 @@ pub async fn use_tool(State(app): State<Shared>, caller: Caller, Path(name): Pat
         let why = format!("Could not resolve MCP tool: {name}. Ensure the connector is active.");
         return deny(404, "MCP_TOOL_NOT_FOUND", &why);
     };
-    let result = call(&app, connector["id"].as_str().unwrap_or_default(), &tool, &properties(body)).await?;
+    let result = call(&app, connector["id"].as_str().unwrap_or_default(), caller.user, &tool, &properties(body)).await?;
     let (status, mut given) = match result {
         Ok(result) if result["isError"] == true => {
             let text = Some(said(&result)).filter(|text| !text.is_empty());
@@ -294,7 +294,7 @@ pub async fn chat_call(
         return fail(404, "Connector not found");
     };
     let arguments = Some(&body["params"]).filter(|given| given.is_object()).cloned().unwrap_or_else(|| json!({}));
-    let mut result = match call(&app, id, tool, &arguments).await? {
+    let mut result = match call(&app, id, Some(user), tool, &arguments).await? {
         Ok(result) => result,
         Err(error) if error.status == Some(401) => {
             let mut body = json!({ "success": false, "code": "AUTH_REQUIRED", "error": sign_in(connector) });

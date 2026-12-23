@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>NotebookLM</title>
+<style>
+  body { margin: 0; padding: 16px; font: 15px/1.6 system-ui, sans-serif; color: #333; background: #fff; }
+  .dark { color: #ddd; background: #1b1b1b; }
+  #view { max-width: 1024px; margin: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+  img { display: block; max-width: 100%; margin: auto; border-radius: 8px; }
+  code { padding: 2px 4px; border-radius: 4px; background: #8883; }
+</style>
+<div id="view">Waiting for content...</div>
+<script>
+  // A small part of the MCP Apps protocol: the host sends what the tool answered.
+  const view = document.getElementById("view");
+  const send = (message) => parent.postMessage({ jsonrpc: "2.0", ...message }, "*");
+  const resize = () => send({ method: "ui/notifications/size-changed", params: { height: document.documentElement.scrollHeight } });
+
+  // Bold, italic and code. Everything else stays text.
+  function write(text) {
+    view.replaceChildren();
+    for (const part of text.split(/(\*\*.+?\*\*|\*[^*\s][^*\n]*\*|`[^`\n]+`)/)) {
+      const [, mark, inner] = part.match(/^(\*\*|\*|`)(.+)\1$/s) ?? [];
+      const tag = { "**": "strong", "*": "em", "`": "code" }[mark];
+      if (!tag) { view.append(part); continue; }
+      const element = document.createElement(tag);
+      element.textContent = inner;
+      view.append(element);
+    }
+  }
+
+  function show(result) {
+    const content = Array.isArray(result?.content) ? result.content : [];
+    const picture = content.find((part) => part.type === "image" && /^image\/[a-z]+$/.test(part.mimeType));
+    if (!picture) return write(content.find((part) => part.type === "text")?.text ?? "No content received");
+    const image = new Image();
+    image.alt = "Generated infographic";
+    image.onload = resize;
+    image.onerror = () => write("Failed to load image");
+    image.src = `data:${picture.mimeType};base64,${picture.data}`;
+    view.replaceChildren(image);
+  }
+
+  addEventListener("message", ({ source, data }) => {
+    if (source !== parent || data?.jsonrpc !== "2.0") return;
+    if (data.id === 1 && data.result) {
+      document.body.classList.toggle("dark", data.result.hostContext?.theme === "dark");
+      send({ method: "ui/notifications/initialized", params: {} });
+    } else if (data.method === "ui/notifications/tool-result") {
+      show(data.params);
+      resize();
+    } else if (data.method === "ui/notifications/host-context-changed" && data.params?.theme) {
+      document.body.classList.toggle("dark", data.params.theme === "dark");
+    } else if (data.method === "ui/resource-teardown" || data.method === "ping") {
+      send({ id: data.id, result: {} });
+    }
+  });
+  send({ id: 1, method: "ui/initialize", params: {
+    protocolVersion: "2026-01-26", appInfo: { name: "NotebookLM", version: "1.0.0" }, appCapabilities: {},
+  } });
+</script>
+</html>

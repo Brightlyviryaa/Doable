@@ -53,9 +53,9 @@ if [ -f "$SCRIPT_DIR/.env" ]; then
 fi
 
 # Before the session exists: a half-started one would block the next attempt.
-for service in rigo-ws rigo-api; do
+for service in rigo-ws rigo-notebooks rigo-api; do
   [ -x "$SCRIPT_DIR/target/release/$service" ] || {
-    echo "[start.sh] ERROR: target/release/$service missing — run 'cargo build --release --locked -p rigo-ws -p rigo-mcp -p rigo-api' in $SCRIPT_DIR" >&2
+    echo "[start.sh] ERROR: target/release/$service missing — run 'cargo build --release --locked -p rigo-ws -p rigo-mcp -p rigo-notebooks -p rigo-api' in $SCRIPT_DIR" >&2
     exit 1
   }
 done
@@ -82,6 +82,6 @@ tmux new-window -t "$SESSION" -n ws
 tmux send-keys -t "${SESSION}:ws" "bash run-service.sh ws http://127.0.0.1:4001/health target/release/rigo-ws" C-m
 
 tmux new-window -t "$SESSION" -n notebooklm
-tmux send-keys -t "${SESSION}:notebooklm" "bash run-service.sh notebooklm http://127.0.0.1:3001/health 'node mcp-servers/notebooklm/server/dist/server.js'" C-m
+tmux send-keys -t "${SESSION}:notebooklm" "bash run-service.sh notebooklm http://127.0.0.1:3001/health target/release/rigo-notebooks" C-m
 
 echo "[start.sh] doable tmux session started with 4 windows (api, web, ws, notebooklm). Attach: tmux a -t doable"

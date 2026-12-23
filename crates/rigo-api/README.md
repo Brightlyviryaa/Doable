@@ -10,7 +10,7 @@ cargo run -p rigo-api -- migrate [folder...]  # update the database (pnpm db:mig
 
 It reads the same variables as the original, from the environment or the repository's `.env`, and
 listens on `API_HOST` and `API_PORT` (4000). `DOABLE_KEK` is needed (`openssl rand -base64 32`). New are
-`RIGO_MCP_BIN`, the program with the builtin tools, and `DOABLE_MCP_ALLOW_PRIVATE=true`, which lets
+`RIGO_MCP_BIN` and `RIGO_NOTEBOOKS_BIN`, the programs with the builtin tools, and `DOABLE_MCP_ALLOW_PRIVATE=true`, which lets
 MCP servers and services in the same network be used in production. What services make is in
 `DATA_DIR`, which is `services/api/data` when it is not set.
 
