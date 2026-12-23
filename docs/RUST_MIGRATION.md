@@ -10,20 +10,20 @@ service speaks the same protocol as the one it replaces, so the app keeps workin
 |---|---:|---|
 | `services/ws`, real-time collaboration | 2,100 | **Replaced** by `crates/rigo-ws`; the original is gone. |
 | `doable-cli` | – | Was already Rust |
-| `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. `docore` is gone; `dovault` stays until the API code that imports it is ported. |
-| `packages/shared`, `packages/db` | 12,400 | With the API routes that use them |
-| `services/api` | 107,200 | **Started**: `crates/rigo-api` answers signing up and in, workspaces and their members, projects with their files and plans and what the AI in them may use, the marketplace, shared projects and remixes, billing, custom domains, AI settings, versions, security scans, templates, what the AI is told about a project, visits of published sites, folders, notifications, log filters, team chat, design comments, environment variables, skills, rules, environments, the API keys of projects, statistics of AI usage, AI preferences, sandbox rules, reports about the marketplace and, for admins, users, signups, second factors, plans, tools, features, frameworks, traces, projects, chats, published apps, the audit of conversations, wildcard DNS, and email, and keeps projects in step with GitHub, connects services such as Slack and Supabase, finds, tests and signs in to MCP servers, gives the apps that users make connected services, an AI, a database and accounts of their own, builds and publishes projects, runs the servers of those that need one, starts and measures their previews, writes what the visual editor changes, runs the turns of the AI with all of its tools, looks whether the preview works, keeps conversations and suggests what to say next, shows admins what Node does, sends email and runs migrations. These are all public routes. Node still runs the code of services; only `rigo-api` can ask it. The databases of apps are PGlite, which `rigo-api` starts in Node, one for each app that uses its own. |
+| `packages/dovault`, `packages/docore`, sandboxing | 11,600 | **Ported**: `crates/rigo-vault`, `crates/rigo-agent`. Both originals are gone. |
+| `packages/shared`, `packages/db` | 12,400 | **Replaced**. `shared` keeps the types that the website uses, and `db` the migrations. |
+| `services/api` | 107,200 | **Replaced** by `crates/rigo-api`, which answers every request. The folder keeps what is not code of ours: the npm packages of services, their list, migrations and templates. |
 | `mcp-servers`: `{presentation,markdown,spreadsheet,pdf}-builder`, `image-generator` | 5,600 | **Replaced** by `crates/rigo-mcp`; the originals are gone. |
 | `mcp-servers/notebooklm` | 4,800 | Not yet |
 | `apps/web` | 97,200 | Open decision, see below |
 
 ### Parts with no Rust equivalent
 
-- **Integrations.** The API loads 529 `@activepieces/*` npm packages. They are JavaScript, so they
-  need a small Node process beside the Rust API, or each one rewritten.
+- **Integrations.** The code of 200 services is in `@activepieces/*` npm packages. `rigo-api` runs it in
+  a Node process that it starts when a service is used, and ends after five minutes without work.
 - **Generated apps.** Previews run Vite, npm and Node, because the apps users build are JavaScript.
   Rust can supervise those processes but not replace them.
-- **PGlite** is WebAssembly and can run under a Wasm runtime.
+- **PGlite**, the database of apps, is WebAssembly made for Node, which runs it.
 - **Web UI.** React 19, Next.js and Monaco. A Rust UI (Leptos, Dioxus) would be a rewrite, and
   Monaco stays JavaScript either way.
 
@@ -62,12 +62,11 @@ Differences from the originals:
 
 ## `rigo-api`
 
-Answers every request, see [its README](../crates/rigo-api/README.md) for how to run it. It starts the
-Node program that does what is not ported yet, and nobody else can reach that one.
+Answers every request, see [its README](../crates/rigo-api/README.md) for how to run it.
 
 Differences from the original:
 
-- The token issued before the MFA step no longer opens anything, here or in Node. It was accepted as
+- The token issued before the MFA step no longer opens anything. It was accepted as
   an access token, so a password alone was enough for five minutes.
 - Team chat and design comments need access to the project. Anyone signed in could read, write and
   delete them in every project.
@@ -84,7 +83,6 @@ Differences from the original:
 - Statistics of AI usage are added up by Postgres. The original read every request of a user into
   memory for the summary.
 - Decisions about a listing of the marketplace change its status and the log together or not at all.
-- Node keeps the limits of plans for a minute, so changes to them take up to that long.
 - Traces of the AI need access to the project. The original showed those of any project to anyone signed in.
 - Viewers get a 403 when they try to make or change an API key, where the database refused with a 500.
 - An invite to a workspace never lowers a role. An owner who opened a link for viewers became a viewer.
@@ -101,11 +99,11 @@ Differences from the original:
 - Importing a file or a repository works from the marketplace's page, which asked for a path that did
   not exist. From GitHub, the original looked for the files outside of the repository's folder and
   always made an empty environment. Imports are bounded in size, unpacked size and number at a time.
-- What is featured is read from the tables. The views that Node refreshed every five minutes are gone.
+- What is featured is read from the tables. The views that the original refreshed every five minutes are gone.
 - Viewers cannot share a project. A remix leaves out `.env` files, which the original gave to anyone,
   and goes into a workspace where the user can edit.
-- `DOABLE_PROJECTS_DIR` is passed on to Node, and is `services/api/projects` when it is not set.
-- `DOABLE_THUMBNAILS_DIR` too, with `services/api/thumbnails`.
+- `DOABLE_PROJECTS_DIR` is `services/api/projects` when it is not set, and `DOABLE_THUMBNAILS_DIR`
+  `services/api/thumbnails`.
 - A purchase of credits counts once, and only when it is paid. The original added the credits again
   each time that Stripe repeated its message, and also before the money arrived. A plan starts when its
   first payment succeeds. When an event cannot be saved, Stripe is told so and sends it again.
@@ -190,7 +188,7 @@ Differences from the original:
   tools did not find it (migration 106 repairs that).
 - The Supabase dialog could be sent migrations and functions to run, which nothing did; that is gone.
 - `/xray/*` is for admins of the platform. The list of services is a data file,
-  `services/api/src/integrations/registry.json`, that both servers read.
+  `services/api/registry.json`.
 - As in the original, the keys that admins of the platform save for services with a secret are not used
   by anything yet.
 - Only admins change the MCP servers of a workspace, only those who can edit a project its servers, and only
@@ -211,8 +209,7 @@ Differences from the original:
   nothing, where it allowed everything.
 - Pictures that NotebookLM makes are only fetched from its own server, and only saved for who can edit the
   project. A tool could name any address, also inside of the network.
-- An app opens a new session with an MCP server for each call; Node kept them. Actions of ActivePieces still
-  run in Node, which `rigo-api` asks at `/internal`.
+- An app opens a new session with an MCP server for each call; the original kept them.
 - The AI inside of apps: what a model thinks is left out while it answers, also when a tag comes in parts, and
   an answer with a link such as `[plan](...)` is not cut off there. Failed calls to a service count for the
   budget once something was said, and those that nobody waited for too. Without a provider the original asked
@@ -296,8 +293,7 @@ Differences from the original:
   without the secrets in the environment of the server, and at most 30 packages at once.
 - The AI may not write `.npmrc`, and all variants of the settings of Vite, PostCSS, Tailwind and Next.js are locked in
   every project.
-- The AI's tools are in Rust. Only the code of services still runs in Node
-  (`/internal/action`). The same rules hold for the MCP servers that it
+- The AI's tools are in Rust. The same rules hold for the MCP servers that it
   uses as for trying them out, also about private networks. A server is asked for its tools at most every ten
   minutes, or when it was changed, and only connected to when a tool of it is used; one call to it runs at a time.
 - Commands of the AI run in the sandbox of `rigo-vault`. What such a program starts ends with it. The audit says which
@@ -311,7 +307,7 @@ Differences from the original:
   not know the address that Vite gives to the first file.
 - Without systemd, the list of running projects says what the database knows.
 - A folder cannot be moved into one of its own subfolders.
-- Bodies are limited to 1 MB on ported routes, and to 8 MB for skills and their files. Malformed JSON always gets a JSON answer.
+- Bodies are limited to 1 MB on most routes, and to 8 MB for skills and their files. Malformed JSON always gets a JSON answer.
 - With `RATE_LIMIT_MAX` set, requests are counted in memory, also when `REDIS_URL` is set.
 - The servers of previews are started, watched and stopped here. One that fails is not tried again for 3 seconds;
   every request started it again before.
@@ -330,7 +326,20 @@ Differences from the original:
   browsers run at once, and they end after three minutes without work. It finds Chrome through
   `PUPPETEER_EXECUTABLE_PATH`, `PUPPETEER_CACHE_DIR` or the system. `pnpm install` no longer downloads one: without any,
   run `npx @puppeteer/browsers install chrome@stable --path ~/.cache/puppeteer`.
-- `/internal/*` cannot be reached from outside. `/health` also says whether Node answers.
+- The code of services runs in a program that sees none of the secrets of the server and no files but the npm
+  packages, starts no other programs, and reaches no server in the same network (`DOABLE_MCP_ALLOW_PRIVATE`). The
+  original ran it inside of the API. `duckdb` cannot be used for that reason: it opens files of the server.
+- Access to a service is renewed five minutes before it ends. The original only wrote into its log that it should be.
+- What a service keeps for a workspace, a file it makes and the access of another connection are asked of `rigo-api`.
+- When a key of a service is saved, the code of that service tries it, if it can. The original looked for that code
+  in the wrong place, so that it never ran.
+- For about 65 services the list names another way to sign in than their code wants (`authType`), as in the original.
+  They can be connected but not used until the list is corrected.
+- Making text of speech does not leave the recording in `/tmp`.
+- `/xray/spans` is gone, as nothing wrote what it showed. Bodies of requests are shortened and without secrets.
+- Traces have a span for the request and one for each use of a service, but none for each query of the database.
+- `rigo-api` does not start without `DOABLE_KEK`, as before.
+- There is no server in Node any more, so `/internal/*` is gone and `rigo-api` takes no command after `--`.
 
 The Railway, Render, Fly and Kubernetes templates use the images of upstream Doable, and their
 commands with them. With images built from this repository, migrate with

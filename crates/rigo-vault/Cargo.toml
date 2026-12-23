@@ -1,6 +1,6 @@
 [package]
 name = "rigo-vault"
-description = "Runtime jail for untrusted project processes (port of packages/dovault)"
+description = "Runtime jail for untrusted project processes"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

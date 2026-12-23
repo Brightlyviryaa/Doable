@@ -159,7 +159,7 @@ async fn save(app: &App, project: &str, root: PathBuf, user: Uuid, description: 
     );
     let params = [project.into(), description.into(), user.into(), snapshot];
     let mut saved = app.db.one(QUERY, &params).await;
-    // Node takes snapshots too, and may have used the number.
+    // Another request may have used the number.
     for _ in 0..3 {
         if saved.as_ref().is_err_and(is_duplicate) {
             saved = app.db.one(QUERY, &params).await;

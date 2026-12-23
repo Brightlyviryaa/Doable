@@ -1,6 +1,6 @@
 # Psroot — Windows AppContainer + Job Objects sandboxing
 
-Doable's `PsrootBackend` (packages/dovault/src/backends/psroot.ts) wraps
+Doable's `PsrootBackend` (crates/rigo-vault) wraps
 project processes on Windows in an AppContainer + Job Object so that:
 
 - the project can't read/write the user's home directory or registry,

@@ -105,7 +105,7 @@ The installer then auto-creates a tunnel named
 `/root/.cloudflared/config.yml` mapping:
 
 - `https://${DOMAIN}` → `127.0.0.1:3000` (Next.js)
-- `https://api.${DOMAIN}` → `127.0.0.1:4000` (Hono API)
+- `https://api.${DOMAIN}` → `127.0.0.1:4000` (API)
 - `https://ws.${DOMAIN}` → `127.0.0.1:4001` (Yjs WebSocket)
 - `*.${DOMAIN}` → `127.0.0.1:8080` (Caddy serving published sites)
 
@@ -184,12 +184,12 @@ systemd template unit reads the project's `ExecStart`
 (`/etc/systemd/system/doable-app@<address>.service.d/override.conf`)
 that `rigo-api` writes.
 
-**Sandboxing.** `dovault` enforces per-project cgroup limits (CPU,
+**Sandboxing.** `rigo-vault` enforces per-project cgroup limits (CPU,
 memory) and `IPAddressDeny` so a runaway or hostile project process
 cannot reach other projects, the host, or the public internet beyond
 allowlisted egress.
 
-**Metrics.** `services/api/src/runtime/metrics.ts` reads cgroup
+**Metrics.** `crates/rigo-api/src/deploy/server.rs` reads cgroup
 `memory.current`, samples `cpu.stat` over 200 ms for CPU percent,
 and pulls `ActiveState` + `ActiveEnterTimestamp` from `systemctl
 show`. Surfaced in the editor `RuntimePanel` overlay (5 s poll) and
@@ -200,7 +200,7 @@ Windows/macOS dev returns `source: "none"` with null fields.
 
 **Build-time isolation.** Every `next build` / `vite build` /
 `pip install` / `npm install` driven by
-`crates/rigo-api/src/deploy/build.rs` now runs inside a `dovault`
+`crates/rigo-api/src/deploy/build.rs` now runs inside a `rigo-vault`
 jail with a cgroup memory cap of 1 GB, CPU 100 %, max 512 processes,
 and a filesystem sandbox limited to the project directory. Network
 egress is allowed during build for the public registries (npm,
@@ -281,7 +281,7 @@ categories:
 per-project `User=`/`Group=` UID, kernel isolation, namespace
 restriction, `SystemCallFilter` deny-list, `PrivateDevices`,
 `ProtectProc=invisible`, the lot. The same level applies across all
-three layers — for the systemd unit drop-in, builder.ts dovault wrap,
+three layers — for the systemd unit drop-in, builder.ts rigo-vault wrap,
 and the dev-server wrap of rigo-api. Use this in production. Set this
 explicitly even if it is the default so the intent is recorded.
 
@@ -466,7 +466,7 @@ kernel-exploit escalation. May break weird debugger workflows
   `cd services/api && pnpm db:migrate`. Re-run any AI / scaffold flow
   that failed.
 - **Pre-existing `tsc --noEmit` warnings** in
-  `services/api/src/routes/runtime.ts:62`. Not introduced by Waves 12–22
+  `crates/rigo-api/src/routes`. Not introduced by Waves 12–22
   and not blocking boot or tests; safe to ignore until separately
   triaged.
 
@@ -476,8 +476,8 @@ kernel-exploit escalation. May break weird debugger workflows
 
 - **Live service logs (tmux).** `tmux attach -t doable` — three
   windows: `0=api`, `1=web`, `2=ws`. Detach with `Ctrl-b d`. The
-  `tsx watch` runners reload on file change so you can edit and
-  retest without restarting.
+  API and WebSocket server are programs in `target/release`: build them
+  again after a change (`cargo build --release -p rigo-api -p rigo-ws`).
 - **Systemd wrapper logs.** `journalctl -u doable.service -f`
   (the tmux session is wrapped by `doable.service` for boot
   auto-start). Cloudflare: `journalctl -u cloudflared -f`. Caddy:
@@ -508,8 +508,8 @@ kernel-exploit escalation. May break weird debugger workflows
   are not in Postgres.
 - **Restart the stack.**
   `systemctl restart doable cloudflared caddy`. The `doable`
-  unit restarts the tmux session, which respawns `tsx watch` on
-  api + ws and `next start` on web. Per-app units
+  unit restarts the tmux session, which starts `target/release/rigo-api`
+  and `rigo-ws`, and `next start` on web. Per-app units
   (`doable-app@*.service`) are not touched by this restart — bounce
   them individually with `systemctl restart 'doable-app@<address>.service'`
   if needed.
@@ -523,11 +523,9 @@ kernel-exploit escalation. May break weird debugger workflows
   processes is captured by tmux scrollback (`Ctrl-b [` to enter
   copy mode); the systemd wrapper does not capture it separately.
 - **Updating Doable.** `cd /root/doable && git pull && pnpm install
-  && cd services/api && pnpm db:migrate`. The `tsx watch` runners
-  pick up file changes automatically; only restart `doable.service`
-  if you edited the Next.js production bundle (which requires
-  `pnpm --filter web build` followed by `systemctl restart
-  doable.service`).
+  && cargo build --release --locked -p rigo-ws -p rigo-mcp -p rigo-api
+  && target/release/rigo-api migrate`, and `pnpm --filter web build` when
+  the website changed. Then `systemctl restart doable.service`.
 
 ---
 
@@ -558,7 +556,7 @@ inside the container:
   malicious npm postinstall scripts cannot run as root
 - `DynamicUser=yes` on per-project runtime units (production
   `doable-app@.service`)
-- dovault sandbox + build-time Squid proxy + `BUILD_HTTP_PROXY`
+- rigo-vault sandbox + build-time Squid proxy + `BUILD_HTTP_PROXY`
   pointing at `127.0.0.1:3128`
 - `DOABLE_HARDENING=full` wired by default, `RATE_LIMIT_MAX=0`
   (Cloudflare upstream), `DEV_SERVER_IDLE_MS=900000` (15 min idle
@@ -608,7 +606,7 @@ Three of the security primitives in the bare-metal install need
 - **systemd as PID 1** — runs the per-project
   `doable-app@<address>.service` units that carry the Wave 25-27
   hardening directives.
-- **bubblewrap user namespaces** — `dovault.spawn` uses
+- **bubblewrap user namespaces** — `rigo-vault.spawn` uses
   `CLONE_NEWUSER` to put each build / dev-server / runtime in its own
   user-namespace mapping.
 - **per-project cgroup delegation** — each app gets its own cgroup
@@ -679,7 +677,7 @@ Loopback (`127.0.0.1`, `::1`) connections also bypass; in non-production
 environments, requests without `X-Forwarded-For` bypass too (catches
 direct localhost dev traffic).
 
-Source: `services/api/src/middleware/rate-limit.ts`. The limiter uses
+Source: `crates/rigo-api/src/rate.rs`. The limiter uses
 the in-memory KV store by default (sufficient for ~100 concurrent
 users); set `REDIS_URL` for a shared limiter across multiple API
 instances.

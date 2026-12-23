@@ -1,9 +1,10 @@
-//! The API. It answers every request, and starts a program in Node for what is
-//! not ported yet.
+//! The API. Programs in Node only run what is made for it: npm packages of
+//! services, PGlite, and the projects of users.
 //!
 //! Ported from `services/api` in Doable (MIT, (c) 2026 Doable Works LLC).
 //! Bounds on memory are listed in [`limits`].
 
+pub mod actions;
 pub mod activity;
 pub mod apart;
 pub mod apps;
@@ -18,7 +19,6 @@ pub mod db;
 pub mod deploy;
 pub mod engine;
 pub mod files;
-pub mod gateway;
 pub mod gemini;
 pub mod git;
 pub mod github;
@@ -31,9 +31,9 @@ pub mod mail;
 pub mod mcp;
 pub mod migrate;
 pub mod newcomers;
-pub mod node;
 pub mod plans;
 pub mod pictures;
+pub mod preset;
 pub mod preview;
 pub mod providers;
 pub mod published;
@@ -45,6 +45,7 @@ pub mod sandbox;
 pub mod scan;
 pub mod sites;
 pub mod social;
+pub mod spans;
 pub mod stripe;
 pub mod supabase;
 pub mod tailwind;
@@ -65,7 +66,6 @@ pub struct App {
     pub project_tokens: rigo_common::auth::Tokens,
     pub internal_secret: String,
     pub live: live::Live,
-    pub gateway: gateway::Gateway,
     pub cors: http::Cors,
     pub limiter: Option<rate::Limiter>,
     /// Of what apps call.
@@ -88,6 +88,8 @@ pub struct App {
     pub sites: sites::Sites,
     pub cloudflare: cloudflare::Cloudflare,
     pub integrations: integrations::Integrations,
+    pub actions: actions::Actions,
+    pub spans: spans::Spans,
     pub mcp: mcp::Mcp,
     pub notebooks: routes::Notebooks,
     pub ai: providers::Ai,

@@ -14,12 +14,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-// ── Import all registry sources ────────────────────────────
-
-// We can't import the TS registry directly without the full project context,
-// so we parse the registry files to extract OAuth2 integration definitions.
-// This approach avoids needing the full build pipeline.
-
 interface OAuthIntegration {
   id: string;
   displayName: string;
@@ -70,90 +64,21 @@ const PROVIDER_PORTALS: Record<string, string> = {
   spotify: "https://developer.spotify.com/dashboard",
 };
 
-// ── Parse registry files ───────────────────────────────────
+// ── The list of integrations ───────────────────────────────
 
-const REGISTRY_DIR = path.resolve(
-  import.meta.dirname ?? __dirname,
-  "../services/api/src/integrations"
-);
+const REGISTRY = path.resolve(import.meta.dirname ?? __dirname, "../services/api/registry.json");
 
-function readRegistryFile(filePath: string): string {
-  try {
-    return fs.readFileSync(filePath, "utf-8");
-  } catch {
-    return "";
-  }
-}
-
-/**
- * Quick-and-dirty parser to extract OAuth2 integrations from TS source.
- * Looks for objects with authType: "oauth2" and requiresOAuthApp: true.
- */
-function extractOAuthIntegrations(source: string): OAuthIntegration[] {
-  const results: OAuthIntegration[] = [];
-
-  // Match top-level integration blocks: key: { ... }
-  // We look for patterns like:  someId: {  ... authType: "oauth2" ... }
-  const blockRegex = /(\w[\w-]*)\s*:\s*\{/g;
-  let match: RegExpExecArray | null;
-
-  while ((match = blockRegex.exec(source)) !== null) {
-    const id = match[1];
-    const startIdx = match.index + match[0].length;
-
-    // Find the matching closing brace by counting braces
-    let depth = 1;
-    let idx = startIdx;
-    while (idx < source.length && depth > 0) {
-      if (source[idx] === "{") depth++;
-      else if (source[idx] === "}") depth--;
-      idx++;
-    }
-
-    const block = source.substring(startIdx, idx - 1);
-
-    // Check if this is an OAuth2 integration that requires an OAuth app
-    const isOAuth2 = /authType:\s*["']oauth2["']/.test(block);
-    const requiresApp = /requiresOAuthApp:\s*true/.test(block);
-
-    if (!isOAuth2 || !requiresApp) continue;
-
-    // Extract displayName
-    const nameMatch = block.match(/displayName:\s*["']([^"']+)["']/);
-    const displayName = nameMatch?.[1] ?? id;
-
-    // Extract authUrl (direct or via spread)
-    let authUrl = "";
-    const authUrlMatch = block.match(/authUrl:\s*["']([^"']+)["']/);
-    if (authUrlMatch) {
-      authUrl = authUrlMatch[1];
-    } else if (block.includes("GOOGLE_OAUTH_BASE") || block.includes("GOOGLE_AUTH_URL")) {
-      authUrl = "https://accounts.google.com/o/oauth2/v2/auth";
-    } else if (block.includes("MICROSOFT_AUTH_URL")) {
-      authUrl = "https://login.microsoftonline.com/common/oauth2/v2/authorize";
-    } else if (block.includes("ATLASSIAN_AUTH_URL")) {
-      authUrl = "https://auth.atlassian.com/authorize";
-    }
-
-    // Extract scopes
-    const scopes: string[] = [];
-    const scopesMatch = block.match(/scopes:\s*\[([^\]]*)\]/s);
-    if (scopesMatch) {
-      const scopeStr = scopesMatch[1];
-      const scopeItemRegex = /["']([^"']+)["']/g;
-      let scopeMatch: RegExpExecArray | null;
-      while ((scopeMatch = scopeItemRegex.exec(scopeStr)) !== null) {
-        scopes.push(scopeMatch[1]);
-      }
-    }
-
-    // Determine portal URL
-    const portalUrl = PROVIDER_PORTALS[id] ?? "";
-
-    results.push({ id, displayName, authUrl, scopes, portalUrl });
-  }
-
-  return results;
+function readIntegrations(): OAuthIntegration[] {
+  const all = Object.values(JSON.parse(fs.readFileSync(REGISTRY, "utf-8"))) as any[];
+  return all
+    .filter((one) => one.authType === "oauth2" && one.requiresOAuthApp)
+    .map((one) => ({
+      id: one.id,
+      displayName: one.displayName,
+      authUrl: one.oauth2Config?.authUrl ?? "",
+      scopes: one.oauth2Config?.scopes ?? [],
+      portalUrl: PROVIDER_PORTALS[one.id] ?? "",
+    }));
 }
 
 // ── Group by provider ──────────────────────────────────────
@@ -335,34 +260,7 @@ function generateEnvTemplate(groups: ProviderGroup[]): string {
 // ── Main ───────────────────────────────────────────────────
 
 function main() {
-  const registryFiles = [
-    path.join(REGISTRY_DIR, "registry.ts"),
-    path.join(REGISTRY_DIR, "registry/communication.ts"),
-    path.join(REGISTRY_DIR, "registry/productivity.ts"),
-    path.join(REGISTRY_DIR, "registry/developer-tools.ts"),
-    path.join(REGISTRY_DIR, "registry/crm-marketing-social.ts"),
-    path.join(REGISTRY_DIR, "registry/finance-ecommerce.ts"),
-    path.join(REGISTRY_DIR, "registry/ai-ml.ts"),
-  ];
-
-  const allIntegrations: OAuthIntegration[] = [];
-  const seenIds = new Set<string>();
-
-  for (const file of registryFiles) {
-    const source = readRegistryFile(file);
-    if (!source) {
-      console.warn(`  Skipped: ${path.relative(process.cwd(), file)} (not found)`);
-      continue;
-    }
-
-    const integrations = extractOAuthIntegrations(source);
-    for (const int of integrations) {
-      if (!seenIds.has(int.id)) {
-        seenIds.add(int.id);
-        allIntegrations.push(int);
-      }
-    }
-  }
+  const allIntegrations = readIntegrations();
 
   console.log(`Found ${allIntegrations.length} OAuth2 integrations requiring OAuth apps:\n`);
   for (const int of allIntegrations) {

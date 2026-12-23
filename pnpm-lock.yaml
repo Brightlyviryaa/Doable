@@ -218,22 +218,6 @@ importers:
         specifier: ^2.3.0
         version: 2.3.3(rollup@4.62.0)(vite@7.3.5(@types/node@20.19.43)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.16.9)(tsx@4.21.0)(yaml@2.8.2))
 
-  packages/db:
-    dependencies:
-      '@doable/shared':
-        specifier: workspace:*
-        version: link:../shared
-      postgres:
-        specifier: ^3.4.5
-        version: 3.4.8
-    devDependencies:
-      '@types/node':
-        specifier: ^22.10.0
-        version: 22.19.15
-      typescript:
-        specifier: ^5.7.3
-        version: 5.9.3
-
   packages/doable-ai:
     devDependencies:
       '@types/node':
@@ -273,19 +257,6 @@ importers:
         specifier: ^5.7.3
         version: 5.9.3
 
-  packages/dovault:
-    dependencies:
-      zod:
-        specifier: ^3.24.1
-        version: 3.25.76
-    devDependencies:
-      '@types/node':
-        specifier: ^22.10.0
-        version: 22.19.15
-      typescript:
-        specifier: ^5.7.3
-        version: 5.9.3
-
   packages/shared:
     devDependencies:
       '@types/node':
@@ -305,7 +276,7 @@ importers:
         version: 0.4.4(bufferutil@4.1.0)
       '@activepieces/piece-actualbudget':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-acuity-scheduling':
         specifier: 0.1.4
         version: 0.1.4(bufferutil@4.1.0)
@@ -362,31 +333,31 @@ importers:
         version: 0.5.5(bufferutil@4.1.0)
       '@activepieces/piece-amazon-secrets-manager':
         specifier: 0.0.3
-        version: 0.0.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.0.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-amazon-ses':
         specifier: 0.1.3
-        version: 0.1.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-amazon-sns':
         specifier: 0.1.3
-        version: 0.1.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-amazon-sqs':
         specifier: 0.1.3
-        version: 0.1.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-amazon-textract':
         specifier: 0.1.0
-        version: 0.1.0(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.0(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-aminos':
         specifier: 0.1.3
-        version: 0.1.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-ampeco':
         specifier: 0.2.5
         version: 0.2.5(bufferutil@4.1.0)
       '@activepieces/piece-anyhook-graphql':
         specifier: 0.1.3
-        version: 0.1.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-anyhook-websocket':
         specifier: 0.1.3
-        version: 0.1.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-apify':
         specifier: 0.2.0
         version: 0.2.0(bufferutil@4.1.0)
@@ -431,10 +402,10 @@ importers:
         version: 0.1.3(bufferutil@4.1.0)
       '@activepieces/piece-azure-blob-storage':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-azure-communication-services':
         specifier: 0.1.3
-        version: 0.1.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-azure-openai':
         specifier: 0.1.4
         version: 0.1.4(bufferutil@4.1.0)
@@ -593,10 +564,10 @@ importers:
         version: 0.1.3(bufferutil@4.1.0)
       '@activepieces/piece-coralogix':
         specifier: 0.1.1
-        version: 0.1.1(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.1(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-couchbase':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-crisp':
         specifier: 0.1.4
         version: 0.1.4(bufferutil@4.1.0)
@@ -608,7 +579,7 @@ importers:
         version: 0.1.4(bufferutil@4.1.0)
       '@activepieces/piece-customer-io':
         specifier: 0.3.5
-        version: 0.3.5(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.3.5(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-customgpt':
         specifier: 0.1.4
         version: 0.1.4(bufferutil@4.1.0)
@@ -695,7 +666,7 @@ importers:
         version: 0.0.1(bufferutil@4.1.0)
       '@activepieces/piece-duckdb':
         specifier: 0.0.5
-        version: 0.0.5(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.0.5(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-dumpling-ai':
         specifier: 0.1.4
         version: 0.1.4(bufferutil@4.1.0)
@@ -728,13 +699,13 @@ importers:
         version: 0.1.4(bufferutil@4.1.0)
       '@activepieces/piece-eth-name-service':
         specifier: 0.1.3
-        version: 0.1.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-everhour':
         specifier: 0.1.2
         version: 0.1.2(bufferutil@4.1.0)
       '@activepieces/piece-exa':
         specifier: 0.1.5
-        version: 0.1.5(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.5(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-extracta-ai':
         specifier: 0.1.3
         version: 0.1.3(bufferutil@4.1.0)
@@ -749,7 +720,7 @@ importers:
         version: 0.2.0(bufferutil@4.1.0)
       '@activepieces/piece-fathom':
         specifier: 0.1.3
-        version: 0.1.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-fathom-analytics':
         specifier: 0.0.1
         version: 0.0.1(bufferutil@4.1.0)
@@ -782,7 +753,7 @@ importers:
         version: 0.1.4(bufferutil@4.1.0)
       '@activepieces/piece-flow-helper':
         specifier: 0.1.3
-        version: 0.1.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-flow-parser':
         specifier: 0.1.4
         version: 0.1.4(bufferutil@4.1.0)
@@ -806,10 +777,10 @@ importers:
         version: 0.0.5(bufferutil@4.1.0)
       '@activepieces/piece-formsite':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-formspark':
         specifier: 0.1.3
-        version: 0.1.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-formstack':
         specifier: 0.1.4
         version: 0.1.4(bufferutil@4.1.0)
@@ -842,7 +813,7 @@ importers:
         version: 0.1.3(bufferutil@4.1.0)
       '@activepieces/piece-gcloud-pubsub':
         specifier: 0.1.3
-        version: 0.1.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-gender-api':
         specifier: 0.0.5
         version: 0.0.5(bufferutil@4.1.0)
@@ -866,7 +837,7 @@ importers:
         version: 0.0.1(bufferutil@4.1.0)
       '@activepieces/piece-github':
         specifier: 0.6.6
-        version: 0.6.6(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.6.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-gitlab':
         specifier: 0.1.4
         version: 0.1.4(bufferutil@4.1.0)
@@ -902,7 +873,7 @@ importers:
         version: 0.5.1(bufferutil@4.1.0)
       '@activepieces/piece-google-gemini':
         specifier: 0.1.5
-        version: 0.1.5(@modelcontextprotocol/sdk@1.29.0(zod@3.25.76))(bufferutil@4.1.0)
+        version: 0.1.5(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(bufferutil@4.1.0)
       '@activepieces/piece-google-my-business':
         specifier: 0.1.4
         version: 0.1.4(bufferutil@4.1.0)
@@ -923,7 +894,7 @@ importers:
         version: 0.4.4(bufferutil@4.1.0)
       '@activepieces/piece-google-vertexai':
         specifier: 0.1.1
-        version: 0.1.1(@modelcontextprotocol/sdk@1.29.0(zod@3.25.76))(bufferutil@4.1.0)
+        version: 0.1.1(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(bufferutil@4.1.0)
       '@activepieces/piece-googlechat':
         specifier: 0.1.3
         version: 0.1.3(bufferutil@4.1.0)
@@ -935,7 +906,7 @@ importers:
         version: 0.1.4(bufferutil@4.1.0)
       '@activepieces/piece-gravityforms':
         specifier: 0.1.3
-        version: 0.1.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-greenpt':
         specifier: 0.1.4
         version: 0.1.4(bufferutil@4.1.0)
@@ -1025,7 +996,7 @@ importers:
         version: 0.1.3(bufferutil@4.1.0)
       '@activepieces/piece-insta-charts':
         specifier: 0.0.5
-        version: 0.0.5(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.0.5(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-instabase':
         specifier: 0.1.4
         version: 0.1.4(bufferutil@4.1.0)
@@ -1064,7 +1035,7 @@ importers:
         version: 0.2.4(bufferutil@4.1.0)
       '@activepieces/piece-json':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-just-invoice':
         specifier: 0.0.5
         version: 0.0.5(bufferutil@4.1.0)
@@ -1163,7 +1134,7 @@ importers:
         version: 0.1.4(bufferutil@4.1.0)
       '@activepieces/piece-logsnag':
         specifier: 0.0.3
-        version: 0.0.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.0.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-lokalise':
         specifier: 0.0.5
         version: 0.0.5(bufferutil@4.1.0)
@@ -1187,7 +1158,7 @@ importers:
         version: 0.1.3(bufferutil@4.1.0)
       '@activepieces/piece-mailchain':
         specifier: 0.1.3
-        version: 0.1.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-mailchimp':
         specifier: 0.5.3
         version: 0.5.3(bufferutil@4.1.0)
@@ -1247,43 +1218,43 @@ importers:
         version: 0.2.4(bufferutil@4.1.0)
       '@activepieces/piece-metabase':
         specifier: 0.2.4
-        version: 0.2.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.2.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-metatext':
         specifier: 0.1.4
         version: 0.1.4(bufferutil@4.1.0)
       '@activepieces/piece-microsoft-365-people':
         specifier: 0.1.10
-        version: 0.1.10(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.10(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-microsoft-365-planner':
         specifier: 0.1.10
-        version: 0.1.10(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.10(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-microsoft-copilot':
         specifier: 0.0.1
         version: 0.0.1(bufferutil@4.1.0)
       '@activepieces/piece-microsoft-dynamics-365-business-central':
         specifier: 0.1.6
-        version: 0.1.6(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-microsoft-dynamics-crm':
         specifier: 0.2.6
-        version: 0.2.6(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.2.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-microsoft-excel-365':
         specifier: 0.5.2
         version: 0.5.2(bufferutil@4.1.0)
       '@activepieces/piece-microsoft-onedrive':
         specifier: 0.1.10
-        version: 0.1.10(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.10(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-microsoft-onenote':
         specifier: 0.1.9
-        version: 0.1.9(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.9(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-microsoft-outlook':
         specifier: 0.2.13
-        version: 0.2.13(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.2.13(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-microsoft-outlook-calendar':
         specifier: 0.1.6
-        version: 0.1.6(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-microsoft-power-bi':
         specifier: 0.1.6
-        version: 0.1.6(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-microsoft-sharepoint':
         specifier: 0.2.13
         version: 0.2.13(bufferutil@4.1.0)
@@ -1292,7 +1263,7 @@ importers:
         version: 0.3.13(bufferutil@4.1.0)
       '@activepieces/piece-microsoft-todo':
         specifier: 0.2.10
-        version: 0.2.10(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.2.10(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-millionverifier':
         specifier: 0.1.4
         version: 0.1.4(bufferutil@4.1.0)
@@ -1313,7 +1284,7 @@ importers:
         version: 0.1.4(bufferutil@4.1.0)
       '@activepieces/piece-modelslab':
         specifier: 0.0.1
-        version: 0.0.1(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.0.1(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-mollie':
         specifier: 0.1.3
         version: 0.1.3(bufferutil@4.1.0)
@@ -1346,13 +1317,13 @@ importers:
         version: 0.1.4(bufferutil@4.1.0)
       '@activepieces/piece-mycase-piece':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-mysendingbox':
         specifier: 0.0.3
-        version: 0.0.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.0.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-mysql':
         specifier: 0.2.3
-        version: 0.2.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.2.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-netlify':
         specifier: 0.1.3
         version: 0.1.3(bufferutil@4.1.0)
@@ -1409,7 +1380,7 @@ importers:
         version: 0.1.3(bufferutil@4.1.0)
       '@activepieces/piece-pinecone':
         specifier: 0.1.3
-        version: 0.1.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-pinterest':
         specifier: 0.1.3
         version: 0.1.3(bufferutil@4.1.0)
@@ -1442,13 +1413,13 @@ importers:
         version: 0.1.4(bufferutil@4.1.0)
       '@activepieces/piece-qdrant':
         specifier: 0.3.3
-        version: 0.3.3(bufferutil@4.1.0)(typescript@5.9.3)(zod@3.25.76)
+        version: 0.3.3(bufferutil@4.1.0)(typescript@5.9.3)(zod@4.3.6)
       '@activepieces/piece-quaderno':
         specifier: 0.0.5
         version: 0.0.5(bufferutil@4.1.0)
       '@activepieces/piece-queue':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-quickbase':
         specifier: 0.1.4
         version: 0.1.4(bufferutil@4.1.0)
@@ -1529,7 +1500,7 @@ importers:
         version: 0.1.3(bufferutil@4.1.0)
       '@activepieces/piece-salesforce':
         specifier: 0.7.0
-        version: 0.7.0(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.7.0(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-sap-ariba':
         specifier: 0.0.5
         version: 0.0.5(bufferutil@4.1.0)
@@ -1553,7 +1524,7 @@ importers:
         version: 0.0.6(bufferutil@4.1.0)
       '@activepieces/piece-segment':
         specifier: 0.1.3
-        version: 0.1.3(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.3(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-send-it':
         specifier: 0.1.0
         version: 0.1.0(bufferutil@4.1.0)
@@ -1589,7 +1560,7 @@ importers:
         version: 0.2.4(bufferutil@4.1.0)
       '@activepieces/piece-sign-now':
         specifier: 0.0.2
-        version: 0.0.2(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.0.2(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-slack':
         specifier: 0.16.4
         version: 0.16.4(bufferutil@4.1.0)
@@ -1610,7 +1581,7 @@ importers:
         version: 0.2.4(bufferutil@4.1.0)
       '@activepieces/piece-stripe':
         specifier: 0.6.7
-        version: 0.6.7(@types/node@22.19.15)(bufferutil@4.1.0)
+        version: 0.6.7(@types/node@24.11.0)(bufferutil@4.1.0)
       '@activepieces/piece-supabase':
         specifier: 0.1.4
         version: 0.1.4(bufferutil@4.1.0)
@@ -1619,7 +1590,7 @@ importers:
         version: 0.1.5(bufferutil@4.1.0)
       '@activepieces/piece-synthesia':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-tally':
         specifier: 0.3.0
         version: 0.3.0(bufferutil@4.1.0)
@@ -1637,7 +1608,7 @@ importers:
         version: 0.5.6(bufferutil@4.1.0)
       '@activepieces/piece-tenzo':
         specifier: 0.0.5
-        version: 0.0.5(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.0.5(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-textcortex-ai':
         specifier: 0.1.4
         version: 0.1.4(bufferutil@4.1.0)
@@ -1661,13 +1632,13 @@ importers:
         version: 0.1.4(bufferutil@4.1.0)
       '@activepieces/piece-tiny-talk-ai':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-tl-dv':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-todoist':
         specifier: 0.4.6
-        version: 0.4.6(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.4.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-toggl-track':
         specifier: 0.1.5
         version: 0.1.5(bufferutil@4.1.0)
@@ -1685,25 +1656,25 @@ importers:
         version: 0.0.1(bufferutil@4.1.0)
       '@activepieces/piece-twilio':
         specifier: 0.4.5
-        version: 0.4.5(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.4.5(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-twin-labs':
         specifier: 0.1.3
         version: 0.1.3(bufferutil@4.1.0)
       '@activepieces/piece-twitch':
         specifier: 0.0.6
-        version: 0.0.6(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.0.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-twitter':
         specifier: 0.3.3
         version: 0.3.3(bufferutil@4.1.0)
       '@activepieces/piece-typeform':
         specifier: 0.4.4
-        version: 0.4.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.4.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-upgradechat':
         specifier: 0.1.3
         version: 0.1.3(bufferutil@4.1.0)
       '@activepieces/piece-uscreen':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-vadoo-ai':
         specifier: 0.1.3
         version: 0.1.3(bufferutil@4.1.0)
@@ -1721,13 +1692,13 @@ importers:
         version: 0.0.1(bufferutil@4.1.0)
       '@activepieces/piece-vero':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-videoask':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-vidlab7':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-vidnoz':
         specifier: 0.0.5
         version: 0.0.5(bufferutil@4.1.0)
@@ -1736,28 +1707,28 @@ importers:
         version: 0.3.3(bufferutil@4.1.0)
       '@activepieces/piece-vimeo':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-visible':
         specifier: 0.0.6
-        version: 0.0.6(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.0.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-vlm-run':
         specifier: 0.1.4
         version: 0.1.4(bufferutil@4.1.0)
       '@activepieces/piece-voipstudio':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-vouchery-io':
         specifier: 0.0.6
         version: 0.0.6(bufferutil@4.1.0)
       '@activepieces/piece-vtex':
         specifier: 0.2.4
-        version: 0.2.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.2.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-vtiger':
         specifier: 1.3.4
-        version: 1.3.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 1.3.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-waitwhile':
         specifier: 0.0.6
-        version: 0.0.6(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.0.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-wealthbox':
         specifier: 0.1.3
         version: 0.1.3(bufferutil@4.1.0)
@@ -1766,7 +1737,7 @@ importers:
         version: 0.0.1(bufferutil@4.1.0)
       '@activepieces/piece-webflow':
         specifier: 0.2.4
-        version: 0.2.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.2.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-webling':
         specifier: 0.1.3
         version: 0.1.3(bufferutil@4.1.0)
@@ -1778,7 +1749,7 @@ importers:
         version: 1.4.3(bufferutil@4.1.0)
       '@activepieces/piece-week-done':
         specifier: 0.0.6
-        version: 0.0.6(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.0.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-what-converts':
         specifier: 0.1.3
         version: 0.1.3(bufferutil@4.1.0)
@@ -1799,37 +1770,37 @@ importers:
         version: 0.1.4(bufferutil@4.1.0)
       '@activepieces/piece-woodpecker':
         specifier: 0.0.6
-        version: 0.0.6(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.0.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-wootric':
         specifier: 0.1.3
         version: 0.1.3(bufferutil@4.1.0)
       '@activepieces/piece-wordpress':
         specifier: 0.4.4
-        version: 0.4.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.4.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-workable':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-wrike':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-writesonic-bulk':
         specifier: 0.1.5
-        version: 0.1.5(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.5(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-wufoo':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-xero':
         specifier: 0.6.4
-        version: 0.6.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.6.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-youcanbookme':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-youform':
         specifier: 0.1.4
         version: 0.1.4(bufferutil@4.1.0)
       '@activepieces/piece-youtube':
         specifier: 0.4.5
-        version: 0.4.5(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.4.5(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-zagomail':
         specifier: 0.1.3
         version: 0.1.3(bufferutil@4.1.0)
@@ -1838,7 +1809,7 @@ importers:
         version: 0.2.6(bufferutil@4.1.0)
       '@activepieces/piece-zendesk-sell':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-zeplin':
         specifier: 0.0.5
         version: 0.0.5(bufferutil@4.1.0)
@@ -1850,22 +1821,22 @@ importers:
         version: 0.1.3(bufferutil@4.1.0)
       '@activepieces/piece-zoho-books':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-zoho-campaigns':
         specifier: 0.1.5
         version: 0.1.5(bufferutil@4.1.0)
       '@activepieces/piece-zoho-crm':
         specifier: 0.2.5
-        version: 0.2.5(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.2.5(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-zoho-desk':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-zoho-invoice':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-zoho-mail':
         specifier: 0.1.4
-        version: 0.1.4(bufferutil@4.1.0)(zod@3.25.76)
+        version: 0.1.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/piece-zoo':
         specifier: 0.1.3
         version: 0.1.3(bufferutil@4.1.0)
@@ -1884,70 +1855,9 @@ importers:
       '@activepieces/shared':
         specifier: ^0.50.0
         version: 0.50.0(bufferutil@4.1.0)
-      '@doable/db':
-        specifier: workspace:*
-        version: link:../../packages/db
-      '@doable/shared':
-        specifier: workspace:*
-        version: link:../../packages/shared
       '@electric-sql/pglite':
         specifier: 0.4.5
         version: 0.4.5
-      '@hono/node-server':
-        specifier: ^1.13.7
-        version: 1.19.11(hono@4.12.8)
-      '@opentelemetry/api':
-        specifier: ^1.9.0
-        version: 1.9.0
-      '@opentelemetry/core':
-        specifier: ^1.30.0
-        version: 1.30.1(@opentelemetry/api@1.9.0)
-      '@opentelemetry/instrumentation':
-        specifier: ^0.57.0
-        version: 0.57.2(@opentelemetry/api@1.9.0)
-      '@opentelemetry/instrumentation-http':
-        specifier: ^0.57.0
-        version: 0.57.2(@opentelemetry/api@1.9.0)
-      '@opentelemetry/instrumentation-undici':
-        specifier: ^0.10.0
-        version: 0.10.1(@opentelemetry/api@1.9.0)
-      '@opentelemetry/resources':
-        specifier: ^1.30.0
-        version: 1.30.1(@opentelemetry/api@1.9.0)
-      '@opentelemetry/sdk-trace-base':
-        specifier: ^1.30.0
-        version: 1.30.1(@opentelemetry/api@1.9.0)
-      '@opentelemetry/sdk-trace-node':
-        specifier: ^1.30.0
-        version: 1.30.1(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions':
-        specifier: ^1.28.0
-        version: 1.40.0
-      dovault:
-        specifier: workspace:*
-        version: link:../../packages/dovault
-      hono:
-        specifier: ^4.6.14
-        version: 4.12.8
-      postgres:
-        specifier: ^3.4.5
-        version: 3.4.8
-      zod:
-        specifier: ^3.24.1
-        version: 3.25.76
-    devDependencies:
-      '@types/node':
-        specifier: ^22.10.0
-        version: 22.19.15
-      tsc-alias:
-        specifier: ^1.8.10
-        version: 1.8.16
-      tsx:
-        specifier: ^4.19.2
-        version: 4.21.0
-      typescript:
-        specifier: ^5.7.3
-        version: 5.9.3
 
 packages:
 
@@ -6137,18 +6047,6 @@ packages:
     resolution: {integrity: sha512-csY4qcR7jUwiZmkreNTJhcypQfts2aY2CK+a+rXgXUImZiZiySh0FvwHjRnlqWKvg+y6ae9lHFzDRjBTmqlTIQ==}
     engines: {node: '>=16.0.0'}
 
-  '@nodelib/fs.scandir@2.1.5':
-    resolution: {integrity: sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g==}
-    engines: {node: '>= 8'}
-
-  '@nodelib/fs.stat@2.0.5':
-    resolution: {integrity: sha512-RkhPPp2zrqDAQA/2jNhnztcPAlv64XdhIp7a7454A5ovI7Bukxgt7MX7udwAu3zg1DcpPU0rz3VV1SeaqvY4+A==}
-    engines: {node: '>= 8'}
-
-  '@nodelib/fs.walk@1.2.8':
-    resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
-    engines: {node: '>= 8'}
-
   '@notionhq/client@1.0.4':
     resolution: {integrity: sha512-m7zZ5l3RUktayf1lRBV1XMb8HSKsmWTv/LZPqP7UGC1NMzOlc+bbTOPNQ4CP/c1P4cP61VWLb/zBq7a3c0nMaw==}
     engines: {node: '>=12'}
@@ -6185,12 +6083,6 @@ packages:
     resolution: {integrity: sha512-3giAOQvZiH5F9bMlMiv8+GSPMeqg0dbaeo58/0SlA9sxSqZhnUtxzX9/2FzyhS9sWQf5S0GJE0AKBrFqjpeYcg==}
     engines: {node: '>=8.0.0'}
 
-  '@opentelemetry/context-async-hooks@1.30.1':
-    resolution: {integrity: sha512-s5vvxXPVdjqS3kTLKMeBMvop9hbWkwzBpu+mUO2M7sZtlkyDJGwFe33wRKnbaYDo8ExRVBIIdwIGrqpxHuKttA==}
-    engines: {node: '>=14'}
-    peerDependencies:
-      '@opentelemetry/api': '>=1.0.0 <1.10.0'
-
   '@opentelemetry/context-zone-peer-dep@1.30.1':
     resolution: {integrity: sha512-8oJQR+MBblY5WGOm26AOBLogN+FoO26QEZssH9WJd1qSD7ABMefq9qyGyN9xilFFl2ABPHgcMzkfYb8vx9JBEA==}
     engines: {node: '>=14'}
@@ -6220,18 +6112,6 @@ packages:
     peerDependencies:
       '@opentelemetry/api': ^1.3.0
 
-  '@opentelemetry/instrumentation-http@0.57.2':
-    resolution: {integrity: sha512-1Uz5iJ9ZAlFOiPuwYg29Bf7bJJc/GeoeJIFKJYQf67nTVKFe8RHbEtxgkOmK4UGZNHKXcpW4P8cWBYzBn1USpg==}
-    engines: {node: '>=14'}
-    peerDependencies:
-      '@opentelemetry/api': ^1.3.0
-
-  '@opentelemetry/instrumentation-undici@0.10.1':
-    resolution: {integrity: sha512-rkOGikPEyRpMCmNu9AQuV5dtRlDmJp2dK5sw8roVshAGoB6hH/3QjDtRhdwd75SsJwgynWUNRUYe0wAkTo16tQ==}
-    engines: {node: '>=14'}
-    peerDependencies:
-      '@opentelemetry/api': ^1.7.0
-
   '@opentelemetry/instrumentation-xml-http-request@0.57.2':
     resolution: {integrity: sha512-9niBJT2egcytOqDEfA27xc6TIqlOTEzQYNli2lWuw+K7TeO7KcyYzmIeS/S6BYLulOsOWtvlE6CDDxXg+GUepw==}
     engines: {node: '>=14'}
@@ -6256,19 +6136,6 @@ packages:
     peerDependencies:
       '@opentelemetry/api': ^1.3.0
 
-  '@opentelemetry/propagator-b3@1.30.1':
-    resolution: {integrity: sha512-oATwWWDIJzybAZ4pO76ATN5N6FFbOA1otibAVlS8v90B4S1wClnhRUk7K+2CHAwN1JKYuj4jh/lpCEG5BAqFuQ==}
-    engines: {node: '>=14'}
-    peerDependencies:
-      '@opentelemetry/api': '>=1.0.0 <1.10.0'
-
-  '@opentelemetry/propagator-jaeger@1.30.1':
-    resolution: {integrity: sha512-Pj/BfnYEKIOImirH76M4hDaBSx6HyZ2CXUqk+Kj02m6BB80c/yo4BdWkn/1gDFfU+YPY+bPR2U0DKBfdxCKwmg==}
-    engines: {node: '>=14'}
-    deprecated: Package no longer supported. See https://github.com/open-telemetry/opentelemetry-js/pull/7077
-    peerDependencies:
-      '@opentelemetry/api': '>=1.0.0 <1.10.0'
-
   '@opentelemetry/resources@1.30.1':
     resolution: {integrity: sha512-5UxZqiAgLYGFjS4s9qm5mBVo433u+dSPUFWVWXmLAD4wB65oMCoXaJP1KJa9DIYYMeHu3z4BZcStG3LC593cWA==}
     engines: {node: '>=14'}
@@ -6289,13 +6156,6 @@ packages:
 
   '@opentelemetry/sdk-trace-base@1.30.1':
     resolution: {integrity: sha512-jVPgBbH1gCy2Lb7X0AVQ8XAfgg0pJ4nvl8/IiQA6nxOsPvS+0zMJaFSs2ltXe0J6C8dqjcnpyqINDJmU30+uOg==}
-    engines: {node: '>=14'}
-    deprecated: Use @opentelemetry/sdk-trace package
-    peerDependencies:
-      '@opentelemetry/api': '>=1.0.0 <1.10.0'
-
-  '@opentelemetry/sdk-trace-node@1.30.1':
-    resolution: {integrity: sha512-cBjYOINt1JxXdpw1e5MlHmFRc5fgj4GW/86vsKFxJCJ8AL4PdVtYH41gWwl4qd4uQjqEL1oJVrXkSy5cnduAnQ==}
     engines: {node: '>=14'}
     deprecated: Use @opentelemetry/sdk-trace package
     peerDependencies:
@@ -7599,10 +7459,6 @@ packages:
     resolution: {integrity: sha512-HqZ5rWlFjGiV0tDm3UxxgNRqsOTniqoKZu0pIAfh7TZQMGuZK+hH0drySty0si0QXj1ieop4+SkSfPZBPPkHig==}
     engines: {node: '>=14'}
 
-  anymatch@3.1.3:
-    resolution: {integrity: sha512-KMReFUr0B4t+D+OBkjR3KYqvocp2XaSzO55UcB6mgQMd3KbcE+mWTyvVV7D/zsdEbNnV6acZUutkiHQXvTr1Rw==}
-    engines: {node: '>= 8'}
-
   apify-client@2.22.2:
     resolution: {integrity: sha512-fqBi84kmbpsU7Rcmr3Oq0dxAcQls0sBnDeVCX5nWohvK0ELRk1pcaLjqp1CGtwyUGyQ9ZpWjEoi+QXxGY/92tw==}
 
@@ -7614,10 +7470,6 @@ packages:
 
   array-timsort@1.0.3:
     resolution: {integrity: sha512-/+3GRL7dDAGEfM6TseQk/U+mi18TU2Ms9I3UlLdUMhz2hbvGNTKdj9xniwXfUqgYhHxRx0+8UnKkvlNwVU+cWQ==}
-
-  array-union@2.1.0:
-    resolution: {integrity: sha512-HGyxoOTYUyCM6stUe6EJgnd4EoewAI7zMdfqO+kGjnlZmBDz/cR5pf8r/cR4Wq60sL/p0IkcjUEEPwS3GFrIyw==}
-    engines: {node: '>=8'}
 
   arrify@2.0.1:
     resolution: {integrity: sha512-3duEwti880xqi4eAMN8AyR4a0ByT90zoYdLlevfrvU43vb0YZwZVfxOgxWrLXXXpyugL0hNZc9G6BiB5B3nUug==}
@@ -7771,10 +7623,6 @@ packages:
 
   bignumber.js@9.3.1:
     resolution: {integrity: sha512-Ko0uX15oIUS7wJ3Rb30Fs6SkVbLmPBAKdlm7q9+ak9bbIeFf0MwuBsQV6z7+X768/cHsfg+WlysDWJcmthjsjQ==}
-
-  binary-extensions@2.3.0:
-    resolution: {integrity: sha512-Ceh+7ox5qe7LJuLHoY0feh3pHuUDHAcRUeyL2VYghZwfpkNIy/+8Ocg0a3UuSoYzavmylwuLWQOf3hl0jjMMIw==}
-    engines: {node: '>=8'}
 
   bind-event-listener@3.0.0:
     resolution: {integrity: sha512-PJvH288AWQhKs2v9zyfYdPzlPqf5bXbGMmhmUIY9x4dAUGIWgomO771oBQNwJnMQSnUIXhKu6sgzpBRXTlvb8Q==}
@@ -7952,10 +7800,6 @@ packages:
     resolution: {integrity: sha512-VqR8m68vM46BNnuZ5NtnGBKIE/DfN0cRIzg9n40EIq9NOv90ayxLBXA8fXC5gquFRGJSTRqBq25Jt2ECLR431Q==}
     engines: {node: '>= 6'}
 
-  chokidar@3.6.0:
-    resolution: {integrity: sha512-7VT13fmjotKpGipCW9JEQAusEPE+Ei8nl6/g4FBAmIm0GOOLMua9NDDo/DWp0ZAxCr3cPq5ZpBqmPAQgDda2Pw==}
-    engines: {node: '>= 8.10.0'}
-
   chokidar@4.0.3:
     resolution: {integrity: sha512-Qgzu8kfBvo+cA4962jnP1KkS6Dop5NS6g7R5LFYJr4b8Ub94PPQXUksCw9PvXoeXPRRddRNC5C1JQUR2SMGtnA==}
     engines: {node: '>= 14.16.0'}
@@ -8050,10 +7894,6 @@ packages:
 
   commander@2.20.3:
     resolution: {integrity: sha512-GpVkmM8vF2vQUkj2LvZmD35JxeJOLCwJ9cUkugyk2nuhbv3+mJvpLYYt+0+USMxE+oj+ey/lJEnhZw75x/OMcQ==}
-
-  commander@9.5.0:
-    resolution: {integrity: sha512-KRs7WVDKg86PWiuAqhDrAQnTXZKraVcCc6vFdL14qrZ/DcWwuRo7VoiYXalXO7S5GKpqYiVEwCbgFDfxNHKJBQ==}
-    engines: {node: ^12.20.0 || >=14}
 
   comment-json@4.6.2:
     resolution: {integrity: sha512-R2rze/hDX30uul4NZoIZ76ImSJLFxn/1/ZxtKC1L77y2X1k+yYu1joKbAtMA2Fg3hZrTOiw0I5mwVMo0cf250w==}
@@ -8282,10 +8122,6 @@ packages:
 
   dijkstrajs@1.0.3:
     resolution: {integrity: sha512-qiSlmBq9+BCdCA/L46dw8Uy93mloxsPSbwnm5yrKn2vMPiy8KyAskTF6zuV/j5BMsmOGZDPs7KjU+mjb670kfA==}
-
-  dir-glob@3.0.1:
-    resolution: {integrity: sha512-WkrWp9GR4KXfKGYzOLmTuGVi1UWFfws377n9cc55/tb6DuqyF6pcQ5AbiHEshaDpY9v6oaSr2XCDidGmMwdzIA==}
-    engines: {node: '>=8'}
 
   discontinuous-range@1.0.0:
     resolution: {integrity: sha512-c68LpLbO+7kP/b1Hr1qs8/BJ09F5khZGTxqxZuhzxpmwJKOgRFHJWIb9/KmqnqHhLdO55aOxFH/EGBvUQbL/RQ==}
@@ -8637,10 +8473,6 @@ packages:
   fast-fifo@1.3.2:
     resolution: {integrity: sha512-/d9sfos4yxzpwkDkuN7k2SqFKtYNmCTzgfEpz82x34IM9/zc8KGxQoXg1liNC/izpRM/MBdt44Nmx41ZWqk+FQ==}
 
-  fast-glob@3.3.3:
-    resolution: {integrity: sha512-7MptL8U0cqcFdzIzwOTHoilX9x5BrNqye7Z/LuC7kCMRio1EMSyqRK3BEAUD7sXRq4iT4AzTVuZdhgQ2TCvYLg==}
-    engines: {node: '>=8.6.0'}
-
   fast-json-stable-stringify@2.1.0:
     resolution: {integrity: sha512-lhd/wF+Lk98HZoTCtlVraHtfh5XYijIjalXck7saUtuanSDyLMxnHhSXEDJqHxD7msR8D0uCmqlkwjCV8xvwHw==}
 
@@ -8670,9 +8502,6 @@ packages:
   fastest-levenshtein@1.0.16:
     resolution: {integrity: sha512-eRnCtTTtGZFpQCwhJiUOuxPQWRXVKYDn0b2PeHfXL6/Zi53SLAzAHfVhVWK2AryC/WH05kGfxhFIPvTF0SXQzg==}
     engines: {node: '>= 4.9.1'}
-
-  fastq@1.20.1:
-    resolution: {integrity: sha512-GGToxJ/w1x32s/D2EKND7kTil4n8OVk/9mycTc4VDza13lOvpUZTGX3mFSCtV9ksdGBVzvsyAVLM6mHFThxXxw==}
 
   fathom-typescript@0.0.36:
     resolution: {integrity: sha512-DKVDAp8kCP1fHEkkqWk6QV9RLlcoTwoXkShPyuSQJDnZq+EzedXPk3kG/FINpUci0+6dGkTjfaItp9laGOi4JA==}
@@ -8785,9 +8614,6 @@ packages:
     resolution: {integrity: sha512-KcpbcpuLNOwrEjnbpMC0gS+X8ciDoZE1kkqzat4a8vrprf+s9pKNQ/QIwWfbfs4ltgmFl3MD177SNTkve3BwGQ==}
     deprecated: 'Please upgrade to latest, formidable@v2 or formidable@v3! Check these notes: https://bit.ly/2ZEqIau'
 
-  forwarded-parse@2.1.2:
-    resolution: {integrity: sha512-alTFZZQDKMporBH77856pXgzhEzaUVmLCDk+egLgIgHst3Tpndzz8MnKe+GzRJRfvVdn69HhpW7cmXzvtLvJAw==}
-
   forwarded@0.2.0:
     resolution: {integrity: sha512-buRG0fpBtRHSTCOASe6hD258tEubFoRLb4ZNA6NxMVHNw2gOcwHo9wyablzMzOA5z9xA9L1KNjk/Nt6MT9aYow==}
     engines: {node: '>= 0.6'}
@@ -8889,10 +8715,6 @@ packages:
   github-from-package@0.0.0:
     resolution: {integrity: sha512-SyHy3T1v2NUXn29OsWdxmK6RwHD+vkj3v8en8AOBZ1wBQ/hCAQ5bAQTD02kW4W9tUp/3Qh6J8r9EvntiyCmOOw==}
 
-  glob-parent@5.1.2:
-    resolution: {integrity: sha512-AOIgSQCepiJYwP3ARnGx+5VnTu2HBYdzbGP45eLw1vr3zB3vZLeyed1sC9hnbcOc9/SrMyM5RPQrkGz4aS9Zow==}
-    engines: {node: '>= 6'}
-
   glob-parent@6.0.2:
     resolution: {integrity: sha512-XxwI8EOhVQgWp6iDL+3b0r86f4d6AX6zSU55HfB4ydCEuXLXc5FcYeOu+nnGftS4TEju/11rt4KJPTMgbfmv4A==}
     engines: {node: '>=10.13.0'}
@@ -8920,10 +8742,6 @@ packages:
   globals@15.15.0:
     resolution: {integrity: sha512-7ACyT3wmyp3I61S4fG682L0VA2RGD9otkqGJIwNUMF1SWUombIIk+af1unuDYgMm082aHYwD+mzJvv9Iu8dsgg==}
     engines: {node: '>=18'}
-
-  globby@11.1.0:
-    resolution: {integrity: sha512-jhIXaOzy1sb8IyocaruWSn1TjmnBVs8Ayhcy83rmxNJ8q2uWKCAj3CnJY+KpGSXCueAPc0i05kVvVKtP1t9S3g==}
-    engines: {node: '>=10'}
 
   google-auth-library@10.6.1:
     resolution: {integrity: sha512-5awwuLrzNol+pFDmKJd0dKtZ0fPLAtoA5p7YO4ODsDu6ONJUVqbYwvv8y2ZBO5MBNp9TJXigB19710kYpBPdtA==}
@@ -9150,10 +8968,6 @@ packages:
 
   is-arrayish@0.3.4:
     resolution: {integrity: sha512-m6UrgzFVUYawGBh1dUsWR5M2Clqic9RVXC/9f8ceNlv2IcO9j9J/z8UoCLPqtsPBFNzEpfR3xftohbfqDx8EQA==}
-
-  is-binary-path@2.1.0:
-    resolution: {integrity: sha512-ZMERYes6pDydyuGidse7OsHxtbI7WVeUEozgR/g7rd0xUimYNlvZRE/K2MgZTjWy725IfelLeVcEM97mmtRGXw==}
-    engines: {node: '>=8'}
 
   is-buffer@2.0.5:
     resolution: {integrity: sha512-i2R6zNFDwgEHJyQUtJEk0XFi1i0dPFn/oqjK3/vPCcDeJvW5NQ83V8QbicfF1SupOaB0h8ntgBC2YiE7dfyctQ==}
@@ -9651,10 +9465,6 @@ packages:
   merge-stream@2.0.0:
     resolution: {integrity: sha512-abv/qOcuPfk3URPfDzmZU1LKmuw8kT+0nIHvKrKgFrwifol/doWcdA4ZqsWQ8ENrFKkd67Mfpo/LovbIUsbt3w==}
 
-  merge2@1.4.1:
-    resolution: {integrity: sha512-8q7VEgMJW4J8tcfVPy8g09NcQwZdbwFEqhe/WZkoIzjn/3TGDwtOCYtXGxA3O8tPzpczCCDgv+P2P5y00ZJOOg==}
-    engines: {node: '>= 8'}
-
   methods@1.1.2:
     resolution: {integrity: sha512-iclAHeNqNm68zFtnZ0e+1L2yUIdvzNoauKU4WBA3VvH/vPFieF7qfRlwUZU+DA9P9bPXIS90ulxoUoCH23sV2w==}
     engines: {node: '>= 0.6'}
@@ -9897,10 +9707,6 @@ packages:
   murmurhash@2.0.1:
     resolution: {integrity: sha512-5vQEh3y+DG/lMPM0mCGPDnyV8chYg/g7rl6v3Gd8WMF9S429ox3Xk8qrk174kWhG767KQMqqxLD1WnGd77hiew==}
 
-  mylas@2.1.14:
-    resolution: {integrity: sha512-BzQguy9W9NJgoVn2mRWzbFrFWWztGCcng2QI9+41frfk+Athwgx3qhqhvStz7ExeUUu7Kzw427sNzHpEZNINog==}
-    engines: {node: '>=16.0.0'}
-
   mysql@2.18.1:
     resolution: {integrity: sha512-Bca+gk2YWmqp2Uf6k5NFEurwY/0td0cpebAucFpY/3jhrwrVGuxU2uQFCHjU19SJfje0yQvi+rVWdq78hR5lig==}
     engines: {node: '>= 0.6'}
@@ -10004,10 +9810,6 @@ packages:
   nodemailer@7.0.9:
     resolution: {integrity: sha512-9/Qm0qXIByEP8lEV2qOqcAW7bRpL8CR9jcTwk3NBnHJNmP9fIJ86g2fgmIXqHY+nj55ZEMwWqYAT2QTDpRUYiQ==}
     engines: {node: '>=6.0.0'}
-
-  normalize-path@3.0.0:
-    resolution: {integrity: sha512-6eZs5Ls3WtCisHWp9S2GUy8dqkpGi4BVSz3GaqiE6ezub0512ESztXUwUB6C6IKbQkY2Pnb/mD4WYojCRwcwLA==}
-    engines: {node: '>=0.10.0'}
 
   notion-to-md@3.1.1:
     resolution: {integrity: sha512-Zaa2P1B9Rx99bevFYTGuUMYbbfdHn2G1AZMsytYGDWIJjr6Ie1qp/8CorpwVUh1qrquES/V2PkEREqCuTu1zKA==}
@@ -10209,10 +10011,6 @@ packages:
   path-to-regexp@8.3.0:
     resolution: {integrity: sha512-7jdwVIRtsP8MYpdXSwOS0YdD0Du+qOoF/AEPIt88PcCFrZCzx41oxku1jD88hZBwbNUIEfpqvuhjFaMAqMTWnA==}
 
-  path-type@4.0.0:
-    resolution: {integrity: sha512-gDKb8aZMDeD/tZWs9P6+q0J9Mwkdl6xMV8TjnGP3qJVJ06bdMgkbBlLU8IdfOsIsFz2BW1rNVT3XuNEl8zPAvw==}
-    engines: {node: '>=8'}
-
   pathe@2.0.3:
     resolution: {integrity: sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==}
 
@@ -10295,10 +10093,6 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
-  plimit-lit@1.6.1:
-    resolution: {integrity: sha512-B7+VDyb8Tl6oMJT9oSO2CW8XC/T4UcJGrwOVoNGwOQsQYhlpfajmrMj5xeejqaASq3V/EqThyOeATEOMuSEXiA==}
-    engines: {node: '>=12'}
-
   pngjs@5.0.0:
     resolution: {integrity: sha512-40QW5YalBNfQo5yRYmiw7Yz6TKKVr3h6970B2YE+3fQpsWcrbj1PzJgxeJ19DRQjhMbKPIuMY8rFaXc8moolVw==}
     engines: {node: '>=10.13.0'}
@@ -10326,10 +10120,6 @@ packages:
   postgres-interval@1.2.0:
     resolution: {integrity: sha512-9ZhXKM/rw350N1ovuWHbGxnGh/SNJ4cnxHiM0rxE4VN41wsg8P8zWn9hv/buK00RP4WvlOyr/RBDiptyxVbkZQ==}
     engines: {node: '>=0.10.0'}
-
-  postgres@3.4.8:
-    resolution: {integrity: sha512-d+JFcLM17njZaOLkv6SCev7uoLaBtfK86vMUXhW1Z4glPWh4jozno9APvW/XKFJ3CCxVoC7OL38BqRydtu5nGg==}
-    engines: {node: '>=12'}
 
   prebuild-install@7.1.3:
     resolution: {integrity: sha512-8Mf2cbV7x1cXPUILADGI3wuhfqWvtiLA1iclTDbFRZkgRQS0NqsPZphna9V+HyTEadheuPmjaJMsbzKQFOzLug==}
@@ -10483,13 +10273,6 @@ packages:
   querystringify@2.2.0:
     resolution: {integrity: sha512-FIqgj2EUvTa7R50u0rGsyTftzjYmv/a3hO345bZNrqabNqjtgiDMgmo4mkUjd+nzU5oF3dClKqFIPUKybUyqoQ==}
 
-  queue-lit@1.5.2:
-    resolution: {integrity: sha512-tLc36IOPeMAubu8BkW8YDBV+WyIgKlYU7zUNs0J5Vk9skSZ4JfGlPOqplP0aHdfv7HL0B2Pg6nwiq60Qc6M2Hw==}
-    engines: {node: '>=12'}
-
-  queue-microtask@1.2.3:
-    resolution: {integrity: sha512-NuaNSa6flKT5JaSYQzJok04JzTL1CA6aGhv5rfLW3PgqA+M2ChpZQnAC8h8i4ZFkBS8X5RqkDBHA7r4hej3K9A==}
-
   quick-format-unescaped@4.0.4:
     resolution: {integrity: sha512-tYC1Q1hgyRuHgloV/YXs2w15unPVh8qfu/qCTfhTYamaw7fyhumKa2yGpdSo87vY32rIclj+4fWYQXUMs9EHvg==}
 
@@ -10540,10 +10323,6 @@ packages:
   readable-stream@4.7.0:
     resolution: {integrity: sha512-oIGGmcpTLwPga8Bn6/Z75SVaH1z5dUut2ibSyAMVhmUggWpmDn2dapB0n7f8nwaSiRtepAsfJyfXIO5DCVAODg==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
-
-  readdirp@3.6.0:
-    resolution: {integrity: sha512-hOS089on8RduqdbhvQ5Z37A0ESjsqz6qnRcffsMU3495FuTdqSm+7bhJ29JvIOsBDEEnan5DPu9t3To9VRlMzA==}
-    engines: {node: '>=8.10.0'}
 
   readdirp@4.1.2:
     resolution: {integrity: sha512-GDhwkLfywWL2s6vEjyhri+eXmfH6j1L7JE27WhqLeYzoh/A3DBaYGEj2H/HFZCn/kMfim73FXxEJTw06WtxQwg==}
@@ -10614,10 +10393,6 @@ packages:
     resolution: {integrity: sha512-XQBQ3I8W1Cge0Seh+6gjj03LbmRFWuoszgK9ooCpwYIrhhoO80pfq4cUkU5DkknwfOfFteRwlZ56PYOGYyFWdg==}
     engines: {node: '>= 4'}
 
-  reusify@1.1.0:
-    resolution: {integrity: sha512-g6QUff04oZpHs0eG5p83rFLhHeV00ug/Yf9nZM6fLeUrPguBTkTQOdpAWWspMh55TZfVQDPaN3NQJfbVRAxdIw==}
-    engines: {iojs: '>=1.0.0', node: '>=0.10.0'}
-
   rimraf@5.0.10:
     resolution: {integrity: sha512-l0OE8wL34P4nJH/H2ffoaniAokM2qSmrtXHmlpvYr5AVVX8msAyW0l8NVJFDxlSK4u3Uh/f41cQheDVdnYijwQ==}
     hasBin: true
@@ -10662,9 +10437,6 @@ packages:
   run-applescript@7.1.0:
     resolution: {integrity: sha512-DPe5pVFaAsinSaV6QjQ6gdiedWDcRCbUuiQfQa2wmWV7+xC9bGulGI8+TdRmoFkAPaBXk8CrAbnlY2ISniJ47Q==}
     engines: {node: '>=18'}
-
-  run-parallel@1.2.0:
-    resolution: {integrity: sha512-5l4VyZR86LZ/lDxZTR6jqL8AFE2S0IFLMP26AbjsLVADxHdhB/c0GUsH+y39UfCi3dzz8OlQuPmnaJOMoDHQBA==}
 
   safe-buffer@5.1.2:
     resolution: {integrity: sha512-Gd2UZBJDkXlY7GbJxfsE8/nvKkUEU1G38c1siN6QP6a9PT9MmHB8GnpscSmMJSoF8LOIrt8ud/wPtojys4G6+g==}
@@ -10783,10 +10555,6 @@ packages:
 
   slackify-markdown@4.4.0:
     resolution: {integrity: sha512-a2b0Rh4aPi3PYt23N0vxPn7emkQtShewhLX8uIiXOMlPBAXRki+/9kEXJztZr1Oo9rDb1YxScGuZ0D2ubLPhvQ==}
-
-  slash@3.0.0:
-    resolution: {integrity: sha512-g9Q1haeby36OSStwb4ntCGGGaKsaVSjQ68fBxoQcutl5fS1vuY18H3wSt3jFyFtrkx+Kz0V1G85A4MyAdDMi2Q==}
-    engines: {node: '>=8'}
 
   slow-redact@0.3.2:
     resolution: {integrity: sha512-MseHyi2+E/hBRqdOi5COy6wZ7j7DxXRz9NkseavNYSvvWC06D8a5cidVZX3tcG5eCW3NIyVU4zT63hw0Q486jw==}
@@ -11079,11 +10847,6 @@ packages:
 
   ts-tqdm@0.8.6:
     resolution: {integrity: sha512-3X3M1PZcHtgQbnwizL+xU8CAgbYbeLHrrDwL9xxcZZrV5J+e7loJm1XrXozHjSkl44J0Zg0SgA8rXbh83kCkcQ==}
-
-  tsc-alias@1.8.16:
-    resolution: {integrity: sha512-QjCyu55NFyRSBAl6+MTFwplpFcnm2Pq01rR/uxfqJoLMm6X3O14KEGtaSDZpJYaE1bJBGDjD0eSuiIWPe2T58g==}
-    engines: {node: '>=16.20.2'}
-    hasBin: true
 
   tsdown@0.11.13:
     resolution: {integrity: sha512-VSfoNm8MJXFdg7PJ4p2javgjMRiQQHpkP9N3iBBTrmCixcT6YZ9ZtqYMW3NDHczqR0C0Qnur1HMQr1ZfZcmrng==}
@@ -11721,13 +11484,13 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-actualbudget@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-actualbudget@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@actual-app/api': 25.3.1
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -12142,13 +11905,13 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-amazon-secrets-manager@0.0.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-amazon-secrets-manager@0.0.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@aws-sdk/client-secrets-manager': 3.989.0
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -12161,13 +11924,13 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-amazon-ses@0.1.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-amazon-ses@0.1.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@aws-sdk/client-ses': 3.864.0
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -12180,13 +11943,13 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-amazon-sns@0.1.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-amazon-sns@0.1.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@aws-sdk/client-sns': 3.726.1
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -12199,13 +11962,13 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-amazon-sqs@0.1.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-amazon-sqs@0.1.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@aws-sdk/client-sqs': 3.984.0
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -12218,10 +11981,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-amazon-textract@0.1.0(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-amazon-textract@0.1.0(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.41.1(bufferutil@4.1.0)
       '@aws-sdk/client-textract': 3.1020.0
       tslib: 2.8.1
@@ -12233,12 +11996,12 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-aminos@0.1.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-aminos@0.1.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -12273,12 +12036,12 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-anyhook-graphql@0.1.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-anyhook-graphql@0.1.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -12290,12 +12053,12 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-anyhook-websocket@0.1.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-anyhook-websocket@0.1.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -12614,14 +12377,14 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-azure-blob-storage@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-azure-blob-storage@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@azure/identity': 4.13.0
       '@azure/storage-blob': 12.29.1
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -12633,13 +12396,13 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-azure-communication-services@0.1.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-azure-communication-services@0.1.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@azure/communication-email': 1.0.0
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -13794,10 +13557,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-coralogix@0.1.1(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-coralogix@0.1.1(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.41.1(bufferutil@4.1.0)
       tslib: 2.6.2
     transitivePeerDependencies:
@@ -13807,12 +13570,12 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-couchbase@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-couchbase@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       couchbase: 4.6.1
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
@@ -13895,10 +13658,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-customer-io@0.3.5(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-customer-io@0.3.5(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.40.1(bufferutil@4.1.0)
       buffer: 6.0.3
       tslib: 2.6.2
@@ -14530,13 +14293,13 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-duckdb@0.0.5(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-duckdb@0.0.5(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@duckdb/node-api': 1.4.3-r.2
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -14751,12 +14514,12 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-eth-name-service@0.1.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-eth-name-service@0.1.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -14780,10 +14543,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-exa@0.1.5(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-exa@0.1.5(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.40.1(bufferutil@4.1.0)
       tslib: 2.6.2
     transitivePeerDependencies:
@@ -14888,12 +14651,12 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-fathom@0.1.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-fathom@0.1.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       fathom-typescript: 0.0.36
       nanoid: 3.3.8
@@ -15116,12 +14879,12 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-flow-helper@0.1.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-flow-helper@0.1.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -15296,12 +15059,12 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-formsite@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-formsite@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -15313,12 +15076,12 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-formspark@0.1.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-formspark@0.1.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -15562,12 +15325,12 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-gcloud-pubsub@0.1.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-gcloud-pubsub@0.1.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       google-auth-library: 8.9.0
       nanoid: 3.3.8
@@ -15721,10 +15484,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-github@0.6.6(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-github@0.6.6(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       axios: 1.13.5(debug@4.4.3)
       tslib: 2.6.2
@@ -15952,12 +15715,12 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-google-gemini@0.1.5(@modelcontextprotocol/sdk@1.29.0(zod@3.25.76))(bufferutil@4.1.0)':
+  '@activepieces/piece-google-gemini@0.1.5(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(bufferutil@4.1.0)':
     dependencies:
       '@activepieces/pieces-common': 0.12.0(bufferutil@4.1.0)
       '@activepieces/pieces-framework': 0.26.0(bufferutil@4.1.0)
       '@activepieces/shared': 0.50.0(bufferutil@4.1.0)
-      '@google/genai': 1.29.0(@modelcontextprotocol/sdk@1.29.0(zod@3.25.76))(bufferutil@4.1.0)
+      '@google/genai': 1.29.0(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(bufferutil@4.1.0)
       '@google/generative-ai': 0.21.0
       mime-types: 2.1.35
       nanoid: 3.3.8
@@ -16099,12 +15862,12 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-google-vertexai@0.1.1(@modelcontextprotocol/sdk@1.29.0(zod@3.25.76))(bufferutil@4.1.0)':
+  '@activepieces/piece-google-vertexai@0.1.1(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(bufferutil@4.1.0)':
     dependencies:
       '@activepieces/pieces-common': 0.12.0(bufferutil@4.1.0)
       '@activepieces/pieces-framework': 0.26.0(bufferutil@4.1.0)
       '@activepieces/shared': 0.47.0(bufferutil@4.1.0)
-      '@google/genai': 1.43.0(@modelcontextprotocol/sdk@1.29.0(zod@3.25.76))(bufferutil@4.1.0)
+      '@google/genai': 1.43.0(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(bufferutil@4.1.0)
       google-auth-library: 10.6.1
       mime-types: 2.1.35
     transitivePeerDependencies:
@@ -16183,12 +15946,12 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-gravityforms@0.1.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-gravityforms@0.1.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -16869,12 +16632,12 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-insta-charts@0.0.5(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-insta-charts@0.0.5(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -17142,12 +16905,12 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-json@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-json@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -17864,10 +17627,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-logsnag@0.0.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-logsnag@0.0.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.40.1(bufferutil@4.1.0)
       tslib: 2.6.2
     transitivePeerDependencies:
@@ -18027,13 +17790,13 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-mailchain@0.1.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-mailchain@0.1.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@mailchain/sdk': 0.31.0
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -18479,10 +18242,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-metabase@0.2.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-metabase@0.2.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.5(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.5(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       jsonwebtoken: 9.0.1
       playwright: 1.56.0
@@ -18517,10 +18280,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-microsoft-365-people@0.1.10(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-microsoft-365-people@0.1.10(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.40.1(bufferutil@4.1.0)
       '@microsoft/microsoft-graph-client': 3.0.7
       '@microsoft/microsoft-graph-types': 2.40.0
@@ -18537,10 +18300,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-microsoft-365-planner@0.1.10(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-microsoft-365-planner@0.1.10(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.40.1(bufferutil@4.1.0)
       '@microsoft/microsoft-graph-client': 3.0.7
       '@microsoft/microsoft-graph-types': 2.40.0
@@ -18575,10 +18338,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-microsoft-dynamics-365-business-central@0.1.6(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-microsoft-dynamics-365-business-central@0.1.6(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.40.1(bufferutil@4.1.0)
       dayjs: 1.11.9
       tslib: 2.6.2
@@ -18589,10 +18352,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-microsoft-dynamics-crm@0.2.6(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-microsoft-dynamics-crm@0.2.6(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.40.1(bufferutil@4.1.0)
       tslib: 2.6.2
     transitivePeerDependencies:
@@ -18621,10 +18384,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-microsoft-onedrive@0.1.10(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-microsoft-onedrive@0.1.10(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.40.1(bufferutil@4.1.0)
       '@microsoft/microsoft-graph-client': 3.0.7
       '@microsoft/microsoft-graph-types': 2.40.0
@@ -18642,10 +18405,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-microsoft-onenote@0.1.9(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-microsoft-onenote@0.1.9(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.40.1(bufferutil@4.1.0)
       '@microsoft/microsoft-graph-client': 3.0.7
       dayjs: 1.11.9
@@ -18661,10 +18424,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-microsoft-outlook-calendar@0.1.6(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-microsoft-outlook-calendar@0.1.6(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.40.1(bufferutil@4.1.0)
       dayjs: 1.11.9
       tslib: 2.6.2
@@ -18675,10 +18438,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-microsoft-outlook@0.2.13(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-microsoft-outlook@0.2.13(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.40.1(bufferutil@4.1.0)
       '@microsoft/microsoft-graph-client': 3.0.7
       '@microsoft/microsoft-graph-types': 2.40.0
@@ -18695,10 +18458,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-microsoft-power-bi@0.1.6(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-microsoft-power-bi@0.1.6(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.40.1(bufferutil@4.1.0)
       tslib: 2.6.2
     transitivePeerDependencies:
@@ -18746,10 +18509,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-microsoft-todo@0.2.10(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-microsoft-todo@0.2.10(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.40.1(bufferutil@4.1.0)
       '@microsoft/microsoft-graph-client': 3.0.7
       '@microsoft/microsoft-graph-types': 2.40.0
@@ -18904,10 +18667,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-modelslab@0.0.1(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-modelslab@0.0.1(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.40.1(bufferutil@4.1.0)
       tslib: 2.6.2
     transitivePeerDependencies:
@@ -19160,10 +18923,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-mycase-piece@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-mycase-piece@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.40.1(bufferutil@4.1.0)
       tslib: 2.8.1
     transitivePeerDependencies:
@@ -19173,10 +18936,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-mysendingbox@0.0.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-mysendingbox@0.0.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.40.1(bufferutil@4.1.0)
       tslib: 2.6.2
     transitivePeerDependencies:
@@ -19186,12 +18949,12 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-mysql@0.2.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-mysql@0.2.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       promise-mysql: 5.2.0
@@ -19619,13 +19382,13 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-pinecone@0.1.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-pinecone@0.1.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@pinecone-database/pinecone': 6.1.4
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -19862,13 +19625,13 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-qdrant@0.3.3(bufferutil@4.1.0)(typescript@5.9.3)(zod@3.25.76)':
+  '@activepieces/piece-qdrant@0.3.3(bufferutil@4.1.0)(typescript@5.9.3)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@qdrant/js-client-rest': 1.7.0(typescript@5.9.3)
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -19904,12 +19667,12 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-queue@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-queue@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -20519,10 +20282,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-salesforce@0.7.0(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-salesforce@0.7.0(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.41.1(bufferutil@4.1.0)
       dayjs: 1.11.9
       fast-xml-parser: 5.7.1
@@ -20686,13 +20449,13 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-segment@0.1.3(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-segment@0.1.3(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.4(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@segment/analytics-node': 2.2.0
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       deepmerge-ts: 7.1.0
       nanoid: 3.3.8
       semver: 7.6.0
@@ -20927,10 +20690,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-sign-now@0.0.2(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-sign-now@0.0.2(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.40.1(bufferutil@4.1.0)
       form-data: 4.0.4
       tslib: 2.6.2
@@ -21174,12 +20937,12 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-stripe@0.6.7(@types/node@22.19.15)(bufferutil@4.1.0)':
+  '@activepieces/piece-stripe@0.6.7(@types/node@24.11.0)(bufferutil@4.1.0)':
     dependencies:
       '@activepieces/pieces-common': 0.12.3(bufferutil@4.1.0)
       '@activepieces/pieces-framework': 0.28.0(bufferutil@4.1.0)
       '@activepieces/shared': 0.67.1(bufferutil@4.1.0)
-      stripe: 18.2.1(@types/node@22.19.15)
+      stripe: 18.2.1(@types/node@24.11.0)
       tslib: 2.6.2
     transitivePeerDependencies:
       - '@types/node'
@@ -21234,10 +20997,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-synthesia@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-synthesia@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.8.1
     transitivePeerDependencies:
@@ -21329,10 +21092,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-tenzo@0.0.5(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-tenzo@0.0.5(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.8.1
     transitivePeerDependencies:
@@ -21506,10 +21269,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-tiny-talk-ai@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-tiny-talk-ai@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.8.1
     transitivePeerDependencies:
@@ -21519,10 +21282,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-tl-dv@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-tl-dv@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.8.1
     transitivePeerDependencies:
@@ -21532,10 +21295,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-todoist@0.4.6(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-todoist@0.4.6(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.5(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.5(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       dayjs: 1.11.9
       tslib: 2.6.2
@@ -21652,10 +21415,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-twilio@0.4.5(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-twilio@0.4.5(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.6.2
     transitivePeerDependencies:
@@ -21688,10 +21451,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-twitch@0.0.6(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-twitch@0.0.6(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       dayjs: 1.11.9
       tslib: 2.8.1
@@ -21726,10 +21489,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-typeform@0.4.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-typeform@0.4.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       nanoid: 3.3.8
       tslib: 2.6.2
@@ -21763,10 +21526,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-uscreen@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-uscreen@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.8.1
     transitivePeerDependencies:
@@ -21880,10 +21643,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-vero@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-vero@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.8.1
     transitivePeerDependencies:
@@ -21893,10 +21656,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-videoask@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-videoask@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.8.1
     transitivePeerDependencies:
@@ -21906,10 +21669,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-vidlab7@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-vidlab7@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.8.1
     transitivePeerDependencies:
@@ -21965,10 +21728,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-vimeo@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-vimeo@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       dayjs: 1.11.9
       tslib: 2.8.1
@@ -21979,10 +21742,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-visible@0.0.6(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-visible@0.0.6(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.8.1
     transitivePeerDependencies:
@@ -22006,10 +21769,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-voipstudio@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-voipstudio@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       dayjs: 1.11.9
       tslib: 2.8.1
@@ -22033,10 +21796,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-vtex@0.2.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-vtex@0.2.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       axios: 1.13.5(debug@4.4.3)
       tslib: 2.6.2
@@ -22047,10 +21810,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-vtiger@1.3.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-vtiger@1.3.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       crypto-js: 4.2.0
       dayjs: 1.11.9
@@ -22062,10 +21825,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-waitwhile@0.0.6(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-waitwhile@0.0.6(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.8.1
     transitivePeerDependencies:
@@ -22111,10 +21874,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-webflow@0.2.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-webflow@0.2.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.6.2
     transitivePeerDependencies:
@@ -22194,10 +21957,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-week-done@0.0.6(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-week-done@0.0.6(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.8.1
     transitivePeerDependencies:
@@ -22324,10 +22087,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-woodpecker@0.0.6(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-woodpecker@0.0.6(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.8.1
     transitivePeerDependencies:
@@ -22360,10 +22123,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-wordpress@0.4.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-wordpress@0.4.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       dayjs: 1.11.9
       form-data: 4.0.4
@@ -22375,10 +22138,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-workable@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-workable@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.8.1
     transitivePeerDependencies:
@@ -22388,10 +22151,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-wrike@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-wrike@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.8.1
     transitivePeerDependencies:
@@ -22401,10 +22164,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-writesonic-bulk@0.1.5(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-writesonic-bulk@0.1.5(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.8.1
     transitivePeerDependencies:
@@ -22414,10 +22177,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-wufoo@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-wufoo@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.6.2
     transitivePeerDependencies:
@@ -22427,10 +22190,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-xero@0.6.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-xero@0.6.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       dayjs: 1.11.9
       tslib: 2.6.2
@@ -22441,10 +22204,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-youcanbookme@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-youcanbookme@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.8.1
     transitivePeerDependencies:
@@ -22477,10 +22240,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-youtube@0.4.5(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-youtube@0.4.5(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       axios: 1.13.5(debug@4.4.3)
       cheerio: 1.0.0-rc.12
@@ -22518,10 +22281,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-zendesk-sell@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-zendesk-sell@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       buffer: 6.0.3
       tslib: 2.8.1
@@ -22614,10 +22377,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-zoho-books@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-zoho-books@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.6.2
     transitivePeerDependencies:
@@ -22641,10 +22404,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@activepieces/piece-zoho-crm@0.2.5(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-zoho-crm@0.2.5(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       dayjs: 1.11.9
       tslib: 2.6.2
@@ -22655,10 +22418,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-zoho-desk@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-zoho-desk@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       tslib: 2.6.2
     transitivePeerDependencies:
@@ -22668,10 +22431,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-zoho-invoice@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-zoho-invoice@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       dayjs: 1.11.9
       tslib: 2.6.2
@@ -22682,10 +22445,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/piece-zoho-mail@0.1.4(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/piece-zoho-mail@0.1.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
       '@activepieces/pieces-common': 0.11.7(bufferutil@4.1.0)
-      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@3.25.76)
+      '@activepieces/pieces-framework': 0.25.6(bufferutil@4.1.0)(zod@4.3.6)
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       form-data: 4.0.4
       mailparser: 3.7.5
@@ -22924,22 +22687,6 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/pieces-framework@0.25.4(bufferutil@4.1.0)(zod@3.25.76)':
-    dependencies:
-      '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
-      '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
-      deepmerge-ts: 7.1.0
-      nanoid: 3.3.8
-      semver: 7.6.0
-      socket.io-client: 4.8.1(bufferutil@4.1.0)
-      tslib: 2.6.2
-    transitivePeerDependencies:
-      - bufferutil
-      - supports-color
-      - utf-8-validate
-      - zod
-
   '@activepieces/pieces-framework@0.25.4(bufferutil@4.1.0)(zod@4.1.13)':
     dependencies:
       '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
@@ -22956,12 +22703,15 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/pieces-framework@0.25.5(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/pieces-framework@0.25.4(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/shared': 0.38.3(bufferutil@4.1.0)
+      '@activepieces/shared': 0.37.0(bufferutil@4.1.0)
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
+      deepmerge-ts: 7.1.0
+      nanoid: 3.3.8
       semver: 7.6.0
+      socket.io-client: 4.8.1(bufferutil@4.1.0)
       tslib: 2.6.2
     transitivePeerDependencies:
       - bufferutil
@@ -22982,11 +22732,11 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@activepieces/pieces-framework@0.25.6(bufferutil@4.1.0)(zod@3.25.76)':
+  '@activepieces/pieces-framework@0.25.5(bufferutil@4.1.0)(zod@4.3.6)':
     dependencies:
-      '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
+      '@activepieces/shared': 0.38.3(bufferutil@4.1.0)
       '@sinclair/typebox': 0.34.11
-      ai: 6.0.141(zod@3.25.76)
+      ai: 6.0.141(zod@4.3.6)
       semver: 7.6.0
       tslib: 2.6.2
     transitivePeerDependencies:
@@ -23000,6 +22750,19 @@ snapshots:
       '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
       '@sinclair/typebox': 0.34.11
       ai: 6.0.141(zod@4.1.13)
+      semver: 7.6.0
+      tslib: 2.6.2
+    transitivePeerDependencies:
+      - bufferutil
+      - supports-color
+      - utf-8-validate
+      - zod
+
+  '@activepieces/pieces-framework@0.25.6(bufferutil@4.1.0)(zod@4.3.6)':
+    dependencies:
+      '@activepieces/shared': 0.38.4(bufferutil@4.1.0)
+      '@sinclair/typebox': 0.34.11
+      ai: 6.0.141(zod@4.3.6)
       semver: 7.6.0
       tslib: 2.6.2
     transitivePeerDependencies:
@@ -23480,13 +23243,6 @@ snapshots:
       '@vercel/oidc': 3.1.0
       zod: 4.3.6
 
-  '@ai-sdk/gateway@3.0.83(zod@3.25.76)':
-    dependencies:
-      '@ai-sdk/provider': 3.0.8
-      '@ai-sdk/provider-utils': 4.0.21(zod@3.25.76)
-      '@vercel/oidc': 3.1.0
-      zod: 3.25.76
-
   '@ai-sdk/gateway@3.0.83(zod@4.1.13)':
     dependencies:
       '@ai-sdk/provider': 3.0.8
@@ -23580,13 +23336,6 @@ snapshots:
       '@standard-schema/spec': 1.1.0
       eventsource-parser: 3.0.6
       zod: 4.3.6
-
-  '@ai-sdk/provider-utils@4.0.21(zod@3.25.76)':
-    dependencies:
-      '@ai-sdk/provider': 3.0.8
-      '@standard-schema/spec': 1.1.0
-      eventsource-parser: 3.0.6
-      zod: 3.25.76
 
   '@ai-sdk/provider-utils@4.0.21(zod@4.1.13)':
     dependencies:
@@ -27210,25 +26959,25 @@ snapshots:
       - encoding
       - supports-color
 
-  '@google/genai@1.29.0(@modelcontextprotocol/sdk@1.29.0(zod@3.25.76))(bufferutil@4.1.0)':
+  '@google/genai@1.29.0(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(bufferutil@4.1.0)':
     dependencies:
       google-auth-library: 10.6.2
       ws: 8.20.1(bufferutil@4.1.0)
     optionalDependencies:
-      '@modelcontextprotocol/sdk': 1.29.0(zod@3.25.76)
+      '@modelcontextprotocol/sdk': 1.29.0(zod@4.3.6)
     transitivePeerDependencies:
       - bufferutil
       - supports-color
       - utf-8-validate
 
-  '@google/genai@1.43.0(@modelcontextprotocol/sdk@1.29.0(zod@3.25.76))(bufferutil@4.1.0)':
+  '@google/genai@1.43.0(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(bufferutil@4.1.0)':
     dependencies:
       google-auth-library: 10.6.2
       p-retry: 4.6.2
       protobufjs: 7.5.4
       ws: 8.20.1(bufferutil@4.1.0)
     optionalDependencies:
-      '@modelcontextprotocol/sdk': 1.29.0(zod@3.25.76)
+      '@modelcontextprotocol/sdk': 1.29.0(zod@4.3.6)
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -27807,18 +27556,6 @@ snapshots:
     dependencies:
       gzip-size: 6.0.0
 
-  '@nodelib/fs.scandir@2.1.5':
-    dependencies:
-      '@nodelib/fs.stat': 2.0.5
-      run-parallel: 1.2.0
-
-  '@nodelib/fs.stat@2.0.5': {}
-
-  '@nodelib/fs.walk@1.2.8':
-    dependencies:
-      '@nodelib/fs.scandir': 2.1.5
-      fastq: 1.20.1
-
   '@notionhq/client@1.0.4':
     dependencies:
       '@types/node-fetch': 2.6.13
@@ -27886,10 +27623,6 @@ snapshots:
 
   '@opentelemetry/api@1.9.0': {}
 
-  '@opentelemetry/context-async-hooks@1.30.1(@opentelemetry/api@1.9.0)':
-    dependencies:
-      '@opentelemetry/api': 1.9.0
-
   '@opentelemetry/context-zone-peer-dep@1.30.1(@opentelemetry/api@1.9.0)(zone.js@0.15.1)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -27923,25 +27656,6 @@ snapshots:
       '@opentelemetry/instrumentation': 0.57.2(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-web': 1.30.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/semantic-conventions': 1.28.0
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-http@0.57.2(@opentelemetry/api@1.9.0)':
-    dependencies:
-      '@opentelemetry/api': 1.9.0
-      '@opentelemetry/core': 1.30.1(@opentelemetry/api@1.9.0)
-      '@opentelemetry/instrumentation': 0.57.2(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.28.0
-      forwarded-parse: 2.1.2
-      semver: 7.7.4
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-undici@0.10.1(@opentelemetry/api@1.9.0)':
-    dependencies:
-      '@opentelemetry/api': 1.9.0
-      '@opentelemetry/core': 1.30.1(@opentelemetry/api@1.9.0)
-      '@opentelemetry/instrumentation': 0.57.2(@opentelemetry/api@1.9.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -27984,16 +27698,6 @@ snapshots:
       '@opentelemetry/sdk-trace-base': 1.30.1(@opentelemetry/api@1.9.0)
       protobufjs: 7.5.4
 
-  '@opentelemetry/propagator-b3@1.30.1(@opentelemetry/api@1.9.0)':
-    dependencies:
-      '@opentelemetry/api': 1.9.0
-      '@opentelemetry/core': 1.30.1(@opentelemetry/api@1.9.0)
-
-  '@opentelemetry/propagator-jaeger@1.30.1(@opentelemetry/api@1.9.0)':
-    dependencies:
-      '@opentelemetry/api': 1.9.0
-      '@opentelemetry/core': 1.30.1(@opentelemetry/api@1.9.0)
-
   '@opentelemetry/resources@1.30.1(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -28019,16 +27723,6 @@ snapshots:
       '@opentelemetry/core': 1.30.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/resources': 1.30.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/semantic-conventions': 1.28.0
-
-  '@opentelemetry/sdk-trace-node@1.30.1(@opentelemetry/api@1.9.0)':
-    dependencies:
-      '@opentelemetry/api': 1.9.0
-      '@opentelemetry/context-async-hooks': 1.30.1(@opentelemetry/api@1.9.0)
-      '@opentelemetry/core': 1.30.1(@opentelemetry/api@1.9.0)
-      '@opentelemetry/propagator-b3': 1.30.1(@opentelemetry/api@1.9.0)
-      '@opentelemetry/propagator-jaeger': 1.30.1(@opentelemetry/api@1.9.0)
-      '@opentelemetry/sdk-trace-base': 1.30.1(@opentelemetry/api@1.9.0)
-      semver: 7.7.4
 
   '@opentelemetry/sdk-trace-web@1.30.1(@opentelemetry/api@1.9.0)':
     dependencies:
@@ -29635,14 +29329,6 @@ snapshots:
       '@opentelemetry/api': 1.9.0
       zod: 4.3.6
 
-  ai@6.0.141(zod@3.25.76):
-    dependencies:
-      '@ai-sdk/gateway': 3.0.83(zod@3.25.76)
-      '@ai-sdk/provider': 3.0.8
-      '@ai-sdk/provider-utils': 4.0.21(zod@3.25.76)
-      '@opentelemetry/api': 1.9.0
-      zod: 3.25.76
-
   ai@6.0.141(zod@4.1.13):
     dependencies:
       '@ai-sdk/gateway': 3.0.83(zod@4.1.13)
@@ -29713,11 +29399,6 @@ snapshots:
 
   ansis@4.2.0: {}
 
-  anymatch@3.1.3:
-    dependencies:
-      normalize-path: 3.0.0
-      picomatch: 2.3.1
-
   apify-client@2.22.2:
     dependencies:
       '@apify/consts': 2.51.1
@@ -29741,8 +29422,6 @@ snapshots:
   array-indexofobject@0.0.1: {}
 
   array-timsort@1.0.3: {}
-
-  array-union@2.1.0: {}
 
   arrify@2.0.1: {}
 
@@ -29900,8 +29579,6 @@ snapshots:
   bignumber.js@9.0.0: {}
 
   bignumber.js@9.3.1: {}
-
-  binary-extensions@2.3.0: {}
 
   bind-event-listener@3.0.0: {}
 
@@ -30078,18 +29755,6 @@ snapshots:
       parse5: 7.3.0
       parse5-htmlparser2-tree-adapter: 7.1.0
 
-  chokidar@3.6.0:
-    dependencies:
-      anymatch: 3.1.3
-      braces: 3.0.3
-      glob-parent: 5.1.2
-      is-binary-path: 2.1.0
-      is-glob: 4.0.3
-      normalize-path: 3.0.0
-      readdirp: 3.6.0
-    optionalDependencies:
-      fsevents: 2.3.3
-
   chokidar@4.0.3:
     dependencies:
       readdirp: 4.1.2
@@ -30208,8 +29873,6 @@ snapshots:
   commander@11.1.0: {}
 
   commander@2.20.3: {}
-
-  commander@9.5.0: {}
 
   comment-json@4.6.2:
     dependencies:
@@ -30428,10 +30091,6 @@ snapshots:
   diff@8.0.4: {}
 
   dijkstrajs@1.0.3: {}
-
-  dir-glob@3.0.1:
-    dependencies:
-      path-type: 4.0.0
 
   discontinuous-range@1.0.0: {}
 
@@ -30921,14 +30580,6 @@ snapshots:
 
   fast-fifo@1.3.2: {}
 
-  fast-glob@3.3.3:
-    dependencies:
-      '@nodelib/fs.stat': 2.0.5
-      '@nodelib/fs.walk': 1.2.8
-      glob-parent: 5.1.2
-      merge2: 1.4.1
-      micromatch: 4.0.8
-
   fast-json-stable-stringify@2.1.0: {}
 
   fast-levenshtein@2.0.6: {}
@@ -30957,10 +30608,6 @@ snapshots:
       strnum: 2.2.3
 
   fastest-levenshtein@1.0.16: {}
-
-  fastq@1.20.1:
-    dependencies:
-      reusify: 1.1.0
 
   fathom-typescript@0.0.36:
     dependencies:
@@ -31088,8 +30735,6 @@ snapshots:
       fetch-blob: 3.2.0
 
   formidable@1.2.6: {}
-
-  forwarded-parse@2.1.2: {}
 
   forwarded@0.2.0: {}
 
@@ -31222,10 +30867,6 @@ snapshots:
 
   github-from-package@0.0.0: {}
 
-  glob-parent@5.1.2:
-    dependencies:
-      is-glob: 4.0.3
-
   glob-parent@6.0.2:
     dependencies:
       is-glob: 4.0.3
@@ -31258,15 +30899,6 @@ snapshots:
   globals@14.0.0: {}
 
   globals@15.15.0: {}
-
-  globby@11.1.0:
-    dependencies:
-      array-union: 2.1.0
-      dir-glob: 3.0.1
-      fast-glob: 3.3.3
-      ignore: 5.3.2
-      merge2: 1.4.1
-      slash: 3.0.0
 
   google-auth-library@10.6.1:
     dependencies:
@@ -31569,10 +31201,6 @@ snapshots:
       is-decimal: 1.0.4
 
   is-arrayish@0.3.4: {}
-
-  is-binary-path@2.1.0:
-    dependencies:
-      binary-extensions: 2.3.0
 
   is-buffer@2.0.5: {}
 
@@ -32045,8 +31673,6 @@ snapshots:
 
   merge-stream@2.0.0: {}
 
-  merge2@1.4.1: {}
-
   methods@1.1.2: {}
 
   micromark-core-commonmark@2.0.3:
@@ -32326,8 +31952,6 @@ snapshots:
 
   murmurhash@2.0.1: {}
 
-  mylas@2.1.14: {}
-
   mysql@2.18.1:
     dependencies:
       bignumber.js: 9.0.0
@@ -32410,8 +32034,6 @@ snapshots:
   nodemailer@7.0.11: {}
 
   nodemailer@7.0.9: {}
-
-  normalize-path@3.0.0: {}
 
   notion-to-md@3.1.1:
     dependencies:
@@ -32628,8 +32250,6 @@ snapshots:
 
   path-to-regexp@8.3.0: {}
 
-  path-type@4.0.0: {}
-
   pathe@2.0.3: {}
 
   peberminta@0.9.0: {}
@@ -32711,10 +32331,6 @@ snapshots:
     optionalDependencies:
       fsevents: 2.3.2
 
-  plimit-lit@1.6.1:
-    dependencies:
-      queue-lit: 1.5.2
-
   pngjs@5.0.0: {}
 
   postcss@8.4.31:
@@ -32738,8 +32354,6 @@ snapshots:
   postgres-interval@1.2.0:
     dependencies:
       xtend: 4.0.2
-
-  postgres@3.4.8: {}
 
   prebuild-install@7.1.3:
     dependencies:
@@ -32984,10 +32598,6 @@ snapshots:
 
   querystringify@2.2.0: {}
 
-  queue-lit@1.5.2: {}
-
-  queue-microtask@1.2.3: {}
-
   quick-format-unescaped@4.0.4: {}
 
   railroad-diagrams@1.0.0: {}
@@ -33063,10 +32673,6 @@ snapshots:
       process: 0.11.10
       string_decoder: 1.3.0
 
-  readdirp@3.6.0:
-    dependencies:
-      picomatch: 2.3.1
-
   readdirp@4.1.2: {}
 
   real-require@0.2.0: {}
@@ -33140,8 +32746,6 @@ snapshots:
       - supports-color
 
   retry@0.13.1: {}
-
-  reusify@1.1.0: {}
 
   rimraf@5.0.10:
     dependencies:
@@ -33227,10 +32831,6 @@ snapshots:
       - supports-color
 
   run-applescript@7.1.0: {}
-
-  run-parallel@1.2.0:
-    dependencies:
-      queue-microtask: 1.2.3
 
   safe-buffer@5.1.2: {}
 
@@ -33420,8 +33020,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  slash@3.0.0: {}
-
   slow-redact@0.3.2: {}
 
   smart-buffer@4.2.0: {}
@@ -33607,11 +33205,11 @@ snapshots:
 
   strip-json-comments@3.1.1: {}
 
-  stripe@18.2.1(@types/node@22.19.15):
+  stripe@18.2.1(@types/node@24.11.0):
     dependencies:
       qs: 6.15.0
     optionalDependencies:
-      '@types/node': 22.19.15
+      '@types/node': 24.11.0
 
   striptags@3.2.0: {}
 
@@ -33783,16 +33381,6 @@ snapshots:
       typescript: 5.9.3
 
   ts-tqdm@0.8.6: {}
-
-  tsc-alias@1.8.16:
-    dependencies:
-      chokidar: 3.6.0
-      commander: 9.5.0
-      get-tsconfig: 4.13.6
-      globby: 11.1.0
-      mylas: 2.1.14
-      normalize-path: 3.0.0
-      plimit-lit: 1.6.1
 
   tsdown@0.11.13(typescript@5.9.3):
     dependencies:

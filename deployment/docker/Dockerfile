@@ -29,9 +29,7 @@ FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
 COPY services/api/package.json services/api/
-COPY packages/db/package.json packages/db/
 COPY packages/shared/package.json packages/shared/
-COPY packages/dovault/package.json packages/dovault/
 COPY packages/doable-sdk/package.json packages/doable-sdk/
 # notebooklm/server is a workspace member (pnpm-workspace.yaml). Without
 # its package.json in this stage, `pnpm install --frozen-lockfile` errors
@@ -69,8 +67,6 @@ ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
 
 COPY . .
 
-# Build packages that compile cleanly (dovault, web)
-RUN pnpm --filter=dovault run build || true
 RUN pnpm --filter=@doable/web run build
 
 # --- API service ---
@@ -93,12 +89,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   && (apt-get install -y --no-install-recommends libasound2t64 \
       || apt-get install -y --no-install-recommends libasound2) \
   && rm -rf /var/lib/apt/lists/*
-# `git` is required by FileManager (per-project init / version history).
-# `bubblewrap` is the user-namespace jail used by services/api/src/sandbox/
-# orchestrator.ts (jailedSpawn) to confine AI-spawned subprocesses
-# (install_package, vite, node) to the per-project directory tree. Without
-# it the orchestrator falls back to a plain spawn that runs with the full
-# api container privileges — DOABLE_HARDENING_LEVEL is effectively ignored.
+# `git` keeps the versions of projects. `bubblewrap` is the sandbox for what
+# the AI and projects run (crates/rigo-vault). With DOABLE_HARDENING_LEVEL
+# staging or prod, rigo-api does not start without it.
 
 COPY --from=build --chown=node:node /app .
 # The builtin MCP Apps, started by the api over stdio.
@@ -130,8 +123,8 @@ RUN /usr/bin/chromium --headless=new --no-sandbox --disable-gpu --version \
 
 EXPOSE 4000
 ENTRYPOINT ["tmux-entrypoint"]
-# rigo-api serves port 4000 and runs the Node API behind it.
-CMD ["api", "rigo-api", "--", "npx", "tsx", "services/api/src/index.ts"]
+# It runs npm packages in services/api with node when it needs them.
+CMD ["api", "rigo-api"]
 
 # --- Rust services ---
 FROM rust:1.97-slim-bookworm AS rust
@@ -145,7 +138,7 @@ COPY crates crates
 # Included in rigo-api.
 COPY packages/shared/src/ai/providers.json packages/shared/src/ai/
 COPY services/api/templates services/api/templates
-COPY services/api/src/integrations/registry.json services/api/src/integrations/
+COPY services/api/registry.json services/api/
 RUN --mount=type=cache,id=cargo,target=/usr/local/cargo/registry \
     --mount=type=cache,id=cargo-target,target=/src/target \
   cargo build --release --locked -p rigo-ws -p rigo-mcp -p rigo-api \

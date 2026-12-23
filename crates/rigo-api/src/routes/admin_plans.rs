@@ -72,7 +72,6 @@ pub async fn list(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin) ->
     answer(200, json!({ "data": plans, "defaults": defaults }))
 }
 
-// Node keeps the limits it checks for a minute, so a change takes that long.
 pub async fn update(
     State(app): State<Shared>,
     PlatformAdmin(me): PlatformAdmin,

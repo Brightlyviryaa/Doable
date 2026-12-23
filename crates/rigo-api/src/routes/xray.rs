@@ -1,10 +1,9 @@
-//! What the services that Node calls are doing, for admins of the platform. Node
-//! remembers it, and forgets it when it ends.
+//! What connected services are doing, for admins of the platform.
 
 use std::collections::HashMap;
 
 use axum::extract::{Path, Query, State};
-use serde_json::{Value, json};
+use serde_json::Value;
 
 use super::whole_number;
 use crate::{
@@ -14,29 +13,24 @@ use crate::{
 
 type Asked = Query<HashMap<String, String>>;
 
-async fn node(app: &Shared, what: &str, mut more: Value) -> Result<Value, String> {
-    more["what"] = what.into();
-    Ok(app.gateway.ask("/internal/xray", &app.internal_secret, &more).await?["found"].take())
-}
-
 fn number(asked: &HashMap<String, String>, name: &str, usual: i64) -> i64 {
     asked.get(name).and_then(|text| whole_number(text)).filter(|number| *number > 0).unwrap_or(usual)
 }
 
 pub async fn active(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin) -> Answer {
-    data(node(&app, "active", json!({})).await?)
+    data(app.actions.watch.active(0))
 }
 
 pub async fn stuck(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin, Query(asked): Asked) -> Answer {
-    data(node(&app, "stuck", json!({ "limit": number(&asked, "threshold", 30_000) })).await?)
+    data(app.actions.watch.active(number(&asked, "threshold", 30_000)))
 }
 
 pub async fn all_stats(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin) -> Answer {
-    data(node(&app, "all-stats", json!({})).await?)
+    data(app.actions.watch.all_stats())
 }
 
 pub async fn stats(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin, Path(id): Path<String>) -> Answer {
-    data(node(&app, "stats", json!({ "id": id })).await?)
+    data(app.actions.watch.stats(&id))
 }
 
 pub async fn history(
@@ -45,22 +39,12 @@ pub async fn history(
     Path(id): Path<String>,
     Query(asked): Asked,
 ) -> Answer {
-    data(node(&app, "history", json!({ "id": id, "limit": number(&asked, "limit", 20).min(100) })).await?)
+    data(app.actions.watch.history(&id, usize::try_from(number(&asked, "limit", 20).min(100)).unwrap_or(20)))
 }
 
 pub async fn call(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin, Path(id): Path<String>) -> Answer {
-    match node(&app, "call", json!({ "id": id })).await? {
+    match app.actions.watch.call(&id) {
         Value::Null => fail(404, "Call not found"),
         call => data(call),
     }
-}
-
-pub async fn spans(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin, Query(asked): Asked) -> Answer {
-    let text = |name: &str| asked.get(name).filter(|text| !text.is_empty());
-    let more = json!({ "source": text("source"), "name": text("name"), "limit": number(&asked, "limit", 50).min(200) });
-    data(node(&app, "spans", more).await?)
-}
-
-pub async fn span_stats(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin) -> Answer {
-    data(node(&app, "span-stats", json!({})).await?)
 }

@@ -21,7 +21,6 @@ use uuid::Uuid;
 use super::{Place, State as Running, is_there, page::{self, Additions}, socket, start};
 use crate::{
     Shared,
-    gateway::remove_hop,
     http::{self, Answer, answer, fail},
     limits::{FAILED_PAUSE, MAX_SPOKEN, MAX_WRONG, WAKE_TIMEOUT},
     params,
@@ -45,6 +44,22 @@ pub fn routes() -> Router<Shared> {
         .route("/__vite_ping", any(by_page))
         .route("/api/chat", post(app_chat).fallback(http::missing))
         .route("/visual-edit-bridge.js", get(editor))
+}
+
+/// About one connection, not the request.
+const HOP: [&str; 7] =
+    ["connection", "keep-alive", "proxy-connection", "te", "trailer", "transfer-encoding", "upgrade"];
+
+pub(super) fn remove_hop(headers: &mut HeaderMap) {
+    let named: Vec<String> = headers
+        .get_all(header::CONNECTION)
+        .iter()
+        .filter_map(|value| value.to_str().ok())
+        .flat_map(|value| value.split(',').map(|name| name.trim().to_lowercase()))
+        .collect();
+    for name in named.iter().map(String::as_str).chain(HOP) {
+        headers.remove(name);
+    }
 }
 
 async fn editor() -> impl IntoResponse {

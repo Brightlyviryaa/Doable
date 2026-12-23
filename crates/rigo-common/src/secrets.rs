@@ -1,5 +1,4 @@
-//! Resolves shared secrets exactly as packages/shared/src/security/secret-resolver.ts
-//! does, so this service and the API agree on them.
+//! Finds the secrets that all services share, or makes them, so that they agree.
 
 use std::collections::BTreeMap;
 use std::fs;

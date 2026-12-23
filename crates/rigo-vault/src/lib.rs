@@ -1,5 +1,5 @@
 //! Runtime jail for untrusted project processes: dev servers, builds and AI
-//! shell commands. Port of `packages/dovault`.
+//! shell commands.
 //!
 //! Two ways in:
 //!

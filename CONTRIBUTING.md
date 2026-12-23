@@ -37,7 +37,7 @@ pnpm dev
 
 This starts:
 - **Web** (Next.js) on `http://localhost:3000`
-- **API** (Hono) on `http://localhost:4000`
+- **API** (Rust) on `http://localhost:4000`
 - **WebSocket** (Yjs CRDT) on `ws://localhost:4001`
 
 ### Docker Alternative
@@ -98,14 +98,14 @@ refactor: simplify OAuth token refresh logic
 ```
 doable/
 ├── apps/web/           # Next.js frontend
-├── services/api/       # Hono REST API
-├── crates/rigo-api/    # API: ported routes, gateway to services/api (Rust)
+├── crates/rigo-api/    # REST API (Rust)
+├── services/api/       # What it needs: npm packages of services, migrations, templates
 ├── crates/rigo-ws/     # WebSocket server (Yjs CRDT, Rust)
 ├── crates/rigo-mcp/    # Builtin MCP Apps: slides, documents, PDFs (Rust)
-├── packages/db/        # Database schema & migrations
+├── packages/db/        # Database migrations
 ├── packages/shared/    # Shared utilities
 ├── crates/rigo-agent/  # Agent engine (Copilot runtime)
-├── packages/dovault/   # Runtime sandbox
+├── crates/rigo-vault/  # Runtime sandbox
 ├── mcp-servers/        # MCP server implementations
 ├── deployment/        # Docker, Fly, K8s, server setup
 └── scripts/            # Utility scripts

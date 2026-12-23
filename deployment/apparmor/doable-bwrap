@@ -1,4 +1,4 @@
-# AppArmor profile for bubblewrap (bwrap) — used by dovault's bubblewrap
+# AppArmor profile for bubblewrap (bwrap) — used by rigo-vault's bubblewrap
 # backend to jail dev-server / build / publish workloads.
 #
 # Ubuntu 24.04 ships with kernel.apparmor_restrict_unprivileged_userns=1,

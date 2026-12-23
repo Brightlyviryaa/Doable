@@ -84,7 +84,7 @@ services:
       # Doable supports 50+ providers via the runtime wizard
       # (packages/shared/src/ai/provider-catalog.ts). The vars below are the
       # ones whose values get auto-seeded into platform_config on first boot
-      # by services/api/src/lib/seedAiProviderFromEnv.ts so the wizard's AI
+      # by crates/rigo-api/src/preset.rs so the wizard's AI
       # step shows "configured" without manual entry. Empty by default —
       # operators set whichever of these they want as the install's default
       # provider in deployment/docker/.env. Local providers (Ollama, LM Studio, vLLM, …)
@@ -108,7 +108,7 @@ services:
       NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
       MOONSHOT_API_KEY: ${MOONSHOT_API_KEY:-}
       ZHIPU_API_KEY: ${ZHIPU_API_KEY:-}
-      # QA-only rate-limit kill switch (services/api/src/middleware/rate-limit.ts:54).
+      # QA-only rate-limit kill switch (crates/rigo-api/src/main.rs).
       # Default empty = limits enforced. Set to "true" in deployment/docker/.env ONLY for
       # QA-bench runs on a test box — the rate-limit module fail-loudly warns
       # when this is on with NODE_ENV=production.

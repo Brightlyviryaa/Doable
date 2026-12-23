@@ -75,7 +75,7 @@ pub struct Ai {
     /// Turns for apps that wait for a model.
     pub chats: Arc<Semaphore>,
     /// What Postgres encrypts keys and tokens with. Without `ENCRYPTION_KEY`,
-    /// in development, Node uses another one here than for variables.
+    /// in development, it is another one than for variables.
     pub passphrase: String,
 }
 

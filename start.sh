@@ -10,7 +10,7 @@
 # respawns the process within ~3 s. The systemd Restart=on-failure guard only
 # fires when the tmux SERVER exits (its Main PID), which does NOT happen when
 # a single pane dies — so per-pane looping is the only defence.
-# Incident 2026-05-27: api pane died (tsx-watch / transient .env read failure),
+# Incident 2026-05-27: api pane died (transient .env read failure),
 # tmux server stayed alive, systemd never restarted, api was down ~6 min.
 # This loop closes that gap: a crashed service respawns within seconds so the
 # api never stays down.
@@ -61,7 +61,7 @@ for service in rigo-ws rigo-api; do
 done
 
 tmux new-session -d -s "$SESSION" -n api -x 200 -y 50
-tmux send-keys -t "${SESSION}:api" "bash run-service.sh api http://127.0.0.1:4000/health 'cd services/api && ../../target/release/rigo-api -- pnpm dev:node'" C-m
+tmux send-keys -t "${SESSION}:api" "bash run-service.sh api http://127.0.0.1:4000/health target/release/rigo-api" C-m
 
 tmux new-window -t "$SESSION" -n web
 # Use the Next.js standalone production server, not `next dev --turbopack`.

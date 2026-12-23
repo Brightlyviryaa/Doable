@@ -37,7 +37,7 @@ import type {
 } from "@/lib/api";
 import { apiGetAiDefaults, apiUpdateAiDefaults } from "@/lib/api";
 
-// Mirrors `services/api/src/frameworks/init.ts:DEFAULT_ENABLED`. The 6
+// Mirrors `crates/rigo-api/src/routes/frameworks.rs`. The 6
 // other framework adapters were removed; backups are at
 // ~/Documents/doable-disabled-frameworks-backup-<date>/.
 const FRAMEWORK_OPTIONS = [

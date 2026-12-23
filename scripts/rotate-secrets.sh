@@ -19,15 +19,10 @@
 # NOT execute it — inspect and run via: psql -f <path>
 #
 # Reference code paths (confirmed by grep):
-#   JWT_SECRET      → services/api/src/lib/secrets.ts (exported JWT_SECRET)
-#                     services/api/src/lib/jwt.ts (verify), crates/rigo-common/src/auth.rs (signing + verify)
-#   INTERNAL_SECRET → services/api/src/lib/secrets.ts (exported INTERNAL_SECRET)
-#                     services/api/src/routes/internal.ts (X-Internal-Secret gate)
-#                     services/api/src/ai/yjs-bridge.ts  (WS→API calls)
-#   ENCRYPTION_KEY  → services/api/src/lib/secrets.ts (exported ENCRYPTION_KEY)
-#                     services/api/src/integrations/credential-vault.ts
-#                     crates/rigo-api/src/routes/ai_providers.rs
-#                     + 15 other call sites using pgp_sym_encrypt/decrypt
+#   all three       → crates/rigo-common/src/secrets.rs
+#   JWT_SECRET      → crates/rigo-common/src/auth.rs (signing + verify)
+#   INTERNAL_SECRET → crates/rigo-api/src/{http,live}.rs, crates/rigo-ws (X-Internal-Secret)
+#   ENCRYPTION_KEY  → crates/rigo-api/src/vault.rs, and queries with pgp_sym_encrypt/decrypt
 set -euo pipefail
 
 # -------------------------------------------------------------------
@@ -189,7 +184,7 @@ rotate_jwt() {
     systemctl restart doable.service
     # or, if running in tmux:
     tmux send-keys -t doable:api C-c '' Enter
-    # (tsx watch auto-restarts on SIGINT in the doable tmux setup)
+    # (run-service.sh starts it again in the doable tmux setup)
 
 RESTART
 }

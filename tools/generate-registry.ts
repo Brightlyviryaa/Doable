@@ -2,7 +2,7 @@
 // ─── Complete the Integration Registry ─────────────────
 //
 // Scans installed @activepieces/piece-* packages and adds
-// those that are missing to services/api/src/integrations/registry.json
+// those that are missing to services/api/registry.json
 //
 // Usage: npx tsx tools/generate-registry.ts
 
@@ -22,7 +22,7 @@ const SCRIPT_DIR = typeof __dirname !== "undefined"
 const PROJECT_ROOT = resolve(SCRIPT_DIR, "..");
 const API_ROOT = join(PROJECT_ROOT, "services", "api");
 const NODE_MODULES_AP = join(API_ROOT, "node_modules", "@activepieces");
-const REGISTRY_FILE = join(API_ROOT, "src", "integrations", "registry.json");
+const REGISTRY_FILE = join(API_ROOT, "registry.json");
 
 const SKIP_PACKAGES = new Set([
   "pieces-framework",

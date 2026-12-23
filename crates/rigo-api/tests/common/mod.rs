@@ -13,7 +13,7 @@ use std::{
 use axum::{Json, Router, extract::State, http::HeaderMap, routing::post};
 use jsonwebtoken::{EncodingKey, Header, encode};
 use reqwest::{Client, Method, RequestBuilder};
-use rigo_api::{App, Shared, auth::{Auth, Limits}, cloudflare::Cloudflare, db::Db, gateway::Gateway, gemini::Gemini, http::Cors, integrations::Integrations, live::Live, mail::{Hosts, Mail}, mcp::Mcp, migrate, newcomers::builtins, providers::Ai, rate::Limiter, routes, sites::Sites, social, stripe::Stripe, turn::Turns, vault::Vault};
+use rigo_api::{App, Shared, actions::Actions, auth::{Auth, Limits}, cloudflare::Cloudflare, db::Db, gemini::Gemini, http::Cors, integrations::Integrations, live::Live, mail::{Hosts, Mail}, mcp::Mcp, migrate, newcomers::builtins, providers::Ai, rate::Limiter, routes, sites::Sites, social, spans::{Level, Spans}, stripe::Stripe, turn::Turns, vault::Vault};
 use rigo_agent::{Engines, engine::EngineConfig};
 use rigo_common::{auth::Tokens, db};
 use serde_json::{Value, json};
@@ -93,38 +93,49 @@ fn next_ports() -> u16 {
     NEXT.fetch_add(101, std::sync::atomic::Ordering::Relaxed)
 }
 
+/// Makes a folder with packages of services, which are all the same.
+pub fn services(folder: &Path) -> PathBuf {
+    for name in ["openai", "slack", "supabase", "elevenlabs"] {
+        let package = folder.join("node_modules/@activepieces").join(format!("piece-{name}"));
+        std::fs::create_dir_all(&package).unwrap();
+        std::fs::write(package.join("index.js"), include_str!("../service.js")).unwrap();
+    }
+    std::fs::write(folder.join("package.json"), "{}").unwrap();
+    folder.to_owned()
+}
+
 impl Service {
     pub async fn start() -> Option<Self> {
-        Self::with(None, Router::new()).await
+        Self::with(None).await
     }
 
     /// Writes secrets as `envelope_v1`.
     pub async fn with_envelopes() -> Option<Self> {
-        Self::build(None, Router::new(), true, None, "", None).await
+        Self::build(None, true, None, "", None).await
     }
 
     pub async fn with_stripe(stripe: Router) -> Option<Self> {
         let url = format!("http://{}", listen("127.0.0.1:0", stripe).await);
         let prices = vec![("pro", "monthly", "price_pro".into()), ("business", "yearly", "price_business".into())];
         let stripe = Stripe::new(&url, "sk_test".into(), STRIPE_SECRET.into(), prices).unwrap();
-        Self::build(None, Router::new(), false, Some(stripe), "", None).await
+        Self::build(None, false, Some(stripe), "", None).await
     }
 
     pub async fn with_github(url: &str) -> Option<Self> {
-        Self::build(None, Router::new(), false, None, url, None).await
+        Self::build(None, false, None, url, None).await
     }
 
-    /// With a stand-in for Node. `None` when there is no database to use.
-    pub async fn with(limiter: Option<Limiter>, node: Router) -> Option<Self> {
-        Self::build(limiter, node, false, None, "", None).await
+    /// `None` when there is no database to use.
+    pub async fn with(limiter: Option<Limiter>) -> Option<Self> {
+        Self::build(limiter, false, None, "", None).await
     }
 
     /// With the real runtime for the AI, which keeps its conversations in a folder.
-    pub async fn with_ai(node: Router, state: &Path) -> Option<Self> {
-        Self::build(None, node, false, None, "", Some(state)).await
+    pub async fn with_ai(state: &Path) -> Option<Self> {
+        Self::build(None, false, None, "", Some(state)).await
     }
 
-    async fn build(limiter: Option<Limiter>, node: Router, envelope: bool, stripe: Option<Stripe>, github: &str, ai: Option<&Path>) -> Option<Self> {
+    async fn build(limiter: Option<Limiter>, envelope: bool, stripe: Option<Stripe>, github: &str, ai: Option<&Path>) -> Option<Self> {
         let Ok(server) = var("TEST_DATABASE_URL") else {
             assert!(var("CI").is_err(), "TEST_DATABASE_URL is not set");
             eprintln!("skipped: TEST_DATABASE_URL is not set");
@@ -154,7 +165,6 @@ impl Service {
         drop(connection);
 
         let ws = listen("127.0.0.1:0", ws).await;
-        let node = listen("127.0.0.1:0", node).await;
         let db = Db::new(pool);
         let caddyfile = std::env::temp_dir().join(&name);
         let projects = std::env::temp_dir().join(format!("{name}_projects"));
@@ -176,7 +186,8 @@ impl Service {
             project_tokens: Tokens::new(JWT_SECRET, "doable").unwrap(),
             internal_secret: INTERNAL_SECRET.into(),
             live: Live::new(&format!("http://{ws}"), INTERNAL_SECRET).unwrap(),
-            gateway: Gateway::new(node.to_string()),
+            actions: Actions::new(services(&projects.join("code")), true, "http://api.example".into()),
+            spans: Spans::new(Level::Off, 0.0),
             cors: Cors::new("", false),
             limiter,
             calls: rigo_api::apps::limiter(),
@@ -306,6 +317,7 @@ impl Service {
             app.previews.stop_all().await;
             app.databases.stop_all().await;
             app.pictures.stop().await;
+            app.actions.runner.stop().await;
         }
         self.db.pool().close();
         if self.own.is_some() {

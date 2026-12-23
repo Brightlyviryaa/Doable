@@ -16,9 +16,8 @@ fn denied(message: &str) -> io::Error {
     io::Error::new(io::ErrorKind::PermissionDenied, message)
 }
 
-/// The same names as FORBIDDEN_PATHS in services/api/src/ai/project-files.ts, so
-/// the shared editor is not a way around the API. `.env` files hold secrets, and
-/// git runs commands named in `.git`.
+/// The same names as the API refuses, so the shared editor is not a way around
+/// it. `.env` files hold secrets, and git runs commands named in `.git`.
 const FORBIDDEN: [&str; 6] = [
     ".git",
     ".env",

@@ -388,7 +388,7 @@ impl<'a> Repository<'a> {
             if output.ok {
                 return Ok(String::from_utf8_lossy(&output.out).into_owned());
             }
-            // Node commits what the AI does.
+            // Something else is saving a version.
             tries += 1;
             if tries > 20 || !output.error.contains("index.lock") {
                 return Err(format!("git {} failed: {}", args[0], output.error));

@@ -1,5 +1,5 @@
 # AppArmor profile for the puppeteer-managed Chrome binary used by the
-# thumbnail capture service (services/api/src/thumbnails/capture.ts).
+# thumbnail capture service (crates/rigo-api/src/pictures).
 #
 # Ubuntu 24.04 ships with kernel.apparmor_restrict_unprivileged_userns=1,
 # which blocks Chrome from creating its sandbox user namespace when launched

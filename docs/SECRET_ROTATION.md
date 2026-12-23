@@ -240,40 +240,15 @@ tmux capture-pane -t doable:api -p | grep -i "jwt\|secret\|401\|403" | tail -20
 The following source paths (verified by grep) consume these secrets.
 If you add new consumers, update this list.
 
-### JWT_SECRET
+### JWT_SECRET, INTERNAL_SECRET, ENCRYPTION_KEY
 
-- `services/api/src/lib/secrets.ts` — exports `JWT_SECRET`
-- `crates/rigo-common/src/auth.rs` — `Tokens` (signing + verify)
-- `services/api/src/lib/secrets.ts` — exports `PROJECT_JWT_SECRET`
-  (falls back to `JWT_SECRET`; used for per-project sandbox JWTs)
-- `crates/rigo-api/src/apps.rs` — verifies `PROJECT_JWT_SECRET`
-- `crates/rigo-api/src/routes/projects.rs` — issues `PROJECT_JWT_SECRET`
-- `crates/rigo-api/src/preview/proxy.rs` — signs project JWT
-
-### INTERNAL_SECRET
-
-- `services/api/src/lib/secrets.ts` — exports `INTERNAL_SECRET`
-- `services/api/src/routes/internal.ts` — `X-Internal-Secret` header gate
-- `services/api/src/ai/yjs-bridge.ts` and `crates/rigo-api/src/live.rs` — API→WS calls carry the header
-- `services/api/src/routes/team-chat.ts` — inbound + outbound internal calls
-- `services/api/src/routes/design-comments.ts` — internal comment relay
-- `services/api/src/lib/activity.ts` — activity fan-out calls
-
-### ENCRYPTION_KEY
-
-- `services/api/src/lib/secrets.ts` — exports `ENCRYPTION_KEY`
-- `services/api/src/integrations/credential-vault.ts` — integration credential
-  encrypt/decrypt (`pgp_sym_encrypt` / `pgp_sym_decrypt`)
-- `crates/rigo-api/src/routes/ai_providers.rs`, `ai_settings.rs` — keys of AI providers
-  and tokens of Copilot accounts
-- `services/api/src/ai/engine-resolver.ts` — reads provider keys at runtime
-- `services/api/src/routes/auth/platform-ai-bootstrap.ts` — GitHub + provider
-  token bootstrap (encrypted_token, encrypted_api_key, encrypted_bearer_token)
-- `services/api/src/deploy/auto-api-key.ts` — deploy API key encryption
-- `services/api/src/routes/admin-email.ts` — email credentials encrypt/decrypt
-- `services/api/src/mcp/oauth.ts` — MCP OAuth state encryption (falls back to
-  `CREDENTIALS_ENCRYPTION_KEY` for legacy compat)
-- `services/api/src/integrations/oauth2.ts` — OAuth2 state encryption (same fallback)
+- `crates/rigo-common/src/secrets.rs` — finds or makes all three, for both services
+- `crates/rigo-common/src/auth.rs` — `Tokens` (signing + verify), for `JWT_SECRET` and
+  `PROJECT_JWT_SECRET` (which falls back to `JWT_SECRET`)
+- `crates/rigo-api/src/http.rs` and `live.rs`, `crates/rigo-ws/src` — the `X-Internal-Secret` header
+  between the API and the WebSocket server
+- `crates/rigo-api/src/vault.rs` — everything that the API encrypts. It passes `ENCRYPTION_KEY` to
+  `pgp_sym_encrypt` / `pgp_sym_decrypt` in Postgres
 
 ---
 
@@ -297,6 +272,6 @@ rm /var/backups/doable/env-<old-timestamp>
 
 ## Cross-References
 
-- `services/api/src/lib/envelope-crypto.ts` — envelope-v1 per-workspace DEK
+- `crates/rigo-api/src/vault.rs` — envelope-v1 per-workspace DEK
   (separate from the global ENCRYPTION_KEY; not rotated by this script)
-- `services/api/src/lib/secrets.ts` — runtime secret loading + validation
+- `crates/rigo-common/src/secrets.rs` — runtime secret loading + validation

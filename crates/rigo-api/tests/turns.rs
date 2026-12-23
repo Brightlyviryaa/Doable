@@ -1,4 +1,4 @@
-//! Turns of the AI, with its real runtime, and stand-ins for the model and Node.
+//! Turns of the AI, with its real runtime, and stand-ins for the model and services.
 
 mod common;
 #[path = "../../rigo-agent/tests/support/mod.rs"]
@@ -19,30 +19,9 @@ const PROVIDER: &str = "e2000000-0000-4000-8000-000000000001";
 
 #[derive(Default)]
 struct Node {
-    called: Mutex<Vec<Value>>,
     folder: Mutex<std::path::PathBuf>,
     /// How often a server of tools was connected to.
     greeted: AtomicUsize,
-}
-
-fn node(state: Arc<Node>) -> Router {
-    let actions = async || Json(json!([
-        { "name": "ask_chatgpt", "displayName": "Ask", "description": "", "props": { "prompt": { "type": "LONG_TEXT", "required": true } } },
-        { "name": "lost", "displayName": "Lost", "description": "Fails", "props": {} },
-    ]));
-    let action = async |State(node): State<Arc<Node>>, Json(asked): Json<Value>| {
-        let lost = asked["actionName"] == "lost";
-        node.called.lock().push(asked);
-        Json(if lost {
-            json!({ "success": false, "output": null, "error": "Not connected to OpenAI. Please connect the integration first." })
-        } else {
-            json!({ "success": true, "output": { "answer": 42 } })
-        })
-    };
-    Router::new()
-        .route("/internal/actions", post(actions))
-        .route("/internal/action", post(action))
-        .with_state(state)
 }
 
 /// A server of the Model Context Protocol. It forgets who is there when it is
@@ -114,7 +93,7 @@ struct Chat {
 impl Chat {
     async fn start(name: &str) -> Option<Self> {
         let (node_state, dir) = (Arc::new(Node::default()), Dir::new(name));
-        let service = Service::with_ai(node(node_state.clone()), &dir.0.join("state")).await?;
+        let service = Service::with_ai(&dir.0.join("state")).await?;
         service.seed().await;
         let model = FakeModel::start().await;
         let folder = service.write_vite(PROJECT);
@@ -522,7 +501,9 @@ async fn it_uses_what_is_connected() {
 
     chat.say(json!({ "content": r#"call openai_ask_chatgpt {"prompt":"x"}"# })).await;
     assert!(chat.answered().contains("42"), "{}", chat.answered());
-    let shown = chat.say(json!({ "content": "call openai_lost {}" })).await;
+    let gone = "UPDATE integration_connections SET credentials_encrypted = pgp_sym_encrypt('null', 'doable-dev-encryption-key')";
+    run(db, gone, &[]).await;
+    let shown = chat.say(json!({ "content": "call openai_generate_image {}" })).await;
     assert_eq!(of(&shown, "integration_required")[0]["integrationId"], "openai");
 
     // A command sees the project, and nothing else of the server.

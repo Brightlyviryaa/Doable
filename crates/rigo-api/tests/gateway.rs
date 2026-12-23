@@ -1,31 +1,17 @@
-//! What the service answers itself, whatever is asked: nothing reaches Node
-//! from outside. Needs `TEST_DATABASE_URL`, see `parity.rs`.
+//! What the service answers, whatever is asked. Needs `TEST_DATABASE_URL`, see `parity.rs`.
 
 mod common;
 
-use std::{
-    sync::{
-        Arc,
-        atomic::{AtomicUsize, Ordering},
-    },
-    time::Duration,
-};
+use std::time::Duration;
 
-use axum::Router;
 use common::{Service, token};
 use reqwest::Method;
 use rigo_api::rate::Limiter;
 use serde_json::{Value, json};
 
 #[tokio::test]
-async fn nothing_from_outside_reaches_node() {
-    let asked = Arc::new(AtomicUsize::new(0));
-    let count = asked.clone();
-    let node = Router::new().fallback(move || {
-        count.fetch_add(1, Ordering::SeqCst);
-        async { "node" }
-    });
-    let Some(service) = Service::with(None, node).await else { return };
+async fn what_is_not_there_is_refused() {
+    let Some(service) = Service::with(None).await else { return };
     for (method, path) in [
         (Method::GET, "/nothing"),
         (Method::PUT, "/folders"),
@@ -38,7 +24,6 @@ async fn nothing_from_outside_reaches_node() {
         assert!(answer.headers().contains_key("x-frame-options"), "{path}");
         assert_eq!(answer.json::<Value>().await.unwrap(), json!({ "error": "Not Found", "path": path }));
     }
-    assert_eq!(asked.load(Ordering::SeqCst), 0);
 
     // Browsers ask before they send something from the web app.
     let ask = async |origin: &str| {
@@ -61,7 +46,7 @@ async fn nothing_from_outside_reaches_node() {
 #[tokio::test]
 async fn clients_that_ask_too_much_are_told_to_wait() {
     let limiter = Limiter::new(2, Duration::from_secs(60));
-    let Some(service) = Service::with(Some(limiter), Router::new()).await else { return };
+    let Some(service) = Service::with(Some(limiter)).await else { return };
     let ask = async |client: &str| {
         let request = service.request(Method::GET, "/folders").header("x-real-ip", client);
         let answer = request.send().await.unwrap();
@@ -77,7 +62,7 @@ async fn clients_that_ask_too_much_are_told_to_wait() {
 /// Memory must return to where it was, whatever clients do.
 #[tokio::test]
 async fn traffic_leaves_no_memory_behind() {
-    let Some(mut service) = Service::with(None, Router::new()).await else { return };
+    let Some(mut service) = Service::with(None).await else { return };
     service.seed().await;
     let resident = || {
         let pages = std::fs::read_to_string("/proc/self/statm").unwrap();

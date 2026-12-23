@@ -1,4 +1,4 @@
-//! The ported routes. A path or method that is not here goes to Node.
+//! The routes. A path or method that is not here is refused.
 
 use axum::{
     Router,
@@ -12,7 +12,7 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use crate::{
-    Shared,
+    Shared, spans,
     auth::Which,
     http::{self, Failure, fail},
     limits::{MAX_BODY, MAX_BUNDLE, MAX_PUSH_EVENT},
@@ -99,6 +99,7 @@ pub fn router(app: Shared) -> Router {
     let mut router = Router::new();
     let mut route = |path: &str, methods: MethodRouter<Shared>| {
         let methods = methods.fallback(http::missing).layer(from_fn_with_state(app.clone(), http::shared));
+        let methods = methods.layer(from_fn_with_state((app.clone(), std::sync::Arc::from(path)), spans::record));
         router = std::mem::take(&mut router).route(path, methods.clone());
         // A slash at the end makes no difference. `{*rest}` has it in the rest.
         if !path.contains("{*") {
@@ -361,7 +362,7 @@ pub fn router(app: Shared) -> Router {
     route("/projects/{project}/api-keys/{key}", patch(api_keys::update).delete(api_keys::revoke));
 
     let mut workspace = |path: &str, methods| route(&format!("/workspaces/{{workspace}}{path}"), methods);
-    // Without AI in projects, Node answers that there is no such route.
+    // Without AI in projects, there is no such route.
     if !std::env::var("DOABLE_APP_AI_ENABLED").is_ok_and(|enabled| enabled == "0") {
         workspace("/ai-extras", get(ai_extras::read).put(ai_extras::update));
         workspace("/personal-ai-extras", get(ai_extras::read_mine).put(ai_extras::update_mine));
@@ -664,8 +665,6 @@ pub fn router(app: Shared) -> Router {
     route("/xray/stats/{id}", get(xray::stats));
     route("/xray/history/{id}", get(xray::history));
     route("/xray/call/{id}", get(xray::call));
-    route("/xray/spans", get(xray::spans));
-    route("/xray/spans/stats", get(xray::span_stats));
 
     route("/health", get(health::whole));
     route("/health/live", get(health::live));

@@ -33,7 +33,7 @@ use crate::{
 type One = Path<String>;
 type Asked = Query<HashMap<String, String>>;
 
-/// The same as in `services/api/src/analytics/tracker.ts`, which previews use.
+/// Previews use it too.
 const SCRIPT: &str = include_str!("../tracker.js");
 
 /// Where browsers reach the API.

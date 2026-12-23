@@ -19,11 +19,12 @@ use uuid::Uuid;
 use super::{check_project, find_project, open_project};
 use crate::{
     App, Shared,
+    actions::{self, Asked},
     apps::{Caller, deny},
     files,
     http::{Answer, Failure, Json, User, answer, data, fail},
     integrations::find as service,
-    limits::MAX_ARGUMENTS,
+    limits::{ACTION_TIMEOUT, MAX_ARGUMENTS},
     mcp::{access::{call, usable}, full_name, plain},
     params,
     zod::{Schema, is_uuid, object, text},
@@ -145,7 +146,7 @@ async fn connected(app: &App, caller: &Caller, one: Option<&str>) -> Result<Vec<
     const QUERY: &str = "
         SELECT DISTINCT integration_id AS id FROM integration_connections
         WHERE workspace_id = $1 AND status = 'active' AND ($4::text IS NULL OR integration_id = $4)
-          AND (scope = 'workspace' OR scope = 'project' AND project_id = $2 OR user_id = $3)
+          AND (scope = 'workspace' OR scope = 'project' AND project_id = $2 OR scope = 'user' AND user_id = $3)
         ORDER BY 1";
     Ok(app.db.all(QUERY, params![caller.workspace, caller.project, caller.user, one]).await?)
 }
@@ -155,11 +156,12 @@ pub async fn list_services(State(app): State<Shared>, caller: Caller) -> Answer 
     for row in connected(&app, &caller, None).await? {
         let id = row["id"].as_str().unwrap_or_default();
         let Some(about) = service(id) else { continue };
-        let asked = app.gateway.ask("/internal/actions", &app.internal_secret, &json!({ "integration": id })).await;
-        let actions = asked.unwrap_or_else(|error| {
+        let actions = app.actions.list(id).await.unwrap_or_else(|error| {
             tracing::warn!("cannot list what {id} can do: {error}");
-            json!([])
+            Vec::new()
         });
+        let show = |one: &Value| json!({ "name": one["name"], "displayName": one["displayName"], "description": one["description"] });
+        let actions: Vec<_> = actions.iter().map(show).collect();
         services.push(json!({ "id": id, "displayName": about["displayName"], "actions": actions }));
     }
     answer(200, json!({ "integrations": services }))
@@ -203,19 +205,11 @@ pub async fn use_service(
         note("denied").await;
         return Err(refused);
     }
-    // The code of the services is for Node.
-    let asked = json!({
-        "integrationId": service, "actionName": action, "props": properties(body),
-        "userId": caller.user.map(|user| user.to_string()).unwrap_or_default(),
-        "workspaceId": caller.workspace.to_string(), "projectId": caller.project.to_string(),
-    });
-    let mut result = match app.gateway.ask("/internal/action", &app.internal_secret, &asked).await {
-        Ok(result) => result,
-        Err(error) => {
-            note("error").await;
-            return deny(500, "EXECUTION_ERROR", &error);
-        }
+    let (props, workspace) = (properties(body), caller.workspace.to_string());
+    let asked = Asked {
+        service: &service, action: &action, props: &props, user: caller.user, workspace: &workspace, project: Some(caller.project),
     };
+    let mut result = actions::run(&app, &asked, ACTION_TIMEOUT).await;
     let success = result["success"] == true;
     note(if success { "ok" } else { "error" }).await;
     let mut given = json!({ "success": success, "data": if success { result["output"].take() } else { Value::Null } });

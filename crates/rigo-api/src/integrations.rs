@@ -1,8 +1,8 @@
 //! Services that users connect, such as Slack or Supabase, and what gives
 //! access to them.
 //!
-//! The list is in `services/api/src/integrations/registry.json`, which the Node
-//! API reads too: it runs the actions.
+//! The list is in `services/api/registry.json`, next to the packages that it
+//! names. What they do is in [`crate::actions`].
 
 use std::{collections::HashMap, env::var, sync::LazyLock};
 
@@ -17,6 +17,7 @@ use base64::{
 use chrono::Utc;
 use reqwest::{Client, RequestBuilder, StatusCode, redirect::Policy};
 use serde_json::{Map, Value, json};
+use tokio::sync::Mutex;
 use uuid::Uuid;
 
 use crate::{
@@ -27,7 +28,7 @@ use crate::{
 };
 
 static ALL: LazyLock<Map<String, Value>> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../../services/api/src/integrations/registry.json")).expect("a list")
+    serde_json::from_str(include_str!("../../../services/api/registry.json")).expect("a list")
 });
 
 pub fn all() -> impl Iterator<Item = &'static Value> {
@@ -74,6 +75,8 @@ pub struct Integrations {
     github: Option<Keys>,
     /// In tests, instead of all services.
     stand_in: Option<String>,
+    /// Access is renewed by one at a time: what renews it may work only once.
+    renewals: [Mutex<()>; 16],
 }
 
 fn setting(name: &str) -> Option<String> {
@@ -96,7 +99,7 @@ impl Integrations {
         stand_in: Option<String>,
     ) -> Result<Self, reqwest::Error> {
         let client = Client::builder().user_agent("rigo-api").timeout(SERVICE_TIMEOUT).redirect(Policy::none());
-        Ok(Self { client: client.build()?, returns, google, github, stand_in })
+        Ok(Self { client: client.build()?, returns, google, github, stand_in, renewals: Default::default() })
     }
 
     pub fn from_env() -> Result<Self, reqwest::Error> {
@@ -408,20 +411,28 @@ pub async fn save(app: &App, new: &Connection<'_>) -> Result<Value, Failure> {
     Ok(app.db.one(QUERY, values).await?.ok_or("nothing was saved")?)
 }
 
-/// What gives a user access to a service in a workspace, and the id of it. Their
-/// own comes before what the workspace shares.
-pub async fn read(app: &App, user: Uuid, id: &str, workspace: &str) -> Result<Option<(String, Value)>, Failure> {
+/// For whom access is wanted.
+pub struct Owner<'a> {
+    /// Nobody, for visitors of an app.
+    pub user: Option<Uuid>,
+    pub workspace: &'a str,
+    pub project: Option<Uuid>,
+}
+
+/// What gives access to a service, and the id of it. That of the user comes
+/// before that of the project, and that before what the workspace shares.
+pub async fn read(app: &App, id: &str, owner: &Owner<'_>) -> Result<Option<(String, Value)>, Failure> {
     const QUERY: &str = "
         SELECT id,
           CASE WHEN credentials_format = 'envelope_v1' THEN encode(credentials_encrypted, 'base64') END AS envelope,
           CASE WHEN credentials_format <> 'envelope_v1' THEN pgp_sym_decrypt(credentials_encrypted, $4) END AS plain
         FROM integration_connections
-        WHERE integration_id = $1 AND workspace_id = $2 AND status = 'active' AND (user_id = $3 OR scope = 'workspace')
-        ORDER BY user_id = $3 DESC, updated_at DESC LIMIT 1";
-    let Some(row) = app.db.one(QUERY, params![id, workspace, user, &app.vault.passphrase]).await? else {
-        return Ok(None);
-    };
-    let text = app.vault.read(&app.db, workspace, &row).await?.unwrap_or_default();
+        WHERE integration_id = $1 AND workspace_id = $2 AND status = 'active' 
+          AND (scope = 'user' AND user_id = $3 OR scope = 'project' AND project_id = $5 OR scope = 'workspace')
+        ORDER BY CASE scope::text WHEN 'user' THEN 0 WHEN 'project' THEN 1 ELSE 2 END, updated_at DESC LIMIT 1";
+    let values = params![id, owner.workspace, owner.user, &app.vault.passphrase, owner.project];
+    let Some(row) = app.db.one(QUERY, values).await? else { return Ok(None) };
+    let text = app.vault.read(&app.db, owner.workspace, &row).await?.unwrap_or_default();
     Ok(Some((row["id"].as_str().unwrap_or_default().to_owned(), serde_json::from_str(&text)?)))
 }
 
@@ -433,6 +444,49 @@ pub async fn change(app: &App, connection: &str, workspace: &str, credentials: &
     let (format, text) = encrypt(app, workspace, credentials).await?;
     app.db.all(QUERY, params![connection, text, format, &app.vault.passphrase]).await?;
     Ok(())
+}
+
+/// Whether access has ended, or will before it can be used.
+fn is_old(access: &Value) -> bool {
+    let ends = access["claimed_at"].as_i64().unwrap_or(0).saturating_add(access["expires_in"].as_i64().unwrap_or(3600));
+    access["refresh_token"].is_string() && ends < Utc::now().timestamp() + 5 * 60
+}
+
+/// What gives access to a service, which is renewed if it has to be.
+pub async fn fresh(app: &App, one: &Value, owner: &Owner<'_>) -> Result<Option<Value>, Failure> {
+    let id = one["id"].as_str().unwrap_or_default();
+    let Some((connection, access)) = read(app, id, owner).await? else { return Ok(None) };
+    if one["authType"] != "oauth2" || !is_old(&access) {
+        return Ok(Some(access));
+    }
+    let number = connection.bytes().fold(0, |sum: usize, byte| sum.wrapping_add(byte.into()));
+    let _renewing = app.integrations.renewals[number % app.integrations.renewals.len()].lock().await;
+    // Another request may have done it.
+    let Some((connection, mut access)) = read(app, id, owner).await? else { return Ok(None) };
+    if !is_old(&access) {
+        return Ok(Some(access));
+    }
+    let text = |name: &str| access[name].as_str().unwrap_or_default().to_owned();
+    match renew(app, &one["oauth2Config"], &(text("client_id"), text("client_secret")), &text("refresh_token")).await {
+        Ok(tokens) => {
+            access["claimed_at"] = Utc::now().timestamp().into();
+            for name in ["access_token", "refresh_token", "expires_in"] {
+                if !tokens[name].is_null() {
+                    access[name] = tokens[name].clone();
+                }
+            }
+            if !access["data"].is_object() {
+                access["data"] = json!({});
+            }
+            for (name, value) in tokens.as_object().into_iter().flatten() {
+                access["data"][name] = value.clone();
+            }
+            change(app, &connection, owner.workspace, &access).await?;
+        }
+        // The service will say what is wrong.
+        Err(error) => tracing::warn!("cannot renew access to {id}: {error}"),
+    }
+    Ok(Some(access))
 }
 
 /// What is connected to a project changed: its server gets other variables.

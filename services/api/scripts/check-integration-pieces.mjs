@@ -27,7 +27,7 @@ import { createRequire } from "node:module";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const apiRoot = resolve(here, "..");
-const registryPath = join(apiRoot, "src", "integrations", "registry.json");
+const registryPath = join(apiRoot, "registry.json");
 const pkgPath = join(apiRoot, "package.json");
 
 const checkResolve = process.argv.includes("--check-resolve");

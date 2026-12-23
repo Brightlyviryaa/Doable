@@ -24,8 +24,7 @@ const check = (good, what) => {
 };
 
 const dir = mkdtempSync(join(tmpdir(), "rigo-together-"));
-// The routes used here are ported, so nothing needs to run behind the API.
-const api = spawn(join(ROOT, "target/release/rigo-api"), ["--", "sleep", "600"], {
+const api = spawn(join(ROOT, "target/release/rigo-api"), [], {
   stdio: ["ignore", "ignore", "inherit"],
   env: {
     PATH: process.env.PATH, HOME: process.env.HOME, DATABASE_URL: process.env.DATABASE_URL, RUST_LOG: "warn",

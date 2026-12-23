@@ -364,7 +364,7 @@ pub async fn finish(State(app): State<Shared>, User(user): User, body: Json) -> 
     let name = one["displayName"].as_str().unwrap_or_default();
     let done = json!({ "integrationId": request.integration, "displayName": name });
     if way == Way::Direct {
-        // The Node API renews access with what is saved here.
+        // Access is renewed with what is saved here.
         let Access { tokens, keys: (client, secret) } = access;
         let mut credentials = json!({
             "access_token": tokens["access_token"], "claimed_at": Utc::now().timestamp(),
@@ -1029,13 +1029,12 @@ pub async fn test(State(app): State<Shared>, _: PlatformAdmin, body: Json) -> An
     answer(200, result)
 }
 
-/// What a service can do. Its own code says so, which Node runs.
+/// What a service can do. Its own code says so.
 pub async fn actions(State(app): State<Shared>, Path(id): One) -> Answer {
     if find(&id).is_none() {
         return fail(404, "Integration not found");
     }
-    let asked = json!({ "integration": id, "full": true });
-    match app.gateway.ask("/internal/actions", &app.internal_secret, &asked).await {
+    match app.actions.list(&id).await {
         Ok(actions) => data(actions),
         Err(why) => fail(500, &format!("Failed to load actions: {why}")),
     }
@@ -1101,11 +1100,8 @@ async fn attempt(app: &Shared, id: &str, kind: &str, access: &Value) -> Result<(
         _ => {}
     }
     // The code of the service may know a way to try it, but it does not have to.
-    let asked = json!({ "integration": id, "credentials": access });
-    if let Ok(checked) = app.gateway.ask("/internal/validate", &app.internal_secret, &asked).await
-        && checked["valid"] == false
-    {
-        result = (false, checked["error"].as_str().unwrap_or("Validation failed").to_owned());
+    if let Some((false, why)) = app.actions.check(id, access).await {
+        result = (false, why.unwrap_or_else(|| "Validation failed".into()));
     }
     Ok(result)
 }

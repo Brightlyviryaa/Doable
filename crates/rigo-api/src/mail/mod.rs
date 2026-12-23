@@ -1,5 +1,5 @@
 //! Sends email from the queue in the database, through a service that an admin
-//! chose or that the environment names. The Node API puts mail there as well.
+//! chose or that the environment names.
 
 use std::{collections::HashMap, sync::LazyLock, time::Duration};
 

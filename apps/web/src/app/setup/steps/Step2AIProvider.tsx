@@ -55,7 +55,7 @@ const SPECIAL_TILES: readonly SpecialTile[] = [
 ];
 
 // Map setup wizard provider IDs to the values accepted by aiProviderSchema in
-// services/api/src/routes/setup.ts (anthropic|openai|copilot|custom).
+// crates/rigo-api/src/routes/setup.rs (anthropic|openai|copilot|custom).
 function backendProviderFor(preset: ProviderPreset | SpecialTile): {
   provider: "anthropic" | "openai" | "copilot" | "custom";
   baseUrl?: string;

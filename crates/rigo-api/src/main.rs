@@ -1,5 +1,4 @@
-//! `rigo-api -- <command>`: serves the API, with the Node API started by the
-//! command. `rigo-api migrate [folder...]` updates the database.
+//! `rigo-api` serves the API. `rigo-api migrate [folder...]` updates the database.
 
 use std::{
     env::{args_os, var},
@@ -12,13 +11,12 @@ use std::{
 };
 
 use rigo_api::{
-    App, apart, apps,
+    App, actions::Actions, apart, apps,
     auth::Auth,
     cloudflare::Cloudflare,
     database::Databases,
     db::Db,
     deploy::{self, Publishing},
-    gateway::Gateway,
     gemini::Gemini,
     http::Cors,
     integrations::Integrations,
@@ -28,14 +26,15 @@ use rigo_api::{
     mail::{self, Hosts, Mail, Service},
     migrate,
     newcomers,
-    node::Node,
     pictures::Pictures,
+    preset,
     preview::Previews,
     providers::Ai,
     rate::Limiter,
     routes::{self, Notebooks},
     sandbox::Sandbox,
     sites::{Caddy, Sites},
+    spans::{self, Spans},
     stripe::Stripe,
     turn::{self, Turns},
     vault::Vault,
@@ -71,10 +70,10 @@ fn main() -> Outcome {
         .init();
     let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
     match args.first().and_then(|arg| arg.to_str()) {
+        None => runtime.block_on(serve()),
         Some("migrate") => runtime.block_on(update(&args[1..])),
-        Some("--") if args.len() > 1 => runtime.block_on(serve(&args[1..])),
-        _ => {
-            eprintln!("usage: rigo-api -- <command that starts the Node API>\n       rigo-api migrate [folder...]");
+        Some(_) => {
+            eprintln!("usage: rigo-api\n       rigo-api migrate [folder...]");
             Ok(ExitCode::from(2))
         }
     }
@@ -100,11 +99,14 @@ fn vault(production: bool) -> Result<Vault, Box<dyn Error + Send + Sync>> {
     let passphrase = match or("ENCRYPTION_KEY", "") {
         key if !key.is_empty() => key,
         _ if production => return Err("ENCRYPTION_KEY is required".into()),
-        // Of the Node API, which reads the same rows.
+        // What was encrypted before has it too.
         _ => "doable-dev-encryption-key".into(),
     };
-    let kek = var("DOABLE_KEK").ok().filter(|kek| !kek.is_empty());
-    Vault::new(passphrase, kek.as_deref(), or("DOABLE_ENVELOPE_ENCRYPTION", "0") == "1")
+    let kek = or("DOABLE_KEK", "");
+    if kek.is_empty() {
+        return Err("DOABLE_KEK is not set. Make one with: openssl rand -base64 32".into());
+    }
+    Vault::new(passphrase, Some(&kek), or("DOABLE_ENVELOPE_ENCRYPTION", "0") == "1")
 }
 
 /// Without a key, plans and credits are free.
@@ -137,16 +139,26 @@ fn mail(secret: &str) -> Result<Mail, reqwest::Error> {
     Mail::new(Hosts::default(), Service::from_env(), google, texts, secret)
 }
 
-async fn serve(command: &[OsString]) -> Outcome {
+/// Everybody on this machine can read what is secret in it.
+fn check_environment() {
+    use std::os::unix::fs::PermissionsExt;
+    let file = secrets::repo_root().join(".env");
+    if std::fs::metadata(&file).is_ok_and(|about| about.permissions().mode() & 0o044 != 0) {
+        tracing::warn!("other users can read {}: chmod 600 it", file.display());
+    }
+}
+
+async fn serve() -> Outcome {
     let production = var("NODE_ENV").is_ok_and(|value| value == "production");
+    if production {
+        check_environment();
+    }
     let number = |name: &str, default: &str| {
         or(name, default).parse::<u16>().map_err(|error| format!("{name}: {error}"))
     };
     let port = number("API_PORT", "4000")?;
-    let node_port = number("API_NODE_PORT", &port.checked_add(10_000).unwrap_or(4001).to_string())?;
     let url = var("DATABASE_URL").map_err(|_| "DATABASE_URL is required")?;
     let connections = number("DATABASE_POOL_SIZE", "20")?.max(1);
-    // Without this, Node looks where it was started.
     let projects = match or("DOABLE_PROJECTS_DIR", "") {
         path if path.is_empty() => secrets::repo_root().join("services/api/projects"),
         path => std::path::absolute(path)?,
@@ -162,12 +174,13 @@ async fn serve(command: &[OsString]) -> Outcome {
     let internal_secret = secrets::resolve("INTERNAL_SECRET", production)?;
     let (jwt_secret, issuer) = (secrets::resolve("JWT_SECRET", production)?, or("JWT_ISSUER", "doable"));
     let previews = Arc::new(Previews::new(port, 3100));
+    let packages = secrets::repo_root().join("services/api");
+    let mcp = Mcp::from_env(production)?;
     let app = Arc::new(App {
         db: Db::new(db::pool(&url, connections.into()).map_err(|error| format!("DATABASE_URL: {error}"))?),
         tokens: Tokens::new(&jwt_secret, &issuer)?,
         project_tokens: Tokens::new(&or("PROJECT_JWT_SECRET", &jwt_secret), &issuer)?,
         live: Live::new(&or("WS_INTERNAL_URL", "http://localhost:4001"), &internal_secret)?,
-        gateway: Gateway::new(format!("127.0.0.1:{node_port}")),
         cors: Cors::from_env(production),
         limiter: Limiter::from_env(),
         calls: apps::limiter(),
@@ -205,7 +218,9 @@ async fn serve(command: &[OsString]) -> Outcome {
             logs: data.join("servers"),
         },
         integrations: Integrations::from_env()?,
-        mcp: Mcp::from_env(production)?,
+        actions: Actions::new(packages.clone(), mcp.is_private(), or("PUBLIC_URL", &or("API_URL", "http://127.0.0.1:4000"))),
+        spans: Spans::from_env(),
+        mcp,
         notebooks: Notebooks::new(&or("NOTEBOOKLM_SERVICE_URL", "http://127.0.0.1:3001"))?,
         cloudflare: Cloudflare::new(
             "https://api.cloudflare.com/client/v4",
@@ -215,7 +230,7 @@ async fn serve(command: &[OsString]) -> Outcome {
         ai: Ai::new("https://api.github.com", Engines::new(EngineConfig::from_env()?), secrets::resolve("ENCRYPTION_KEY", production)?)?,
         gemini: Gemini::start("https://generativelanguage.googleapis.com").await?,
         turns: Turns::from_env(),
-        databases: Databases::new(previews.clone(), projects.clone(), secrets::repo_root().join("services/api/node_modules/@electric-sql/pglite")),
+        databases: Databases::new(previews.clone(), projects.clone(), packages.join("node_modules/@electric-sql/pglite")),
         previews,
         pictures: Pictures::default(),
         mail: mail(&internal_secret)?,
@@ -226,13 +241,14 @@ async fn serve(command: &[OsString]) -> Outcome {
     });
 
     let listener = TcpListener::bind((or("API_HOST", "127.0.0.1"), port)).await?;
-    tracing::info!("listening on {}, Node on port {node_port}", listener.local_addr()?);
-    let mut node = Node::start(command, node_port, [&projects, &data])?;
+    tracing::info!("listening on {}", listener.local_addr()?);
 
     app.sandbox.check(&app).await?;
     if let Err(error) = turn::clean_up(&app).await {
         tracing::warn!("chats of the last time are still marked as running: {error:#}");
     }
+    preset::provider_from_env(&app).await;
+    tokio::spawn(spans::work(app.clone()));
     tokio::spawn(newcomers::check_builtins(app.clone()));
     tokio::spawn(routes::artifacts::forget_old(app.artifacts.clone()));
     tokio::spawn(routes::picture_new(app.clone()));
@@ -253,23 +269,18 @@ async fn serve(command: &[OsString]) -> Outcome {
     let code = tokio::select! {
         _ = terminate.recv() => ExitCode::SUCCESS,
         _ = tokio::signal::ctrl_c() => ExitCode::SUCCESS,
-        // Whoever started this program restarts both.
-        reason = node.ended() => {
-            tracing::error!("the Node API stopped: {reason}");
-            ExitCode::FAILURE
-        }
         result = &mut server => {
             tracing::error!("stopped serving: {result:?}");
             ExitCode::FAILURE
         }
     };
     stop.send_replace(true);
-    // They need Node, and browsers wait for their end.
+    // Browsers wait for their end.
     app.turns.stop_all().await;
     app.previews.stop_all().await;
     app.databases.stop_all().await;
     app.pictures.stop().await;
-    node.stop().await;
+    app.actions.runner.stop().await;
     if !server.is_finished() {
         let _ = timeout(STOP_TIMEOUT, server).await;
     }

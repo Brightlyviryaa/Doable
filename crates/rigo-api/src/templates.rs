@@ -1,5 +1,4 @@
-//! What new projects can start as. The files are in `services/api/templates`,
-//! where Node reads them too.
+//! What new projects can start as. The files are in `services/api/templates`.
 
 use std::{collections::BTreeMap, sync::LazyLock};
 

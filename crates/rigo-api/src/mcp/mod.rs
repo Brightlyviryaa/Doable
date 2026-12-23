@@ -214,6 +214,11 @@ impl Mcp {
         Self::new(private, returns)
     }
 
+    /// Whether servers in the same network may be used.
+    pub fn is_private(&self) -> bool {
+        self.reach.private
+    }
+
     pub fn request(&self, method: Method, url: &str) -> Result<RequestBuilder, Error> {
         self.reach.request(method, url)
     }

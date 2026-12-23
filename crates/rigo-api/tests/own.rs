@@ -1968,18 +1968,7 @@ async fn tools_come_from_servers() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn apps_use_what_is_connected() {
-    use axum::{Json, Router, http::HeaderMap, routing::post};
-    // Runs services, and the database of an app.
-    let node = Router::new()
-        .route("/internal/action", post(|headers: HeaderMap, Json(asked): Json<Value>| async move {
-            assert_eq!(headers["x-internal-secret"], "internal-test-secret");
-            Json(match asked["actionName"].as_str() {
-                Some("fail") => json!({ "success": false, "output": null, "error": "It is broken" }),
-                _ => json!({ "success": true, "output": asked }),
-            })
-        }))
-        .route("/internal/actions", post(|| async { Json(json!([{ "name": "ask", "displayName": "Ask", "description": "" }])) }));
-    let Some(service) = Service::with(None, node).await else { return };
+    let Some(service) = Service::with(None).await else { return };
     service.seed().await;
     let root = service.write(PROJECT, &[("package.json", b"{}")]);
     let host = format!("http://{}", common::listen("127.0.0.1:0", tool_server()).await);
@@ -2021,6 +2010,7 @@ async fn apps_use_what_is_connected() {
     let (code, body, _) = ask("openai/ask", &app, "", json!({ "b": 2 })).await;
     let given = &body["data"];
     assert_eq!((code, &given["props"]["b"], &given["projectId"]), (200, &json!(2), &json!(PROJECT)), "{body}");
+    assert_eq!(given["auth"], json!({ "secret_text": "k" }));
     assert_eq!(ask("openai/fail", &app, "", json!({})).await.1["error"]["message"], "It is broken");
     let listed = service.request(Method::GET, &format!("{base}/available")).bearer_auth(&app).send().await.unwrap();
     let listed: Value = listed.json().await.unwrap();
@@ -2896,5 +2886,233 @@ async fn conversations_are_read_in_pages() {
     const KNOWN: &str = "SELECT copilot_session_id FROM ai_sessions WHERE project_id = $1";
     let session = service.db.one(KNOWN, rigo_api::params![PROJECT]).await.unwrap().unwrap();
     assert!(session["copilot_session_id"].is_null());
+    service.stop().await;
+}
+
+/// Uses a service of the shop for someone.
+async fn act(service: &Service, user: Option<char>, name: &str, action: &str, props: Value) -> Value {
+    let app = service.app.as_ref().unwrap();
+    let user = user.map(|last| format!("00000000-0000-4000-8000-00000000000{last}").parse().unwrap());
+    let (workspace, project) = ("10000000-0000-4000-8000-000000000001", Some(PROJECT.parse().unwrap()));
+    let asked = rigo_api::actions::Asked { service: name, action, props: &props, user, workspace, project };
+    rigo_api::actions::run(app, &asked, std::time::Duration::from_secs(5)).await
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_code_of_services_gets_what_it_needs_and_no_more() {
+    use axum::{Router, routing::post};
+    let Some(service) = seeded().await else { return };
+    let app = service.app.clone().unwrap();
+    let act = async |user, action: &str, props| act(&service, user, "openai", action, props).await;
+
+    // What it keeps is of a user, or of the workspace.
+    for (user, scope, count) in [('a', "FLOW", 1), ('a', "FLOW", 2), ('c', "FLOW", 1), ('a', "PROJECT", 1), ('c', "PROJECT", 2)] {
+        let kept = act(Some(user), "keep", json!({ "scope": scope })).await;
+        assert_eq!(kept["output"], count, "{kept}");
+    }
+    assert_eq!(act(Some('a'), "forget", json!({})).await["output"], Value::Null);
+    assert_eq!(act(Some('a'), "keep", json!({ "scope": "FLOW" })).await["output"], 1);
+    assert_eq!(act(None, "keep", json!({ "scope": "FLOW" })).await["success"], false);
+    let made = act(Some('a'), "generateImage", json!({})).await["output"].as_str().unwrap().to_owned();
+    let made = made.strip_prefix("http://api.example").unwrap();
+    assert_eq!(service.request(Method::GET, made).send().await.unwrap().text().await.unwrap(), "picture");
+    let other = act(Some('a'), "other_service", json!({ "name": "openai" })).await;
+    assert_eq!(other["output"], json!({ "apiKey": "k" }));
+    let missing = act(Some('a'), "nothing", json!({})).await;
+    assert!(missing["error"].as_str().unwrap().starts_with("Action 'nothing' not found in openai. Available: ask, "), "{missing}");
+    assert_eq!(act(Some('a'), "other", json!({})).await["output"], "1");
+
+    // It sees neither files nor secrets of this server, and starts nothing.
+    let looked = act(Some('a'), "look", json!({ "file": "/etc/passwd" })).await["output"].take();
+    assert_eq!((&looked["read"], &looked["run"]), (&json!("ERR_ACCESS_DENIED"), &json!("ERR_ACCESS_DENIED")), "{looked}");
+    let names = looked["names"].to_string();
+    assert!(!names.contains("DATABASE") && !names.contains("CARGO"), "{names}");
+
+    // Admins see what it asked for, without what is secret in it.
+    let stub = Router::new().route("/x", post(|body: String| async move { body }));
+    let url = format!("http://{}/x", common::listen("127.0.0.1:0", stub).await);
+    let done = act(Some('a'), "request", json!({ "url": url, "body": "{\"a\":1,\"password\":\"hidden\"}" })).await;
+    let _ = done["output"].as_object().unwrap_or_else(|| panic!("{done}"));
+    assert_eq!(done["httpTraces"].as_array().map(Vec::len), Some(1), "{done}");
+    let (_, history) = service.send(Method::GET, "/xray/history/openai?limit=1", "dodi", Value::Null).await;
+    assert_eq!((&history["data"][0]["httpCalls"][0]["method"], &history["data"][0]["status"]), (&json!("POST"), &json!("success")), "{history}");
+    assert!(!done["httpTraces"].to_string().contains("hidden") && !history.to_string().contains("hidden"), "{history}");
+    let (_, stats) = service.send(Method::GET, "/xray/stats/openai", "dodi", Value::Null).await;
+    assert_eq!(stats["data"]["errorCount"], 2, "{stats}");
+    let id = history["data"][0]["id"].as_str().unwrap();
+    assert_eq!(service.send(Method::GET, &format!("/xray/call/{id}"), "dodi", Value::Null).await.0, 200);
+    assert_eq!(service.send(Method::GET, "/xray/call/x", "dodi", Value::Null).await.0, 404);
+
+    // One that never ends does not stop others, also if it keeps the program busy, or ends it.
+    let (never, busy, exit) =
+        (act(Some('a'), "never", json!({})), act(Some('a'), "busy", json!({})), async { act(Some('a'), "exit", json!({})).await });
+    let never = never.await;
+    assert_eq!((&never["success"], &never["error"]), (&json!(false), &json!("It took too long")));
+    assert_eq!(act(Some('a'), "ask_chatgpt", json!({})).await["output"]["answer"], 42);
+    assert_eq!(busy.await["success"], false);
+    assert_eq!(act(Some('a'), "ask_chatgpt", json!({})).await["output"]["answer"], 42);
+    assert_eq!(exit.await["error"], "The services stopped");
+    assert_eq!(act(Some('a'), "ask_chatgpt", json!({})).await["output"]["answer"], 42);
+    assert_eq!(service.send(Method::GET, "/xray/active", "dodi", Value::Null).await.1["data"], json!([]));
+
+    let log = "SELECT count(*)::int AS all, count(*) FILTER (WHERE NOT success)::int AS bad FROM integration_usage_log
+        WHERE integration_id = 'openai'";
+    let log = service.db.one(log, &[]).await.unwrap().unwrap();
+    assert_eq!((&log["all"], &log["bad"]), (&json!(19), &json!(4)));
+
+    // It tries keys, but may not look around in this network with them, by whatever name.
+    assert_eq!(app.actions.check("openai", &json!({ "apiKey": url })).await, Some((true, None)));
+    let folder = tempfile::tempdir().unwrap();
+    let public = rigo_api::actions::Actions::new(common::services(folder.path()), false, String::new());
+    let port = url.rsplit_once(':').unwrap().1;
+    for host in ["127.0.0.1", "localhost", "[::1]", "[::ffff:127.0.0.1]", "2130706433", "0.0.0.0"] {
+        let (valid, why) = public.check("openai", &json!({ "apiKey": format!("http://{host}:{port}") })).await.unwrap();
+        assert!(!valid && why.as_ref().unwrap().contains("private network"), "{host}: {why:?}");
+    }
+    assert!(public.runner.is_running().await);
+    public.runner.stop().await;
+    assert!(!public.runner.is_running().await);
+    drop(app);
+    service.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn access_to_services_is_renewed_and_some_actions_are_ours() {
+    use axum::{Form, Json, Router, body::Bytes, extract::Query, http::HeaderMap, routing::{get, post}};
+    use std::{collections::HashMap, sync::{Arc, atomic::{AtomicUsize, Ordering::Relaxed}}};
+    let renewed = Arc::new(AtomicUsize::new(0));
+    let count = renewed.clone();
+    let renew = move |Form(asked): Form<HashMap<String, String>>| async move {
+        assert_eq!((&*asked["grant_type"], &*asked["refresh_token"]), ("refresh_token", "r1"));
+        count.fetch_add(1, Relaxed);
+        Json(json!({ "ok": true, "access_token": "t2", "expires_in": 3600 }))
+    };
+    let speak = |headers: HeaderMap, Query(asked): Query<HashMap<String, String>>, Json(body): Json<Value>| async move {
+        assert_eq!((&headers["xi-api-key"], &*asked["output_format"]), (&"key".parse::<axum::http::HeaderValue>().unwrap(), "mp3_44100_128"));
+        body["text"].as_str().unwrap().to_owned()
+    };
+    let listen = |body: Bytes| async move {
+        let body = String::from_utf8_lossy(&body);
+        assert!(body.contains("scribe_v1") && body.contains("recording.wav") && body.contains("sound"), "{body}");
+        Json(json!({ "text": "[noise]", "words": [{ "text": "Hi" }, { "type": "spacing", "text": " " }, { "text": "you" }] }))
+    };
+    let stub = Router::new()
+        .route("/slack.com/api/oauth.v2.access", post(renew))
+        .route("/api.eu.elevenlabs.io/v1/text-to-speech/{voice}", post(speak))
+        .route("/api.eu.elevenlabs.io/v1/speech-to-text", post(listen))
+        .route("/base.example/rest/v1/rpc/exec_sql", post(|Json(asked): Json<Value>| async move { Json(asked) }))
+        .route("/", get(|| async { "" }));
+    let url = format!("http://{}", common::listen("127.0.0.1:0", stub).await);
+    let Some(service) = Service::with_github(&url).await else { return };
+    service.seed().await;
+    let connect = async |name: &str, kind: &str, scope: &str, access: Value| {
+        const QUERY: &str = "
+            INSERT INTO integration_connections (workspace_id, user_id, integration_id, scope, project_id, auth_type, credentials_encrypted, status)
+            VALUES ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000a', $1, $2::text,
+              CASE WHEN $2::text = 'project' THEN $5::uuid END, $3, pgp_sym_encrypt($4, 'doable-dev-encryption-key'), 'active')";
+        service.db.all(QUERY, rigo_api::params![name, scope, kind, access.to_string(), PROJECT]).await.unwrap();
+    };
+    let old = json!({ "access_token": "t1", "refresh_token": "r1", "claimed_at": 1000, "expires_in": 3600, "client_id": "c",
+        "client_secret": "s", "data": { "access_token": "t1", "team": "x" } });
+    connect("slack", "oauth2", "project", old).await;
+    // Two at once renew it once, and later ones use what was saved.
+    let ask = || act(&service, Some('c'), "slack", "ask", json!({}));
+    let (one, two) = tokio::join!(ask(), ask());
+    for done in [one, two, ask().await] {
+        assert_eq!((&done["output"]["auth"]["access_token"], &done["output"]["auth"]["team"]), (&json!("t2"), &json!("x")), "{done}");
+    }
+    assert_eq!(renewed.load(Relaxed), 1);
+    // That of a user comes first, and is only for them.
+    connect("slack", "oauth2", "user", json!({ "access_token": "own" })).await;
+    let mine = act(&service, Some('a'), "slack", "ask", json!({})).await;
+    assert_eq!(mine["output"]["auth"]["access_token"], "own");
+    assert_eq!(ask().await["output"]["auth"]["access_token"], "t2");
+    assert_eq!(act(&service, None, "slack", "ask", json!({})).await["output"]["auth"]["access_token"], "t2");
+
+    connect("elevenlabs", "custom_auth", "workspace", json!({ "apiKey": "key", "region": "eu" })).await;
+    let speak = |voice: &str| json!({ "text": "Hello", "voice": voice });
+    let sound = act(&service, Some('a'), "elevenlabs", "tts", speak("v1")).await;
+    let path = sound["output"].as_str().unwrap_or_else(|| panic!("{sound}")).strip_prefix("http://api.example").unwrap().to_owned();
+    assert!(path.ends_with(".mp3"));
+    assert_eq!(service.request(Method::GET, &path).send().await.unwrap().text().await.unwrap(), "Hello");
+    assert_eq!(act(&service, Some('a'), "elevenlabs", "tts", speak("../v1")).await["success"], false);
+    let recording = json!({ "audioBase64": "c291bmQ=", "mimeType": "audio/wav;codecs=1" });
+    assert_eq!(act(&service, Some('a'), "elevenlabs", "transcribe", recording).await["output"], "Hi you");
+
+    connect("supabase", "custom_auth", "workspace", json!({ "url": "https://base.example/", "apiKey": "key" })).await;
+    let done = act(&service, Some('a'), "supabase", "execute_sql", json!({ "sql": "SELECT 1" })).await;
+    assert_eq!(done["output"], json!({ "query": "SELECT 1" }), "{done}");
+    service.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn requests_are_written_down_as_admins_want() {
+    use rigo_api::spans;
+    let Some(service) = seeded().await else { return };
+    let app = service.app.clone().unwrap();
+    tokio::spawn(spans::work(app.clone()));
+    let path = format!("/projects/{PROJECT}");
+    let count = async || service.db.one("SELECT count(*)::int AS count FROM traces WHERE root_span_name LIKE '%{project}'", &[]).await
+        .unwrap().unwrap()["count"].as_i64().unwrap();
+    let ask = async |user: &str| service.send(Method::GET, &path, user, Value::Null).await.0;
+    let wait = async |least: i64| {
+        for _ in 0..100 {
+            if count().await >= least {
+                return;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
+        panic!("there are only {}", count().await);
+    };
+    let before = count().await;
+    assert_eq!(ask("ani").await, 200);
+    // For one user, and at once.
+    let wanted = json!({ "scope": "user", "scope_value": "00000000-0000-4000-8000-00000000000c", "level": "full", "reason": "to see", "ttl_min": 5 });
+    let (status, added) = service.send(Method::POST, "/admin/tracing/overrides", "dodi", wanted).await;
+    assert!(status < 300, "{added}");
+    assert_eq!((ask("ani").await, ask("cici").await), (200, 200));
+    wait(before + 1).await;
+    const LAST: &str = "
+        SELECT t.user_id, t.project_id, t.status, s.attributes, s.name FROM traces t JOIN spans s USING (trace_id)
+        WHERE root_span_name LIKE '%{project}' ORDER BY t.started_at DESC LIMIT 1";
+    let last = service.db.one(LAST, &[]).await.unwrap().unwrap();
+    assert_eq!((&last["user_id"], &last["project_id"]), (&json!("00000000-0000-4000-8000-00000000000c"), &json!(PROJECT)));
+    assert_eq!((&last["attributes"]["http.status_code"], &last["status"]), (&json!(200), &json!("ok")), "{last}");
+    // For everybody.
+    let (status, set) = service.send(Method::POST, "/admin/tracing/level", "dodi", json!({ "level": "full", "reason": "to see" })).await;
+    assert_eq!(status, 200, "{set}");
+    ask("ani").await;
+    wait(before + 2).await;
+    assert_eq!(service.send(Method::GET, "/admin/tracing/level", "dodi", Value::Null).await.1["level"], "full");
+    let wrong = json!({ "scope": "route", "scope_value": "(", "level": "off", "reason": "to see", "ttl_min": 5 });
+    assert_eq!(service.send(Method::POST, "/admin/tracing/overrides", "dodi", wrong).await.0, 400);
+
+    service.db.all("UPDATE traces SET started_at = now() - interval '40 days'", &[]).await.unwrap();
+    spans::forget_old(&app).await.unwrap();
+    assert!(count().await <= 1);
+    drop(app);
+    service.stop().await;
+}
+
+#[tokio::test]
+async fn a_key_in_the_environment_is_for_the_setup() {
+    let Some(service) = Service::start().await else { return };
+    let app = service.app.clone().unwrap();
+    let saved = async || service.db.all("SELECT key, value FROM platform_config WHERE key LIKE 'setup.ai%' ORDER BY key", &[]).await.unwrap();
+    rigo_api::preset::provider(&app, |_| None).await.unwrap_or_else(|_| panic!());
+    assert!(saved().await.is_empty());
+    let env = |name: &str| (name == "GEMINI_API_KEY").then(|| "secret-key".to_owned());
+    rigo_api::preset::provider(&app, env).await.unwrap_or_else(|_| panic!());
+    let first = saved().await;
+    assert_eq!(first.len(), 4);
+    assert!(!json!(first).to_string().contains("secret-key"));
+    assert_eq!(app.vault.unseal(first[3]["value"].as_str().unwrap()).unwrap_or_else(|_| panic!()), "secret-key");
+    // It never takes the place of another one.
+    let other = |name: &str| (name == "OPENAI_API_KEY").then(|| "other".to_owned());
+    rigo_api::preset::provider(&app, other).await.unwrap_or_else(|_| panic!());
+    assert_eq!(saved().await, first);
+    let models = service.db.all("SELECT DISTINCT provider_model AS model FROM platform_ai_defaults", &[]).await.unwrap();
+    assert!(models.contains(&json!({ "model": "gemini-2.5-pro" })), "{models:?}");
+    drop(app);
     service.stop().await;
 }

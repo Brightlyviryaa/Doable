@@ -16,7 +16,7 @@ use tokio::{
 use uuid::Uuid;
 
 use super::Previews;
-use crate::gateway::remove_hop;
+use super::proxy::remove_hop;
 
 /// Proxies on the way end connections on which nothing is said for a while.
 const SILENCE: Duration = Duration::from_secs(25);

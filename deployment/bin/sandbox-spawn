@@ -86,7 +86,7 @@ esac
 
 # ─── Validate command — allowed: /usr/bin/node, /usr/bin/bwrap, OR
 #     <project_path>/node_modules/.bin/* (symlink resolution enforced) ──
-# bwrap is allow-listed because dovault's bubblewrap-v2 backend now wraps its
+# bwrap is allow-listed because rigo-vault's bubblewrap-v2 backend now wraps its
 # spawn chain with `sandbox-spawn <uid> <pid> bwrap ...` when the API runs
 # unprivileged (euid != 0). The setpriv reuid below drops privileges to a
 # per-project uid (10001-65000) BEFORE exec'ing bwrap, so anything bwrap

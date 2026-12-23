@@ -502,7 +502,7 @@ async function streamChat(
   } catch (err: unknown) {
     if (signal?.aborted) return;
     // Retry once after a brief delay — handles transient failures from
-    // API restarts (tsx watch reload), brief network blips, etc.
+    // API restarts, brief network blips, etc.
     try {
       await new Promise((r) => setTimeout(r, 1500));
       if (signal?.aborted) return;
@@ -1768,7 +1768,7 @@ function EditorPageInner() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   // R12 long-prompt-stall fix: when SSE status events arrive from the chat
-  // pipeline (services/api/src/routes/chat/send-helpers.ts emits phase=
+  // pipeline (crates/rigo-api/src/turn emits phase=
   // "scaffolding" → "dev-server"; send-handler.ts emits "thinking"/"building"
   // /"connecting"), advance the overlay H3 phase too — not just liveStatus.
   // Without this, the overlay header stayed at "Setting up your workspace..."

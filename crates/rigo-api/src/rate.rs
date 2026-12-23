@@ -1,6 +1,5 @@
 //! Limits how many requests a client may make: of all routes when `RATE_LIMIT_MAX`
-//! is set, for which Node counts the routes it still has on its own, and of those
-//! with which someone could guess a password.
+//! is set, and of those with which someone could guess a password.
 
 use std::{
     collections::HashMap,

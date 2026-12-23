@@ -40,7 +40,7 @@ pub use proxy::routes;
 use crate::{
     Shared,
     db::iso,
-    limits::{CONNECT_TIMEOUT, MAX_PREVIEWS, MAX_TRIED, MAX_TRYING, NODE_IDLE, PREVIEW_STOP, TRIED_AGE},
+    limits::{CONNECT_TIMEOUT, MAX_PREVIEWS, MAX_TRIED, MAX_TRYING, SERVER_IDLE, PREVIEW_STOP, TRIED_AGE},
     rate::Limiter,
 };
 
@@ -102,7 +102,7 @@ impl Previews {
         connector.set_keepalive(Some(Duration::from_secs(25)));
         let client = Client::builder(TokioExecutor::new())
             .pool_timer(TokioTimer::new())
-            .pool_idle_timeout(NODE_IDLE)
+            .pool_idle_timeout(SERVER_IDLE)
             .build(connector);
         let idle = var("DEV_SERVER_IDLE_MS").ok().and_then(|text| text.parse().ok()).unwrap_or(15 * 60 * 1000);
         Self {

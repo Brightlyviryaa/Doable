@@ -540,7 +540,7 @@ REDIS_URL=
 # packages/shared/src/ai/provider-catalog.ts for the full list, including
 # Azure/Bedrock/Vertex/Ollama/LM Studio/etc.). The keys below are the ones
 # whose env vars get seeded into the wizard automatically by
-# services/api/src/lib/seedAiProviderFromEnv.ts. Honours pre-export from
+# crates/rigo-api/src/preset.rs. Honours pre-export from
 # the host shell — if you exported any of these before running setup.sh,
 # they're already filled in here.
 #
@@ -588,7 +588,7 @@ EOF
 
   # deployment/docker/.env holds DB password, JWT secret, encryption key, KEK and any
   # operator-supplied AI / OAuth / Stripe keys — restrict to owner-only read.
-  # env-perms-check.ts at services/api/src/lib/env-perms-check.ts warns on every
+  # crates/rigo-api/src/main.rs warns on every
   # boot if this is group/world-readable; setting 600 here silences the warning
   # AND protects against unprivileged accounts reading secrets off disk.
   chmod 600 "$ENV_FILE"

@@ -42,7 +42,7 @@ interface CreateProjectDialogProps {
 
 type CreationMode = "blank" | "prompt" | "template";
 
-// Mirrors `services/api/src/frameworks/init.ts:DEFAULT_ENABLED`. Default
+// Mirrors `crates/rigo-api/src/routes/frameworks.rs`. Default
 // ships only React (Vite) and Next.js — the two frameworks with the most
 // production mileage. The backend rejects creates for any framework not
 // in DOABLE_ENABLED_FRAMEWORKS, so even if a stale build of this file

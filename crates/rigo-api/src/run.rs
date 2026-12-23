@@ -18,7 +18,7 @@ pub struct Output {
 
 /// People write the files in such a folder, and programs read some of them, so
 /// the programs do not get what is secret in the environment of this one.
-const ENVIRONMENT: [&str; 11] = [
+pub(crate) const ENVIRONMENT: [&str; 11] = [
     "PATH", "HOME", "TMPDIR", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy",
     "NODE_EXTRA_CA_CERTS", "SSL_CERT_FILE",
 ];

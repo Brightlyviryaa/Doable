@@ -1,22 +1,18 @@
 # rigo-api
 
-The API of RigoCode. It answers every request, and asks the Node program in `services/api`, which it
-starts and stops, for what is not in Rust yet: the code of services, the databases of apps
-and builds.
+The API of RigoCode. It answers every request. Node is only needed as a tool: for the npm packages of
+services (`src/actions`), the databases of apps (`src/database`), and the previews and builds of projects.
 
 ```bash
-pnpm dev:api                                  # this program with the Node API behind it
-cargo run -p rigo-api -- -- <command>         # the same, with your own command for Node
+pnpm dev:api                                  # or: cargo run -p rigo-api
 cargo run -p rigo-api -- migrate [folder...]  # update the database (pnpm db:migrate)
 ```
 
-It reads the same variables as the Node API, from the environment or the repository's `.env`. It
-listens on `API_HOST` and `API_PORT` (4000). Node listens on this machine only, on `API_NODE_PORT`
-(`API_PORT` + 10000). New are `RIGO_MCP_BIN`, the program with the builtin tools, and
-`DOABLE_MCP_ALLOW_PRIVATE=true`, which lets people add MCP servers in the same network in production.
-What integrations make is in `DATA_DIR`, which is `services/api/data` when it is not set.
-
-If either of the two stops, so does the other. `run-service.sh`, Docker or systemd then starts both.
+It reads the same variables as the original, from the environment or the repository's `.env`, and
+listens on `API_HOST` and `API_PORT` (4000). `DOABLE_KEK` is needed (`openssl rand -base64 32`). New are
+`RIGO_MCP_BIN`, the program with the builtin tools, and `DOABLE_MCP_ALLOW_PRIVATE=true`, which lets
+MCP servers and services in the same network be used in production. What services make is in
+`DATA_DIR`, which is `services/api/data` when it is not set.
 
 ## Tests
 

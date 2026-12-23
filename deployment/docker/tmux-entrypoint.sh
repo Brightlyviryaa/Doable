@@ -3,7 +3,7 @@
 # Allows `docker exec -it <container> tmux attach` for live debugging.
 #
 # Usage: tmux-entrypoint.sh <session-name> <command> [args...]
-#   e.g. tmux-entrypoint.sh api npx tsx services/api/src/index.ts
+#   e.g. tmux-entrypoint.sh api rigo-api
 
 SESSION="$1"
 shift

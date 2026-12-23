@@ -14,7 +14,7 @@
 # Multi-tenant operators (hosting Doable for arbitrary signups, e.g. a public
 # beta) want stronger isolation between AI-spawned subprocesses and the api
 # container itself. This overlay flips on the bubblewrap-backed jail
-# (services/api/src/sandbox/orchestrator.ts + packages/dovault) which:
+# (crates/rigo-api/src/sandbox + crates/rigo-vault) which:
 #   - mounts the per-project src tree read-write but everything else read-only
 #   - runs each spawn under a fresh user namespace (uid 9052+)
 #   - applies syscall + capability filtering at the jail layer
@@ -54,10 +54,10 @@ services:
   api:
     environment:
       # Both env vars must flip together — they gate DIFFERENT layers in code:
-      #   DOABLE_HARDENING        → services/api/src/projects/builder.ts +
+      #   DOABLE_HARDENING        → crates/rigo-api/src/deploy/build.rs +
       #                             crates/rigo-api/src/preview/start.rs
       #                             (full | relaxed | off)
-      #   DOABLE_HARDENING_LEVEL  → services/api/src/sandbox/orchestrator.ts
+      #   DOABLE_HARDENING_LEVEL  → crates/rigo-api/src/sandbox
       #                             (off | dev | staging | prod)
       # Setting only one of them is the regression vector R34-F closed.
       DOABLE_HARDENING: full

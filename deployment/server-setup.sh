@@ -454,7 +454,7 @@ done
 apt-get install -y libasound2t64 2>/dev/null || apt-get install -y libasound2 || warn "Could not install libasound2 (or libasound2t64) — thumbnail Chrome will fail to launch."
 
 # Python deps for FastAPI/Django framework deploys. The Wave 17 Python
-# venv setup in services/api/src/deploy/adapters/doable-cloud.ts shells
+# venv setup in crates/rigo-api/src/deploy shells
 # out to `python3 -m venv` per published Python project; on Ubuntu that
 # fails without python3-venv installed. On 24.04 the meta-package
 # python3-venv does NOT pull in python3.12-venv automatically — both
@@ -1269,17 +1269,9 @@ ok "Dependencies installed & database migrated"
 # a non-standard NODE_ENV — emits "non-standard NODE_ENV" warnings and
 # can crash /_global-error static generation. The runtime keeps using
 # the .env value once start.sh boots services.
-# Build workspace packages first — services/api imports `dovault` via `package.json#main` → `dist/index.js`.
-# Without these built artifacts, `tsx watch` in services/api dies at startup
-# with `ERR_MODULE_NOT_FOUND: …/services/api/node_modules/dovault/dist/index.js`
-# (workspace symlink resolves to packages/dovault/dist/ which doesn't exist
-# until build runs). Mirrors the Dockerfile's explicit dovault build
-# steps. `|| true` tolerates a missing build script the same way the docker
-# path does — `tsc` failures are surfaced via the API's start-up error if
-# the dist/ stays empty.
-info "Building workspace packages (dovault)..."
+info "Building the Rust services..."
 cd "$INSTALL_DIR"
-# The WebSocket server and the builtin MCP Apps are Rust. Distro toolchains are too old for it.
+# The API, the WebSocket server and the builtin MCP Apps are Rust. Distro toolchains are too old for it.
 export PATH="/root/.cargo/bin:${PATH}"
 if ! command -v cargo >/dev/null 2>&1; then
   info "Installing the Rust toolchain..."
@@ -1289,7 +1281,6 @@ fi
 apt-get install -y pkg-config libssl-dev
 (cd "${INSTALL_DIR}" && cargo build --release --locked -p rigo-ws -p rigo-mcp -p rigo-api) \
   || err "Could not build the Rust services (crates/rigo-ws, crates/rigo-mcp, crates/rigo-api)"
-pnpm --filter=dovault run build || warn "dovault build emitted errors — sandbox features may degrade"
 
 # start.sh line 77 launches `node mcp-servers/notebooklm/server/dist/server.js`
 # in the notebooklm tmux window. That path is a build artifact — it doesn't
@@ -2201,7 +2192,7 @@ WTEOF
 # ─── Per-app runtime template (PRD 06 / Phase 5) ──────────────
 # Socket-activated systemd template so 100s of published process-kind apps
 # (Next.js standalone, Nuxt, etc.) can sleep idle and wake on first request.
-# The supervisor (services/api/src/runtime/) writes per-app drop-ins under
+# The supervisor (crates/rigo-api/src/deploy) writes per-app drop-ins under
 # /etc/systemd/system/doable-app@{slug}.service.d/override.conf at publish.
 
 mkdir -p /etc/doable/apps
@@ -2293,7 +2284,7 @@ RestartSec=5s
 TimeoutStartSec=30
 TimeoutStopSec=15
 
-# Sandboxing — additive to dovault's per-spawn flags. Per PRD 06 §4.1.
+# Sandboxing — additive to rigo-vault's per-spawn flags. Per PRD 06 §4.1.
 NoNewPrivileges=yes
 ProtectSystem=strict
 ReadWritePaths=/data/projects /data/sites
@@ -2380,7 +2371,7 @@ fi
 
 # ─── Step 12.6: Sandbox MAC profile + privileged helpers ─────
 # Per SandboxAgnosticSandboxingPRD ch 08, the sandbox composer layer (see
-# packages/dovault/src/composers/) layers AppArmor + bind-mount helpers on
+# crates/rigo-vault) layers AppArmor + bind-mount helpers on
 # top of the chosen backend (psroot / bubblewrap / systemd / sandbox-exec).
 # We install the MAC profile and the privileged-helper stubs here so a
 # fresh box gets the same isolation matrix without manual ops work.
@@ -2478,7 +2469,7 @@ if [ "$CONTAINER_MODE" != "1" ]; then
   mkdir -p /opt/doable/bin
   cat > /opt/doable/bin/sandbox-mount <<'WRAPPER'
 #!/bin/bash
-# Privileged helper invoked by packages/dovault/src/composers/mount-helper.ts.
+# Privileged helper invoked by crates/rigo-vault.
 # Restricted to bind-mount + umount under /data/projects/* and /tmp/doable-*.
 # Called as: sandbox-mount bind <src> <dst> [ro|rw]
 #            sandbox-mount umount <dst>
@@ -2537,7 +2528,7 @@ WRAPPER
   # scope unit: Interactive authentication required" and every preview
   # request returns 503, blocking previews and thumbnails. The grant is
   # scoped to the doable user only, on a non-interactive bus, so it doesn't
-  # expand the attack surface beyond what dovault already needs.
+  # expand the attack surface beyond what rigo-vault already needs.
   mkdir -p /etc/polkit-1/rules.d
   cat > /etc/polkit-1/rules.d/50-doable-systemd.rules <<'POLKIT'
 polkit.addRule(function(action, subject) {
@@ -2559,7 +2550,7 @@ POLKIT
   cat > /etc/sudoers.d/doable-sandbox <<SUDO
 # Doable sandbox helpers — NOPASSWD for the composer + dev-uid-allocator.
 # Owned by root, mode 0440 (enforced by visudo).
-# - sandbox-mount, sandbox-spawn: setuid helpers for the dovault composer
+# - sandbox-mount, sandbox-spawn: setuid helpers for the rigo-vault composer
 # - chown -R <uid>:<gid> projects/*: per-project ownership flip for UID drop
 # - chmod -R g+rwX + find -type d -exec chmod g+s: grants the API doable
 #   group write access on chowned project trees so AI tools (create_file,
@@ -2584,8 +2575,7 @@ else
 fi
 
 # ─── Step 12.9: Defensive source-tree restore (BUG-12 mitigation) ──
-# On fresh dodev installs, files under services/api/src/projects/ and
-# services/api/src/routes/projects/ have been observed deleted from the
+# On fresh dodev installs, source files in folders called projects have been observed deleted from the
 # working tree while still tracked in the git index (baremetal-audit-r13
 # "BUG-12"). Root cause is not yet identified — pattern matches paths
 # containing "projects", suggesting an overly-broad glob somewhere
@@ -2796,7 +2786,7 @@ stat -c '%a %U:%G %n' "${INSTALL_DIR}/.env" 2>/dev/null || \
   echo "  (${INSTALL_DIR}/.env not found)"
 echo ""
 echo "  ── Runtime process users ──"
-ps -eo user,cmd 2>/dev/null | grep -E '(tsx|next-server|node).*(services/(api|web))|rigo-(ws|api)' | \
+ps -eo user,cmd 2>/dev/null | grep -E 'next-server|rigo-(ws|api)' | \
   grep -v grep | head -5 || echo "  (services not started yet)"
 echo ""
 echo "  ── Summary ──"

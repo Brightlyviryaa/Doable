@@ -3,7 +3,7 @@
 # ==============================================================================
 # This is the "secure" path: a full Ubuntu 24.04 image running systemd as PID 1
 # inside the container. It re-uses setup-server.sh in CONTAINER_MODE=1 so every
-# per-project hardening primitive (PrivateUsers, ProtectKernel*, dovault
+# per-project hardening primitive (PrivateUsers, ProtectKernel*, rigo-vault
 # sandbox, per-project UIDs via `useradd doable-{slug}`, Squid build-time proxy,
 # fail2ban, etc.) is identical to a bare-metal install.
 #
@@ -28,7 +28,7 @@
 #
 # Notes:
 #   - --privileged is required so systemd-in-container can manage cgroups,
-#     mount namespaces (bubblewrap/dovault sandbox), and set per-unit
+#     mount namespaces (bubblewrap/rigo-vault sandbox), and set per-unit
 #     PrivateUsers/ProtectKernel*/etc.
 #   - Persistent state lives in /var/lib/doable (DB cluster, generated .env,
 #     projects, sites, secrets). Mount a named volume there.
@@ -53,7 +53,7 @@ STOPSIGNAL SIGRTMIN+3
 # ------------------------------------------------------------------------------
 # System packages — feature parity with setup-server.sh's apt list.
 # Postgres 16 + pgvector + pg_trgm, Caddy, cloudflared, tmux, squid (build-time
-# outbound proxy), bubblewrap (dovault sandbox), fail2ban, ufw (installed but
+# outbound proxy), bubblewrap (rigo-vault sandbox), fail2ban, ufw (installed but
 # unused inside container — host firewall is the real boundary), build tools.
 # ------------------------------------------------------------------------------
 RUN apt-get update && apt-get install -y --no-install-recommends \

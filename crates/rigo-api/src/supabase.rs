@@ -11,7 +11,7 @@ use uuid::Uuid;
 use crate::{
     App,
     http::Failure,
-    integrations::{Way, ask, change, expiry, find, keys, read, renew},
+    integrations::{Owner, Way, ask, change, expiry, find, keys, read, renew},
     limits::{PROVISION_INTERVAL, PROVISION_TIMEOUT},
 };
 
@@ -79,8 +79,7 @@ pub async fn organizations(app: &App, token: &str) -> Result<Vec<Value>, Refused
     Ok(found.as_array().into_iter().flatten().map(|one| json!({ "id": one["id"], "name": one["name"] })).collect())
 }
 
-/// What gives access to a project, as the Node API and the servers of projects
-/// want it.
+/// What gives access to a project, as the servers of projects want it.
 pub async fn credentials(app: &App, token: &str, project: &str) -> Result<Value, Refused> {
     let found = call(app, token, Method::GET, &format!("projects/{project}/api-keys"), None).await?;
     let key = |name: &str| {
@@ -158,13 +157,14 @@ fn usable(account: &Value) -> Option<&str> {
 
 /// Access to the account of a user. Nothing if they have to give it (again).
 pub async fn token(app: &App, user: Uuid, workspace: &str) -> Result<Option<String>, Failure> {
-    let Some((_, account)) = read(app, user, ACCOUNT, workspace).await? else { return Ok(None) };
+    let owner = Owner { user: Some(user), workspace, project: None };
+    let Some((_, account)) = read(app, ACCOUNT, &owner).await? else { return Ok(None) };
     if let Some(token) = usable(&account) {
         return Ok(Some(token.to_owned()));
     }
     let _renewing = RENEWING.lock().await;
     // Another request may have done it.
-    let Some((id, account)) = read(app, user, ACCOUNT, workspace).await? else { return Ok(None) };
+    let Some((id, account)) = read(app, ACCOUNT, &owner).await? else { return Ok(None) };
     if let Some(token) = usable(&account) {
         return Ok(Some(token.to_owned()));
     }

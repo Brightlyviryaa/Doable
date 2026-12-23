@@ -20,9 +20,7 @@
     "baseUrl": ".",
     "paths": {
       "@doable/shared": ["./packages/shared/src"],
-      "@doable/shared/*": ["./packages/shared/src/*"],
-      "@doable/db": ["./packages/db/src"],
-      "@doable/db/*": ["./packages/db/src/*"]
+      "@doable/shared/*": ["./packages/shared/src/*"]
     }
   },
   "exclude": ["node_modules", "dist", ".next", ".turbo"]

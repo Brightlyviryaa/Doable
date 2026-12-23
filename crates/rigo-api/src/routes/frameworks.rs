@@ -83,7 +83,6 @@ pub async fn list_all(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin
     answer(200, json!({ "frameworks": frameworks, "defaultFramework": usual }))
 }
 
-// Node reads them again every minute, so a change takes that long.
 pub async fn update(State(app): State<Shared>, PlatformAdmin(me): PlatformAdmin, body: Json) -> Answer {
     let body = body.flat(&UPDATE)?;
     let names: Vec<_> = body["enabledFrameworks"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();

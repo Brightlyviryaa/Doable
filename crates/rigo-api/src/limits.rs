@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-/// A request body that is read here. Bodies for Node are streamed.
+/// A request body.
 pub const MAX_BODY: usize = 1024 * 1024;
 /// For skills and their files, of up to 2 million characters.
 pub const MAX_SKILL_BODY: usize = 8 * 1024 * 1024;
@@ -10,10 +10,9 @@ pub const MAX_SKILL_BODY: usize = 8 * 1024 * 1024;
 pub const QUERY_TIMEOUT: Duration = Duration::from_secs(30);
 
 pub const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
-/// Node closes idle connections after 5 seconds; stop using them before that.
-pub const NODE_IDLE: Duration = Duration::from_secs(4);
-pub const NODE_IDLE_CONNECTIONS: usize = 64;
-/// How long Node and open requests get to finish.
+/// Servers of projects close idle connections after 5 seconds; stop using them before that.
+pub const SERVER_IDLE: Duration = Duration::from_secs(4);
+/// How long open requests get to finish.
 pub const STOP_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// Messages on their way to the WebSocket server. Later ones are dropped.
@@ -178,9 +177,36 @@ pub const MAX_MCP_CHECKS: usize = 8;
 
 /// What an app sends to a service or a tool.
 pub const MAX_ARGUMENTS: usize = 8 * 1024 * 1024;
-/// For Node to use a service or the database of an app.
+/// For a service to do something, to say what it can do, and to try a key.
 pub const ACTION_TIMEOUT: Duration = Duration::from_secs(300);
+pub const LIST_TIMEOUT: Duration = Duration::from_secs(60);
+pub const CHECK_KEY_TIMEOUT: Duration = Duration::from_secs(30);
+/// What it may answer, and a file that it makes, which is a third larger on its way.
 pub const MAX_ACTION_ANSWER: usize = 32 * 1024 * 1024;
+pub const MAX_MADE: usize = 20 * 1024 * 1024;
+/// For making speech of text, and text of speech.
+pub const SPEECH_TIMEOUT: Duration = Duration::from_secs(120);
+/// Services that are used at once. Others wait.
+pub const MAX_ACTIONS: usize = 32;
+/// What each may say before somebody listens.
+pub const MAX_ACTION_EVENTS: usize = 256;
+/// For the program with their code to start, how long it stays when nobody uses
+/// it, and after how many questions there is a new one.
+pub const RUNNER_START: Duration = Duration::from_secs(30);
+pub const RUNNER_IDLE: Duration = Duration::from_secs(5 * 60);
+pub const RUNNER_CALLS: u64 = 2000;
+/// Uses of services that admins can look at, the requests of each, and what is
+/// kept of each service: how long it took, and what took longest.
+pub const MAX_WATCHED: usize = 500;
+pub const MAX_WATCHED_HTTP: usize = 20;
+pub const MAX_WATCHED_TIMES: usize = 500;
+pub const MAX_WATCHED_SLOW: usize = 20;
+
+/// Requests that wait to be written down for admins, and the parts of one.
+pub const MAX_SPANS: usize = 256;
+pub const MAX_CHILDREN: usize = 100;
+/// For whom more or less is written down.
+pub const MAX_OVERRIDES: i64 = 1000;
 /// A picture that a tool made for a project.
 pub const MAX_PICTURE: usize = 16 * 1024 * 1024;
 /// Browsers that wait to hear from NotebookLM.

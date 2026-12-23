@@ -140,8 +140,7 @@ else
   systemctl is-active cloudflared >/dev/null 2>&1 && systemctl stop cloudflared || true
 fi
 
-# Restart api+web inside doable.service tmux session (api uses tsx watch
-# but baked NEXT_PUBLIC_* values require a web rebuild; api re-reads on
+# Restart api+web inside doable.service tmux session (baked NEXT_PUBLIC_* values require a web rebuild; api re-reads on
 # fresh process)
 TMUX_PID=$(systemctl show doable.service -p MainPID --value 2>/dev/null || true)
 if [ -n "$TMUX_PID" ] && [ "$TMUX_PID" != "0" ]; then
@@ -151,7 +150,7 @@ if [ -n "$TMUX_PID" ] && [ "$TMUX_PID" != "0" ]; then
     nsenter -t "$TMUX_PID" -m -- sudo -u doable tmux -S "$TMUX_SOCK" send-keys -t "doable:$w" C-c 2>/dev/null || true
   done
   sleep 2
-  nsenter -t "$TMUX_PID" -m -- sudo -u doable tmux -S "$TMUX_SOCK" send-keys -t doable:api "pnpm --filter @doable/api dev" Enter 2>/dev/null || true
+  nsenter -t "$TMUX_PID" -m -- sudo -u doable tmux -S "$TMUX_SOCK" send-keys -t doable:api "bash run-service.sh api http://127.0.0.1:4000/health target/release/rigo-api" Enter 2>/dev/null || true
   nsenter -t "$TMUX_PID" -m -- sudo -u doable tmux -S "$TMUX_SOCK" send-keys -t doable:web "cd ${INSTALL_DIR} && rm -rf apps/web/.next && pnpm --filter @doable/web dev" Enter 2>/dev/null || true
 fi
 

@@ -1,8 +1,9 @@
-//! How much Node writes down about its work: for all, and for some for a while.
+//! How much is written down about requests: for all, and for some for a while.
 
 use std::{collections::HashMap, sync::LazyLock};
 
 use axum::extract::{Path, Query, State};
+use regex::Regex;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
@@ -12,6 +13,7 @@ use crate::{
     db::json as stored,
     http::{Answer, Failure, Json, PlatformAdmin, answer, fail},
     params,
+    spans::{self, Level},
     zod::{self, Schema, object, one_of, text},
 };
 
@@ -32,14 +34,10 @@ static OVERRIDE: LazyLock<Schema> = LazyLock::new(|| {
     ])
 });
 
-async fn node(app: &Shared, body: Value) -> Result<Value, String> {
-    app.gateway.ask("/internal/tracing", &app.internal_secret, &body).await
-}
-
-/// Has Node look at what is in the database again.
+/// What is in the database counts from now on.
 async fn refresh(app: &Shared) {
-    if let Err(why) = node(app, json!({ "do": "refresh" })).await {
-        tracing::warn!("the levels of traces are not in use yet: {why}");
+    if let Err(error) = spans::refresh(app).await {
+        tracing::warn!("the levels of traces are not in use yet: {error:#}");
     }
 }
 
@@ -63,18 +61,18 @@ async fn active(app: &Shared) -> Result<Vec<Value>, Failure> {
 }
 
 pub async fn level_now(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmin) -> Answer {
-    let found = node(&app, json!({ "do": "level" })).await?;
-    answer(200, json!({ "level": found["level"], "overrides_count": active(&app).await?.len() }))
+    answer(200, json!({ "level": app.spans.level().name(), "overrides_count": active(&app).await?.len() }))
 }
 
 pub async fn set_level(State(app): State<Shared>, PlatformAdmin(me): PlatformAdmin, client: Client, body: Json) -> Answer {
     let body = body.flat(&LEVEL)?;
     let level = &body["level"];
-    let old = node(&app, json!({ "do": "level", "level": level })).await?["level"].take();
-    let changed = old != *level;
+    let new = level.as_str().and_then(Level::parse).ok_or("no level")?;
+    let old = app.spans.set(new);
+    let changed = old != new;
     let action = if changed { "set_global_level" } else { "set_global_level_noop" };
     let reason = body["reason"].as_str().unwrap_or_default();
-    record(&app, me, &client, action, json!({ "level": old }), json!({ "level": level }), reason).await;
+    record(&app, me, &client, action, json!({ "level": old.name() }), json!({ "level": level }), reason).await;
     answer(200, json!({ "ok": true, "level": level, "changed": changed }))
 }
 
@@ -85,8 +83,7 @@ pub async fn overrides(State(app): State<Shared>, PlatformAdmin(_): PlatformAdmi
 pub async fn add(State(app): State<Shared>, PlatformAdmin(me): PlatformAdmin, client: Client, body: Json) -> Answer {
     let body = body.flat(&OVERRIDE)?;
     let text = |name: &str| body[name].as_str().unwrap_or_default();
-    // Node reads it, so it says whether it can.
-    if text("scope") == "route" && node(&app, json!({ "do": "pattern", "pattern": text("scope_value") })).await?["valid"] != true {
+    if text("scope") == "route" && Regex::new(text("scope_value")).is_err() {
         return fail(400, "Invalid regex for route scope");
     }
     const QUERY: &str = "

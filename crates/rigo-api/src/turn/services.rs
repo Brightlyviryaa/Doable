@@ -1,4 +1,4 @@
-//! Services that are connected, as tools for the AI. Their code runs in Node.
+//! Services that are connected, as tools for the AI. See [`crate::actions`].
 
 use std::collections::HashMap;
 
@@ -8,6 +8,7 @@ use serde_json::{Map, Value, json};
 use super::{guards::Place, trace::Trace};
 use crate::{
     App, Shared,
+    actions::{self, Asked},
     http::Failure,
     integrations::find,
     limits::{MAX_OPENING, MAX_TURN_TOOLS, TOOL_TIMEOUT},
@@ -77,8 +78,7 @@ impl Services {
         let asked = ids.map(|id| {
             let app = app.clone();
             async move {
-                let asked = json!({ "integration": id, "full": true });
-                let actions = app.gateway.ask("/internal/actions", &app.internal_secret, &asked).await;
+                let actions = app.actions.list(&id).await;
                 (id, actions)
             }
             .boxed()
@@ -95,9 +95,9 @@ impl Services {
         Ok(found)
     }
 
-    fn add(&mut self, service: &str, actions: &Value) {
+    fn add(&mut self, service: &str, actions: &[Value]) {
         let shown = find(service).and_then(|one| one["displayName"].as_str()).unwrap_or(service);
-        for about in actions.as_array().into_iter().flatten() {
+        for about in actions {
             let Some(action) = about["name"].as_str() else { continue };
             let tool = name(service, action);
             if self.known.len() >= MAX_TURN_TOOLS || self.known.contains_key(&tool) {
@@ -116,14 +116,9 @@ impl Services {
 
     pub async fn run(&self, app: &App, place: &Place, trace: &Trace, tool: &str, given: &Value) -> Value {
         let Some((service, action)) = self.known.get(tool) else { return Value::Null };
-        let asked = json!({
-            "integrationId": service, "actionName": action, "props": given, "userId": place.user.to_string(),
-            "workspaceId": place.workspace, "projectId": place.project.to_string(),
-        });
-        let mut result = match app.gateway.ask_for("/internal/action", &app.internal_secret, &asked, TOOL_TIMEOUT).await {
-            Ok(result) => result,
-            Err(error) => return json!({ "success": false, "output": "", "error": error }),
-        };
+        let (user, workspace, project) = (Some(place.user), place.workspace.as_str(), Some(place.project));
+        let asked = Asked { service, action, props: given, user, workspace, project };
+        let mut result = actions::run(app, &asked, TOOL_TIMEOUT).await;
         for call in result["httpTraces"].as_array().into_iter().flatten().take(20) {
             trace.note("integration_http", call);
         }
@@ -154,14 +149,14 @@ mod tests {
     #[test]
     fn actions_are_tools() {
         let mut services = Services::default();
-        services.add("google-sheets", &json!([
+        services.add("google-sheets", json!([
             { "name": "google-sheets-insert_row", "description": "", "displayName": "Insert", "props": {
                 "auth": { "type": "OAUTH2" }, "note": { "type": "MARKDOWN" },
                 "values": { "type": "ARRAY", "displayName": "Values", "required": true },
                 "mode": { "type": "STATIC_DROPDOWN", "options": { "options": [{ "label": "One", "value": 1 }] } },
             } },
             { "name": "google_sheets_insert-row" },
-        ]));
+        ]).as_array().unwrap());
         assert_eq!(services.listed.len(), 1, "the other has the same name");
         let tool = &services.listed[0];
         assert_eq!(tool["name"], "google_sheets_insert_row");

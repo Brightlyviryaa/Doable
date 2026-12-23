@@ -8,7 +8,7 @@ primary_region = "iad"
   auto_rollback = true
 
 # Run migrations before every deploy (Heroku-style release phase).
-# The migrate image's CMD runs services/api/src/db/migrate.ts; since api
+# The migrate image's CMD runs rigo-api migrate; since api
 # also has that code, we can just invoke it from the same image instead
 # of pulling the migrate image separately.
 [deploy]

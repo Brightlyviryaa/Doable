@@ -3,7 +3,7 @@
 // script running inside the preview iframe via postMessage.
 //
 // The in-iframe script is injected by the API server's preview proxy
-// (see services/api/src/visual-edit-bridge-inline.ts). This module
+// (see crates/rigo-api/src/preview/assets). This module
 // provides the **parent-side** helpers that the React hook (useVisualEdit)
 // and other editor components use to send commands to the iframe and
 // listen for events coming back.

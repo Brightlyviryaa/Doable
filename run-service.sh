@@ -2,12 +2,10 @@
 # Resilient service supervisor for the bare-metal tmux launcher (start.sh).
 #
 # Why this exists: `tmux send-keys "<cmd>"` runs a command ONCE — tmux is not a
-# supervisor. And `tsx watch` (used by the api/ws dev runner) does NOT reliably
-# restart its child when the child crashes — it stays alive waiting for a file
-# change. So two distinct failure modes can leave the api down:
+# supervisor. So two distinct failure modes can leave the api down:
 #   (A) the whole command/process dies (OOM, kill, fatal boot error)
 #   (B) the command is still "alive" but the service stopped serving
-#       (tsx-watch survived but its child crashed; an event-loop hang; etc.)
+#       (a hang, for example)
 # A bare `while true; do <cmd>; done` loop only covers (A). This supervisor
 # covers BOTH: it reruns the command on exit (A) AND, when a health URL is
 # given, force-restarts the command after $HEALTH_FAILS consecutive health
@@ -32,7 +30,7 @@ while true; do
   bash -c "$CMD" &
   PID=$!
 
-  # Boot grace period so a slow cold start (tsx + heavy dep load) isn't killed.
+  # Boot grace period so a slow cold start isn't killed.
   waited=0
   while kill -0 "$PID" 2>/dev/null && [ "$waited" -lt "$GRACE" ]; do
     sleep 2; waited=$((waited + 2))

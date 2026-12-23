@@ -356,7 +356,7 @@ fn describe(tool: &str, arguments: &Value, file: &str) -> String {
 mod tests {
     use super::*;
 
-    /// What the Node API said, which `words.json` keeps.
+    /// What the original said, which `words.json` keeps.
     #[test]
     fn the_same_as_before() {
         let cases: Value = serde_json::from_str(include_str!("words.json")).unwrap();

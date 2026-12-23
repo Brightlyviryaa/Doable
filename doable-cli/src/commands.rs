@@ -216,9 +216,9 @@ async fn sh(common: &CommonArgs, script: &str) -> Result<String> {
         .map_err(|e| anyhow!(e))
 }
 
-/// argon2id hash matching services/api/src/routes/auth/helpers.ts ARGON2_OPTS
-/// (argon2id, v=19, m=65536, t=3, p=4, 32-byte output). The Node `argon2` lib
-/// verifies this PHC string directly.
+/// argon2id hash matching crates/rigo-api/src/auth.rs
+/// (argon2id, v=19, m=65536, t=3, p=4, 32-byte output), which verifies this
+/// PHC string directly.
 fn argon2id_hash(password: &str, salt_b64: &str) -> Result<String> {
     use argon2::password_hash::{PasswordHasher, SaltString};
     use argon2::{Algorithm, Argon2, Params, Version};
